@@ -69,7 +69,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).to
     <main>
       <slot />
     </main>
-    {!hideNav && <Footer lang={lang} dict={dict} />}
+    {!hideNav && <Footer lang={lang} dict={dict} tone={navTone} />}
     <Analytics client:load />
   </body>
 </html>

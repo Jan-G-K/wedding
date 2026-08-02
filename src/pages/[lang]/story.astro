@@ -3,7 +3,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro'
 import StoryWorlds from '@/components/astro/StoryWorlds.astro'
 import StoryFireworks from '@/components/astro/StoryFireworks.astro'
 import { getDictionary, isLang } from '@/lib/i18n'
-import { site } from '@/lib/site'
+import { pathFor, site } from '@/lib/site'
 
 const { lang: langParam } = Astro.params
 if (!langParam || !isLang(langParam)) return Astro.redirect('/en/story')
@@ -156,7 +156,10 @@ const s = dict.story
 
         <StoryFireworks />
 
-        <section class="story-reveal story-card story-card--epilogue relative overflow-hidden px-6 py-12 text-center md:px-14 md:py-16">
+        <a
+          href={pathFor(lang, 'rsvp')}
+          class="story-reveal story-card story-card--epilogue relative block overflow-hidden px-6 py-12 text-center no-underline md:px-14 md:py-16"
+        >
           <div class="story-card__accent from-rose-600 via-amber-500 to-teal-600"></div>
           <p class="relative font-display text-2xl leading-relaxed text-ink md:text-3xl">
             {s.epilogue}
@@ -165,7 +168,10 @@ const s = dict.story
           <p class="relative mt-8 text-sm uppercase tracking-[0.22em] text-teal-900">
             {site.partner1} & {site.partner2} · {site.city} · 26.12.2026
           </p>
-        </section>
+          <p class="relative mt-5 text-sm font-medium tracking-wide text-rose-700">
+            {dict.nav.rsvp} →
+          </p>
+        </a>
       </div>
     </div>
   </div>
