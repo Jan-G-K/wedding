@@ -1,0 +1,85 @@
+---
+interface Props {
+  leftCity: string
+  leftCountry: string
+  leftDate: string
+  rightCity: string
+  rightCountry: string
+  rightDate: string
+  caption: string
+}
+
+const {
+  leftCity,
+  leftCountry,
+  leftDate,
+  rightCity,
+  rightCountry,
+  rightDate,
+  caption,
+} = Astro.props
+---
+
+<figure class="mx-auto max-w-4xl">
+  <div class="relative overflow-hidden rounded-[2rem] border border-line bg-gradient-to-b from-[#f7f1e8] via-paper to-[#e8efe4] px-4 py-10 md:px-10 md:py-14">
+    <svg
+      class="mx-auto h-auto w-full max-w-3xl"
+      viewBox="0 0 800 280"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      role="img"
+      aria-label={`${leftCity} — ${rightCity}`}
+    >
+      <path
+        d="M120 150 C260 40, 540 40, 680 150"
+        stroke="#A67C52"
+        stroke-width="2"
+        stroke-dasharray="6 8"
+        class="story-path"
+      />
+      <circle cx="120" cy="150" r="10" fill="#5F6F52" />
+      <circle cx="680" cy="150" r="10" fill="#A67C52" />
+      <circle cx="400" cy="70" r="4" fill="#5F6F52" opacity="0.55" />
+      <text x="120" y="198" text-anchor="middle" fill="#1C1917" font-family="Georgia, serif" font-size="22">
+        {leftCity}
+      </text>
+      <text x="120" y="222" text-anchor="middle" fill="#57534E" font-family="Arial, sans-serif" font-size="12">
+        {leftCountry}
+      </text>
+      <text x="120" y="244" text-anchor="middle" fill="#A67C52" font-family="Arial, sans-serif" font-size="12">
+        {leftDate}
+      </text>
+      <text x="680" y="198" text-anchor="middle" fill="#1C1917" font-family="Georgia, serif" font-size="22">
+        {rightCity}
+      </text>
+      <text x="680" y="222" text-anchor="middle" fill="#57534E" font-family="Arial, sans-serif" font-size="12">
+        {rightCountry}
+      </text>
+      <text x="680" y="244" text-anchor="middle" fill="#A67C52" font-family="Arial, sans-serif" font-size="12">
+        {rightDate}
+      </text>
+    </svg>
+    <figcaption class="mx-auto mt-4 max-w-xl text-center text-sm leading-relaxed text-ink-muted">
+      {caption}
+    </figcaption>
+  </div>
+</figure>
+
+<style>
+  .story-path {
+    stroke-dashoffset: 24;
+    animation: story-dash 8s linear infinite;
+  }
+
+  @keyframes story-dash {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .story-path {
+      animation: none;
+    }
+  }
+</style>

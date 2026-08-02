@@ -1,0 +1,63 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import { FadeIn } from '@/components/react/FadeIn'
+import { Countdown } from '@/components/react/Countdown'
+import { ParallaxHero } from '@/components/react/ParallaxHero'
+import { getDictionary, isLang } from '@/lib/i18n'
+import { pathFor, site } from '@/lib/site'
+
+const { lang: langParam } = Astro.params
+if (!langParam || !isLang(langParam)) {
+  return Astro.redirect('/en/')
+}
+const lang = langParam
+const dict = getDictionary(lang)
+---
+
+<BaseLayout lang={lang} dict={dict} pathWithoutLang="" ogImage="/images/hero.svg">
+  <ParallaxHero client:load imageSrc="/images/hero.svg" imageAlt={`${site.partner1} & ${site.partner2}`}>
+    <div>
+      <p class="text-sm uppercase tracking-[0.25em] text-gold-soft">{dict.landing.heroSubtitle}</p>
+      <h1 class="mt-4 font-display text-5xl drop-shadow md:text-7xl">{dict.landing.heroTitle}</h1>
+      <p class="mt-4 text-lg text-white/90">{dict.landing.heroDate}</p>
+    </div>
+  </ParallaxHero>
+
+  <section class="container-page -mt-10 pb-16">
+    <FadeIn client:visible className="rounded-2xl border border-line bg-white/90 p-6 shadow-sm backdrop-blur md:p-8">
+      <Countdown
+        client:visible
+        targetIso={site.weddingDateIso}
+        labels={{
+          label: dict.landing.countdownLabel,
+          days: dict.landing.days,
+          hours: dict.landing.hours,
+          minutes: dict.landing.minutes,
+          seconds: dict.landing.seconds,
+        }}
+      />
+    </FadeIn>
+  </section>
+
+  <section class="container-page py-12 md:py-20">
+    <FadeIn client:visible className="mx-auto max-w-2xl text-center">
+      <h2 class="font-display text-3xl md:text-4xl">{dict.landing.welcomeTitle}</h2>
+      <p class="mt-4 text-lg leading-relaxed text-ink-muted">{dict.landing.welcomeBody}</p>
+    </FadeIn>
+  </section>
+
+  <section class="border-y border-line bg-sage text-white">
+    <div class="container-page flex flex-col items-start justify-between gap-6 py-12 md:flex-row md:items-center">
+      <div>
+        <h2 class="font-display text-3xl">{dict.landing.rsvpBannerTitle}</h2>
+        <p class="mt-2 text-white/85">{dict.landing.rsvpBannerBody}</p>
+      </div>
+      <a
+        href={pathFor(lang, 'rsvp')}
+        class="inline-flex rounded-md bg-white px-6 py-3 text-sm font-medium text-sage hover:bg-paper"
+      >
+        {dict.landing.rsvpBannerCta}
+      </a>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,269 @@
+{
+  "meta": {
+    "siteName": "Jan & Mafe",
+    "description": "You're invited to celebrate our wedding in Barranquilla."
+  },
+  "nav": {
+    "home": "Home",
+    "story": "Our Story",
+    "location": "Location",
+    "party": "Wedding Party",
+    "guestbook": "Guestbook",
+    "gallery": "Gallery",
+    "rsvp": "RSVP",
+    "faq": "FAQ",
+    "seating": "Seating",
+    "menu": "Menu",
+    "close": "Close"
+  },
+  "footer": {
+    "giftsNote": "Your presence is our greatest gift. Details are in the FAQ.",
+    "contact": "Contact",
+    "rights": "With love, Jan & Mafe"
+  },
+  "lang": {
+    "label": "Language",
+    "en": "English",
+    "de": "Deutsch",
+    "es": "Español"
+  },
+  "invitation": {
+    "eyebrow": "You are invited",
+    "title": "The wedding of",
+    "and": "&",
+    "date": "Saturday, 26 December 2026",
+    "time": "Ceremony at 7:00 PM",
+    "place": "Barranquilla, Colombia",
+    "dress": "Dress code: Cocktail / elegant",
+    "message": "Join us as we celebrate our love across cultures — German roots and Colombian soul — with family and friends from near and far.",
+    "cta": "Open wedding website",
+    "rsvpHint": "Please RSVP when you can."
+  },
+  "landing": {
+    "heroTitle": "Jan & Mafe",
+    "heroSubtitle": "Two cultures. One celebration.",
+    "heroDate": "26 December 2026 · Barranquilla",
+    "countdownLabel": "Until we say I do",
+    "days": "Days",
+    "hours": "Hours",
+    "minutes": "Minutes",
+    "seconds": "Seconds",
+    "welcomeTitle": "Welcome",
+    "welcomeBody": "We are so happy to celebrate with you. Our wedding brings together German and Colombian traditions — and the people we love from both worlds.",
+    "quickTitle": "Explore",
+    "cards": {
+      "rsvp": { "title": "RSVP", "body": "Let us know if you can join." },
+      "location": { "title": "Location & schedule", "body": "Ceremony, reception, and how to get there." },
+      "story": { "title": "Our story", "body": "How we met and the road to forever." },
+      "guestbook": { "title": "Guestbook", "body": "Leave a note or a song wish." },
+      "party": { "title": "Wedding party", "body": "Meet our best man and maid of honor." },
+      "gallery": { "title": "Gallery", "body": "Photos from the day — and yours later." }
+    },
+    "locationPreviewTitle": "Where we'll celebrate",
+    "locationPreviewBody": "Ceremony at Iglesia de Fé y Adoración, then the party at Salón de Eventos Las Trinitarias.",
+    "locationPreviewCta": "See full details",
+    "rsvpBannerTitle": "Will you be there?",
+    "rsvpBannerBody": "Please confirm your attendance so we can plan the perfect day.",
+    "rsvpBannerCta": "RSVP now"
+  },
+  "story": {
+    "title": "Our Story",
+    "subtitle": "A tale of two cities — and one brave yes",
+    "prologueLabel": "Once upon a time",
+    "prologue": "Some love stories begin with fireworks. Theirs began with courage, a quiet pond, and a hand that was a little too warm — and somehow exactly right.",
+    "worlds": {
+      "leftCity": "Barranquilla",
+      "leftCountry": "Colombia",
+      "leftDate": "09.01.1997",
+      "rightCity": "Neunkirchen",
+      "rightCountry": "Germany",
+      "rightDate": "08.04.1997",
+      "caption": "An ocean apart, born only three months between them — as if the world had already begun writing the same sentence in two languages."
+    },
+    "mafe": {
+      "eyebrow": "Chapter I · Mafe",
+      "title": "The girl from the city of color",
+      "meta": "Barranquilla · oldest sister · nurse · dreamer",
+      "paragraphs": [
+        "She was born on the 9th of January, 1997, in Barranquilla — a city that hums with heat, family, and color. There she grew up as the oldest daughter, with one younger sister looking up to her, in a home that felt as warm as the Caribbean air.",
+        "Colombia was where she learned, studied, and became herself. It was — and remains — her homeland: the kind of place that feels a little enchanted, like a living song of family and belonging. That is why she wants to marry there — to say forever in the place that first taught her what forever can mean.",
+        "And then came the bravest chapter yet: she left almost everything behind and crossed an ocean to Germany, carrying little more than hope. In a new country she began again as a nurse — work she still does with the same steady heart — never knowing that destiny was already rearranging the map."
+      ]
+    },
+    "jan": {
+      "eyebrow": "Chapter II · Jan",
+      "title": "The boy who learned to change his own sky",
+      "meta": "Neunkirchen · youngest sibling · falconer · software developer",
+      "paragraphs": [
+        "Only three months later, on the 8th of April, 1997, he was born in Neunkirchen. He grew up as the youngest — with an older brother and an older sister — learning early how to find his own path in a busy house.",
+        "He went to school there, trained in retail, and for nearly nine years worked as a falconer in zoos and wildlife parks: patience, trust, and a quiet bond with wild things. Then he chose a new horizon. He returned late to finish his Abitur, studied, and stepped into a different kind of craft.",
+        "Today he builds software at a renowned company in St. Ingbert — proof that some people do not simply grow up; they reinvent the ending of their own first act."
+      ]
+    },
+    "meeting": {
+      "eyebrow": "Chapter III",
+      "title": "When two stories finally shared a page",
+      "paragraphs": [
+        "In Germany their paths crossed — almost casually, the way the most important miracles often do. She had arrived with courage; he had arrived with a life already rewritten once. Neither knew the other was the missing sentence.",
+        "Their first date was in Ottweiler, beside a little pond. They walked. They talked. The evening was soft and romantic, and near the end he simply took her hand. She noticed, with a private smile, that his palm was a little sweaty — not the grand cinematic gesture of fairy tales, but something better: honest, human, and somehow more romantic because of it. From that moment it was clear they would meet again.",
+        "Walks became cinema nights, dinners, minigolf, and all the ordinary magic of two people choosing each other again and again — until the 3rd of August, 2024, when they officially became a couple. Since then they have known bright seasons and harder ones. Love, for them, was never only easy — it was loyal."
+      ]
+    },
+    "travels": {
+      "eyebrow": "Interlude",
+      "title": "Passports full of laughter",
+      "intro": "Together they wandered far and near — gathering sunlight, streets, and shared memories like pressed flowers between pages.",
+      "places": [
+        "Gran Canaria",
+        "Amsterdam",
+        "Rome",
+        "Venice",
+        "Vienna",
+        "Allgäu",
+        "Harz",
+        "and so many corners of Germany"
+      ]
+    },
+    "proposal": {
+      "eyebrow": "Chapter IV",
+      "title": "The castle, the surprise, the question",
+      "castle": "Disneyland Paris · in front of Sleeping Beauty Castle",
+      "paragraphs": [
+        "After so many journeys, he wanted to give her one she would never forget. For their second anniversary as a couple he planned a surprise — and she climbed into the car without knowing the ending. More than five hours later, Paris appeared: the so-called city of love. But this was no ordinary Paris. For four days, her childhood dream opened its gates — Disneyland, for a woman who had always loved Disney with her whole heart.",
+        "Because her family lives on another continent, he arranged a different kind of family magic. On the second day they walked past Sleeping Beauty Castle — and there, waiting in the glow of that impossible fairytale silhouette, stood his sister with his nephew. Mafe’s surprise was pure joy.",
+        "She greeted them, turned around… and could hardly believe her eyes. Before the castle, Jan was on one knee, asking for her hand. A truly romantic proposal — as if the story itself had been waiting for that exact frame.",
+        "And because she said yes, their fairy tale found its next chapter: not behind glass in a park, but here — among the people who love them — in the homeland she never stopped carrying in her heart."
+      ]
+    },
+    "epilogue": "Two birthdays. Two countries. One sweaty hand by a pond — and a lifetime beginning at the foot of a castle. This is their story. And now, it becomes yours to celebrate."
+  },
+  "location": {
+    "title": "Location & Schedule",
+    "subtitle": "The evening, step by step",
+    "dayEyebrow": "26 December 2026 · Barranquilla time",
+    "dayTitle": "Wedding day timeline",
+    "directions": "Open in Google Maps",
+    "mapsTitle": "Directions",
+    "mapsHint": "Small maps for orientation only — tap a link for full navigation.",
+    "travelTitle": "Getting there",
+    "travelBody": "Barranquilla is reachable via Ernesto Cortissoz International Airport (BAQ). Both venues are in Norte Centro Histórico and only a short ride apart — taxis and ride-hailing apps work well.",
+    "events": {
+      "proposal": {
+        "title": "Proposal",
+        "note": "Please arrive a little early so we can begin together at 7:00 PM."
+      },
+      "party": {
+        "title": "Celebration",
+        "note": "Dinner, dancing, and celebrating together after the proposal.",
+        "until": "Until 02:00"
+      }
+    }
+  },
+  "party": {
+    "title": "Wedding Party",
+    "subtitle": "The people standing beside us",
+    "bestMan": {
+      "role": "Best man",
+      "name": "Best Man",
+      "bio": "A lifelong friend who has been there for every chapter — and who somehow always knows the right toast.",
+      "fact": "Fun fact: Speaks three languages and still can't dance on beat."
+    },
+    "maid": {
+      "role": "Maid of honor",
+      "name": "Maid of Honor",
+      "bio": "Sister in spirit — the one who planned half the surprises and kept every secret.",
+      "fact": "Fun fact: Will almost certainly cry before anyone else."
+    }
+  },
+  "guestbook": {
+    "title": "Guestbook & Wishes",
+    "subtitle": "Leave a message or a song for the dance floor",
+    "moderationNote": "Messages appear after we approve them.",
+    "commentsTitle": "Messages",
+    "songsTitle": "Song wishes",
+    "spotifyTitle": "Our playlist",
+    "spotifyBody": "Add your song wish below — and browse the playlist we'll play.",
+    "empty": "No messages yet. Be the first!",
+    "form": {
+      "name": "Your name",
+      "message": "Your message",
+      "song": "Song title & artist",
+      "typeComment": "Leave a message",
+      "typeSong": "Suggest a song",
+      "submit": "Send",
+      "success": "Thank you! We'll review it soon.",
+      "error": "Something went wrong. Please try again later.",
+      "unavailable": "The guestbook isn't connected yet. Check back soon."
+    }
+  },
+  "gallery": {
+    "title": "Gallery",
+    "subtitle": "Moments from our day — and yours",
+    "empty": "Photos will appear here after the wedding.",
+    "uploadTitle": "Share your photos",
+    "uploadLocked": "Photo uploads open after the wedding. Thank you for your patience!",
+    "form": {
+      "name": "Your name",
+      "caption": "Caption (optional)",
+      "file": "Choose photos",
+      "submit": "Upload",
+      "success": "Uploaded! Photos appear after approval.",
+      "error": "Upload failed. Please try again.",
+      "unavailable": "Photo uploads aren't connected yet."
+    }
+  },
+  "rsvp": {
+    "title": "RSVP",
+    "subtitle": "We hope you can celebrate with us",
+    "deadline": "Please reply by 15 November 2026.",
+    "form": {
+      "name": "Full name",
+      "email": "Email",
+      "ceremony": "I'll attend the ceremony",
+      "reception": "I'll attend the reception & party",
+      "guests": "Number of guests (including you)",
+      "dietary": "Dietary requirements",
+      "message": "Message (optional)",
+      "submit": "Send RSVP",
+      "success": "Thank you! Your RSVP has been received.",
+      "error": "We couldn't save your RSVP. Please try again.",
+      "unavailable": "RSVP isn't connected yet. Email us instead."
+    }
+  },
+  "faq": {
+    "title": "FAQ",
+    "subtitle": "Practical details for guests near and far",
+    "items": [
+      {
+        "q": "What is the dress code?",
+        "a": "Cocktail / elegant. Think celebration-ready — no strict color rules."
+      },
+      {
+        "q": "Where should I stay?",
+        "a": "Hotels and apartments in Norte Centro Histórico or nearby El Prado are convenient for both the church and Las Trinitarias."
+      },
+      {
+        "q": "How do I get around?",
+        "a": "Taxis and ride-hailing apps are the easiest option in Barranquilla. The venues are close to each other — about a short drive apart."
+      },
+      {
+        "q": "Are children welcome?",
+        "a": "Yes — please note ages in your RSVP so we can plan accordingly."
+      },
+      {
+        "q": "Who do I contact with questions?",
+        "a": "Email us at {email} — we're happy to help."
+      }
+    ],
+    "giftsTitle": "Gifts",
+    "giftsBody": "Your presence means everything. If you wish to give a gift, a contribution toward our future together would warm our hearts.",
+    "iban": "IBAN",
+    "bic": "BIC",
+    "accountName": "Account name"
+  },
+  "seating": {
+    "title": "Seat Plan",
+    "subtitle": "Coming soon",
+    "body": "We're still arranging the tables. Check back closer to the wedding — your place will be waiting."
+  }
+}

@@ -1,0 +1,49 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import PageHeader from '@/components/astro/PageHeader.astro'
+import { getDictionary, isLang } from '@/lib/i18n'
+import { site } from '@/lib/site'
+
+const { lang: langParam } = Astro.params
+if (!langParam || !isLang(langParam)) return Astro.redirect('/en/faq')
+const lang = langParam
+const dict = getDictionary(lang)
+---
+
+<BaseLayout lang={lang} dict={dict} title={dict.faq.title} pathWithoutLang="faq">
+  <PageHeader title={dict.faq.title} subtitle={dict.faq.subtitle} />
+  <div class="container-page grid gap-12 py-16 lg:grid-cols-[1.4fr_1fr]">
+    <div class="space-y-4">
+      {
+        dict.faq.items.map((item) => (
+          <details class="group rounded-xl border border-line bg-white p-5 open:shadow-sm">
+            <summary class="cursor-pointer list-none font-medium marker:content-none">
+              {item.q}
+            </summary>
+            <p class="mt-3 text-ink-muted">
+              {item.a.replace('{email}', site.contactEmail)}
+            </p>
+          </details>
+        ))
+      }
+    </div>
+    <aside class="h-fit rounded-2xl border border-line bg-paper-warm p-6">
+      <h2 class="font-display text-2xl">{dict.faq.giftsTitle}</h2>
+      <p class="mt-3 text-ink-muted">{dict.faq.giftsBody}</p>
+      <dl class="mt-6 space-y-3 text-sm">
+        <div>
+          <dt class="text-ink-muted">{dict.faq.accountName}</dt>
+          <dd class="font-medium">{site.gifts.accountName}</dd>
+        </div>
+        <div>
+          <dt class="text-ink-muted">{dict.faq.iban}</dt>
+          <dd class="font-mono text-xs md:text-sm">{site.gifts.iban}</dd>
+        </div>
+        <div>
+          <dt class="text-ink-muted">{dict.faq.bic}</dt>
+          <dd class="font-mono">{site.gifts.bic}</dd>
+        </div>
+      </dl>
+    </aside>
+  </div>
+</BaseLayout>

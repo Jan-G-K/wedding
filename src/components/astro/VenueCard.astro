@@ -1,0 +1,34 @@
+---
+interface Props {
+  title: string
+  address: string
+  embedUrl: string
+  directionsUrl: string
+  directionsLabel: string
+}
+
+const { title, address, embedUrl, directionsUrl, directionsLabel } = Astro.props
+---
+
+<article class="overflow-hidden rounded-2xl border border-line bg-white">
+  <iframe
+    title={title}
+    src={embedUrl}
+    class="h-56 w-full border-0"
+    loading="lazy"
+    referrerpolicy="no-referrer-when-downgrade"
+    allowfullscreen
+  ></iframe>
+  <div class="space-y-3 p-5">
+    <h3 class="font-display text-2xl">{title}</h3>
+    <p class="text-sm text-ink-muted">{address}</p>
+    <a
+      href={directionsUrl}
+      target="_blank"
+      rel="noreferrer"
+      class="inline-flex rounded-md bg-sage px-4 py-2 text-sm text-white hover:bg-sage-dark"
+    >
+      {directionsLabel}
+    </a>
+  </div>
+</article>
