@@ -13,32 +13,42 @@ const s = dict.story
 ---
 
 <BaseLayout lang={lang} dict={dict} title={s.title} pathWithoutLang="story">
-  <div class="story-page">
-    <PageHeader title={s.title} subtitle={s.subtitle} bare tone="story" />
+  <div class="story-page relative -mb-20 overflow-hidden pb-20">
+    <div
+      class="pointer-events-none absolute inset-0"
+      style="background:
+        radial-gradient(ellipse 90% 55% at 0% 0%, rgba(253, 186, 116, 0.28), transparent 58%),
+        radial-gradient(ellipse 70% 50% at 100% 5%, rgba(244, 114, 182, 0.2), transparent 55%),
+        radial-gradient(ellipse 65% 45% at 90% 48%, rgba(253, 186, 116, 0.14), transparent 55%),
+        radial-gradient(ellipse 75% 50% at 10% 55%, rgba(251, 113, 133, 0.12), transparent 58%),
+        radial-gradient(ellipse 80% 55% at 55% 100%, rgba(45, 212, 191, 0.14), transparent 55%),
+        radial-gradient(ellipse 50% 40% at 50% 35%, rgba(255, 255, 255, 0.45), transparent 70%),
+        linear-gradient(
+          165deg,
+          #fff1f2 0%,
+          #fff7ed 22%,
+          #fff1f2 42%,
+          #fff7ed 62%,
+          #fdf2f8 80%,
+          #f0fdfa 100%
+        );"
+    >
+    </div>
 
-    <div class="relative overflow-hidden">
-      <div
-        class="pointer-events-none absolute inset-0"
-        style="background:
-          radial-gradient(ellipse 80% 50% at 15% 10%, rgba(45, 212, 191, 0.22), transparent 55%),
-          radial-gradient(ellipse 70% 45% at 90% 18%, rgba(251, 113, 133, 0.18), transparent 50%),
-          radial-gradient(ellipse 55% 40% at 70% 60%, rgba(250, 204, 21, 0.1), transparent 50%),
-          radial-gradient(ellipse 60% 40% at 40% 90%, rgba(56, 189, 248, 0.16), transparent 55%),
-          linear-gradient(180deg, #eef9ff 0%, #fff8f3 40%, #f0fdfa 100%);"
-      >
-      </div>
+    <!-- Soft fairy-tale stars (few, intentional) -->
+    <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      <span class="story-star left-[8%] top-[12%]"></span>
+      <span class="story-star story-star--sm left-[22%] top-[38%]"></span>
+      <span class="story-star left-[78%] top-[18%]"></span>
+      <span class="story-star story-star--sm left-[88%] top-[48%]"></span>
+      <span class="story-star left-[12%] top-[72%]"></span>
+      <span class="story-star story-star--sm left-[65%] top-[82%]"></span>
+    </div>
 
-      <!-- Soft fairy-tale stars (few, intentional) -->
-      <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-        <span class="story-star left-[8%] top-[12%]"></span>
-        <span class="story-star story-star--sm left-[22%] top-[38%]"></span>
-        <span class="story-star left-[78%] top-[18%]"></span>
-        <span class="story-star story-star--sm left-[88%] top-[48%]"></span>
-        <span class="story-star left-[12%] top-[72%]"></span>
-        <span class="story-star story-star--sm left-[65%] top-[82%]"></span>
-      </div>
+    <div class="relative">
+      <PageHeader title={s.title} subtitle={s.subtitle} bare tone="story" />
 
-      <div class="container-page relative space-y-20 py-14 md:space-y-24 md:py-20">
+      <div class="container-page relative space-y-20 pb-14 pt-2 md:space-y-24 md:pb-20">
         <section class="story-reveal mx-auto max-w-3xl rounded-[2rem] border border-white/70 bg-white/55 px-6 py-10 text-center shadow-[0_24px_60px_-40px_rgba(14,116,144,0.35)] backdrop-blur-sm md:px-12 md:py-12">
           <p class="text-xs uppercase tracking-[0.28em] text-[#c0265e]">{s.prologueLabel}</p>
           <p class="mt-6 font-display text-2xl leading-relaxed text-ink md:text-3xl">

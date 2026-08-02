@@ -15,10 +15,14 @@ const { title, subtitle, compact = false, bare = false, tone = 'default' } = Ast
 <section
   class:list={[
     !bare && 'border-b border-line',
-    compact ? 'py-12' : 'py-16 md:py-20',
+    tone === 'story' ? 'bg-transparent' : 'bg-gradient-to-b from-paper-warm to-paper',
     tone === 'story'
-      ? 'bg-gradient-to-b from-[#e0f7fa] via-[#fff7ed] to-transparent'
-      : 'bg-gradient-to-b from-paper-warm to-paper',
+      ? compact
+        ? 'pb-6 pt-12'
+        : 'pb-6 pt-16 md:pb-8 md:pt-20'
+      : compact
+        ? 'py-12'
+        : 'py-16 md:py-20',
   ]}
 >
   <div class="container-page max-w-3xl text-center">
