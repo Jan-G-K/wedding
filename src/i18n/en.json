@@ -1,6 +1,6 @@
 {
   "meta": {
-    "siteName": "Jan & Sofía",
+    "siteName": "Jan & Maria",
     "description": "You're invited to celebrate our wedding in Barcelona."
   },
   "nav": {
@@ -19,7 +19,7 @@
   "footer": {
     "giftsNote": "Your presence is our greatest gift. Details are in the FAQ.",
     "contact": "Contact",
-    "rights": "With love, Jan & Sofía"
+    "rights": "With love, Jan & Maria"
   },
   "lang": {
     "label": "Language",
@@ -40,7 +40,7 @@
     "rsvpHint": "Please RSVP when you can."
   },
   "landing": {
-    "heroTitle": "Jan & Sofía",
+    "heroTitle": "Jan & Maria",
     "heroSubtitle": "Two cultures. One celebration.",
     "heroDate": "15 June 2027 · Barcelona",
     "countdownLabel": "Until we say I do",

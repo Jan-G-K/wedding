@@ -1,6 +1,6 @@
 # Wedding website
 
-Astro + React + Tailwind CSS site for Jan & Sofía, with EN / DE / ES support.
+Astro + React + Tailwind CSS site for Jan & Maria, with EN / DE / ES support.
 
 ## Features
 

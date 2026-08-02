@@ -3,8 +3,8 @@ export type Lang = (typeof languages)[number]
 
 export const site = {
   partner1: 'Jan',
-  partner2: 'Sofía',
-  monogram: 'J & S',
+  partner2: 'Maria',
+  monogram: 'J & M',
   weddingDateIso: '2027-06-15T15:00:00+02:00',
   city: 'Barcelona',
   country: 'Spain',
@@ -32,7 +32,7 @@ export const site = {
   gifts: {
     iban: 'ES00 0000 0000 0000 0000 0000',
     bic: 'XXXXXX00',
-    accountName: 'Jan & Sofía',
+    accountName: 'Jan & Maria',
   },
   cultures: ['German', 'Spanish'] as const,
 }
