@@ -18,10 +18,15 @@ const {
   rightDate,
   caption,
 } = Astro.props
+
+const flightPath = 'M120 150 C260 40, 540 40, 680 150'
 ---
 
 <figure class="mx-auto max-w-4xl">
-  <div class="relative overflow-hidden rounded-[2rem] border border-line bg-gradient-to-b from-[#f7f1e8] via-paper to-[#e8efe4] px-4 py-10 md:px-10 md:py-14">
+  <div
+    class="rounded-[2rem] border border-sky-100 px-4 py-10 shadow-[0_20px_50px_-40px_rgba(14,165,233,0.35)] md:px-10 md:py-14"
+    style="background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 55%, #f0fdfa 100%);"
+  >
     <svg
       class="mx-auto h-auto w-full max-w-3xl"
       viewBox="0 0 800 280"
@@ -31,22 +36,51 @@ const {
       aria-label={`${leftCity} — ${rightCity}`}
     >
       <path
-        d="M120 150 C260 40, 540 40, 680 150"
-        stroke="#A67C52"
-        stroke-width="2"
+        id="story-flight"
+        d={flightPath}
+        stroke="#0d9488"
+        stroke-width="2.5"
         stroke-dasharray="6 8"
-        class="story-path"
+        fill="none"
       />
-      <circle cx="120" cy="150" r="10" fill="#5F6F52" />
-      <circle cx="680" cy="150" r="10" fill="#A67C52" />
-      <circle cx="400" cy="70" r="4" fill="#5F6F52" opacity="0.55" />
+      <circle cx="120" cy="150" r="11" fill="#0d9488" />
+      <circle cx="120" cy="150" r="4.5" fill="#fff" />
+      <circle cx="680" cy="150" r="11" fill="#0284c7" />
+      <circle cx="680" cy="150" r="4.5" fill="#fff" />
+
+      {/* Top-down airliner silhouette (nose points +X for rotate=auto) */}
+      <g>
+        <animateMotion dur="7s" repeatCount="indefinite" path={flightPath} rotate="auto" />
+        <g transform="scale(1.15)" fill="#0f172a">
+          <path
+            d="M18 0
+            C16 -2.2 12 -2.8 6 -2.6
+            L-12 -2.2
+            C-15 -2.1 -16.5 -1.2 -17 0
+            C-16.5 1.2 -15 2.1 -12 2.2
+            L6 2.6
+            C12 2.8 16 2.2 18 0 Z"
+          ></path>
+          <path d="M18 0 C19.5 -0.9 21.5 -0.5 22 0 C21.5 0.5 19.5 0.9 18 0 Z"></path>
+          <path d="M4 -2.2 L-1 -13 L-4.5 -13 L-3 -2.2 Z"></path>
+          <path d="M4 2.2 L-1 13 L-4.5 13 L-3 2.2 Z"></path>
+          <ellipse cx="-0.5" cy="-8.5" rx="2.2" ry="1.1"></ellipse>
+          <ellipse cx="-0.5" cy="8.5" rx="2.2" ry="1.1"></ellipse>
+          <ellipse cx="-3.2" cy="-10.8" rx="1.8" ry="0.95"></ellipse>
+          <ellipse cx="-3.2" cy="10.8" rx="1.8" ry="0.95"></ellipse>
+          <path d="M-12 -1.8 L-15.5 -6.5 L-17.2 -6.5 L-15 -1.6 Z"></path>
+          <path d="M-12 1.8 L-15.5 6.5 L-17.2 6.5 L-15 1.6 Z"></path>
+          <path d="M-14.5 -0.7 L-18.5 0 L-14.5 0.7 Z"></path>
+        </g>
+      </g>
+
       <text x="120" y="198" text-anchor="middle" fill="#1C1917" font-family="Georgia, serif" font-size="22">
         {leftCity}
       </text>
       <text x="120" y="222" text-anchor="middle" fill="#57534E" font-family="Arial, sans-serif" font-size="12">
         {leftCountry}
       </text>
-      <text x="120" y="244" text-anchor="middle" fill="#A67C52" font-family="Arial, sans-serif" font-size="12">
+      <text x="120" y="244" text-anchor="middle" fill="#0d9488" font-family="Arial, sans-serif" font-size="12">
         {leftDate}
       </text>
       <text x="680" y="198" text-anchor="middle" fill="#1C1917" font-family="Georgia, serif" font-size="22">
@@ -55,7 +89,7 @@ const {
       <text x="680" y="222" text-anchor="middle" fill="#57534E" font-family="Arial, sans-serif" font-size="12">
         {rightCountry}
       </text>
-      <text x="680" y="244" text-anchor="middle" fill="#A67C52" font-family="Arial, sans-serif" font-size="12">
+      <text x="680" y="244" text-anchor="middle" fill="#0284c7" font-family="Arial, sans-serif" font-size="12">
         {rightDate}
       </text>
     </svg>
@@ -64,22 +98,3 @@ const {
     </figcaption>
   </div>
 </figure>
-
-<style>
-  .story-path {
-    stroke-dashoffset: 24;
-    animation: story-dash 8s linear infinite;
-  }
-
-  @keyframes story-dash {
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .story-path {
-      animation: none;
-    }
-  }
-</style>

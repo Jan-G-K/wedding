@@ -13,103 +13,253 @@ const s = dict.story
 ---
 
 <BaseLayout lang={lang} dict={dict} title={s.title} pathWithoutLang="story">
-  <PageHeader title={s.title} subtitle={s.subtitle} />
+  <div class="story-page">
+    <PageHeader title={s.title} subtitle={s.subtitle} bare tone="story" />
 
-  <div class="relative overflow-hidden">
-    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(95,111,82,0.08),_transparent_50%),radial-gradient(ellipse_at_bottom,_rgba(166,124,82,0.1),_transparent_45%)]"></div>
+    <div class="relative overflow-hidden">
+      <div
+        class="pointer-events-none absolute inset-0"
+        style="background:
+          radial-gradient(ellipse 80% 50% at 15% 10%, rgba(45, 212, 191, 0.22), transparent 55%),
+          radial-gradient(ellipse 70% 45% at 90% 18%, rgba(251, 113, 133, 0.18), transparent 50%),
+          radial-gradient(ellipse 55% 40% at 70% 60%, rgba(250, 204, 21, 0.1), transparent 50%),
+          radial-gradient(ellipse 60% 40% at 40% 90%, rgba(56, 189, 248, 0.16), transparent 55%),
+          linear-gradient(180deg, #eef9ff 0%, #fff8f3 40%, #f0fdfa 100%);"
+      >
+      </div>
 
-    <div class="container-page relative space-y-24 py-16 md:space-y-32 md:py-24">
-      <section class="mx-auto max-w-3xl text-center">
-        <p class="text-xs uppercase tracking-[0.28em] text-gold">{s.prologueLabel}</p>
-        <p class="mt-6 font-display text-2xl leading-relaxed text-ink md:text-3xl">
-          {s.prologue}
-        </p>
-      </section>
+      <!-- Soft fairy-tale stars (few, intentional) -->
+      <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <span class="story-star left-[8%] top-[12%]"></span>
+        <span class="story-star story-star--sm left-[22%] top-[38%]"></span>
+        <span class="story-star left-[78%] top-[18%]"></span>
+        <span class="story-star story-star--sm left-[88%] top-[48%]"></span>
+        <span class="story-star left-[12%] top-[72%]"></span>
+        <span class="story-star story-star--sm left-[65%] top-[82%]"></span>
+      </div>
 
-      <StoryWorlds
-        leftCity={s.worlds.leftCity}
-        leftCountry={s.worlds.leftCountry}
-        leftDate={s.worlds.leftDate}
-        rightCity={s.worlds.rightCity}
-        rightCountry={s.worlds.rightCountry}
-        rightDate={s.worlds.rightDate}
-        caption={s.worlds.caption}
-      />
-
-      <section class="grid gap-8 lg:grid-cols-2">
-        <article class="rounded-[1.75rem] border border-line bg-white/80 p-8 shadow-[0_24px_60px_-40px_rgba(28,25,23,0.45)] md:p-10">
-          <p class="text-xs uppercase tracking-[0.24em] text-gold">{s.mafe.eyebrow}</p>
-          <h2 class="mt-3 font-display text-3xl md:text-4xl">{s.mafe.title}</h2>
-          <p class="mt-2 text-sm text-ink-muted">{s.mafe.meta}</p>
-          {
-            s.mafe.paragraphs.map((paragraph) => (
-              <p class="mt-5 text-base leading-relaxed text-ink-muted md:text-lg">{paragraph}</p>
-            ))
-          }
-        </article>
-
-        <article class="rounded-[1.75rem] border border-line bg-white/80 p-8 shadow-[0_24px_60px_-40px_rgba(28,25,23,0.45)] md:p-10">
-          <p class="text-xs uppercase tracking-[0.24em] text-gold">{s.jan.eyebrow}</p>
-          <h2 class="mt-3 font-display text-3xl md:text-4xl">{s.jan.title}</h2>
-          <p class="mt-2 text-sm text-ink-muted">{s.jan.meta}</p>
-          {
-            s.jan.paragraphs.map((paragraph) => (
-              <p class="mt-5 text-base leading-relaxed text-ink-muted md:text-lg">{paragraph}</p>
-            ))
-          }
-        </article>
-      </section>
-
-      <section class="mx-auto max-w-3xl">
-        <p class="text-center text-xs uppercase tracking-[0.24em] text-gold">{s.meeting.eyebrow}</p>
-        <h2 class="mt-3 text-center font-display text-3xl md:text-4xl">{s.meeting.title}</h2>
-        {
-          s.meeting.paragraphs.map((paragraph) => (
-            <p class="mt-6 text-lg leading-relaxed text-ink-muted">{paragraph}</p>
-          ))
-        }
-      </section>
-
-      <section class="rounded-[2rem] border border-line bg-gradient-to-br from-paper-warm via-white to-[#eef3ea] px-6 py-12 md:px-12">
-        <p class="text-center text-xs uppercase tracking-[0.24em] text-gold">{s.travels.eyebrow}</p>
-        <h2 class="mt-3 text-center font-display text-3xl md:text-4xl">{s.travels.title}</h2>
-        <p class="mx-auto mt-5 max-w-2xl text-center leading-relaxed text-ink-muted">
-          {s.travels.intro}
-        </p>
-        <ul class="mx-auto mt-10 flex max-w-3xl flex-wrap justify-center gap-3">
-          {
-            s.travels.places.map((place) => (
-              <li class="rounded-full border border-line bg-white/80 px-4 py-2 text-sm text-ink">
-                {place}
-              </li>
-            ))
-          }
-        </ul>
-      </section>
-
-      <section class="mx-auto max-w-3xl">
-        <p class="text-center text-xs uppercase tracking-[0.24em] text-gold">{s.proposal.eyebrow}</p>
-        <h2 class="mt-3 text-center font-display text-3xl md:text-5xl">{s.proposal.title}</h2>
-        <div class="mt-8 overflow-hidden rounded-[1.75rem] border border-line bg-[#1c1917] px-6 py-10 text-center text-paper md:px-12 md:py-14">
-          <p class="font-display text-xl leading-relaxed text-[#f3efe8] md:text-2xl">
-            {s.proposal.castle}
+      <div class="container-page relative space-y-20 py-14 md:space-y-24 md:py-20">
+        <section class="story-reveal mx-auto max-w-3xl rounded-[2rem] border border-white/70 bg-white/55 px-6 py-10 text-center shadow-[0_24px_60px_-40px_rgba(14,116,144,0.35)] backdrop-blur-sm md:px-12 md:py-12">
+          <p class="text-xs uppercase tracking-[0.28em] text-[#c0265e]">{s.prologueLabel}</p>
+          <p class="mt-6 font-display text-2xl leading-relaxed text-ink md:text-3xl">
+            {s.prologue}
           </p>
-        </div>
-        {
-          s.proposal.paragraphs.map((paragraph) => (
-            <p class="mt-6 text-lg leading-relaxed text-ink-muted">{paragraph}</p>
-          ))
-        }
-      </section>
+        </section>
 
-      <section class="mx-auto max-w-2xl text-center">
-        <p class="font-display text-2xl leading-relaxed text-ink md:text-3xl">
-          {s.epilogue}
-        </p>
-        <p class="mt-8 text-sm uppercase tracking-[0.22em] text-gold">
-          {site.partner1} & {site.partner2} · {site.city} · 26.12.2026
-        </p>
-      </section>
+        <section class="grid items-stretch gap-8 lg:grid-cols-2">
+          <article
+            class="story-reveal min-h-full overflow-hidden rounded-[1.75rem] border border-teal-200/70 bg-gradient-to-br from-teal-50/95 via-white to-rose-50/60 p-8 shadow-[0_24px_60px_-34px_rgba(13,148,136,0.5)] md:p-10"
+          >
+            <p class="text-xs uppercase tracking-[0.24em] text-teal-700">{s.mafe.eyebrow}</p>
+            <h2 class="mt-3 font-display text-3xl text-ink md:text-4xl">{s.mafe.title}</h2>
+            <p class="mt-2 text-sm text-ink-muted">{s.mafe.meta}</p>
+            <img
+              src="/images/mirabel.webp"
+              alt=""
+              width="220"
+              height="320"
+              class="chapter-figure float-right ml-4 mt-5 w-[46%] max-w-[11.5rem] shape-mirabel"
+            />
+            {
+              s.mafe.paragraphs.map((paragraph) => (
+                <p class="mt-5 text-base leading-relaxed text-ink-muted md:text-lg">{paragraph}</p>
+              ))
+            }
+            <div class="clear-both"></div>
+          </article>
+
+          <article
+            class="story-reveal min-h-full overflow-hidden rounded-[1.75rem] border border-sky-200/70 bg-gradient-to-br from-sky-50/95 via-white to-lime-50/50 p-8 shadow-[0_24px_60px_-34px_rgba(14,165,233,0.45)] md:p-10"
+          >
+            <p class="text-xs uppercase tracking-[0.24em] text-sky-700">{s.jan.eyebrow}</p>
+            <h2 class="mt-3 font-display text-3xl text-ink md:text-4xl">{s.jan.title}</h2>
+            <p class="mt-2 text-sm text-ink-muted">{s.jan.meta}</p>
+            <img
+              src="/images/buzz.png"
+              alt=""
+              width="220"
+              height="320"
+              class="chapter-figure float-right ml-4 mt-5 w-[46%] max-w-[11.5rem] shape-buzz"
+            />
+            {
+              s.jan.paragraphs.map((paragraph) => (
+                <p class="mt-5 text-base leading-relaxed text-ink-muted md:text-lg">{paragraph}</p>
+              ))
+            }
+            <div class="clear-both"></div>
+          </article>
+        </section>
+
+        <div class="story-reveal">
+          <StoryWorlds
+            leftCity={s.worlds.leftCity}
+            leftCountry={s.worlds.leftCountry}
+            leftDate={s.worlds.leftDate}
+            rightCity={s.worlds.rightCity}
+            rightCountry={s.worlds.rightCountry}
+            rightDate={s.worlds.rightDate}
+            caption={s.worlds.caption}
+          />
+        </div>
+
+        <section class="story-reveal mx-auto max-w-3xl rounded-[2rem] border border-rose-100 bg-gradient-to-b from-rose-50/80 via-white to-amber-50/40 px-6 py-10 shadow-[0_24px_60px_-40px_rgba(190,24,93,0.3)] md:px-12 md:py-12">
+          <p class="text-center text-xs uppercase tracking-[0.24em] text-[#c0265e]">{s.meeting.eyebrow}</p>
+          <h2 class="mt-3 text-center font-display text-3xl text-ink md:text-4xl">{s.meeting.title}</h2>
+          {
+            s.meeting.paragraphs.map((paragraph) => (
+              <p class="mt-6 text-lg leading-relaxed text-ink-muted">{paragraph}</p>
+            ))
+          }
+        </section>
+
+        <section
+          class="story-reveal rounded-[2rem] border border-sky-100 bg-gradient-to-br from-sky-50 via-white to-teal-50 px-6 py-12 shadow-[0_24px_60px_-40px_rgba(14,165,233,0.35)] md:px-12"
+        >
+          <p class="text-center text-xs uppercase tracking-[0.24em] text-teal-700">{s.travels.eyebrow}</p>
+          <h2 class="mt-3 text-center font-display text-3xl text-ink md:text-4xl">{s.travels.title}</h2>
+          <p class="mx-auto mt-5 max-w-2xl text-center leading-relaxed text-ink-muted">
+            {s.travels.intro}
+          </p>
+          <ul class="mx-auto mt-10 flex max-w-3xl flex-wrap justify-center gap-3">
+            {
+              s.travels.places.map((place) => (
+                <li class="rounded-full border border-teal-200/80 bg-white/90 px-4 py-2 text-sm text-ink shadow-sm transition hover:-translate-y-0.5 hover:border-teal-400 hover:shadow-md">
+                  {place}
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <!-- Chapter 4: proposal scene -->
+        <section class="story-reveal relative mx-auto max-w-3xl overflow-hidden rounded-[2rem] border border-indigo-200/40 shadow-[0_28px_70px_-40px_rgba(15,23,42,0.55)]">
+          <div
+            class="absolute inset-0"
+            style="background: linear-gradient(165deg, #0b1224 0%, #1e3a5f 42%, #0f766e 100%);"
+          >
+          </div>
+          <img
+            src="/images/mickey-mouse-castle.png"
+            alt=""
+            width="480"
+            height="480"
+            class="pointer-events-none absolute -bottom-4 left-1/2 w-[min(110%,36rem)] max-w-none -translate-x-1/2 opacity-[0.18] brightness-0 invert select-none md:w-[42rem]"
+          />
+          <div class="relative px-6 py-12 text-center md:px-12 md:py-14">
+            <p class="text-xs uppercase tracking-[0.24em] text-rose-300">{s.proposal.eyebrow}</p>
+            <h2 class="mt-3 font-display text-3xl text-white md:text-5xl">{s.proposal.title}</h2>
+            <div
+              class="mx-auto mt-8 max-w-xl rounded-2xl border border-white/15 bg-white/10 px-5 py-5 backdrop-blur-sm md:px-8"
+            >
+              <p class="font-display text-lg leading-relaxed text-[#fef3c7] md:text-xl">
+                {s.proposal.castle}
+              </p>
+            </div>
+            <div class="mx-auto mt-8 max-w-2xl space-y-5 text-left">
+              {
+                s.proposal.paragraphs.map((paragraph) => (
+                  <p class="text-base leading-relaxed text-sky-50/90 md:text-lg">{paragraph}</p>
+                ))
+              }
+            </div>
+          </div>
+        </section>
+
+        <!-- Epilogue banner -->
+        <section
+          class="story-reveal relative overflow-hidden rounded-[2rem] border border-rose-200/50 px-6 py-12 text-center shadow-[0_28px_70px_-40px_rgba(190,24,93,0.4)] md:px-14 md:py-16"
+          style="background: linear-gradient(135deg, #fff1f2 0%, #fff7ed 45%, #ecfeff 100%);"
+        >
+          <div
+            class="pointer-events-none absolute -right-8 -top-10 h-40 w-40 rounded-full bg-rose-300/25 blur-3xl"
+            aria-hidden="true"
+          >
+          </div>
+          <div
+            class="pointer-events-none absolute -bottom-12 -left-10 h-44 w-44 rounded-full bg-teal-300/25 blur-3xl"
+            aria-hidden="true"
+          >
+          </div>
+          <p class="relative font-display text-2xl leading-relaxed text-ink md:text-3xl">
+            {s.epilogue}
+          </p>
+          <div class="relative mx-auto mt-8 h-px w-24 bg-gradient-to-r from-transparent via-rose-400 to-transparent">
+          </div>
+          <p class="relative mt-8 text-sm uppercase tracking-[0.22em] text-teal-800">
+            {site.partner1} & {site.partner2} · {site.city} · 26.12.2026
+          </p>
+        </section>
+      </div>
     </div>
   </div>
 </BaseLayout>
+
+<style>
+  .chapter-figure {
+    height: auto;
+    object-fit: contain;
+  }
+
+  .shape-mirabel {
+    shape-outside: url('/images/mirabel.webp');
+    shape-image-threshold: 0.15;
+    shape-margin: 0.75rem;
+  }
+
+  .shape-buzz {
+    shape-outside: url('/images/buzz.png');
+    shape-image-threshold: 0.15;
+    shape-margin: 0.75rem;
+  }
+
+  .story-star {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: #fbbf24;
+    opacity: 0.45;
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    animation: story-twinkle 3.6s ease-in-out infinite;
+  }
+
+  .story-star--sm {
+    width: 6px;
+    height: 6px;
+    opacity: 0.35;
+    animation-duration: 4.8s;
+  }
+
+  .story-reveal {
+    animation: story-rise 0.9s ease-out both;
+  }
+
+  @keyframes story-twinkle {
+    0%,
+    100% {
+      opacity: 0.25;
+      transform: scale(0.85);
+    }
+    50% {
+      opacity: 0.7;
+      transform: scale(1.1);
+    }
+  }
+
+  @keyframes story-rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .story-star,
+    .story-reveal {
+      animation: none;
+    }
+  }
+</style>

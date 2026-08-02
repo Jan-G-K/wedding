@@ -3,12 +3,24 @@ interface Props {
   title: string
   subtitle?: string
   compact?: boolean
+  /** Hide the bottom border under the header */
+  bare?: boolean
+  /** Magical story-page header wash */
+  tone?: 'default' | 'story'
 }
 
-const { title, subtitle, compact = false } = Astro.props
+const { title, subtitle, compact = false, bare = false, tone = 'default' } = Astro.props
 ---
 
-<section class:list={['border-b border-line bg-gradient-to-b from-paper-warm to-paper', compact ? 'py-12' : 'py-16 md:py-20']}>
+<section
+  class:list={[
+    !bare && 'border-b border-line',
+    compact ? 'py-12' : 'py-16 md:py-20',
+    tone === 'story'
+      ? 'bg-gradient-to-b from-[#e0f7fa] via-[#fff7ed] to-transparent'
+      : 'bg-gradient-to-b from-paper-warm to-paper',
+  ]}
+>
   <div class="container-page max-w-3xl text-center">
     <h1 class:list={['font-display text-ink', compact ? 'text-4xl' : 'text-4xl md:text-5xl']}>
       {title}

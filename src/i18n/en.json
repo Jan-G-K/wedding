@@ -68,7 +68,7 @@
   },
   "story": {
     "title": "Our Story",
-    "subtitle": "A tale of two cities — and one brave yes",
+    "subtitle": "From Colombia to Germany, via France, and back to Colombia",
     "prologueLabel": "Once upon a time",
     "prologue": "Some love stories begin with fireworks. Theirs began with courage, a quiet pond, and a hand that was a little too warm — and somehow exactly right.",
     "worlds": {
@@ -86,8 +86,8 @@
       "meta": "Barranquilla · oldest sister · nurse · dreamer",
       "paragraphs": [
         "She was born on the 9th of January, 1997, in Barranquilla — a city that hums with heat, family, and color. There she grew up as the oldest daughter, with one younger sister looking up to her, in a home that felt as warm as the Caribbean air.",
-        "Colombia was where she learned, studied, and became herself. It was — and remains — her homeland: the kind of place that feels a little enchanted, like a living song of family and belonging. That is why she wants to marry there — to say forever in the place that first taught her what forever can mean.",
-        "And then came the bravest chapter yet: she left almost everything behind and crossed an ocean to Germany, carrying little more than hope. In a new country she began again as a nurse — work she still does with the same steady heart — never knowing that destiny was already rearranging the map."
+        "Colombia was where she learned, studied, and became herself. It was — and remains — her homeland: the kind of place that feels a little enchanted, like a living song of family and belonging. That is why she wants to marry there — in the country that shaped her and will always be home.",
+        "And then came the bravest chapter yet: she left almost everything behind and crossed an ocean to Germany, carrying little more than hope. In a new country she began again as a nurse — work she still does with the same steady heart — never knowing that destiny was already redrawing the map."
       ]
     },
     "jan": {
@@ -97,22 +97,22 @@
       "paragraphs": [
         "Only three months later, on the 8th of April, 1997, he was born in Neunkirchen. He grew up as the youngest — with an older brother and an older sister — learning early how to find his own path in a busy house.",
         "He went to school there, trained in retail, and for nearly nine years worked as a falconer in zoos and wildlife parks: patience, trust, and a quiet bond with wild things. Then he chose a new horizon. He returned late to finish his Abitur, studied, and stepped into a different kind of craft.",
-        "Today he builds software at a renowned company in St. Ingbert — proof that some people do not simply grow up; they reinvent the ending of their own first act."
+        "Today he builds software at a renowned company in St. Ingbert — proof that it is never too late to bravely begin again."
       ]
     },
     "meeting": {
       "eyebrow": "Chapter III",
       "title": "When two stories finally shared a page",
       "paragraphs": [
-        "In Germany their paths crossed — almost casually, the way the most important miracles often do. She had arrived with courage; he had arrived with a life already rewritten once. Neither knew the other was the missing sentence.",
+        "In Germany their paths crossed — almost casually, the way the most important miracles often do. She had arrived with courage; he had arrived with a life already rewritten once. Neither knew the other was exactly the person they had been missing.",
         "Their first date was in Ottweiler, beside a little pond. They walked. They talked. The evening was soft and romantic, and near the end he simply took her hand. She noticed, with a private smile, that his palm was a little sweaty — not the grand cinematic gesture of fairy tales, but something better: honest, human, and somehow more romantic because of it. From that moment it was clear they would meet again.",
-        "Walks became cinema nights, dinners, minigolf, and all the ordinary magic of two people choosing each other again and again — until the 3rd of August, 2024, when they officially became a couple. Since then they have known bright seasons and harder ones. Love, for them, was never only easy — it was loyal."
+        "Walks became cinema nights, dinners, minigolf, and all the ordinary magic of two people choosing each other again and again — until the 3rd of August, 2024, when they officially became a couple. Since then they have known highs and lows. Their love was never only an easy feeling — it was the choice to stay by each other's side."
       ]
     },
     "travels": {
       "eyebrow": "Interlude",
       "title": "Passports full of laughter",
-      "intro": "Together they wandered far and near — gathering sunlight, streets, and shared memories like pressed flowers between pages.",
+      "intro": "Together they wandered far and near — gathering sunlight, streets, and shared memories like stamps in one shared passport.",
       "places": [
         "Gran Canaria",
         "Amsterdam",
@@ -129,13 +129,13 @@
       "title": "The castle, the surprise, the question",
       "castle": "Disneyland Paris · in front of Sleeping Beauty Castle",
       "paragraphs": [
-        "After so many journeys, he wanted to give her one she would never forget. For their second anniversary as a couple he planned a surprise — and she climbed into the car without knowing the ending. More than five hours later, Paris appeared: the so-called city of love. But this was no ordinary Paris. For four days, her childhood dream opened its gates — Disneyland, for a woman who had always loved Disney with her whole heart.",
-        "Because her family lives on another continent, he arranged a different kind of family magic. On the second day they walked past Sleeping Beauty Castle — and there, waiting in the glow of that impossible fairytale silhouette, stood his sister with his nephew. Mafe’s surprise was pure joy.",
-        "She greeted them, turned around… and could hardly believe her eyes. Before the castle, Jan was on one knee, asking for her hand. A truly romantic proposal — as if the story itself had been waiting for that exact frame.",
-        "And because she said yes, their fairy tale found its next chapter: not behind glass in a park, but here — among the people who love them — in the homeland she never stopped carrying in her heart."
+        "After so many journeys, he wanted to give her one she would never forget. For their second anniversary as a couple he planned a surprise — and she climbed into the car without knowing the ending. More than five hours later, Paris appeared: the so-called city of love. But this was no ordinary Paris. For four days, her childhood dream opened its gates — Disneyland, for a woman who had always loved Disney with all her heart.",
+        "Because her family lives on another continent, he arranged a different kind of family magic. On the second day they walked past Sleeping Beauty Castle — and there, in the glow of that fairytale silhouette, his sister and his nephew were already waiting, barely able to contain their excitement. Mafe’s surprise was pure joy.",
+        "Suspecting nothing, she greeted them, turned back around — and froze. Before the castle, Jan was on one knee, asking for her hand. A truly romantic proposal — as if the story itself had been waiting for that exact frame.",
+        "And because she said yes, their fairy tale now finds its next chapter: not only as a beautiful memory of a day in the park, but here — among the people who love them — in the homeland she never stopped carrying in her heart."
       ]
     },
-    "epilogue": "Two birthdays. Two countries. One sweaty hand by a pond — and a lifetime beginning at the foot of a castle. This is their story. And now, it becomes yours to celebrate."
+    "epilogue": "Two birthdays. Two countries. One sweaty hand by a pond and a life beginning at the foot of a castle. This is the beginning of their shared story — hopefully a long one. And it is this beginning they now celebrate here together with you."
   },
   "location": {
     "title": "Location & Schedule",

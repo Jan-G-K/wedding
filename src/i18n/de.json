@@ -68,9 +68,9 @@
   },
   "story": {
     "title": "Unsere Geschichte",
-    "subtitle": "Ein Märchen aus zwei Städten — und einem mutigen Ja",
+    "subtitle": "Von Kolumbien nach Deutschland, über Frankreich zurück nach Kolumbien",
     "prologueLabel": "Es war einmal",
-    "prologue": "Manche Liebesgeschichten beginnen mit Feuerwerk. Die ihre begann mit Mut, einem stillen Weiher und einer Hand, die ein wenig zu warm war — und doch genau richtig.",
+    "prologue": "Manche Liebesgeschichten beginnen mit einem Feuerwerk. Die ihre begann mit Mut, einem stillen Weiher und einer Hand, die ein wenig zu warm war — und doch genau richtig.",
     "worlds": {
       "leftCity": "Barranquilla",
       "leftCountry": "Kolumbien",
@@ -86,8 +86,8 @@
       "meta": "Barranquilla · älteste Tochter · Pflegefachkraft · Träumerin",
       "paragraphs": [
         "Sie wurde am 9. Januar 1997 in Barranquilla geboren — einer Stadt voller Wärme, Familie und Farbe. Dort wuchs sie als älteste Tochter auf, mit einer jüngeren Schwester, in einem Zuhause so warm wie die karibische Luft.",
-        "Kolumbien war der Ort, an dem sie lernte, studierte und sie selbst wurde. Es war und bleibt ihre Heimat: ein Land, das sich ein wenig verzaubert anfühlt, wie ein lebendiges Lied von Familie und Zugehörigkeit. Deshalb möchte sie dort heiraten — das Für-immer genau dort sagen, wo sie zuerst gelernt hat, was Für-immer bedeuten kann.",
-        "Dann kam das mutigste Kapitel: Sie ließ fast alles hinter sich und zog nach Deutschland — mit wenig mehr als Hoffnung im Gepäck. In einem neuen Land fing sie als Pflegefachkraft an, und das tut sie bis heute mit demselben ruhigen Herzen. Noch ahnte sie nicht, dass das Schicksal die Landkarte schon neu zeichnete."
+        "Kolumbien war der Ort, an dem sie lernte, studierte und sie selbst wurde. Es war und bleibt ihre Heimat: ein Land, das sich ein wenig verzaubert anfühlt, wie ein lebendiges Lied von Familie und Zugehörigkeit. Deshalb möchte sie dort heiraten — in dem Land, das sie geprägt hat und das für immer ihre Heimat bleibt.",
+        "Dann kam das mutigste Kapitel: Sie ließ fast alles hinter sich und zog nach Deutschland — mit wenig mehr als Hoffnung im Gepäck. In einem neuen Land fing sie als Pflegefachkraft an, und das tut sie bis heute mit demselben ruhigen Herzen. Noch ahnte sie nicht, dass das Schicksal die Landkarte bereits neu zeichnete."
       ]
     },
     "jan": {
@@ -97,22 +97,22 @@
       "paragraphs": [
         "Nur drei Monate später, am 8. April 1997, wurde er in Neunkirchen geboren. Er wuchs als Jüngster auf — mit einem älteren Bruder und einer älteren Schwester — und lernte früh, seinen eigenen Weg zu finden.",
         "Er ging dort zur Schule, machte eine Ausbildung im Einzelhandel und arbeitete fast neun Jahre als Falkner in Zoos und Wildparks: Geduld, Vertrauen und eine stille Verbindung zu wilden Wesen. Dann wollte er sein Leben verändern. Er holte spät sein Abitur nach, studierte und fand ein neues Handwerk.",
-        "Heute arbeitet er als Softwareentwickler bei einem renommierten Unternehmen in St. Ingbert — Beweis dafür, dass manche Menschen nicht nur erwachsen werden; sie schreiben den Schluss ihres ersten Akts neu."
+        "Heute arbeitet er als Softwareentwickler bei einem renommierten Unternehmen in St. Ingbert — und zeigt damit, dass man sein Leben auch später noch mutig neu beginnen darf."
       ]
     },
     "meeting": {
       "eyebrow": "Kapitel III",
       "title": "Als zwei Geschichten dieselbe Seite teilten",
       "paragraphs": [
-        "In Deutschland kreuzten sich ihre Wege — beinahe beiläufig, wie die wichtigsten Wunder oft daherkommen. Sie war mit Mut angekommen; er mit einem Leben, das er schon einmal neu geschrieben hatte. Keiner von beiden wusste, dass der andere der fehlende Satz war.",
+        "In Deutschland kreuzten sich ihre Wege — beinahe beiläufig, wie die wichtigsten Wunder oft daherkommen. Sie war mit Mut angekommen; er mit einem Leben, das er schon einmal neu geschrieben hatte. Keiner von beiden wusste, dass dem anderen genau dieser Mensch gefehlt hatte.",
         "Ihr erstes Date war in Ottweiler, an einem Weiher. Sie gingen spazieren. Sie redeten. Der Abend war sanft und romantisch, und gegen Ende nahm er einfach ihre Hand. Sie bemerkte mit einem heimlichen Lächeln, dass seine Hand ein wenig schwitzig war — keine große Kinogeste aus dem Märchenbuch, sondern etwas Besseres: ehrlich, menschlich und gerade deshalb romantischer. Ab da war klar, dass sie sich wiedersehen würden.",
-        "Aus Spaziergängen wurden Kinoabende, Essen, Minigolf und all die alltägliche Magie zweier Menschen, die sich immer wieder füreinander entscheiden — bis sie am 3. August 2024 offiziell ein Paar wurden. Seither haben sie helle Zeiten und schwerere erlebt. Liebe war für sie nie nur leicht — sie war treu."
+        "Aus Spaziergängen wurden Kinoabende, Essen, Minigolf und all die alltägliche Magie zweier Menschen, die sich immer wieder füreinander entscheiden — bis sie am 3. August 2024 offiziell ein Paar wurden. Seither haben sie Höhen und Tiefen erlebt. Ihre Liebe war nie nur ein leichtes Gefühl — sie war die Entscheidung, füreinander da zu bleiben."
       ]
     },
     "travels": {
       "eyebrow": "Zwischenspiel",
       "title": "Pässe voller Lachen",
-      "intro": "Gemeinsam reisten sie nah und fern — und sammelten Sonne, Straßen und geteilte Erinnerungen wie Blumen zwischen Buchseiten.",
+      "intro": "Gemeinsam reisten sie nah und fern — und sammelten Sonne, Straßen und geteilte Erinnerungen wie Stempel in einem gemeinsamen Reisepass.",
       "places": [
         "Gran Canaria",
         "Amsterdam",
@@ -129,13 +129,13 @@
       "title": "Das Schloss, die Überraschung, die Frage",
       "castle": "Disneyland Paris · vor dem Dornröschenschloss",
       "paragraphs": [
-        "Nach all den Reisen wollte er ihr eine schenken, die sie nie vergessen würde. Zum zweiten Jahrestag als Paar plante er eine Überraschung — und sie stieg ahnungslos ins Auto. Nach über fünf Stunden Fahrt erschien Paris: die sogenannte Stadt der Liebe. Doch es war kein gewöhnliches Paris. Vier Tage lang öffnete sich ihr Kindheitstraum — Disneyland, für eine Frau, die Disney immer mit ganzem Herzen geliebt hat.",
-        "Weil ihre Familie auf einem anderen Kontinent lebt, organisierte er eine andere Art von Familienzauber. Am zweiten Tag liefen sie am Dornröschenschloss vorbei — und dort, im Licht dieser märchenhaften Silhouette, standen seine Schwester und sein Neffe. Mafes Überraschung war pures Glück.",
-        "Sie begrüßte sie, drehte sich um… und konnte ihren Augen kaum trauen. Vor dem Schloss kniete Jan und bat um ihre Hand. Ein wahrhaft romantischer Antrag — als hätte die Geschichte genau auf diesen Bildausschnitt gewartet.",
-        "Und weil sie Ja gesagt hat, fand ihr Märchen sein nächstes Kapitel: nicht hinter Glas in einem Park, sondern hier — bei den Menschen, die sie lieben — in der Heimat, die sie nie aus dem Herzen gelassen hat."
+        "Nach all den Reisen wollte er ihr eine schenken, die sie nie vergessen würde. Zum zweiten Jahrestag als Paar plante er eine Überraschung — und sie stieg ahnungslos ins Auto. Nach über fünf Stunden Fahrt erschien Paris: die sogenannte Stadt der Liebe. Doch es war kein gewöhnliches Paris. Vier Tage lang öffnete sich ihr Kindheitstraum — Disneyland, für eine Frau, die Disney immer von ganzem Herzen geliebt hat.",
+        "Weil ihre Familie auf einem anderen Kontinent lebt, organisierte er eine andere Art von Familienzauber. Am zweiten Tag liefen sie am Dornröschenschloss vorbei — und dort, im Licht dieser märchenhaften Silhouette, warteten schon seine Schwester und sein Neffe, kaum zu halten vor Vorfreude. Mafes Überraschung war pures Glück.",
+        "Nichts ahnend begrüßte sie die beiden, drehte sich wieder um — und stockte. Vor dem Schloss kniete Jan und bat um ihre Hand. Ein wahrhaft romantischer Antrag — als hätte die Geschichte genau auf diesen Bildausschnitt gewartet.",
+        "Und weil sie Ja gesagt hat, findet ihr Märchen jetzt sein nächstes Kapitel: nicht nur als schöne Erinnerung an einen Tag im Park, sondern hier — bei den Menschen, die sie lieben — in der Heimat, die sie nie aus dem Herzen gelassen hat."
       ]
     },
-    "epilogue": "Zwei Geburtstage. Zwei Länder. Eine schwitzige Hand am Weiher — und ein Leben, das am Fuß eines Schlosses beginnt. Das ist ihre Geschichte. Und jetzt wird sie gemeinsam mit euch gefeiert."
+    "epilogue": "Zwei Geburtstage. Zwei Länder. Eine schwitzige Hand am Weiher und ein Leben, das am Fuß eines Schlosses beginnt. Das ist der Anfang ihrer gemeinsamen Geschichte — hoffentlich einer langen. Und genau diesen Anfang feiern sie jetzt hier gemeinsam mit euch."
   },
   "location": {
     "title": "Ort & Ablauf",
