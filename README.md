@@ -1,3 +1,10 @@
 # wedding
+
 My personal Wedding website
-testgit 2
+
+## Development
+
+```bash
+npm install
+npm run dev
+```
