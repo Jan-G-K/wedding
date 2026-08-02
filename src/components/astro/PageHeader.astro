@@ -1,0 +1,18 @@
+---
+interface Props {
+  title: string
+  subtitle?: string
+  compact?: boolean
+}
+
+const { title, subtitle, compact = false } = Astro.props
+---
+
+<section class:list={['border-b border-line bg-gradient-to-b from-paper-warm to-paper', compact ? 'py-12' : 'py-16 md:py-20']}>
+  <div class="container-page max-w-3xl text-center">
+    <h1 class:list={['font-display text-ink', compact ? 'text-4xl' : 'text-4xl md:text-5xl']}>
+      {title}
+    </h1>
+    {subtitle && <p class="mt-4 text-lg text-ink-muted">{subtitle}</p>}
+  </div>
+</section>

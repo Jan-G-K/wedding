@@ -1,0 +1,99 @@
+import { useState, type FormEvent } from 'react'
+import { Button } from './ui/button'
+import { Input } from './ui/input'
+import { Textarea } from './ui/textarea'
+import { Label } from './ui/label'
+import { getSupabase } from '@/lib/supabase'
+import type { Lang } from '@/lib/site'
+
+type Labels = {
+  name: string
+  email: string
+  ceremony: string
+  reception: string
+  guests: string
+  dietary: string
+  message: string
+  submit: string
+  success: string
+  error: string
+  unavailable: string
+}
+
+export function RSVPForm({ lang, labels }: { lang: Lang; labels: Labels }) {
+  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error' | 'unavailable'>('idle')
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const supabase = getSupabase()
+    if (!supabase) {
+      setStatus('unavailable')
+      return
+    }
+
+    const form = new FormData(event.currentTarget)
+    setStatus('loading')
+    const { error } = await supabase.from('rsvps').insert({
+      name: String(form.get('name') || ''),
+      email: String(form.get('email') || '') || null,
+      attending_ceremony: form.get('ceremony') === 'on',
+      attending_reception: form.get('reception') === 'on',
+      guest_count: Number(form.get('guests') || 1),
+      dietary_notes: String(form.get('dietary') || '') || null,
+      message: String(form.get('message') || '') || null,
+      language: lang,
+    })
+
+    setStatus(error ? 'error' : 'success')
+    if (!error) event.currentTarget.reset()
+  }
+
+  if (status === 'success') {
+    return (
+      <p className="rounded-lg border border-sage/30 bg-sage/10 p-4 text-sage-dark">
+        {labels.success}
+      </p>
+    )
+  }
+
+  return (
+    <form className="space-y-4" onSubmit={onSubmit}>
+      <div className="space-y-2">
+        <Label htmlFor="name">{labels.name}</Label>
+        <Input id="name" name="name" required />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="email">{labels.email}</Label>
+        <Input id="email" name="email" type="email" />
+      </div>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="ceremony" className="size-4 accent-sage" defaultChecked />
+        {labels.ceremony}
+      </label>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" name="reception" className="size-4 accent-sage" defaultChecked />
+        {labels.reception}
+      </label>
+      <div className="space-y-2">
+        <Label htmlFor="guests">{labels.guests}</Label>
+        <Input id="guests" name="guests" type="number" min={1} max={10} defaultValue={1} required />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="dietary">{labels.dietary}</Label>
+        <Input id="dietary" name="dietary" />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="message">{labels.message}</Label>
+        <Textarea id="message" name="message" />
+      </div>
+      {(status === 'error' || status === 'unavailable') && (
+        <p className="text-sm text-red-700">
+          {status === 'unavailable' ? labels.unavailable : labels.error}
+        </p>
+      )}
+      <Button type="submit" disabled={status === 'loading'}>
+        {labels.submit}
+      </Button>
+    </form>
+  )
+}

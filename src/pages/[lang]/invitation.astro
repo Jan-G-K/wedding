@@ -1,0 +1,60 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import { LanguageSwitcher } from '@/components/react/LanguageSwitcher'
+import { FadeIn } from '@/components/react/FadeIn'
+import { getDictionary, isLang } from '@/lib/i18n'
+import { pathFor, site } from '@/lib/site'
+
+const { lang: langParam } = Astro.params
+if (!langParam || !isLang(langParam)) {
+  return Astro.redirect('/en/invitation')
+}
+const lang = langParam
+const dict = getDictionary(lang)
+---
+
+<BaseLayout
+  lang={lang}
+  dict={dict}
+  title={`${dict.invitation.title} ${site.partner1} ${dict.invitation.and} ${site.partner2}`}
+  description={dict.meta.description}
+  pathWithoutLang="invitation"
+  hideNav
+  ogImage="/images/og-default.svg"
+>
+  <LanguageSwitcher
+    slot="header-actions"
+    client:load
+    lang={lang}
+    pathWithoutLang="invitation"
+    ariaLabel={dict.lang.label}
+  />
+
+  <section class="print-invitation relative min-h-[calc(100svh-4rem)] overflow-hidden">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(166,124,82,0.18),transparent_40%),radial-gradient(circle_at_80%_0%,rgba(95,111,82,0.2),transparent_35%),linear-gradient(180deg,#faf8f5,#f3efe8)]"></div>
+    <div class="container-page relative grid min-h-[calc(100svh-4rem)] place-items-center py-16">
+      <FadeIn client:load className="w-full max-w-2xl rounded-[2rem] border border-line/80 bg-white/80 px-8 py-14 text-center shadow-sm backdrop-blur md:px-14">
+        <p class="text-xs uppercase tracking-[0.35em] text-gold">{dict.invitation.eyebrow}</p>
+        <p class="mt-8 text-sm uppercase tracking-[0.2em] text-ink-muted">{dict.invitation.title}</p>
+        <h1 class="mt-4 font-display text-5xl leading-tight md:text-6xl">
+          {site.partner1}
+          <span class="mx-3 text-3xl text-gold">{dict.invitation.and}</span>
+          {site.partner2}
+        </h1>
+        <div class="mx-auto my-8 h-px w-24 bg-gold-soft"></div>
+        <p class="font-display text-xl">{dict.invitation.date}</p>
+        <p class="mt-2 text-ink-muted">{dict.invitation.time}</p>
+        <p class="mt-1 text-ink-muted">{dict.invitation.place}</p>
+        <p class="mt-6 text-sm text-ink-muted">{dict.invitation.dress}</p>
+        <p class="mx-auto mt-8 max-w-lg leading-relaxed text-ink-muted">{dict.invitation.message}</p>
+        <p class="mt-6 text-sm text-sage">{dict.invitation.rsvpHint}</p>
+        <a
+          href={pathFor(lang)}
+          class="no-print mt-10 inline-flex rounded-md bg-sage px-6 py-3 text-sm font-medium text-white hover:bg-sage-dark"
+        >
+          {dict.invitation.cta}
+        </a>
+      </FadeIn>
+    </div>
+  </section>
+</BaseLayout>

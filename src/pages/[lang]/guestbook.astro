@@ -1,0 +1,78 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import PageHeader from '@/components/astro/PageHeader.astro'
+import { GuestbookForm } from '@/components/react/GuestbookForm'
+import { SpotifyEmbed } from '@/components/react/SpotifyEmbed'
+import { getDictionary, isLang } from '@/lib/i18n'
+import { getSupabase } from '@/lib/supabase'
+import { site } from '@/lib/site'
+
+const { lang: langParam } = Astro.params
+if (!langParam || !isLang(langParam)) return Astro.redirect('/en/guestbook')
+const lang = langParam
+const dict = getDictionary(lang)
+
+const supabase = getSupabase()
+let comments: Array<{ id: string; name: string; message: string }> = []
+let songs: Array<{ id: string; name: string; message: string }> = []
+
+if (supabase) {
+  const { data } = await supabase
+    .from('guestbook_entries')
+    .select('id, name, message, type')
+    .eq('approved', true)
+    .order('created_at', { ascending: false })
+  comments = (data || []).filter((e) => e.type === 'comment')
+  songs = (data || []).filter((e) => e.type === 'song_wish')
+}
+---
+
+<BaseLayout lang={lang} dict={dict} title={dict.guestbook.title} pathWithoutLang="guestbook">
+  <PageHeader title={dict.guestbook.title} subtitle={dict.guestbook.subtitle} />
+  <div class="container-page grid gap-12 py-16 lg:grid-cols-2">
+    <div>
+      <p class="mb-6 text-sm text-ink-muted">{dict.guestbook.moderationNote}</p>
+      <GuestbookForm client:load labels={dict.guestbook.form} />
+    </div>
+    <div class="space-y-10">
+      <section>
+        <h2 class="mb-4 font-display text-2xl">{dict.guestbook.commentsTitle}</h2>
+        {
+          comments.length ? (
+            <ul class="space-y-4">
+              {comments.map((entry) => (
+                <li class="rounded-xl border border-line bg-white p-4">
+                  <p class="font-medium">{entry.name}</p>
+                  <p class="mt-2 text-ink-muted">{entry.message}</p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="text-ink-muted">{dict.guestbook.empty}</p>
+          )
+        }
+      </section>
+      <section>
+        <h2 class="mb-4 font-display text-2xl">{dict.guestbook.songsTitle}</h2>
+        {
+          songs.length ? (
+            <ul class="space-y-3">
+              {songs.map((entry) => (
+                <li class="rounded-xl border border-line bg-white px-4 py-3 text-sm">
+                  <span class="font-medium">{entry.name}:</span> {entry.message}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="text-ink-muted">{dict.guestbook.empty}</p>
+          )
+        }
+      </section>
+      <section>
+        <h2 class="mb-2 font-display text-2xl">{dict.guestbook.spotifyTitle}</h2>
+        <p class="mb-4 text-ink-muted">{dict.guestbook.spotifyBody}</p>
+        <SpotifyEmbed client:visible url={site.spotifyPlaylistUrl} title={dict.guestbook.spotifyTitle} />
+      </section>
+    </div>
+  </div>
+</BaseLayout>

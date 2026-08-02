@@ -1,0 +1,28 @@
+---
+import { pathFor, site, type Lang } from '@/lib/site'
+import type { Dictionary } from '@/lib/i18n'
+
+interface Props {
+  lang: Lang
+  dict: Dictionary
+}
+
+const { lang, dict } = Astro.props
+---
+
+<footer class="mt-20 border-t border-line bg-paper-warm">
+  <div class="container-page grid gap-8 py-12 md:grid-cols-3">
+    <div>
+      <p class="font-display text-2xl">{site.monogram}</p>
+      <p class="mt-2 text-sm text-ink-muted">{dict.footer.rights}</p>
+    </div>
+    <div class="space-y-2 text-sm">
+      <a class="block hover:text-sage" href={pathFor(lang, 'faq')}>{dict.nav.faq}</a>
+      <a class="block hover:text-sage" href={pathFor(lang, 'seating')}>{dict.nav.seating}</a>
+      <a class="block hover:text-sage" href={`mailto:${site.contactEmail}`}>
+        {dict.footer.contact}
+      </a>
+    </div>
+    <p class="text-sm text-ink-muted md:text-right">{dict.footer.giftsNote}</p>
+  </div>
+</footer>

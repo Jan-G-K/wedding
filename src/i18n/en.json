@@ -1,0 +1,208 @@
+{
+  "meta": {
+    "siteName": "Jan & Sofía",
+    "description": "You're invited to celebrate our wedding in Barcelona."
+  },
+  "nav": {
+    "home": "Home",
+    "story": "Our Story",
+    "location": "Location",
+    "party": "Wedding Party",
+    "guestbook": "Guestbook",
+    "gallery": "Gallery",
+    "rsvp": "RSVP",
+    "faq": "FAQ",
+    "seating": "Seating",
+    "menu": "Menu",
+    "close": "Close"
+  },
+  "footer": {
+    "giftsNote": "Your presence is our greatest gift. Details are in the FAQ.",
+    "contact": "Contact",
+    "rights": "With love, Jan & Sofía"
+  },
+  "lang": {
+    "label": "Language",
+    "en": "English",
+    "de": "Deutsch",
+    "es": "Español"
+  },
+  "invitation": {
+    "eyebrow": "You are invited",
+    "title": "The wedding of",
+    "and": "&",
+    "date": "Saturday, 15 June 2027",
+    "time": "Ceremony at 3:00 PM",
+    "place": "Barcelona, Spain",
+    "dress": "Dress code: Cocktail / elegant",
+    "message": "Join us as we celebrate our love across cultures — German roots and Spanish soul — with family and friends from near and far.",
+    "cta": "Open wedding website",
+    "rsvpHint": "Please RSVP when you can."
+  },
+  "landing": {
+    "heroTitle": "Jan & Sofía",
+    "heroSubtitle": "Two cultures. One celebration.",
+    "heroDate": "15 June 2027 · Barcelona",
+    "countdownLabel": "Until we say I do",
+    "days": "Days",
+    "hours": "Hours",
+    "minutes": "Minutes",
+    "seconds": "Seconds",
+    "welcomeTitle": "Welcome",
+    "welcomeBody": "We are so happy to celebrate with you. Our wedding brings together German and Spanish traditions — and the people we love from both worlds.",
+    "quickTitle": "Explore",
+    "cards": {
+      "rsvp": { "title": "RSVP", "body": "Let us know if you can join." },
+      "location": { "title": "Location & schedule", "body": "Ceremony, reception, and how to get there." },
+      "story": { "title": "Our story", "body": "How we met and the road to forever." },
+      "guestbook": { "title": "Guestbook", "body": "Leave a note or a song wish." },
+      "party": { "title": "Wedding party", "body": "Meet our best man and maid of honor." },
+      "gallery": { "title": "Gallery", "body": "Photos from the day — and yours later." }
+    },
+    "locationPreviewTitle": "Where we'll celebrate",
+    "locationPreviewBody": "Ceremony in the heart of Barcelona, reception nearby.",
+    "locationPreviewCta": "See full details",
+    "rsvpBannerTitle": "Will you be there?",
+    "rsvpBannerBody": "Please confirm your attendance so we can plan the perfect day.",
+    "rsvpBannerCta": "RSVP now"
+  },
+  "story": {
+    "title": "Our Story",
+    "subtitle": "How two paths became one",
+    "metTitle": "How we met",
+    "metBody": "We met through friends on a trip that was only meant to last a weekend. Conversations stretched into evenings, evenings into visits across borders — and somehow home started to mean each other.",
+    "timelineTitle": "Our timeline",
+    "culturesTitle": "Two cultures, one celebration",
+    "culturesBody": "German precision meets Spanish warmth. Expect a day that honors both — from traditions we grew up with to the new ones we're creating together.",
+    "events": [
+      { "year": "2019", "title": "First meeting", "body": "A weekend that changed everything." },
+      { "year": "2020", "title": "Long distance", "body": "Video calls, train tickets, and learning each other's languages." },
+      { "year": "2022", "title": "Moving closer", "body": "We chose one city — and built a life." },
+      { "year": "2025", "title": "The proposal", "body": "A quiet moment, a yes that felt inevitable." },
+      { "year": "2027", "title": "The wedding", "body": "We can't wait to celebrate with you." }
+    ]
+  },
+  "location": {
+    "title": "Location & Schedule",
+    "subtitle": "Where to be, and when",
+    "dayTitle": "Wedding day timeline",
+    "venuesTitle": "Venues",
+    "directions": "Get directions",
+    "travelTitle": "Travel tips",
+    "travelBody": "Barcelona is well connected by air and train. Book accommodation early — summer weekends fill up quickly. We recommend staying near the city center for easy access to both venues.",
+    "schedule": [
+      { "time": "14:30", "title": "Guest arrival", "place": "Ceremony venue" },
+      { "time": "15:00", "title": "Ceremony", "place": "Ceremony venue" },
+      { "time": "16:30", "title": "Drinks & photos", "place": "Ceremony gardens" },
+      { "time": "18:30", "title": "Reception dinner", "place": "Reception venue" },
+      { "time": "21:30", "title": "Party", "place": "Reception venue" }
+    ]
+  },
+  "party": {
+    "title": "Wedding Party",
+    "subtitle": "The people standing beside us",
+    "bestMan": {
+      "role": "Best man",
+      "name": "Best Man",
+      "bio": "A lifelong friend who has been there for every chapter — and who somehow always knows the right toast.",
+      "fact": "Fun fact: Speaks three languages and still can't dance on beat."
+    },
+    "maid": {
+      "role": "Maid of honor",
+      "name": "Maid of Honor",
+      "bio": "Sister in spirit — the one who planned half the surprises and kept every secret.",
+      "fact": "Fun fact: Will almost certainly cry before anyone else."
+    }
+  },
+  "guestbook": {
+    "title": "Guestbook & Wishes",
+    "subtitle": "Leave a message or a song for the dance floor",
+    "moderationNote": "Messages appear after we approve them.",
+    "commentsTitle": "Messages",
+    "songsTitle": "Song wishes",
+    "spotifyTitle": "Our playlist",
+    "spotifyBody": "Add your song wish below — and browse the playlist we'll play.",
+    "empty": "No messages yet. Be the first!",
+    "form": {
+      "name": "Your name",
+      "message": "Your message",
+      "song": "Song title & artist",
+      "typeComment": "Leave a message",
+      "typeSong": "Suggest a song",
+      "submit": "Send",
+      "success": "Thank you! We'll review it soon.",
+      "error": "Something went wrong. Please try again later.",
+      "unavailable": "The guestbook isn't connected yet. Check back soon."
+    }
+  },
+  "gallery": {
+    "title": "Gallery",
+    "subtitle": "Moments from our day — and yours",
+    "empty": "Photos will appear here after the wedding.",
+    "uploadTitle": "Share your photos",
+    "uploadLocked": "Photo uploads open after the wedding. Thank you for your patience!",
+    "form": {
+      "name": "Your name",
+      "caption": "Caption (optional)",
+      "file": "Choose photos",
+      "submit": "Upload",
+      "success": "Uploaded! Photos appear after approval.",
+      "error": "Upload failed. Please try again.",
+      "unavailable": "Photo uploads aren't connected yet."
+    }
+  },
+  "rsvp": {
+    "title": "RSVP",
+    "subtitle": "We hope you can celebrate with us",
+    "deadline": "Please reply by 1 May 2027.",
+    "form": {
+      "name": "Full name",
+      "email": "Email",
+      "ceremony": "I'll attend the ceremony",
+      "reception": "I'll attend the reception & party",
+      "guests": "Number of guests (including you)",
+      "dietary": "Dietary requirements",
+      "message": "Message (optional)",
+      "submit": "Send RSVP",
+      "success": "Thank you! Your RSVP has been received.",
+      "error": "We couldn't save your RSVP. Please try again.",
+      "unavailable": "RSVP isn't connected yet. Email us instead."
+    }
+  },
+  "faq": {
+    "title": "FAQ",
+    "subtitle": "Practical details for guests near and far",
+    "items": [
+      {
+        "q": "What is the dress code?",
+        "a": "Cocktail / elegant. Think celebration-ready — no strict color rules."
+      },
+      {
+        "q": "Where should I stay?",
+        "a": "Hotels and apartments in the Gothic Quarter, Eixample, or near Plaça Catalunya are convenient for both venues."
+      },
+      {
+        "q": "How do I get around?",
+        "a": "Barcelona's metro and taxis are reliable. We'll share shuttle details closer to the date if needed."
+      },
+      {
+        "q": "Are children welcome?",
+        "a": "Yes — please note ages in your RSVP so we can plan accordingly."
+      },
+      {
+        "q": "Who do I contact with questions?",
+        "a": "Email us at {email} — we're happy to help."
+      }
+    ],
+    "giftsTitle": "Gifts",
+    "giftsBody": "Your presence means everything. If you wish to give a gift, a contribution toward our future together would warm our hearts.",
+    "iban": "IBAN",
+    "bic": "BIC",
+    "accountName": "Account name"
+  },
+  "seating": {
+    "title": "Seat Plan",
+    "subtitle": "Coming soon",
+    "body": "We're still arranging the tables. Check back closer to the wedding — your place will be waiting."
+  }
+}

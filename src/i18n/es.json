@@ -1,0 +1,208 @@
+{
+  "meta": {
+    "siteName": "Jan & Sofía",
+    "description": "Estáis invitados a celebrar nuestra boda en Barcelona."
+  },
+  "nav": {
+    "home": "Inicio",
+    "story": "Nuestra historia",
+    "location": "Lugar",
+    "party": "Corte de honor",
+    "guestbook": "Libro de firmas",
+    "gallery": "Galería",
+    "rsvp": "Confirmación",
+    "faq": "FAQ",
+    "seating": "Mesas",
+    "menu": "Menú",
+    "close": "Cerrar"
+  },
+  "footer": {
+    "giftsNote": "Vuestra presencia es el mejor regalo. Los detalles están en el FAQ.",
+    "contact": "Contacto",
+    "rights": "Con cariño, Jan & Sofía"
+  },
+  "lang": {
+    "label": "Idioma",
+    "en": "English",
+    "de": "Deutsch",
+    "es": "Español"
+  },
+  "invitation": {
+    "eyebrow": "Estáis invitados",
+    "title": "A la boda de",
+    "and": "&",
+    "date": "Sábado, 15 de junio de 2027",
+    "time": "Ceremonia a las 15:00",
+    "place": "Barcelona, España",
+    "dress": "Código de vestimenta: cóctel / elegante",
+    "message": "Celebrad con nosotros un amor que une culturas — raíces alemanas y alma española — con familia y amigos de cerca y de lejos.",
+    "cta": "Abrir la web de la boda",
+    "rsvpHint": "Por favor, confirmad cuando podáis."
+  },
+  "landing": {
+    "heroTitle": "Jan & Sofía",
+    "heroSubtitle": "Dos culturas. Una celebración.",
+    "heroDate": "15 de junio de 2027 · Barcelona",
+    "countdownLabel": "Hasta el sí quiero",
+    "days": "Días",
+    "hours": "Horas",
+    "minutes": "Minutos",
+    "seconds": "Segundos",
+    "welcomeTitle": "Bienvenidos",
+    "welcomeBody": "Estamos muy felices de celebrar con vosotros. Nuestra boda une tradiciones alemanas y españolas — y a las personas que queremos en ambos mundos.",
+    "quickTitle": "Explorar",
+    "cards": {
+      "rsvp": { "title": "Confirmación", "body": "Decidnos si podéis venir." },
+      "location": { "title": "Lugar y horario", "body": "Ceremonia, recepción y cómo llegar." },
+      "story": { "title": "Nuestra historia", "body": "Cómo nos conocimos." },
+      "guestbook": { "title": "Libro de firmas", "body": "Dejad un mensaje o una canción." },
+      "party": { "title": "Corte de honor", "body": "Conoced al padrino y a la dama de honor." },
+      "gallery": { "title": "Galería", "body": "Fotos del día — y las vuestras después." }
+    },
+    "locationPreviewTitle": "Dónde celebramos",
+    "locationPreviewBody": "Ceremonia en el corazón de Barcelona, recepción cerca.",
+    "locationPreviewCta": "Ver todos los detalles",
+    "rsvpBannerTitle": "¿Venís?",
+    "rsvpBannerBody": "Confirmad vuestra asistencia para que podamos organizar el día perfecto.",
+    "rsvpBannerCta": "Confirmar ahora"
+  },
+  "story": {
+    "title": "Nuestra historia",
+    "subtitle": "Cómo dos caminos se hicieron uno",
+    "metTitle": "Cómo nos conocimos",
+    "metBody": "Nos conocimos por amigos en un fin de semana que debía ser corto. Las conversaciones se alargaron, las noches se convirtieron en visitas entre países — y de pronto casa significaba el uno al otro.",
+    "timelineTitle": "Nuestra línea del tiempo",
+    "culturesTitle": "Dos culturas, una celebración",
+    "culturesBody": "La precisión alemana se encuentra con la calidez española. Esperad un día que honre ambas — tradiciones con las que crecimos y otras nuevas que creamos juntos.",
+    "events": [
+      { "year": "2019", "title": "Primer encuentro", "body": "Un fin de semana que lo cambió todo." },
+      { "year": "2020", "title": "A distancia", "body": "Videollamadas, billetes de tren y aprender el idioma del otro." },
+      { "year": "2022", "title": "Más cerca", "body": "Elegimos una ciudad — y construimos una vida." },
+      { "year": "2025", "title": "La propuesta", "body": "Un momento tranquilo y un sí que se sentía inevitable." },
+      { "year": "2027", "title": "La boda", "body": "No vemos la hora de celebrarlo con vosotros." }
+    ]
+  },
+  "location": {
+    "title": "Lugar y horario",
+    "subtitle": "Dónde estar y a qué hora",
+    "dayTitle": "Horario del día",
+    "venuesTitle": "Lugares",
+    "directions": "Cómo llegar",
+    "travelTitle": "Consejos de viaje",
+    "travelBody": "Barcelona está bien conectada por avión y tren. Reservad alojamiento pronto — los fines de semana de verano se llenan. Recomendamos el centro para llegar fácilmente a ambos lugares.",
+    "schedule": [
+      { "time": "14:30", "title": "Llegada de invitados", "place": "Lugar de la ceremonia" },
+      { "time": "15:00", "title": "Ceremonia", "place": "Lugar de la ceremonia" },
+      { "time": "16:30", "title": "Brindis y fotos", "place": "Jardines" },
+      { "time": "18:30", "title": "Cena", "place": "Recepción" },
+      { "time": "21:30", "title": "Fiesta", "place": "Recepción" }
+    ]
+  },
+  "party": {
+    "title": "Corte de honor",
+    "subtitle": "Quienes están a nuestro lado",
+    "bestMan": {
+      "role": "Padrino",
+      "name": "Padrino",
+      "bio": "Un amigo de toda la vida — presente en cada capítulo y siempre con el brindis adecuado.",
+      "fact": "Dato: Habla tres idiomas y aún así no lleva el ritmo."
+    },
+    "maid": {
+      "role": "Dama de honor",
+      "name": "Dama de honor",
+      "bio": "Hermana de espíritu — planea las sorpresas y guarda cada secreto.",
+      "fact": "Dato: Casi seguro será la primera en emocionarse."
+    }
+  },
+  "guestbook": {
+    "title": "Libro de firmas y deseos",
+    "subtitle": "Dejad un mensaje o una canción para la pista",
+    "moderationNote": "Los mensajes aparecen cuando los aprobemos.",
+    "commentsTitle": "Mensajes",
+    "songsTitle": "Canciones",
+    "spotifyTitle": "Nuestra playlist",
+    "spotifyBody": "Proponed una canción — y escuchad la playlist que pondremos.",
+    "empty": "Aún no hay mensajes. ¡Sed los primeros!",
+    "form": {
+      "name": "Vuestro nombre",
+      "message": "Vuestro mensaje",
+      "song": "Canción y artista",
+      "typeComment": "Dejar un mensaje",
+      "typeSong": "Sugerir una canción",
+      "submit": "Enviar",
+      "success": "¡Gracias! Lo revisaremos pronto.",
+      "error": "Algo salió mal. Intentadlo más tarde.",
+      "unavailable": "El libro de firmas aún no está conectado."
+    }
+  },
+  "gallery": {
+    "title": "Galería",
+    "subtitle": "Momentos de nuestro día — y los vuestros",
+    "empty": "Las fotos aparecerán aquí después de la boda.",
+    "uploadTitle": "Compartid vuestras fotos",
+    "uploadLocked": "Las subidas se abren después de la boda. ¡Gracias por la paciencia!",
+    "form": {
+      "name": "Vuestro nombre",
+      "caption": "Pie de foto (opcional)",
+      "file": "Elegir fotos",
+      "submit": "Subir",
+      "success": "¡Subido! Las fotos aparecen tras aprobación.",
+      "error": "Error al subir. Intentadlo de nuevo.",
+      "unavailable": "Las subidas aún no están conectadas."
+    }
+  },
+  "rsvp": {
+    "title": "Confirmación",
+    "subtitle": "Esperamos celebrarlo con vosotros",
+    "deadline": "Por favor, responded antes del 1 de mayo de 2027.",
+    "form": {
+      "name": "Nombre completo",
+      "email": "Correo",
+      "ceremony": "Asistiré a la ceremonia",
+      "reception": "Asistiré a la recepción y fiesta",
+      "guests": "Número de invitados (incluidos vosotros)",
+      "dietary": "Requisitos alimentarios",
+      "message": "Mensaje (opcional)",
+      "submit": "Enviar confirmación",
+      "success": "¡Gracias! Hemos recibido vuestra confirmación.",
+      "error": "No pudimos guardar la confirmación. Intentadlo de nuevo.",
+      "unavailable": "La confirmación aún no está conectada. Escribidnos por correo."
+    }
+  },
+  "faq": {
+    "title": "FAQ",
+    "subtitle": "Detalles prácticos para invitados de cerca y de lejos",
+    "items": [
+      {
+        "q": "¿Cuál es el código de vestimenta?",
+        "a": "Cóctel / elegante. Sin reglas estrictas de color."
+      },
+      {
+        "q": "¿Dónde me alojaré?",
+        "a": "Hoteles y apartamentos en el Barri Gòtic, Eixample o cerca de Plaça Catalunya son cómodos para ambos lugares."
+      },
+      {
+        "q": "¿Cómo me muevo?",
+        "a": "Metro y taxis son fiables. Compartiremos detalles de shuttle si hace falta."
+      },
+      {
+        "q": "¿Hay niños?",
+        "a": "Sí — indicad edades en la confirmación para planificar."
+      },
+      {
+        "q": "¿A quién escribo si tengo dudas?",
+        "a": "Escribid a {email} — con gusto os ayudamos."
+      }
+    ],
+    "giftsTitle": "Regalos",
+    "giftsBody": "Vuestra presencia lo es todo. Si queréis hacernos un regalo, una aportación a nuestro futuro juntos nos emocionaría.",
+    "iban": "IBAN",
+    "bic": "BIC",
+    "accountName": "Titular"
+  },
+  "seating": {
+    "title": "Plan de mesas",
+    "subtitle": "Próximamente",
+    "body": "Todavía estamos organizando las mesas. Volved más cerca de la boda — vuestro sitio os esperará."
+  }
+}

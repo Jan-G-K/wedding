@@ -1,0 +1,49 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import PageHeader from '@/components/astro/PageHeader.astro'
+import Timeline from '@/components/astro/Timeline.astro'
+import VenueCard from '@/components/astro/VenueCard.astro'
+import { FadeIn } from '@/components/react/FadeIn'
+import { getDictionary, isLang } from '@/lib/i18n'
+import { site } from '@/lib/site'
+
+const { lang: langParam } = Astro.params
+if (!langParam || !isLang(langParam)) return Astro.redirect('/en/location')
+const lang = langParam
+const dict = getDictionary(lang)
+---
+
+<BaseLayout lang={lang} dict={dict} title={dict.location.title} pathWithoutLang="location">
+  <PageHeader title={dict.location.title} subtitle={dict.location.subtitle} />
+  <div class="container-page grid gap-16 py-16">
+    <FadeIn client:visible>
+      <h2 class="mb-8 font-display text-3xl">{dict.location.dayTitle}</h2>
+      <Timeline items={dict.location.schedule} />
+    </FadeIn>
+
+    <section>
+      <h2 class="mb-8 font-display text-3xl">{dict.location.venuesTitle}</h2>
+      <div class="grid gap-6 lg:grid-cols-2">
+        <VenueCard
+          title={site.maps.ceremony.name}
+          address={site.maps.ceremony.address}
+          embedUrl={site.maps.ceremony.embedUrl}
+          directionsUrl={site.maps.ceremony.directionsUrl}
+          directionsLabel={dict.location.directions}
+        />
+        <VenueCard
+          title={site.maps.reception.name}
+          address={site.maps.reception.address}
+          embedUrl={site.maps.reception.embedUrl}
+          directionsUrl={site.maps.reception.directionsUrl}
+          directionsLabel={dict.location.directions}
+        />
+      </div>
+    </section>
+
+    <FadeIn client:visible className="rounded-2xl border border-line bg-white p-8">
+      <h2 class="font-display text-3xl">{dict.location.travelTitle}</h2>
+      <p class="mt-4 max-w-3xl leading-relaxed text-ink-muted">{dict.location.travelBody}</p>
+    </FadeIn>
+  </div>
+</BaseLayout>

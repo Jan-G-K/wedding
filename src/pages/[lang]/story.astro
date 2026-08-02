@@ -1,0 +1,36 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import PageHeader from '@/components/astro/PageHeader.astro'
+import Timeline from '@/components/astro/Timeline.astro'
+import { FadeIn } from '@/components/react/FadeIn'
+import { getDictionary, isLang } from '@/lib/i18n'
+import { site } from '@/lib/site'
+
+const { lang: langParam } = Astro.params
+if (!langParam || !isLang(langParam)) return Astro.redirect('/en/story')
+const lang = langParam
+const dict = getDictionary(lang)
+---
+
+<BaseLayout lang={lang} dict={dict} title={dict.story.title} pathWithoutLang="story">
+  <PageHeader title={dict.story.title} subtitle={dict.story.subtitle} />
+  <div class="container-page grid gap-16 py-16">
+    <FadeIn client:visible className="mx-auto max-w-3xl">
+      <h2 class="font-display text-3xl">{dict.story.metTitle}</h2>
+      <p class="mt-4 text-lg leading-relaxed text-ink-muted">{dict.story.metBody}</p>
+    </FadeIn>
+
+    <FadeIn client:visible>
+      <h2 class="mb-8 font-display text-3xl">{dict.story.timelineTitle}</h2>
+      <Timeline mode="story" items={dict.story.events} />
+    </FadeIn>
+
+    <FadeIn client:visible className="rounded-2xl border border-line bg-gradient-to-br from-paper-warm to-white p-8 md:p-12">
+      <p class="text-sm uppercase tracking-[0.2em] text-gold">
+        {site.cultures.join(' · ')}
+      </p>
+      <h2 class="mt-3 font-display text-3xl">{dict.story.culturesTitle}</h2>
+      <p class="mt-4 max-w-3xl text-lg leading-relaxed text-ink-muted">{dict.story.culturesBody}</p>
+    </FadeIn>
+  </div>
+</BaseLayout>

@@ -1,0 +1,31 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import PageHeader from '@/components/astro/PageHeader.astro'
+import { GalleryGrid, PhotoUpload } from '@/components/react/Gallery'
+import { getDictionary, isLang } from '@/lib/i18n'
+import { isGalleryUnlocked } from '@/lib/site'
+
+const { lang: langParam } = Astro.params
+if (!langParam || !isLang(langParam)) return Astro.redirect('/en/gallery')
+const lang = langParam
+const dict = getDictionary(lang)
+const unlocked = isGalleryUnlocked()
+---
+
+<BaseLayout lang={lang} dict={dict} title={dict.gallery.title} pathWithoutLang="gallery">
+  <PageHeader title={dict.gallery.title} subtitle={dict.gallery.subtitle} />
+  <div class="container-page grid gap-12 py-16 lg:grid-cols-[320px_1fr]">
+    <div>
+      <h2 class="mb-4 font-display text-2xl">{dict.gallery.uploadTitle}</h2>
+      <PhotoUpload
+        client:load
+        unlocked={unlocked}
+        lockedMessage={dict.gallery.uploadLocked}
+        labels={dict.gallery.form}
+      />
+    </div>
+    <div>
+      <GalleryGrid client:load emptyLabel={dict.gallery.empty} />
+    </div>
+  </div>
+</BaseLayout>

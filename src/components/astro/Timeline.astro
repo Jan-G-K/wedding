@@ -1,0 +1,24 @@
+---
+interface Props {
+  items: Array<{ time?: string; year?: string; title: string; body?: string; place?: string }>
+  mode?: 'day' | 'story'
+}
+
+const { items, mode = 'day' } = Astro.props
+---
+
+<ol class="relative space-y-8 border-l border-gold-soft pl-6">
+  {
+    items.map((item) => (
+      <li class="relative">
+        <span class="absolute -left-[1.7rem] top-1 size-3 rounded-full bg-sage ring-4 ring-paper" />
+        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <span class="font-display text-xl text-gold">{mode === 'story' ? item.year : item.time}</span>
+          <h3 class="text-lg font-medium">{item.title}</h3>
+        </div>
+        {item.place && <p class="mt-1 text-sm text-ink-muted">{item.place}</p>}
+        {item.body && <p class="mt-2 text-ink-muted">{item.body}</p>}
+      </li>
+    ))
+  }
+</ol>
