@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro'
-import PageHeader from '@/components/astro/PageHeader.astro'
 import DaySchedule from '@/components/astro/DaySchedule.astro'
 import { getDictionary, isLang } from '@/lib/i18n'
 import { site } from '@/lib/site'
@@ -9,96 +8,255 @@ const { lang: langParam } = Astro.params
 if (!langParam || !isLang(langParam)) return Astro.redirect('/en/location')
 const lang = langParam
 const dict = getDictionary(lang)
+const loc = dict.location
 
 const events = [
   {
     time: '19:00',
-    title: dict.location.events.proposal.title,
+    title: loc.events.proposal.title,
     venue: site.maps.ceremony.name,
     address: site.maps.ceremony.address,
-    note: dict.location.events.proposal.note,
+    note: loc.events.proposal.note,
+    mapUrl: site.maps.ceremony.directionsUrl,
   },
   {
     time: '20:00',
-    title: dict.location.events.party.title,
+    title: loc.events.party.title,
     venue: site.maps.reception.name,
     address: site.maps.reception.address,
-    note: dict.location.events.party.note,
-    until: dict.location.events.party.until,
+    note: loc.events.party.note,
+    until: loc.events.party.until,
+    mapUrl: site.maps.reception.directionsUrl,
   },
 ]
+
+const venues = [
+  {
+    key: 'ceremony',
+    name: site.maps.ceremony.name,
+    address: site.maps.ceremony.address,
+    embedUrl: site.maps.ceremony.embedUrl,
+    directionsUrl: site.maps.ceremony.directionsUrl,
+    time: '19:00',
+    label: loc.events.proposal.title,
+  },
+  {
+    key: 'reception',
+    name: site.maps.reception.name,
+    address: site.maps.reception.address,
+    embedUrl: site.maps.reception.embedUrl,
+    directionsUrl: site.maps.reception.directionsUrl,
+    time: '20:00',
+    label: loc.events.party.title,
+  },
+] as const
 ---
 
-<BaseLayout lang={lang} dict={dict} title={dict.location.title} pathWithoutLang="location">
-  <PageHeader title={dict.location.title} subtitle={dict.location.subtitle} />
+<BaseLayout lang={lang} dict={dict} title={loc.title} pathWithoutLang="location" navTone="location">
+  <div class="location-page relative -mb-20 overflow-hidden pb-20">
+    <div class="location-atmosphere pointer-events-none absolute inset-0" aria-hidden="true"></div>
+    <div class="location-atmosphere location-atmosphere--drift pointer-events-none absolute inset-0" aria-hidden="true"></div>
 
-  <div class="relative overflow-hidden">
-    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(166,124,82,0.08),_transparent_55%)]"></div>
+    <div class="relative">
+      <header class="location-reveal container-page max-w-3xl pb-10 pt-16 text-center md:pb-12 md:pt-20">
+        <h1 class="font-display text-4xl tracking-tight text-ink md:text-5xl">{loc.title}</h1>
+        <div class="location-title-rule mx-auto mt-5" aria-hidden="true"></div>
+        <p class="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-ink-muted">{loc.subtitle}</p>
+      </header>
 
-    <div class="container-page relative py-16 md:py-24">
-      <div>
-        <p class="mb-3 text-center text-xs uppercase tracking-[0.28em] text-gold">
-          {dict.location.dayEyebrow}
-        </p>
-        <h2 class="mb-14 text-center font-display text-3xl md:text-4xl">
-          {dict.location.dayTitle}
-        </h2>
-        <DaySchedule events={events} />
-      </div>
+      <div class="container-page relative space-y-20 pb-16 pt-2 md:space-y-24 md:pb-24">
+        <section class="location-reveal">
+          <p class="mb-3 text-center text-xs uppercase tracking-[0.28em] text-gold">
+            {loc.dayEyebrow}
+          </p>
+          <h2 class="mb-12 text-center font-display text-3xl text-ink md:mb-14 md:text-4xl">
+            {loc.dayTitle}
+          </h2>
+          <DaySchedule events={events} directionsLabel={loc.directions} />
+        </section>
 
-      <div class="mx-auto mt-20 max-w-3xl text-center">
-        <h2 class="font-display text-2xl md:text-3xl">{dict.location.travelTitle}</h2>
-        <p class="mt-4 leading-relaxed text-ink-muted">{dict.location.travelBody}</p>
-      </div>
+        <section class="location-reveal mx-auto max-w-2xl text-center">
+          <h2 class="font-display text-3xl text-ink md:text-4xl">{loc.travelTitle}</h2>
+          <p class="mt-5 text-base leading-relaxed text-ink-muted md:text-lg">
+            {loc.travelBody}
+          </p>
+        </section>
 
-      <aside class="mx-auto mt-16 max-w-3xl border-t border-line pt-10">
-        <p class="text-center text-xs uppercase tracking-[0.2em] text-ink-muted">
-          {dict.location.mapsTitle}
-        </p>
-        <p class="mx-auto mt-2 max-w-md text-center text-sm text-ink-muted">
-          {dict.location.mapsHint}
-        </p>
-
-        <div class="mt-8 grid gap-6 sm:grid-cols-2">
-          <div class="rounded-xl border border-line bg-paper-warm/60 p-4">
-            <p class="text-sm font-medium text-ink">{site.maps.ceremony.name}</p>
-            <a
-              href={site.maps.ceremony.directionsUrl}
-              target="_blank"
-              rel="noreferrer"
-              class="mt-2 inline-flex text-sm text-sage underline-offset-4 hover:underline"
-            >
-              {dict.location.directions}
-            </a>
-            <iframe
-              title={site.maps.ceremony.name}
-              src={site.maps.ceremony.embedUrl}
-              class="mt-3 h-28 w-full rounded-lg border-0 opacity-90"
-              loading="lazy"
-              referrerpolicy="no-referrer-when-downgrade"
-            ></iframe>
+        <section class="location-reveal">
+          <div class="mx-auto max-w-2xl text-center">
+            <h2 class="font-display text-3xl text-ink md:text-4xl">{loc.mapsTitle}</h2>
+            <p class="mx-auto mt-4 max-w-lg text-base leading-relaxed text-ink-muted">
+              {loc.mapsHint}
+            </p>
           </div>
 
-          <div class="rounded-xl border border-line bg-paper-warm/60 p-4">
-            <p class="text-sm font-medium text-ink">{site.maps.reception.name}</p>
-            <a
-              href={site.maps.reception.directionsUrl}
-              target="_blank"
-              rel="noreferrer"
-              class="mt-2 inline-flex text-sm text-sage underline-offset-4 hover:underline"
-            >
-              {dict.location.directions}
-            </a>
-            <iframe
-              title={site.maps.reception.name}
-              src={site.maps.reception.embedUrl}
-              class="mt-3 h-28 w-full rounded-lg border-0 opacity-90"
-              loading="lazy"
-              referrerpolicy="no-referrer-when-downgrade"
-            ></iframe>
+          <div class="mt-12 grid gap-8 lg:grid-cols-2">
+            {
+              venues.map((venue) => (
+                <a
+                  href={venue.directionsUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  class="location-map group block overflow-hidden no-underline"
+                >
+                  <div class="relative overflow-hidden">
+                    <iframe
+                      title={venue.name}
+                      src={venue.embedUrl}
+                      class="pointer-events-none h-48 w-full border-0 md:h-56"
+                      loading="lazy"
+                      referrerpolicy="no-referrer-when-downgrade"
+                      tabindex="-1"
+                    ></iframe>
+                    <div class="location-map__scrim absolute inset-0" aria-hidden="true"></div>
+                  </div>
+                  <div class="px-5 py-5 md:px-6 md:py-6">
+                    <div class="flex items-baseline justify-between gap-3">
+                      <p class="text-xs uppercase tracking-[0.2em] text-gold">{venue.label}</p>
+                      <p class="font-display text-xl text-ink">{venue.time}</p>
+                    </div>
+                    <h3 class="mt-3 font-display text-xl leading-snug text-ink md:text-2xl">
+                      {venue.name}
+                    </h3>
+                    <p class="mt-2 text-sm leading-relaxed text-ink-muted">{venue.address}</p>
+                    <p class="mt-4 text-sm font-medium text-sage transition-colors group-hover:text-sage-dark">
+                      {loc.directions}
+                      <span aria-hidden="true"> ↗</span>
+                    </p>
+                  </div>
+                </a>
+              ))
+            }
           </div>
-        </div>
-      </aside>
+        </section>
+      </div>
     </div>
   </div>
 </BaseLayout>
+
+<style is:global>
+  .location-page .location-atmosphere {
+    background:
+      radial-gradient(ellipse 80% 50% at 10% 0%, rgba(95, 111, 82, 0.12), transparent 55%),
+      radial-gradient(ellipse 70% 45% at 95% 8%, rgba(166, 124, 82, 0.12), transparent 55%),
+      radial-gradient(ellipse 60% 40% at 50% 100%, rgba(95, 111, 82, 0.08), transparent 60%),
+      linear-gradient(180deg, #f7f4ef 0%, #faf8f5 42%, #f3efe8 100%);
+  }
+
+  .location-page .location-atmosphere--drift {
+    opacity: 0.5;
+    background:
+      radial-gradient(ellipse 45% 35% at 30% 40%, rgba(196, 164, 132, 0.14), transparent 60%),
+      radial-gradient(ellipse 40% 30% at 75% 65%, rgba(95, 111, 82, 0.1), transparent 55%);
+    animation: location-drift 20s ease-in-out infinite alternate;
+  }
+
+  .location-page .location-title-rule {
+    height: 2px;
+    width: 4.5rem;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, var(--color-gold), var(--color-sage), transparent);
+    background-size: 200% 100%;
+    animation: location-shimmer 5s ease-in-out infinite;
+  }
+
+  .location-page .location-map {
+    border-radius: 1.35rem;
+    border: 1px solid color-mix(in srgb, var(--color-line) 90%, white);
+    background: rgb(255 255 255 / 0.78);
+    box-shadow:
+      0 18px 40px -28px rgb(28 25 23 / 0.28),
+      0 1px 0 rgb(255 255 255 / 0.8) inset;
+    backdrop-filter: blur(6px);
+    transition:
+      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.4s ease;
+  }
+
+  .location-page .location-map:hover {
+    transform: translateY(-3px);
+    box-shadow:
+      0 26px 48px -28px rgb(28 25 23 / 0.34),
+      0 1px 0 rgb(255 255 255 / 0.9) inset;
+  }
+
+  .location-page .location-map__scrim {
+    background: linear-gradient(180deg, transparent 55%, rgb(250 248 245 / 0.35) 100%);
+    pointer-events: none;
+  }
+
+  .location-page .location-reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .location-page .location-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @keyframes location-drift {
+    from {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+      transform: translate3d(1.2%, -0.8%, 0) scale(1.03);
+    }
+  }
+
+  @keyframes location-shimmer {
+    0%,
+    100% {
+      background-position: 0% 50%;
+      opacity: 0.7;
+    }
+    50% {
+      background-position: 100% 50%;
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .location-page .location-atmosphere--drift,
+    .location-page .location-title-rule,
+    .location-page .location-map {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    .location-page .location-reveal {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!reduce) {
+    const items = document.querySelectorAll('.location-reveal')
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible')
+            observer.unobserve(entry.target)
+          }
+        }
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -5% 0px' },
+    )
+    items.forEach((el, i) => {
+      if (el instanceof HTMLElement) {
+        el.style.transitionDelay = `${Math.min(i * 60, 240)}ms`
+      }
+      observer.observe(el)
+    })
+  } else {
+    document.querySelectorAll('.location-reveal').forEach((el) => el.classList.add('is-visible'))
+  }
+</script>

@@ -8,8 +8,8 @@ interface Props {
   lang: Lang
   dict: Dictionary
   pathWithoutLang: string
-  /** Soft warm glass nav for the story page */
-  tone?: 'default' | 'story'
+  /** Soft warm glass nav for story / location pages */
+  tone?: 'default' | 'story' | 'location'
 }
 
 const { lang, dict, pathWithoutLang, tone = 'default' } = Astro.props
@@ -32,6 +32,7 @@ const mobileItems = [
     active: current === 'seating',
   },
 ]
+
 ---
 
 <header
@@ -39,7 +40,9 @@ const mobileItems = [
     'sticky top-0 z-40 backdrop-blur-md',
     tone === 'story'
       ? 'border-b border-rose-200/40 bg-[#fff7ed]/70'
-      : 'border-b border-line bg-paper/90',
+      : tone === 'location'
+        ? 'border-b border-[#e7e2d9]/70 bg-[#f7f4ef]/75'
+        : 'border-b border-line bg-paper/90',
   ]}
 >
   <div class="container-page flex h-16 items-center justify-between gap-4">
