@@ -147,6 +147,7 @@
     "mapsHint": "Small maps for orientation only — tap a link for full navigation.",
     "travelTitle": "Getting there",
     "travelBody": "Barranquilla is reachable via Ernesto Cortissoz International Airport (BAQ). Both venues are in Norte Centro Histórico and only a short ride apart — taxis and ride-hailing apps work well.",
+    "travelHint": "Please note that everyone is responsible for arranging their own way to the venues. If you need help organizing a ride — or if you can offer seats between the church and the celebration — please contact us as early as possible so we can coordinate.",
     "events": {
       "proposal": {
         "title": "Proposal",
@@ -156,6 +157,18 @@
         "title": "Celebration",
         "note": "Dinner, dancing, and celebrating together after the proposal.",
         "until": "Until 02:00"
+      },
+      "cake": {
+        "title": "Cake at venue"
+      },
+      "dancing": {
+        "title": "Dancing in the moonlight"
+      },
+      "lateParty": {
+        "title": "Party hard!"
+      },
+      "home": {
+        "title": "Venue closes — thank you for celebrating with us"
       }
     }
   },

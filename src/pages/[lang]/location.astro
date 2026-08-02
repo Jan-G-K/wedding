@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro'
-import DaySchedule from '@/components/astro/DaySchedule.astro'
+import AgendaFlow from '@/components/astro/AgendaFlow.astro'
 import { getDictionary, isLang } from '@/lib/i18n'
 import { site } from '@/lib/site'
 
@@ -10,23 +10,44 @@ const lang = langParam
 const dict = getDictionary(lang)
 const loc = dict.location
 
-const events = [
+const agendaStops = [
   {
-    time: '19:00',
+    hour: '19',
+    minute: '00',
     title: loc.events.proposal.title,
-    venue: site.maps.ceremony.name,
+    place: site.maps.ceremony.name,
     address: site.maps.ceremony.address,
     note: loc.events.proposal.note,
-    mapUrl: site.maps.ceremony.directionsUrl,
+    mapsUrl: site.maps.ceremony.directionsUrl,
   },
   {
-    time: '20:00',
+    hour: '20',
+    minute: '00',
     title: loc.events.party.title,
-    venue: site.maps.reception.name,
+    place: site.maps.reception.name,
     address: site.maps.reception.address,
     note: loc.events.party.note,
-    until: loc.events.party.until,
-    mapUrl: site.maps.reception.directionsUrl,
+    mapsUrl: site.maps.reception.directionsUrl,
+  },
+  {
+    hour: '21',
+    minute: '00',
+    place: loc.events.cake.title,
+  },
+  {
+    hour: '22',
+    minute: '00',
+    place: loc.events.dancing.title,
+  },
+  {
+    hour: '00',
+    minute: '00',
+    place: loc.events.lateParty.title,
+  },
+  {
+    hour: '02',
+    minute: '00',
+    place: loc.events.home.title,
   },
 ]
 
@@ -54,135 +75,314 @@ const venues = [
 
 <BaseLayout lang={lang} dict={dict} title={loc.title} pathWithoutLang="location" navTone="location">
   <div class="location-page relative -mb-20 overflow-hidden pb-20">
-    <div class="location-atmosphere pointer-events-none absolute inset-0" aria-hidden="true"></div>
-    <div class="location-atmosphere location-atmosphere--drift pointer-events-none absolute inset-0" aria-hidden="true"></div>
+    <div class="location-wash pointer-events-none absolute inset-0" aria-hidden="true"></div>
+    <div class="location-wash location-wash--soft pointer-events-none absolute inset-0" aria-hidden="true"></div>
 
-    <div class="relative">
-      <header class="location-reveal container-page max-w-3xl pb-10 pt-16 text-center md:pb-12 md:pt-20">
-        <h1 class="font-display text-4xl tracking-tight text-ink md:text-5xl">{loc.title}</h1>
-        <div class="location-title-rule mx-auto mt-5" aria-hidden="true"></div>
-        <p class="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-ink-muted">{loc.subtitle}</p>
+    <div class="location-shell relative">
+      <header class="location-reveal location-hero">
+        <p class="location-kicker">{loc.dayEyebrow}</p>
+        <h1 class="font-display">{loc.title}</h1>
+        <div class="location-rule" aria-hidden="true"></div>
+        <p class="location-lead">{loc.subtitle}</p>
       </header>
 
-      <div class="container-page relative space-y-20 pb-16 pt-2 md:space-y-24 md:pb-24">
-        <section class="location-reveal">
-          <p class="mb-3 text-center text-xs uppercase tracking-[0.28em] text-gold">
-            {loc.dayEyebrow}
-          </p>
-          <h2 class="mb-12 text-center font-display text-3xl text-ink md:mb-14 md:text-4xl">
-            {loc.dayTitle}
-          </h2>
-          <DaySchedule events={events} directionsLabel={loc.directions} />
-        </section>
+      <section class="location-reveal location-schedule">
+        <div class="location-schedule__head">
+          <p class="location-kicker">{loc.dayEyebrow}</p>
+          <h2 class="font-display">{loc.dayTitle}</h2>
+        </div>
+        <AgendaFlow stops={agendaStops} mapsLabel={loc.directions} />
+      </section>
 
-        <section class="location-reveal mx-auto max-w-2xl text-center">
-          <h2 class="font-display text-3xl text-ink md:text-4xl">{loc.travelTitle}</h2>
-          <p class="mt-5 text-base leading-relaxed text-ink-muted md:text-lg">
-            {loc.travelBody}
-          </p>
-        </section>
+      <section class="location-reveal location-card location-card--travel">
+        <div class="location-card__accent location-card__accent--sage" aria-hidden="true"></div>
+        <div class="location-card__head">
+          <h2 class="font-display">{loc.travelTitle}</h2>
+          <p>{loc.travelBody}</p>
+          <p class="location-card__hint">{loc.travelHint}</p>
+        </div>
+      </section>
 
-        <section class="location-reveal">
-          <div class="mx-auto max-w-2xl text-center">
-            <h2 class="font-display text-3xl text-ink md:text-4xl">{loc.mapsTitle}</h2>
-            <p class="mx-auto mt-4 max-w-lg text-base leading-relaxed text-ink-muted">
-              {loc.mapsHint}
-            </p>
-          </div>
-
-          <div class="mt-12 grid gap-8 lg:grid-cols-2">
-            {
-              venues.map((venue) => (
-                <a
-                  href={venue.directionsUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  class="location-map group block overflow-hidden no-underline"
-                >
-                  <div class="relative overflow-hidden">
-                    <iframe
-                      title={venue.name}
-                      src={venue.embedUrl}
-                      class="pointer-events-none h-48 w-full border-0 md:h-56"
-                      loading="lazy"
-                      referrerpolicy="no-referrer-when-downgrade"
-                      tabindex="-1"
-                    ></iframe>
-                    <div class="location-map__scrim absolute inset-0" aria-hidden="true"></div>
+      <section class="location-reveal location-card">
+        <div class="location-card__accent" aria-hidden="true"></div>
+        <div class="location-card__head location-card__head--maps">
+          <h2 class="font-display">{loc.mapsTitle}</h2>
+          <p>{loc.mapsHint}</p>
+        </div>
+        <div class="location-maps">
+          {
+            venues.map((venue) => (
+              <a
+                href={venue.directionsUrl}
+                target="_blank"
+                rel="noreferrer"
+                class="location-map"
+              >
+                <div class="location-map__frame">
+                  <iframe
+                    title={venue.name}
+                    src={venue.embedUrl}
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                    tabindex="-1"
+                  ></iframe>
+                </div>
+                <div class="location-map__copy">
+                  <div class="location-map__meta">
+                    <span>{venue.label}</span>
+                    <strong class="font-display">{venue.time}</strong>
                   </div>
-                  <div class="px-5 py-5 md:px-6 md:py-6">
-                    <div class="flex items-baseline justify-between gap-3">
-                      <p class="text-xs uppercase tracking-[0.2em] text-gold">{venue.label}</p>
-                      <p class="font-display text-xl text-ink">{venue.time}</p>
-                    </div>
-                    <h3 class="mt-3 font-display text-xl leading-snug text-ink md:text-2xl">
-                      {venue.name}
-                    </h3>
-                    <p class="mt-2 text-sm leading-relaxed text-ink-muted">{venue.address}</p>
-                    <p class="mt-4 text-sm font-medium text-sage transition-colors group-hover:text-sage-dark">
-                      {loc.directions}
-                      <span aria-hidden="true"> ↗</span>
-                    </p>
-                  </div>
-                </a>
-              ))
-            }
-          </div>
-        </section>
-      </div>
+                  <h3 class="font-display">{venue.name}</h3>
+                  <p>{venue.address}</p>
+                  <span class="location-map__cta">
+                    {loc.directions}
+                    <span aria-hidden="true">↗</span>
+                  </span>
+                </div>
+              </a>
+            ))
+          }
+        </div>
+      </section>
     </div>
   </div>
 </BaseLayout>
 
 <style is:global>
-  .location-page .location-atmosphere {
+  .location-page .location-wash {
     background:
-      radial-gradient(ellipse 80% 50% at 10% 0%, rgba(95, 111, 82, 0.12), transparent 55%),
-      radial-gradient(ellipse 70% 45% at 95% 8%, rgba(166, 124, 82, 0.12), transparent 55%),
-      radial-gradient(ellipse 60% 40% at 50% 100%, rgba(95, 111, 82, 0.08), transparent 60%),
-      linear-gradient(180deg, #f7f4ef 0%, #faf8f5 42%, #f3efe8 100%);
+      radial-gradient(ellipse 75% 48% at 8% -5%, rgba(95, 111, 82, 0.13), transparent 58%),
+      radial-gradient(ellipse 60% 42% at 100% 0%, rgba(166, 124, 82, 0.11), transparent 52%),
+      radial-gradient(ellipse 55% 38% at 50% 100%, rgba(95, 111, 82, 0.07), transparent 60%),
+      linear-gradient(180deg, #f6f3ed 0%, #faf8f5 38%, #f4f0e9 100%);
   }
 
-  .location-page .location-atmosphere--drift {
-    opacity: 0.5;
+  .location-page .location-wash--soft {
+    opacity: 0.55;
     background:
-      radial-gradient(ellipse 45% 35% at 30% 40%, rgba(196, 164, 132, 0.14), transparent 60%),
-      radial-gradient(ellipse 40% 30% at 75% 65%, rgba(95, 111, 82, 0.1), transparent 55%);
-    animation: location-drift 20s ease-in-out infinite alternate;
+      radial-gradient(ellipse 42% 32% at 28% 42%, rgba(196, 164, 132, 0.12), transparent 62%),
+      radial-gradient(ellipse 38% 28% at 78% 68%, rgba(95, 111, 82, 0.08), transparent 58%);
+    animation: location-drift 22s ease-in-out infinite alternate;
   }
 
-  .location-page .location-title-rule {
-    height: 2px;
+  .location-page .location-shell {
+    width: min(1120px, calc(100% - 2rem));
+    max-width: 1120px;
+    margin-inline: auto;
+    padding-block: 3.5rem 4.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+  .location-page .location-hero {
+    text-align: center;
+    padding-bottom: 0.75rem;
+  }
+
+  .location-page .location-kicker {
+    margin: 0 0 0.75rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--color-gold);
+  }
+
+  .location-page .location-hero h1 {
+    margin: 0;
+    font-size: clamp(2.35rem, 5vw, 3.75rem);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    color: var(--color-ink);
+  }
+
+  .location-page .location-rule {
     width: 4.5rem;
+    height: 2px;
+    margin: 1.1rem auto 0;
     border-radius: 999px;
     background: linear-gradient(90deg, transparent, var(--color-gold), var(--color-sage), transparent);
     background-size: 200% 100%;
-    animation: location-shimmer 5s ease-in-out infinite;
+    animation: location-shimmer 5.5s ease-in-out infinite;
+  }
+
+  .location-page .location-lead {
+    margin: 1.1rem auto 0;
+    max-width: 34rem;
+    font-size: clamp(1.02rem, 1.5vw, 1.2rem);
+    line-height: 1.65;
+    color: var(--color-ink-muted);
+  }
+
+  .location-page .location-schedule__head {
+    margin-bottom: 1.75rem;
+    text-align: center;
+  }
+
+  .location-page .location-schedule__head h2 {
+    margin: 0;
+    font-size: clamp(1.55rem, 3vw, 2.25rem);
+    color: var(--color-ink);
+  }
+
+  .location-page .location-card {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    max-width: 48rem;
+    margin-inline: auto;
+    border-radius: 1.5rem;
+    border: 1px solid color-mix(in srgb, var(--color-line) 88%, white);
+    background: rgb(255 255 255 / 0.9);
+    box-shadow:
+      0 24px 50px -34px rgb(28 25 23 / 0.3),
+      inset 0 1px 0 rgb(255 255 255 / 0.95);
+    backdrop-filter: blur(8px);
+    padding: 1.5rem 1.2rem 1.65rem;
+  }
+
+  .location-page .location-card__accent {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 0.28rem;
+    background: linear-gradient(90deg, var(--color-gold), var(--color-sage), var(--color-gold-soft));
+  }
+
+  .location-page .location-card__accent--sage {
+    background: linear-gradient(90deg, var(--color-sage), var(--color-gold-soft), var(--color-sage));
+  }
+
+  .location-page .location-card__head {
+    margin-bottom: 1.65rem;
+    text-align: center;
+  }
+
+  .location-page .location-card__head h2 {
+    margin: 0;
+    font-size: clamp(1.55rem, 3vw, 2.25rem);
+    color: var(--color-ink);
+  }
+
+  .location-page .location-card__head p {
+    margin: 0.85rem auto 0;
+    max-width: 42rem;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--color-ink-muted);
+  }
+
+  .location-page .location-card__hint {
+    margin-top: 1rem !important;
+    padding: 0.95rem 1.05rem;
+    border-radius: 0.9rem;
+    border: 1px solid color-mix(in srgb, var(--color-sage) 22%, var(--color-line));
+    background: color-mix(in srgb, var(--color-sage) 7%, white);
+    color: var(--color-ink) !important;
+    text-align: left;
+  }
+
+  .location-page .location-card__head--maps {
+    text-align: left;
+    margin-bottom: 1.35rem;
+  }
+
+  .location-page .location-card__head--maps p {
+    margin-left: 0;
+  }
+
+  .location-page .location-card--travel .location-card__head {
+    margin-bottom: 0;
+  }
+
+  .location-page .location-card--travel .location-card__head p {
+    max-width: 48rem;
+  }
+
+  .location-page .location-maps {
+    display: grid;
+    gap: 1.1rem;
   }
 
   .location-page .location-map {
-    border-radius: 1.35rem;
-    border: 1px solid color-mix(in srgb, var(--color-line) 90%, white);
-    background: rgb(255 255 255 / 0.78);
-    box-shadow:
-      0 18px 40px -28px rgb(28 25 23 / 0.28),
-      0 1px 0 rgb(255 255 255 / 0.8) inset;
-    backdrop-filter: blur(6px);
+    display: grid;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    border-radius: 1.1rem;
+    border: 1px solid color-mix(in srgb, var(--color-line) 88%, white);
+    background: #fff;
     transition:
-      transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 0.4s ease;
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.35s ease,
+      border-color 0.35s ease;
   }
 
-  .location-page .location-map:hover {
-    transform: translateY(-3px);
-    box-shadow:
-      0 26px 48px -28px rgb(28 25 23 / 0.34),
-      0 1px 0 rgb(255 255 255 / 0.9) inset;
+  .location-page .location-map__frame {
+    position: relative;
+    width: 100%;
+    height: 12.5rem;
+    overflow: hidden;
+    background: #e7e2d9;
   }
 
-  .location-page .location-map__scrim {
-    background: linear-gradient(180deg, transparent 55%, rgb(250 248 245 / 0.35) 100%);
+  .location-page .location-map__frame iframe {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
     pointer-events: none;
+  }
+
+  .location-page .location-map__copy {
+    padding: 1.15rem 1.15rem 1.25rem;
+  }
+
+  .location-page .location-map__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.35rem 0.85rem;
+  }
+
+  .location-page .location-map__meta span {
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-gold);
+  }
+
+  .location-page .location-map__meta strong {
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+
+  .location-page .location-map__copy h3 {
+    margin: 0.65rem 0 0;
+    font-size: clamp(1.15rem, 2vw, 1.4rem);
+    line-height: 1.25;
+  }
+
+  .location-page .location-map__copy p {
+    margin: 0.5rem 0 0;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--color-ink-muted);
+  }
+
+  .location-page .location-map__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    margin-top: 0.75rem;
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--color-sage);
   }
 
   .location-page .location-reveal {
@@ -198,12 +398,93 @@ const venues = [
     transform: translateY(0);
   }
 
+  @media (min-width: 768px) {
+    .location-page .location-shell {
+      padding-block: 4.5rem 5.25rem;
+      gap: 2.25rem;
+    }
+
+    .location-page .location-schedule__head {
+      margin-bottom: 2.15rem;
+    }
+
+    .location-page .location-card {
+      padding: 2.1rem 2rem 2.25rem;
+      border-radius: 1.75rem;
+    }
+
+    .location-page .location-card__head {
+      margin-bottom: 2rem;
+    }
+
+    .location-page .location-card__head--maps {
+      margin-bottom: 1.6rem;
+    }
+
+    .location-page .location-maps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .location-page .location-map__frame {
+      height: 14rem;
+    }
+
+    .location-page .location-map__copy {
+      padding: 1.35rem 1.4rem 1.5rem;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .location-page .location-shell {
+      gap: 2.5rem;
+    }
+
+    .location-page .location-card {
+      padding: 2.4rem 2.5rem 2.6rem;
+    }
+
+    .location-page .location-card__head--maps {
+      display: block;
+    }
+
+    .location-page .location-card__head--maps p {
+      margin: 0.75rem 0 0;
+      max-width: 38rem;
+      text-align: left;
+    }
+
+    .location-page .location-maps {
+      gap: 1.6rem;
+    }
+
+    .location-page .location-map {
+      min-height: 100%;
+    }
+
+    .location-page .location-map__frame {
+      height: 15.5rem;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .location-page .location-map:hover {
+      transform: translateY(-3px);
+      border-color: color-mix(in srgb, var(--color-sage) 28%, var(--color-line));
+      box-shadow: 0 24px 48px -30px rgb(28 25 23 / 0.34);
+    }
+
+    .location-page .location-map:hover .location-map__cta {
+      color: var(--color-sage-dark);
+    }
+  }
+
   @keyframes location-drift {
     from {
       transform: translate3d(0, 0, 0) scale(1);
     }
     to {
-      transform: translate3d(1.2%, -0.8%, 0) scale(1.03);
+      transform: translate3d(1%, -0.8%, 0) scale(1.03);
     }
   }
 
@@ -211,7 +492,7 @@ const venues = [
     0%,
     100% {
       background-position: 0% 50%;
-      opacity: 0.7;
+      opacity: 0.65;
     }
     50% {
       background-position: 100% 50%;
@@ -220,8 +501,8 @@ const venues = [
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .location-page .location-atmosphere--drift,
-    .location-page .location-title-rule,
+    .location-page .location-wash--soft,
+    .location-page .location-rule,
     .location-page .location-map {
       animation: none !important;
       transition: none !important;
@@ -248,11 +529,11 @@ const venues = [
           }
         }
       },
-      { threshold: 0.12, rootMargin: '0px 0px -5% 0px' },
+      { threshold: 0.1, rootMargin: '0px 0px -4% 0px' },
     )
     items.forEach((el, i) => {
       if (el instanceof HTMLElement) {
-        el.style.transitionDelay = `${Math.min(i * 60, 240)}ms`
+        el.style.transitionDelay = `${Math.min(i * 55, 220)}ms`
       }
       observer.observe(el)
     })

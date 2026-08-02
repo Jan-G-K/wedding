@@ -147,15 +147,28 @@
     "mapsHint": "Kleine Karten nur zur Orientierung — Link tippen für die Navigation.",
     "travelTitle": "Anreise",
     "travelBody": "Barranquilla erreicht ihr über den Flughafen Ernesto Cortissoz (BAQ). Beide Locations liegen im Norte Centro Histórico und sind nur eine kurze Fahrt voneinander entfernt — Taxis und Ride-Hailing funktionieren gut.",
+    "travelHint": "Bitte plant eure Anreise zu den Locations selbst. Wenn ihr Hilfe bei der Organisation einer Mitfahrgelegenheit braucht — oder Plätze zwischen Kirche und Feier anbieten könnt — meldet euch bitte möglichst frühzeitig bei uns, damit wir das koordinieren können.",
     "events": {
       "proposal": {
-        "title": "Antrag / Trauung",
+        "title": "Antrag",
         "note": "Bitte kommt etwas früher, damit wir um 19:00 Uhr gemeinsam beginnen können."
       },
       "party": {
         "title": "Feier",
         "note": "Essen, Tanzen und Feiern nach dem Antrag in der Kirche.",
         "until": "Bis 02:00"
+      },
+      "cake": {
+        "title": "Torte vor Ort"
+      },
+      "dancing": {
+        "title": "Tanzen im Mondschein"
+      },
+      "lateParty": {
+        "title": "Party hard!"
+      },
+      "home": {
+        "title": "Ende der Feier — danke, dass ihr mit uns gefeiert habt"
       }
     }
   },

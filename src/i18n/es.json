@@ -165,6 +165,7 @@
     "mapsHint": "Mapas pequeños solo para orientación — tocad el enlace para navegar.",
     "travelTitle": "Cómo llegar",
     "travelBody": "Barranquilla se alcanza por el Aeropuerto Internacional Ernesto Cortissoz (BAQ). Ambos lugares están en Norte Centro Histórico y quedan a poca distancia — taxis y apps de transporte funcionan bien.",
+    "travelHint": "Tened en cuenta que cada quien organiza su propio traslado a los lugares. Si necesitáis ayuda para coordinar un viaje — o si podéis ofrecer asientos entre la iglesia y la celebración — contactadnos lo antes posible para poder organizarlo.",
     "events": {
       "proposal": {
         "title": "Propuesta",
@@ -174,6 +175,18 @@
         "title": "Fiesta",
         "note": "Cena, baile y celebración después de la propuesta en la iglesia.",
         "until": "Hasta las 02:00"
+      },
+      "cake": {
+        "title": "Tarta en el salón"
+      },
+      "dancing": {
+        "title": "Bailando a la luz de la luna"
+      },
+      "lateParty": {
+        "title": "¡Party hard!"
+      },
+      "home": {
+        "title": "Cierre del salón — gracias por celebrar con nosotros"
       }
     }
   },

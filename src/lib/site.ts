@@ -21,13 +21,15 @@ export const site = {
       name: 'Iglesia de Fé y Adoración',
       address: ceremonyAddress,
       embedUrl: `https://www.google.com/maps?q=${encodeURIComponent(ceremonyAddress)}&output=embed`,
-      directionsUrl: 'https://maps.app.goo.gl/cUeQWvd8Je1w381B9?g_st=aw',
+      directionsUrl:
+        'https://www.google.com/maps/place/IGLESIA+DE+F%C3%89+Y+ADORACI%C3%93N,+Cra.+44+%2382-191,+Nte.+Centro+Historico,+Barranquilla,+Atl%C3%A1ntico,+Colombia/@10.9889,-74.7889,17z',
     },
     reception: {
       name: 'Salón de Eventos Las Trinitarias',
       address: receptionAddress,
       embedUrl: `https://www.google.com/maps?q=${encodeURIComponent(receptionAddress)}&output=embed`,
-      directionsUrl: 'https://share.google/JxY8E8KqidAbiuUHj',
+      directionsUrl:
+        'https://www.google.com/maps/dir/?api=1&destination=Cl.+81+%23+42B+-+70,+Nte.+Centro+Historico,+Barranquilla,+Atl%C3%A1ntico,+Colombia',
     },
   },
   gifts: {
