@@ -1,0 +1,235 @@
+---
+/** Fireworks once when chapter 4 first enters the viewport. */
+---
+
+<canvas
+  id="story-fireworks"
+  aria-hidden="true"
+  class="pointer-events-none fixed inset-0 hidden"
+  style="z-index: 99999;"
+></canvas>
+
+<script is:inline>
+  ;(() => {
+    const canvas = document.getElementById('story-fireworks')
+    const chapter = document.getElementById('story-chapter-4')
+    if (!canvas || !(canvas instanceof HTMLCanvasElement) || !chapter) return
+
+    const ctx = canvas.getContext('2d')
+    if (!ctx) {
+      canvas.remove()
+      return
+    }
+
+    let played = false
+
+    const play = () => {
+      if (played) return
+      played = true
+
+      canvas.classList.remove('hidden')
+
+      const PALETTE = ['#e11d48', '#f59e0b', '#0d9488', '#0284c7', '#db2777', '#65a30d', '#7c3aed', '#ea580c']
+      const particles = []
+      const rockets = []
+      let raf = 0
+      let start = 0
+      let running = true
+
+      const syncSize = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2)
+        const w = window.innerWidth
+        const h = window.innerHeight
+        canvas.width = Math.floor(w * dpr)
+        canvas.height = Math.floor(h * dpr)
+        canvas.style.width = `${w}px`
+        canvas.style.height = `${h}px`
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      }
+
+      const burst = (x, y, color) => {
+        for (let i = 0; i < 64; i++) {
+          const angle = (Math.PI * 2 * i) / 64 + (Math.random() - 0.5) * 0.12
+          const speed = 2 + Math.random() * 4
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 1,
+            decay: 0.01 + Math.random() * 0.012,
+            color,
+            size: 1.4 + Math.random() * 1.6,
+            kind: 'spark',
+          })
+        }
+        const accent = PALETTE[Math.floor(Math.random() * PALETTE.length)]
+        for (let i = 0; i < 28; i++) {
+          const angle = (Math.PI * 2 * i) / 28
+          const speed = 3 + Math.random() * 2.2
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            life: 1,
+            decay: 0.016 + Math.random() * 0.01,
+            color: accent,
+            size: 1.1,
+            kind: 'spark',
+          })
+        }
+      }
+
+      syncSize()
+      window.addEventListener('resize', syncSize)
+
+      for (let i = 0; i < 6; i++) {
+        rockets.push({
+          x: window.innerWidth * (0.1 + i * 0.15),
+          y: window.innerHeight + 24,
+          vx: (Math.random() - 0.5) * 1.2,
+          vy: -(8 + Math.random() * 2.5),
+          targetY: window.innerHeight * (0.18 + Math.random() * 0.2),
+          color: PALETTE[i % PALETTE.length],
+          exploded: false,
+          delay: 80 + i * 300,
+        })
+      }
+
+      // Second wave: delayed, burst lower on the screen
+      for (let i = 0; i < 6; i++) {
+        rockets.push({
+          x: window.innerWidth * (0.12 + i * 0.14 + Math.random() * 0.03),
+          y: window.innerHeight + 24,
+          vx: (Math.random() - 0.5) * 1.1,
+          vy: -(6.5 + Math.random() * 2),
+          targetY: window.innerHeight * (0.42 + Math.random() * 0.22),
+          color: PALETTE[(i + 3) % PALETTE.length],
+          exploded: false,
+          delay: 2200 + i * 280,
+        })
+      }
+
+      const tick = (time) => {
+        if (!running) return
+        if (!start) start = time
+        const elapsed = time - start
+        const w = window.innerWidth
+        const h = window.innerHeight
+
+        ctx.clearRect(0, 0, w, h)
+
+        for (const rocket of rockets) {
+          if (elapsed < rocket.delay || rocket.exploded) continue
+
+          rocket.x += rocket.vx
+          rocket.y += rocket.vy
+          rocket.vy += 0.055
+
+          particles.push({
+            x: rocket.x,
+            y: rocket.y + 6,
+            vx: (Math.random() - 0.5) * 0.5,
+            vy: 1.4 + Math.random(),
+            life: 1,
+            decay: 0.07,
+            color: rocket.color,
+            size: 2.2,
+            kind: 'trail',
+          })
+
+          ctx.save()
+          ctx.shadowBlur = 16
+          ctx.shadowColor = rocket.color
+          ctx.fillStyle = '#ffffff'
+          ctx.beginPath()
+          ctx.arc(rocket.x, rocket.y, 3, 0, Math.PI * 2)
+          ctx.fill()
+          ctx.fillStyle = rocket.color
+          ctx.beginPath()
+          ctx.arc(rocket.x, rocket.y, 2.2, 0, Math.PI * 2)
+          ctx.fill()
+          ctx.restore()
+
+          if (rocket.y <= rocket.targetY || rocket.vy >= -0.15) {
+            rocket.exploded = true
+            burst(rocket.x, rocket.y, rocket.color)
+          }
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i]
+          p.x += p.vx
+          p.y += p.vy
+          if (p.kind === 'spark') {
+            p.vy += 0.035
+            p.vx *= 0.99
+          }
+          p.life -= p.decay
+          if (p.life <= 0) {
+            particles.splice(i, 1)
+            continue
+          }
+
+          ctx.save()
+          ctx.globalAlpha = Math.max(0, p.life)
+          ctx.shadowBlur = 10
+          ctx.shadowColor = p.color
+          ctx.strokeStyle = p.color
+          ctx.fillStyle = p.color
+          ctx.lineWidth = p.size
+          ctx.lineCap = 'round'
+
+          if (p.kind === 'spark') {
+            ctx.beginPath()
+            ctx.moveTo(p.x, p.y)
+            ctx.lineTo(p.x - p.vx * 3.5, p.y - p.vy * 3.5)
+            ctx.stroke()
+            ctx.beginPath()
+            ctx.fillStyle = '#ffffff'
+            ctx.globalAlpha = Math.max(0, p.life) * 0.85
+            ctx.arc(p.x, p.y, Math.max(0.8, p.size * 0.4), 0, Math.PI * 2)
+            ctx.fill()
+          } else {
+            ctx.beginPath()
+            ctx.arc(p.x, p.y, p.size * 0.7, 0, Math.PI * 2)
+            ctx.fill()
+          }
+          ctx.restore()
+        }
+
+        const done =
+          (rockets.every((r) => r.exploded) && particles.length === 0 && elapsed > 1500) ||
+          elapsed > 12000
+
+        if (done) {
+          running = false
+          cancelAnimationFrame(raf)
+          window.removeEventListener('resize', syncSize)
+          canvas.remove()
+          return
+        }
+
+        raf = requestAnimationFrame(tick)
+      }
+
+      raf = requestAnimationFrame(tick)
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.45) {
+            observer.disconnect()
+            play()
+            break
+          }
+        }
+      },
+      { threshold: [0.45, 0.6, 0.8] },
+    )
+
+    observer.observe(chapter)
+  })()
+</script>
