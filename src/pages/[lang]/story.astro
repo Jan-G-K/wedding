@@ -13,7 +13,7 @@ const dict = getDictionary(lang)
 const s = dict.story
 ---
 
-<BaseLayout lang={lang} dict={dict} title={s.title} pathWithoutLang="story">
+<BaseLayout lang={lang} dict={dict} title={s.title} pathWithoutLang="story" navTone="story">
   <div class="story-page relative -mb-20 overflow-hidden pb-20">
     <div
       class="pointer-events-none absolute inset-0"
@@ -22,16 +22,18 @@ const s = dict.story
         radial-gradient(ellipse 70% 50% at 100% 5%, rgba(244, 114, 182, 0.2), transparent 55%),
         radial-gradient(ellipse 65% 45% at 90% 48%, rgba(253, 186, 116, 0.14), transparent 55%),
         radial-gradient(ellipse 75% 50% at 10% 55%, rgba(251, 113, 133, 0.12), transparent 58%),
-        radial-gradient(ellipse 80% 55% at 55% 100%, rgba(45, 212, 191, 0.14), transparent 55%),
+        radial-gradient(ellipse 70% 45% at 50% 88%, rgba(15, 118, 110, 0.16), transparent 60%),
+        radial-gradient(ellipse 55% 40% at 50% 92%, rgba(30, 41, 59, 0.12), transparent 55%),
         radial-gradient(ellipse 50% 40% at 50% 35%, rgba(255, 255, 255, 0.45), transparent 70%),
         linear-gradient(
           165deg,
           #fff1f2 0%,
-          #fff7ed 22%,
-          #fff1f2 42%,
-          #fff7ed 62%,
-          #fdf2f8 80%,
-          #f0fdfa 100%
+          #fff7ed 20%,
+          #fff1f2 38%,
+          #fff7ed 55%,
+          #fdf2f8 72%,
+          #ecfdf5 86%,
+          #e8eef5 100%
         );"
     >
     </div>
@@ -50,7 +52,7 @@ const s = dict.story
       <PageHeader title={s.title} subtitle={s.subtitle} bare tone="story" />
 
       <div class="container-page relative space-y-20 pb-14 pt-2 md:space-y-24 md:pb-20">
-        <section class="story-reveal mx-auto max-w-3xl rounded-[2rem] border border-white/70 bg-white/55 px-6 py-10 text-center shadow-[0_24px_60px_-40px_rgba(14,116,144,0.35)] backdrop-blur-sm md:px-12 md:py-12">
+        <section class="story-reveal mx-auto max-w-3xl rounded-[2rem] border border-stone-200/90 bg-white px-6 py-10 text-center shadow-[0_22px_50px_-28px_rgba(28,25,23,0.35)] md:px-12 md:py-12">
           <p class="text-xs uppercase tracking-[0.28em] text-[#c0265e]">{s.prologueLabel}</p>
           <p class="mt-6 font-display text-2xl leading-relaxed text-ink md:text-3xl">
             {s.prologue}
@@ -59,8 +61,9 @@ const s = dict.story
 
         <section class="grid items-stretch gap-8 lg:grid-cols-2">
           <article
-            class="story-reveal min-h-full overflow-hidden rounded-[1.75rem] border border-teal-200/70 bg-gradient-to-br from-teal-50/95 via-white to-rose-50/60 p-8 shadow-[0_24px_60px_-34px_rgba(13,148,136,0.5)] md:p-10"
+            class="story-reveal relative min-h-full overflow-hidden rounded-[1.75rem] border border-teal-200/80 bg-white p-8 shadow-[0_22px_50px_-28px_rgba(13,148,136,0.28)] md:p-10"
           >
+            <div class="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-teal-500 via-emerald-400 to-rose-400"></div>
             <p class="text-xs uppercase tracking-[0.24em] text-teal-700">{s.mafe.eyebrow}</p>
             <h2 class="mt-3 font-display text-3xl text-ink md:text-4xl">{s.mafe.title}</h2>
             <p class="mt-2 text-sm text-ink-muted">{s.mafe.meta}</p>
@@ -80,9 +83,10 @@ const s = dict.story
           </article>
 
           <article
-            class="story-reveal min-h-full overflow-hidden rounded-[1.75rem] border border-sky-200/70 bg-gradient-to-br from-sky-50/95 via-white to-lime-50/50 p-8 shadow-[0_24px_60px_-34px_rgba(14,165,233,0.45)] md:p-10"
+            class="story-reveal relative min-h-full overflow-hidden rounded-[1.75rem] border border-amber-200/80 bg-white p-8 shadow-[0_22px_50px_-28px_rgba(180,83,9,0.22)] md:p-10"
           >
-            <p class="text-xs uppercase tracking-[0.24em] text-sky-700">{s.jan.eyebrow}</p>
+            <div class="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-lime-500 via-amber-400 to-violet-500"></div>
+            <p class="text-xs uppercase tracking-[0.24em] text-amber-800">{s.jan.eyebrow}</p>
             <h2 class="mt-3 font-display text-3xl text-ink md:text-4xl">{s.jan.title}</h2>
             <p class="mt-2 text-sm text-ink-muted">{s.jan.meta}</p>
             <img
@@ -113,7 +117,8 @@ const s = dict.story
           />
         </div>
 
-        <section class="story-reveal mx-auto max-w-3xl rounded-[2rem] border border-rose-100 bg-gradient-to-b from-rose-50/80 via-white to-amber-50/40 px-6 py-10 shadow-[0_24px_60px_-40px_rgba(190,24,93,0.3)] md:px-12 md:py-12">
+        <section class="story-reveal relative mx-auto max-w-3xl overflow-hidden rounded-[2rem] border border-rose-200/70 bg-white px-6 py-10 shadow-[0_22px_50px_-28px_rgba(190,24,93,0.22)] md:px-12 md:py-12">
+          <div class="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-rose-500 via-amber-400 to-rose-400"></div>
           <p class="text-center text-xs uppercase tracking-[0.24em] text-[#c0265e]">{s.meeting.eyebrow}</p>
           <h2 class="mt-3 text-center font-display text-3xl text-ink md:text-4xl">{s.meeting.title}</h2>
           {
@@ -124,9 +129,10 @@ const s = dict.story
         </section>
 
         <section
-          class="story-reveal rounded-[2rem] border border-sky-100 bg-gradient-to-br from-sky-50 via-white to-teal-50 px-6 py-12 shadow-[0_24px_60px_-40px_rgba(14,165,233,0.35)] md:px-12"
+          class="story-reveal relative overflow-hidden rounded-[2rem] border border-stone-200/90 bg-white px-6 py-12 shadow-[0_22px_50px_-28px_rgba(28,25,23,0.28)] md:px-12"
         >
-          <p class="text-center text-xs uppercase tracking-[0.24em] text-teal-700">{s.travels.eyebrow}</p>
+          <div class="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-amber-500 via-teal-500 to-rose-400"></div>
+          <p class="text-center text-xs uppercase tracking-[0.24em] text-teal-800">{s.travels.eyebrow}</p>
           <h2 class="mt-3 text-center font-display text-3xl text-ink md:text-4xl">{s.travels.title}</h2>
           <p class="mx-auto mt-5 max-w-2xl text-center leading-relaxed text-ink-muted">
             {s.travels.intro}
@@ -134,7 +140,7 @@ const s = dict.story
           <ul class="mx-auto mt-10 flex max-w-3xl flex-wrap justify-center gap-3">
             {
               s.travels.places.map((place) => (
-                <li class="rounded-full border border-teal-200/80 bg-white/90 px-4 py-2 text-sm text-ink shadow-sm transition hover:-translate-y-0.5 hover:border-teal-400 hover:shadow-md">
+                <li class="rounded-full border border-stone-200 bg-stone-50 px-4 py-2 text-sm text-ink shadow-sm transition hover:-translate-y-0.5 hover:border-teal-400 hover:bg-white hover:shadow-md">
                   {place}
                 </li>
               ))
@@ -145,11 +151,11 @@ const s = dict.story
         <!-- Chapter 4: proposal scene -->
         <section
           id="story-chapter-4"
-          class="story-reveal relative mx-auto max-w-3xl overflow-hidden rounded-[2rem] border border-indigo-200/40 shadow-[0_28px_70px_-40px_rgba(15,23,42,0.55)]"
+          class="story-reveal relative mx-auto max-w-3xl overflow-hidden rounded-[1.75rem] border border-rose-200/60 shadow-[0_24px_55px_-30px_rgba(190,24,93,0.28)]"
         >
           <div
             class="absolute inset-0"
-            style="background: linear-gradient(165deg, #0b1224 0%, #1e3a5f 42%, #0f766e 100%);"
+            style="background: linear-gradient(155deg, #fda4af 0%, #fb7185 30%, #5eead4 72%, #14b8a6 100%);"
           >
           </div>
           <img
@@ -157,22 +163,22 @@ const s = dict.story
             alt=""
             width="480"
             height="480"
-            class="pointer-events-none absolute -bottom-4 left-1/2 w-[min(110%,36rem)] max-w-none -translate-x-1/2 opacity-[0.18] brightness-0 invert select-none md:w-[42rem]"
+            class="pointer-events-none absolute -bottom-4 left-1/2 w-[min(110%,36rem)] max-w-none -translate-x-1/2 opacity-[0.14] brightness-0 invert select-none md:w-[42rem]"
           />
           <div class="relative px-6 py-12 text-center md:px-12 md:py-14">
-            <p class="text-xs uppercase tracking-[0.24em] text-rose-300">{s.proposal.eyebrow}</p>
+            <p class="text-xs uppercase tracking-[0.24em] text-white/90">{s.proposal.eyebrow}</p>
             <h2 class="mt-3 font-display text-3xl text-white md:text-5xl">{s.proposal.title}</h2>
             <div
-              class="mx-auto mt-8 max-w-xl rounded-2xl border border-white/15 bg-white/10 px-5 py-5 backdrop-blur-sm md:px-8"
+              class="mx-auto mt-8 max-w-xl rounded-2xl border border-white/50 bg-white/85 px-5 py-5 shadow-sm md:px-8"
             >
-              <p class="font-display text-lg leading-relaxed text-[#fef3c7] md:text-xl">
+              <p class="font-display text-lg leading-relaxed text-rose-950 md:text-xl">
                 {s.proposal.castle}
               </p>
             </div>
             <div class="mx-auto mt-8 max-w-2xl space-y-5 text-left">
               {
                 s.proposal.paragraphs.map((paragraph) => (
-                  <p class="text-base leading-relaxed text-sky-50/90 md:text-lg">{paragraph}</p>
+                  <p class="text-base leading-relaxed text-white/95 md:text-lg">{paragraph}</p>
                 ))
               }
             </div>
@@ -183,25 +189,16 @@ const s = dict.story
 
         <!-- Epilogue banner -->
         <section
-          class="story-reveal relative overflow-hidden rounded-[2rem] border border-rose-200/50 px-6 py-12 text-center shadow-[0_28px_70px_-40px_rgba(190,24,93,0.4)] md:px-14 md:py-16"
-          style="background: linear-gradient(135deg, #fff1f2 0%, #fff7ed 45%, #ecfeff 100%);"
+          class="story-reveal relative overflow-hidden rounded-[2rem] border border-stone-300/80 px-6 py-12 text-center shadow-[0_28px_60px_-30px_rgba(28,25,23,0.4)] md:px-14 md:py-16"
+          style="background: linear-gradient(145deg, #ffffff 0%, #fafaf9 55%, #fff7ed 100%);"
         >
-          <div
-            class="pointer-events-none absolute -right-8 -top-10 h-40 w-40 rounded-full bg-rose-300/25 blur-3xl"
-            aria-hidden="true"
-          >
-          </div>
-          <div
-            class="pointer-events-none absolute -bottom-12 -left-10 h-44 w-44 rounded-full bg-teal-300/25 blur-3xl"
-            aria-hidden="true"
-          >
-          </div>
+          <div class="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-rose-600 via-amber-500 to-teal-600"></div>
           <p class="relative font-display text-2xl leading-relaxed text-ink md:text-3xl">
             {s.epilogue}
           </p>
-          <div class="relative mx-auto mt-8 h-px w-24 bg-gradient-to-r from-transparent via-rose-400 to-transparent">
+          <div class="relative mx-auto mt-8 h-px w-24 bg-gradient-to-r from-transparent via-rose-500 to-transparent">
           </div>
-          <p class="relative mt-8 text-sm uppercase tracking-[0.22em] text-teal-800">
+          <p class="relative mt-8 text-sm uppercase tracking-[0.22em] text-teal-900">
             {site.partner1} & {site.partner2} · {site.city} · 26.12.2026
           </p>
         </section>

@@ -15,6 +15,7 @@ interface Props {
   pathWithoutLang?: string
   hideNav?: boolean
   ogImage?: string
+  navTone?: 'default' | 'story'
 }
 
 const {
@@ -25,6 +26,7 @@ const {
   pathWithoutLang = '',
   hideNav = false,
   ogImage = '/images/og-default.svg',
+  navTone = 'default',
 } = Astro.props
 
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).toString()
@@ -61,7 +63,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).to
           </div>
         </header>
       ) : (
-        <Nav lang={lang} dict={dict} pathWithoutLang={pathWithoutLang} />
+        <Nav lang={lang} dict={dict} pathWithoutLang={pathWithoutLang} tone={navTone} />
       )
     }
     <main>

@@ -20,12 +20,12 @@ const {
 } = Astro.props
 
 const flightPath = 'M120 150 C260 40, 540 40, 680 150'
+const flightRoundTrip = 'M120 150 C260 40, 540 40, 680 150 C540 40, 260 40, 120 150'
 ---
 
 <figure class="mx-auto max-w-4xl">
   <div
-    class="rounded-[2rem] border border-sky-100 px-4 py-10 shadow-[0_20px_50px_-40px_rgba(14,165,233,0.35)] md:px-10 md:py-14"
-    style="background: linear-gradient(180deg, #f0f9ff 0%, #ffffff 55%, #f0fdfa 100%);"
+    class="rounded-[2rem] border border-stone-200/90 bg-white px-4 py-10 shadow-[0_22px_50px_-28px_rgba(28,25,23,0.28)] md:px-10 md:py-14"
   >
     <svg
       class="mx-auto h-auto w-full max-w-3xl"
@@ -48,9 +48,17 @@ const flightPath = 'M120 150 C260 40, 540 40, 680 150'
       <circle cx="680" cy="150" r="11" fill="#0284c7" />
       <circle cx="680" cy="150" r="4.5" fill="#fff" />
 
-      {/* Top-down airliner silhouette (nose points +X for rotate=auto) */}
+      {/* Round-trip path so rotate=auto always faces travel direction */}
       <g>
-        <animateMotion dur="7s" repeatCount="indefinite" path={flightPath} rotate="auto" />
+        <animateMotion
+          dur="14s"
+          repeatCount="indefinite"
+          rotate="auto"
+          path={flightRoundTrip}
+          keyPoints="0;0.5;0.5;1;1"
+          keyTimes="0;0.42;0.5;0.92;1"
+          calcMode="linear"
+        />
         <g transform="scale(1.15)" fill="#0f172a">
           <path
             d="M18 0

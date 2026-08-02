@@ -8,9 +8,11 @@ interface Props {
   lang: Lang
   dict: Dictionary
   pathWithoutLang: string
+  /** Soft warm glass nav for the story page */
+  tone?: 'default' | 'story'
 }
 
-const { lang, dict, pathWithoutLang } = Astro.props
+const { lang, dict, pathWithoutLang, tone = 'default' } = Astro.props
 const current = pathWithoutLang.replace(/^\/+|\/+$/g, '')
 
 const mobileItems = [
@@ -32,7 +34,14 @@ const mobileItems = [
 ]
 ---
 
-<header class="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur">
+<header
+  class:list={[
+    'sticky top-0 z-40 backdrop-blur-md',
+    tone === 'story'
+      ? 'border-b border-rose-200/40 bg-[#fff7ed]/70'
+      : 'border-b border-line bg-paper/90',
+  ]}
+>
   <div class="container-page flex h-16 items-center justify-between gap-4">
     <a href={pathFor(lang)} class="font-display text-lg tracking-wide">
       {site.monogram}
