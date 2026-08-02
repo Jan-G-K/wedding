@@ -1,7 +1,7 @@
 {
   "meta": {
-    "siteName": "Jan & Maria",
-    "description": "Estáis invitados a celebrar nuestra boda en Barcelona."
+    "siteName": "Jan & Mafe",
+    "description": "Estáis invitados a celebrar nuestra boda en Barranquilla."
   },
   "nav": {
     "home": "Inicio",
@@ -19,7 +19,7 @@
   "footer": {
     "giftsNote": "Vuestra presencia es el mejor regalo. Los detalles están en el FAQ.",
     "contact": "Contacto",
-    "rights": "Con cariño, Jan & Maria"
+    "rights": "Con cariño, Jan & Mafe"
   },
   "lang": {
     "label": "Idioma",
@@ -31,25 +31,25 @@
     "eyebrow": "Estáis invitados",
     "title": "A la boda de",
     "and": "&",
-    "date": "Sábado, 15 de junio de 2027",
-    "time": "Ceremonia a las 15:00",
-    "place": "Barcelona, España",
+    "date": "Sábado, 26 de diciembre de 2026",
+    "time": "Ceremonia a las 19:00",
+    "place": "Barranquilla, Colombia",
     "dress": "Código de vestimenta: cóctel / elegante",
-    "message": "Celebrad con nosotros un amor que une culturas — raíces alemanas y alma española — con familia y amigos de cerca y de lejos.",
+    "message": "Celebrad con nosotros un amor que une culturas — raíces alemanas y alma colombiana — con familia y amigos de cerca y de lejos.",
     "cta": "Abrir la web de la boda",
     "rsvpHint": "Por favor, confirmad cuando podáis."
   },
   "landing": {
-    "heroTitle": "Jan & Maria",
+    "heroTitle": "Jan & Mafe",
     "heroSubtitle": "Dos culturas. Una celebración.",
-    "heroDate": "15 de junio de 2027 · Barcelona",
+    "heroDate": "26 de diciembre de 2026 · Barranquilla",
     "countdownLabel": "Hasta el sí quiero",
     "days": "Días",
     "hours": "Horas",
     "minutes": "Minutos",
     "seconds": "Segundos",
     "welcomeTitle": "Bienvenidos",
-    "welcomeBody": "Estamos muy felices de celebrar con vosotros. Nuestra boda une tradiciones alemanas y españolas — y a las personas que queremos en ambos mundos.",
+    "welcomeBody": "Estamos muy felices de celebrar con vosotros. Nuestra boda une tradiciones alemanas y colombianas — y a las personas que queremos en ambos mundos.",
     "quickTitle": "Explorar",
     "cards": {
       "rsvp": { "title": "Confirmación", "body": "Decidnos si podéis venir." },
@@ -60,7 +60,7 @@
       "gallery": { "title": "Galería", "body": "Fotos del día — y las vuestras después." }
     },
     "locationPreviewTitle": "Dónde celebramos",
-    "locationPreviewBody": "Ceremonia en el corazón de Barcelona, recepción cerca.",
+    "locationPreviewBody": "Ceremonia en la Iglesia de Fé y Adoración y después la fiesta en el Salón de Eventos Las Trinitarias.",
     "locationPreviewCta": "Ver todos los detalles",
     "rsvpBannerTitle": "¿Venís?",
     "rsvpBannerBody": "Confirmad vuestra asistencia para que podamos organizar el día perfecto.",
@@ -73,13 +73,13 @@
     "metBody": "Nos conocimos por amigos en un fin de semana que debía ser corto. Las conversaciones se alargaron, las noches se convirtieron en visitas entre países — y de pronto casa significaba el uno al otro.",
     "timelineTitle": "Nuestra línea del tiempo",
     "culturesTitle": "Dos culturas, una celebración",
-    "culturesBody": "La precisión alemana se encuentra con la calidez española. Esperad un día que honre ambas — tradiciones con las que crecimos y otras nuevas que creamos juntos.",
+    "culturesBody": "La precisión alemana se encuentra con la calidez colombiana. Esperad un día que honre ambas — tradiciones con las que crecimos y otras nuevas que creamos juntos.",
     "events": [
       { "year": "2019", "title": "Primer encuentro", "body": "Un fin de semana que lo cambió todo." },
       { "year": "2020", "title": "A distancia", "body": "Videollamadas, billetes de tren y aprender el idioma del otro." },
       { "year": "2022", "title": "Más cerca", "body": "Elegimos una ciudad — y construimos una vida." },
       { "year": "2025", "title": "La propuesta", "body": "Un momento tranquilo y un sí que se sentía inevitable." },
-      { "year": "2027", "title": "La boda", "body": "No vemos la hora de celebrarlo con vosotros." }
+      { "year": "2026", "title": "La boda", "body": "No vemos la hora de celebrarlo con vosotros en Barranquilla." }
     ]
   },
   "location": {
@@ -89,13 +89,11 @@
     "venuesTitle": "Lugares",
     "directions": "Cómo llegar",
     "travelTitle": "Consejos de viaje",
-    "travelBody": "Barcelona está bien conectada por avión y tren. Reservad alojamiento pronto — los fines de semana de verano se llenan. Recomendamos el centro para llegar fácilmente a ambos lugares.",
+    "travelBody": "Barranquilla se alcanza por el Aeropuerto Internacional Ernesto Cortissoz (BAQ). Ambos lugares están en Norte Centro Histórico y quedan a poca distancia — taxis y apps de transporte funcionan bien. Reservad alojamiento cerca para moveros fácilmente entre la ceremonia y la fiesta.",
     "schedule": [
-      { "time": "14:30", "title": "Llegada de invitados", "place": "Lugar de la ceremonia" },
-      { "time": "15:00", "title": "Ceremonia", "place": "Lugar de la ceremonia" },
-      { "time": "16:30", "title": "Brindis y fotos", "place": "Jardines" },
-      { "time": "18:30", "title": "Cena", "place": "Recepción" },
-      { "time": "21:30", "title": "Fiesta", "place": "Recepción" }
+      { "time": "18:45", "title": "Llegada de invitados", "place": "Iglesia de Fé y Adoración" },
+      { "time": "19:00", "title": "Ceremonia", "place": "Iglesia de Fé y Adoración" },
+      { "time": "20:00", "title": "Fiesta", "place": "Salón de Eventos Las Trinitarias" }
     ]
   },
   "party": {
@@ -154,7 +152,7 @@
   "rsvp": {
     "title": "Confirmación",
     "subtitle": "Esperamos celebrarlo con vosotros",
-    "deadline": "Por favor, responded antes del 1 de mayo de 2027.",
+    "deadline": "Por favor, responded antes del 15 de noviembre de 2026.",
     "form": {
       "name": "Nombre completo",
       "email": "Correo",
@@ -179,11 +177,11 @@
       },
       {
         "q": "¿Dónde me alojaré?",
-        "a": "Hoteles y apartamentos en el Barri Gòtic, Eixample o cerca de Plaça Catalunya son cómodos para ambos lugares."
+        "a": "Hoteles y apartamentos en Norte Centro Histórico o cerca de El Prado son cómodos para la iglesia y Las Trinitarias."
       },
       {
         "q": "¿Cómo me muevo?",
-        "a": "Metro y taxis son fiables. Compartiremos detalles de shuttle si hace falta."
+        "a": "Taxis y apps de transporte son la opción más fácil en Barranquilla. Los lugares quedan cerca — solo un trayecto corto."
       },
       {
         "q": "¿Hay niños?",

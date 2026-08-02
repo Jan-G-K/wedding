@@ -1,7 +1,7 @@
 {
   "meta": {
-    "siteName": "Jan & Maria",
-    "description": "Ihr seid eingeladen, unsere Hochzeit in Barcelona zu feiern."
+    "siteName": "Jan & Mafe",
+    "description": "Ihr seid eingeladen, unsere Hochzeit in Barranquilla zu feiern."
   },
   "nav": {
     "home": "Start",
@@ -19,7 +19,7 @@
   "footer": {
     "giftsNote": "Eure Anwesenheit ist das schönste Geschenk. Details findet ihr in den FAQ.",
     "contact": "Kontakt",
-    "rights": "Mit Liebe, Jan & Maria"
+    "rights": "Mit Liebe, Jan & Mafe"
   },
   "lang": {
     "label": "Sprache",
@@ -31,25 +31,25 @@
     "eyebrow": "Ihr seid eingeladen",
     "title": "Zur Hochzeit von",
     "and": "&",
-    "date": "Samstag, 15. Juni 2027",
-    "time": "Trauung um 15:00 Uhr",
-    "place": "Barcelona, Spanien",
+    "date": "Samstag, 26. Dezember 2026",
+    "time": "Trauung um 19:00 Uhr",
+    "place": "Barranquilla, Kolumbien",
     "dress": "Dresscode: Cocktail / elegant",
-    "message": "Feiert mit uns unsere Liebe über Länder und Kulturen hinweg — deutsche Wurzeln und spanisches Herz — mit Familie und Freunden von nah und fern.",
+    "message": "Feiert mit uns unsere Liebe über Länder und Kulturen hinweg — deutsche Wurzeln und kolumbianisches Herz — mit Familie und Freunden von nah und fern.",
     "cta": "Zur Hochzeitswebsite",
     "rsvpHint": "Bitte gebt uns Bescheid, ob ihr kommen könnt."
   },
   "landing": {
-    "heroTitle": "Jan & Maria",
+    "heroTitle": "Jan & Mafe",
     "heroSubtitle": "Zwei Kulturen. Eine Feier.",
-    "heroDate": "15. Juni 2027 · Barcelona",
+    "heroDate": "26. Dezember 2026 · Barranquilla",
     "countdownLabel": "Bis zum Ja-Wort",
     "days": "Tage",
     "hours": "Stunden",
     "minutes": "Minuten",
     "seconds": "Sekunden",
     "welcomeTitle": "Willkommen",
-    "welcomeBody": "Wir freuen uns riesig, mit euch zu feiern. Unsere Hochzeit verbindet deutsche und spanische Traditionen — und die Menschen, die wir in beiden Welten lieben.",
+    "welcomeBody": "Wir freuen uns riesig, mit euch zu feiern. Unsere Hochzeit verbindet deutsche und kolumbianische Traditionen — und die Menschen, die wir in beiden Welten lieben.",
     "quickTitle": "Entdecken",
     "cards": {
       "rsvp": { "title": "Zusage", "body": "Sagt uns, ob ihr dabei seid." },
@@ -60,7 +60,7 @@
       "gallery": { "title": "Galerie", "body": "Fotos vom Tag — und eure danach." }
     },
     "locationPreviewTitle": "Wo wir feiern",
-    "locationPreviewBody": "Trauung im Herzen Barcelonas, Empfang in der Nähe.",
+    "locationPreviewBody": "Trauung in der Iglesia de Fé y Adoración, danach Party im Salón de Eventos Las Trinitarias.",
     "locationPreviewCta": "Alle Details ansehen",
     "rsvpBannerTitle": "Seid ihr dabei?",
     "rsvpBannerBody": "Bitte bestätigt eure Teilnahme, damit wir den Tag gut planen können.",
@@ -73,13 +73,13 @@
     "metBody": "Wir haben uns über Freunde an einem Wochenende kennengelernt, das nur kurz sein sollte. Gespräche wurden zu Abenden, Abende zu Reisen über Grenzen — und irgendwann bedeutete Zuhause: einander.",
     "timelineTitle": "Unsere Timeline",
     "culturesTitle": "Zwei Kulturen, eine Feier",
-    "culturesBody": "Deutsche Präzision trifft spanische Wärme. Erwartet einen Tag, der beides ehrt — Traditionen, mit denen wir aufgewachsen sind, und neue, die wir gemeinsam schaffen.",
+    "culturesBody": "Deutsche Präzision trifft kolumbianische Wärme. Erwartet einen Tag, der beides ehrt — Traditionen, mit denen wir aufgewachsen sind, und neue, die wir gemeinsam schaffen.",
     "events": [
       { "year": "2019", "title": "Erstes Treffen", "body": "Ein Wochenende, das alles veränderte." },
       { "year": "2020", "title": "Fernbeziehung", "body": "Videoanrufe, Zugtickets und gegenseitiges Sprachenlernen." },
       { "year": "2022", "title": "Näher zusammen", "body": "Eine Stadt — und ein gemeinsames Leben." },
       { "year": "2025", "title": "Der Antrag", "body": "Ein ruhiger Moment und ein Ja, das sich richtig anfühlte." },
-      { "year": "2027", "title": "Die Hochzeit", "body": "Wir können es kaum erwarten, mit euch zu feiern." }
+      { "year": "2026", "title": "Die Hochzeit", "body": "Wir können es kaum erwarten, mit euch in Barranquilla zu feiern." }
     ]
   },
   "location": {
@@ -89,13 +89,11 @@
     "venuesTitle": "Locations",
     "directions": "Route öffnen",
     "travelTitle": "Reisetipps",
-    "travelBody": "Barcelona ist gut mit Flugzeug und Zug erreichbar. Bucht Unterkünfte früh — Sommerwochenenden sind begehrt. Wir empfehlen eine Unterkunft nah am Zentrum für beide Locations.",
+    "travelBody": "Barranquilla erreicht ihr über den Flughafen Ernesto Cortissoz (BAQ). Beide Locations liegen im Norte Centro Histórico und sind nur eine kurze Fahrt voneinander entfernt — Taxis und Ride-Hailing funktionieren gut. Bucht eine Unterkunft in der Nähe, damit der Weg von der Trauung zur Party einfach bleibt.",
     "schedule": [
-      { "time": "14:30", "title": "Ankunft der Gäste", "place": "Trauungsort" },
-      { "time": "15:00", "title": "Trauung", "place": "Trauungsort" },
-      { "time": "16:30", "title": "Sektempfang & Fotos", "place": "Garten" },
-      { "time": "18:30", "title": "Abendessen", "place": "Empfangslocation" },
-      { "time": "21:30", "title": "Party", "place": "Empfangslocation" }
+      { "time": "18:45", "title": "Ankunft der Gäste", "place": "Iglesia de Fé y Adoración" },
+      { "time": "19:00", "title": "Trauung", "place": "Iglesia de Fé y Adoración" },
+      { "time": "20:00", "title": "Party", "place": "Salón de Eventos Las Trinitarias" }
     ]
   },
   "party": {
@@ -154,7 +152,7 @@
   "rsvp": {
     "title": "Zusage",
     "subtitle": "Wir hoffen, ihr feiert mit uns",
-    "deadline": "Bitte bis zum 1. Mai 2027 antworten.",
+    "deadline": "Bitte bis zum 15. November 2026 antworten.",
     "form": {
       "name": "Vollständiger Name",
       "email": "E-Mail",
@@ -179,11 +177,11 @@
       },
       {
         "q": "Wo soll ich übernachten?",
-        "a": "Hotels und Apartments im Gotischen Viertel, Eixample oder nahe Plaça Catalunya sind praktisch für beide Locations."
+        "a": "Hotels und Apartments im Norte Centro Histórico oder nahe El Prado sind praktisch für Kirche und Las Trinitarias."
       },
       {
         "q": "Wie komme ich vor Ort herum?",
-        "a": "Metro und Taxis sind zuverlässig. Shuttle-Infos teilen wir bei Bedarf rechtzeitig."
+        "a": "Taxis und Ride-Hailing sind in Barranquilla am einfachsten. Die Locations liegen nah beieinander — nur eine kurze Fahrt."
       },
       {
         "q": "Sind Kinder willkommen?",

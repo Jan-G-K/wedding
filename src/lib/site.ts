@@ -1,40 +1,41 @@
 export const languages = ['en', 'de', 'es'] as const
 export type Lang = (typeof languages)[number]
 
+const ceremonyAddress =
+  'Cra. 44 #82-191, Nte. Centro Historico, Barranquilla, Atlántico, Colombia'
+const receptionAddress =
+  'Cl. 81 # 42B - 70, Nte. Centro Historico, Barranquilla, Atlántico, Colombia'
+
 export const site = {
   partner1: 'Jan',
-  partner2: 'Maria',
+  partner2: 'Mafe',
   monogram: 'J & M',
-  weddingDateIso: '2027-06-15T15:00:00+02:00',
-  city: 'Barcelona',
-  country: 'Spain',
+  weddingDateIso: '2026-12-26T19:00:00-05:00',
+  city: 'Barranquilla',
+  country: 'Colombia',
   contactEmail: 'hello@example.com',
   spotifyPlaylistUrl:
     'https://open.spotify.com/embed/playlist/37i9dQZF1DX4sWSpwq3LiO',
   maps: {
     ceremony: {
-      name: 'Ceremony Venue',
-      address: 'Plaça de Sant Jaume, 08002 Barcelona, Spain',
-      embedUrl:
-        'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2993.5!2d2.176!3d41.382!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x12a4a2f1b0c!2sPla%C3%A7a%20de%20Sant%20Jaume!5e0!3m2!1sen!2ses!4v1',
-      directionsUrl:
-        'https://www.google.com/maps/dir/?api=1&destination=Pla%C3%A7a+de+Sant+Jaume,+Barcelona',
+      name: 'Iglesia de Fé y Adoración',
+      address: ceremonyAddress,
+      embedUrl: `https://www.google.com/maps?q=${encodeURIComponent(ceremonyAddress)}&output=embed`,
+      directionsUrl: 'https://maps.app.goo.gl/cUeQWvd8Je1w381B9?g_st=aw',
     },
     reception: {
-      name: 'Reception Venue',
-      address: 'Carrer de Mallorca, 08013 Barcelona, Spain',
-      embedUrl:
-        'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2993!2d2.17!3d41.39!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0!2zNDHCsDIzJzI0LjAiTiAywrAxMCcwMC4wIkU!5e0!3m2!1sen!2ses!4v1',
-      directionsUrl:
-        'https://www.google.com/maps/dir/?api=1&destination=Carrer+de+Mallorca,+Barcelona',
+      name: 'Salón de Eventos Las Trinitarias',
+      address: receptionAddress,
+      embedUrl: `https://www.google.com/maps?q=${encodeURIComponent(receptionAddress)}&output=embed`,
+      directionsUrl: 'https://share.google/JxY8E8KqidAbiuUHj',
     },
   },
   gifts: {
-    iban: 'ES00 0000 0000 0000 0000 0000',
+    iban: 'CO00 0000 0000 0000 0000 0000',
     bic: 'XXXXXX00',
-    accountName: 'Jan & Maria',
+    accountName: 'Jan & Mafe',
   },
-  cultures: ['German', 'Spanish'] as const,
+  cultures: ['German', 'Colombian'] as const,
 }
 
 export const navKeys = [
