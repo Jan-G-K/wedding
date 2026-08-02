@@ -5,8 +5,8 @@ import type { Dictionary } from '@/lib/i18n'
 interface Props {
   lang: Lang
   dict: Dictionary
-  /** Soft warm glass footer for story / location pages */
-  tone?: 'default' | 'story' | 'location'
+  /** Soft warm glass footer for story / location / landing pages */
+  tone?: 'default' | 'story' | 'location' | 'landing'
 }
 
 const { lang, dict, tone = 'default' } = Astro.props
@@ -14,12 +14,15 @@ const { lang, dict, tone = 'default' } = Astro.props
 
 <footer
   class:list={[
-    'mt-20 border-t',
+    'border-t',
+    tone === 'landing' ? 'mt-0' : 'mt-20',
     tone === 'story'
       ? 'border-rose-200/40 bg-[#fff7ed]/90 backdrop-blur-md'
       : tone === 'location'
         ? 'border-[#e7e2d9]/70 bg-[#f7f4ef]/90 backdrop-blur-md'
-        : 'border-line bg-paper-warm',
+        : tone === 'landing'
+          ? 'border-[#d9d2c6]/80 bg-[#f3efe8]'
+          : 'border-line bg-paper-warm',
   ]}
 >
   <div class="container-page grid gap-8 py-12 md:grid-cols-3">

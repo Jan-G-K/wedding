@@ -8,12 +8,13 @@ interface Props {
   lang: Lang
   dict: Dictionary
   pathWithoutLang: string
-  /** Soft warm glass nav for story / location pages */
-  tone?: 'default' | 'story' | 'location'
+  /** Soft warm glass nav for story / location / landing pages */
+  tone?: 'default' | 'story' | 'location' | 'landing'
 }
 
 const { lang, dict, pathWithoutLang, tone = 'default' } = Astro.props
 const current = pathWithoutLang.replace(/^\/+|\/+$/g, '')
+const isLanding = tone === 'landing'
 
 const mobileItems = [
   ...navKeys.map((key) => ({
@@ -42,11 +43,16 @@ const mobileItems = [
       ? 'border-b border-rose-200/40 bg-[#fff7ed]/70'
       : tone === 'location'
         ? 'border-b border-[#e7e2d9]/70 bg-[#f7f4ef]/75'
-        : 'border-b border-line bg-paper/90',
+        : tone === 'landing'
+          ? 'border-b border-white/10 bg-[#1c2620]/65 text-[#f7f1e8]'
+          : 'border-b border-line bg-paper/90',
   ]}
 >
   <div class="container-page flex h-16 items-center justify-between gap-4">
-    <a href={pathFor(lang)} class="font-display text-lg tracking-wide">
+    <a
+      href={pathFor(lang)}
+      class:list={['font-display text-lg tracking-wide', isLanding && 'text-[#f7f1e8]']}
+    >
       {site.monogram}
     </a>
 
@@ -60,7 +66,13 @@ const mobileItems = [
               href={href}
               class:list={[
                 'text-sm transition-colors',
-                active ? 'font-semibold text-sage underline decoration-gold-soft underline-offset-8' : 'text-ink-muted hover:text-ink',
+                isLanding
+                  ? active
+                    ? 'font-semibold text-[#f7f1e8] underline decoration-[#c4a484] underline-offset-8'
+                    : 'text-[#f7f1e8]/70 hover:text-[#f7f1e8]'
+                  : active
+                    ? 'font-semibold text-sage underline decoration-gold-soft underline-offset-8'
+                    : 'text-ink-muted hover:text-ink',
               ]}
               aria-current={active ? 'page' : undefined}
             >
@@ -72,7 +84,13 @@ const mobileItems = [
     </nav>
 
     <div class="flex items-center gap-3">
-      <LanguageSwitcher client:load lang={lang} pathWithoutLang={pathWithoutLang} ariaLabel={dict.lang.label} />
+      <LanguageSwitcher
+        client:load
+        lang={lang}
+        pathWithoutLang={pathWithoutLang}
+        ariaLabel={dict.lang.label}
+        light={isLanding}
+      />
       <MobileNav
         client:load
         lang={lang}
@@ -80,6 +98,7 @@ const mobileItems = [
         menuLabel={dict.nav.menu}
         closeLabel={dict.nav.close}
         items={mobileItems}
+        light={isLanding}
       />
     </div>
   </div>

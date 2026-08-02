@@ -10,12 +10,14 @@ export function MobileNav({
   menuLabel,
   closeLabel,
   monogram,
+  light = false,
 }: {
   lang: Lang
   items: NavItem[]
   menuLabel: string
   closeLabel: string
   monogram: string
+  light?: boolean
 }) {
   const [open, setOpen] = useState(false)
 
@@ -30,7 +32,11 @@ export function MobileNav({
     <div className="lg:hidden">
       <button
         type="button"
-        className="inline-flex items-center gap-2 rounded-md border border-line px-3 py-2 text-sm"
+        className={
+          light
+            ? 'inline-flex items-center gap-2 rounded-md border border-white/25 px-3 py-2 text-sm text-[#f7f1e8]'
+            : 'inline-flex items-center gap-2 rounded-md border border-line px-3 py-2 text-sm'
+        }
         aria-expanded={open}
         aria-controls="mobile-nav-drawer"
         onClick={() => setOpen(true)}

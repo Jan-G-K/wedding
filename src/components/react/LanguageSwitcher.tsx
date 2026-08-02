@@ -11,10 +11,12 @@ export function LanguageSwitcher({
   lang,
   pathWithoutLang,
   ariaLabel,
+  light = false,
 }: {
   lang: Lang
   pathWithoutLang: string
   ariaLabel: string
+  light?: boolean
 }) {
   const suffix = useMemo(() => {
     const clean = pathWithoutLang.replace(/^\/+|\/+$/g, '')
@@ -33,8 +35,12 @@ export function LanguageSwitcher({
           href={`/${code}${suffix === '/' ? '/' : suffix}`}
           className={
             code === lang
-              ? 'rounded px-2 py-1 font-semibold text-sage'
-              : 'rounded px-2 py-1 text-ink-muted hover:text-ink'
+              ? light
+                ? 'rounded px-2 py-1 font-semibold text-[#e8d5b5]'
+                : 'rounded px-2 py-1 font-semibold text-sage'
+              : light
+                ? 'rounded px-2 py-1 text-[#f7f1e8]/65 hover:text-[#f7f1e8]'
+                : 'rounded px-2 py-1 text-ink-muted hover:text-ink'
           }
           aria-current={code === lang ? 'page' : undefined}
           lang={code}

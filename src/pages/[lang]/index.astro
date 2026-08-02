@@ -1,8 +1,7 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro'
-import { FadeIn } from '@/components/react/FadeIn'
 import { Countdown } from '@/components/react/Countdown'
-import { ParallaxHero } from '@/components/react/ParallaxHero'
+import { LandingHero } from '@/components/react/LandingHero'
 import { getDictionary, isLang } from '@/lib/i18n'
 import { pathFor, site } from '@/lib/site'
 
@@ -14,19 +13,49 @@ const lang = langParam
 const dict = getDictionary(lang)
 ---
 
-<BaseLayout lang={lang} dict={dict} pathWithoutLang="" ogImage="/images/hero.svg">
-  <ParallaxHero client:load imageSrc="/images/hero.svg" imageAlt={`${site.partner1} & ${site.partner2}`}>
-    <div>
-      <p class="text-sm uppercase tracking-[0.25em] text-gold-soft">{dict.landing.heroSubtitle}</p>
-      <h1 class="mt-4 font-display text-5xl drop-shadow md:text-7xl">{dict.landing.heroTitle}</h1>
-      <p class="mt-4 text-lg text-white/90">{dict.landing.heroDate}</p>
+<BaseLayout
+  lang={lang}
+  dict={dict}
+  pathWithoutLang=""
+  ogImage="/images/landing-dusk.svg"
+  navTone="landing"
+>
+  <LandingHero client:load imageSrc="/images/landing-dusk.svg" imageAlt={`${site.partner1} & ${site.partner2}`}>
+    <p class="text-xs uppercase tracking-[0.35em] text-[#e8d5b5]/90 md:text-sm">
+      {dict.landing.heroSubtitle}
+    </p>
+    <h1 class="mt-5 font-display text-[clamp(3.25rem,10vw,5.75rem)] leading-[0.95] tracking-[-0.03em] text-[#faf6ef]">
+      {dict.landing.heroTitle}
+    </h1>
+    <p class="mx-auto mt-6 max-w-md text-base text-[#f7f1e8]/85 md:text-lg">
+      {dict.landing.heroDate}
+    </p>
+    <div class="mt-10 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+      <a
+        href={pathFor(lang, 'rsvp')}
+        class="inline-flex min-w-[9.5rem] items-center justify-center rounded-sm bg-[#f7f1e8] px-6 py-3 text-sm font-medium tracking-wide text-[#1c2620] transition hover:bg-white"
+      >
+        {dict.landing.heroCtaPrimary}
+      </a>
+      <a
+        href={pathFor(lang, 'story')}
+        class="inline-flex min-w-[9.5rem] items-center justify-center rounded-sm border border-[#f7f1e8]/45 px-6 py-3 text-sm font-medium tracking-wide text-[#f7f1e8] transition hover:border-[#f7f1e8] hover:bg-[#f7f1e8]/10"
+      >
+        {dict.landing.heroCtaSecondary}
+      </a>
     </div>
-  </ParallaxHero>
+  </LandingHero>
 
-  <section class="container-page -mt-10 pb-16">
-    <FadeIn client:visible className="rounded-2xl border border-line bg-white/90 p-6 shadow-sm backdrop-blur md:p-8">
+  <section class="relative -mt-16 pb-8 md:-mt-20">
+    <div
+      class="pointer-events-none absolute inset-x-0 -top-24 h-48"
+      style="background: linear-gradient(180deg, transparent, #faf8f5 70%);"
+      aria-hidden="true"
+    >
+    </div>
+    <div class="container-page relative">
       <Countdown
-        client:visible
+        client:load
         targetIso={site.weddingDateIso}
         labels={{
           label: dict.landing.countdownLabel,
@@ -36,25 +65,49 @@ const dict = getDictionary(lang)
           seconds: dict.landing.seconds,
         }}
       />
-    </FadeIn>
+    </div>
   </section>
 
-  <section class="container-page py-12 md:py-20">
-    <FadeIn client:visible className="mx-auto max-w-2xl text-center">
-      <h2 class="font-display text-3xl md:text-4xl">{dict.landing.welcomeTitle}</h2>
-      <p class="mt-4 text-lg leading-relaxed text-ink-muted">{dict.landing.welcomeBody}</p>
-    </FadeIn>
+  <section class="relative overflow-hidden py-20 md:py-28">
+    <div
+      class="pointer-events-none absolute inset-0"
+      style="background:
+        radial-gradient(ellipse 60% 50% at 15% 20%, rgba(95, 111, 82, 0.08), transparent 55%),
+        radial-gradient(ellipse 50% 40% at 90% 80%, rgba(166, 124, 82, 0.08), transparent 50%),
+        linear-gradient(180deg, #faf8f5 0%, #f3efe8 48%, #eef2ea 100%);"
+      aria-hidden="true"
+    >
+    </div>
+    <div class="container-page relative mx-auto max-w-2xl text-center">
+      <p class="text-xs uppercase tracking-[0.28em] text-gold">{dict.landing.welcomeEyebrow}</p>
+      <h2 class="mt-4 font-display text-3xl text-ink md:text-5xl">{dict.landing.welcomeTitle}</h2>
+      <p class="mt-6 text-lg leading-relaxed text-ink-muted md:text-xl">
+        {dict.landing.welcomeBody}
+      </p>
+    </div>
   </section>
 
-  <section class="border-y border-line bg-sage text-white">
-    <div class="container-page flex flex-col items-start justify-between gap-6 py-12 md:flex-row md:items-center">
-      <div>
-        <h2 class="font-display text-3xl">{dict.landing.rsvpBannerTitle}</h2>
-        <p class="mt-2 text-white/85">{dict.landing.rsvpBannerBody}</p>
+  <section class="relative overflow-hidden">
+    <div
+      class="absolute inset-0"
+      style="background: linear-gradient(135deg, #3d4f3a 0%, #5f6f52 45%, #6d7d5e 100%);"
+      aria-hidden="true"
+    >
+    </div>
+    <div
+      class="pointer-events-none absolute -right-16 top-0 h-full w-1/2 opacity-30"
+      style="background: radial-gradient(ellipse at 70% 40%, rgba(232, 213, 181, 0.45), transparent 60%);"
+      aria-hidden="true"
+    >
+    </div>
+    <div class="container-page relative flex flex-col items-start justify-between gap-8 py-16 md:flex-row md:items-center md:py-20">
+      <div class="max-w-xl text-white">
+        <h2 class="font-display text-3xl md:text-4xl">{dict.landing.rsvpBannerTitle}</h2>
+        <p class="mt-3 text-base text-white/85 md:text-lg">{dict.landing.rsvpBannerBody}</p>
       </div>
       <a
         href={pathFor(lang, 'rsvp')}
-        class="inline-flex rounded-md bg-white px-6 py-3 text-sm font-medium text-sage hover:bg-paper"
+        class="inline-flex shrink-0 rounded-sm bg-[#f7f1e8] px-7 py-3.5 text-sm font-medium tracking-wide text-[#3d4f3a] transition hover:bg-white"
       >
         {dict.landing.rsvpBannerCta}
       </a>

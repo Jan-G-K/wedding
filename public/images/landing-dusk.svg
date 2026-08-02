@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1600" viewBox="0 0 2400 1600" fill="none" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a2e2a"/>
+      <stop offset="28%" stop-color="#2f4a42"/>
+      <stop offset="55%" stop-color="#6b7f68"/>
+      <stop offset="78%" stop-color="#c4a574"/>
+      <stop offset="100%" stop-color="#e8d5b5"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="72%" cy="42%" r="28%">
+      <stop offset="0%" stop-color="#ffe8b8" stop-opacity="0.95"/>
+      <stop offset="35%" stop-color="#f0c988" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#f0c988" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="haze" cx="50%" cy="55%" r="50%">
+      <stop offset="0%" stop-color="#f5e6c8" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#f5e6c8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3d5348" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#2a3d36"/>
+    </linearGradient>
+    <linearGradient id="hillNear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#243530"/>
+      <stop offset="100%" stop-color="#15201c"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="2400" height="1600" fill="url(#sky)"/>
+  <ellipse cx="1720" cy="680" rx="520" ry="320" fill="url(#sun)"/>
+  <ellipse cx="1200" cy="880" rx="900" ry="280" fill="url(#haze)"/>
+
+  <!-- distant hills -->
+  <path d="M0 980 C280 900 520 940 780 910 C1040 880 1280 820 1520 860 C1760 900 2000 840 2400 880 L2400 1600 L0 1600 Z" fill="url(#hillFar)"/>
+  <path d="M0 1080 C360 1000 640 1060 960 1020 C1280 980 1560 1040 1860 1000 C2100 970 2260 1020 2400 990 L2400 1600 L0 1600 Z" fill="url(#hillNear)" opacity="0.92"/>
+
+  <!-- soft palm / botanical silhouettes -->
+  <g fill="#0f1815" opacity="0.4">
+    <path d="M140 1600 C160 1400 40 1280 180 1080 C220 1220 250 1360 230 1600 Z"/>
+    <path d="M240 1600 C270 1420 160 1300 300 1120 C330 1280 360 1420 320 1600 Z"/>
+    <path d="M2260 1600 C2240 1400 2360 1280 2220 1080 C2180 1220 2150 1360 2170 1600 Z"/>
+    <path d="M2160 1600 C2130 1420 2240 1300 2100 1120 C2070 1280 2040 1420 2080 1600 Z"/>
+  </g>
+  <g stroke="#e8d5b5" stroke-width="2" fill="none" opacity="0.18" stroke-linecap="round">
+    <path d="M60 1360 C140 1240 200 1280 280 1140"/>
+    <path d="M90 1420 C180 1320 240 1360 340 1240"/>
+    <path d="M40 1300 C130 1200 190 1220 260 1100"/>
+    <path d="M2340 1360 C2260 1240 2200 1280 2120 1140"/>
+    <path d="M2310 1420 C2220 1320 2160 1360 2060 1240"/>
+    <path d="M2360 1300 C2270 1200 2210 1220 2140 1100"/>
+  </g>
+
+  <!-- horizon shimmer -->
+  <rect x="0" y="780" width="2400" height="100" fill="#ffe9c2" opacity="0.14"/>
+</svg>

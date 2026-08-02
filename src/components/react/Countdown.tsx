@@ -42,23 +42,32 @@ export function Countdown({
 
   return (
     <div className="text-center">
-      <p className="mb-4 text-sm uppercase tracking-[0.2em] text-ink-muted">
+      <p className="mb-8 text-xs uppercase tracking-[0.28em] text-sage">
         {labels.label}
       </p>
-      <div className="grid grid-cols-4 gap-3 sm:gap-6">
-        {items.map((item) => (
+      <div className="mx-auto grid max-w-xl grid-cols-4 gap-2 sm:gap-4">
+        {items.map((item, index) => (
           <motion.div
             key={item.label}
-            initial={{ opacity: 0, y: 8 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="rounded-lg border border-line bg-white/70 px-2 py-4 backdrop-blur"
+            transition={{ delay: index * 0.06, duration: 0.45 }}
+            className="relative px-1 py-2"
           >
-            <div className="font-display text-3xl text-ink sm:text-4xl">
+            <div className="font-display text-4xl tracking-tight text-ink sm:text-5xl">
               {String(item.value).padStart(2, '0')}
             </div>
-            <div className="mt-1 text-xs uppercase tracking-wide text-ink-muted">
+            <div className="mt-2 text-[0.65rem] uppercase tracking-[0.18em] text-ink-muted sm:text-xs">
               {item.label}
             </div>
+            {index < items.length - 1 && (
+              <span
+                className="absolute -right-1 top-3 hidden text-gold-soft/70 sm:block"
+                aria-hidden
+              >
+                ·
+              </span>
+            )}
           </motion.div>
         ))}
       </div>
