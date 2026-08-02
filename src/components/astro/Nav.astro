@@ -1,5 +1,6 @@
 ---
 import { LanguageSwitcher } from '@/components/react/LanguageSwitcher'
+import { MobileNav } from '@/components/react/MobileNav'
 import { navKeys, navRoutes, pathFor, site, type Lang } from '@/lib/site'
 import type { Dictionary } from '@/lib/i18n'
 
@@ -11,6 +12,24 @@ interface Props {
 
 const { lang, dict, pathWithoutLang } = Astro.props
 const current = pathWithoutLang.replace(/^\/+|\/+$/g, '')
+
+const mobileItems = [
+  ...navKeys.map((key) => ({
+    href: pathFor(lang, navRoutes[key]),
+    label: dict.nav[key],
+    active: current === navRoutes[key],
+  })),
+  {
+    href: pathFor(lang, 'faq'),
+    label: dict.nav.faq,
+    active: current === 'faq',
+  },
+  {
+    href: pathFor(lang, 'seating'),
+    label: dict.nav.seating,
+    active: current === 'seating',
+  },
+]
 ---
 
 <header class="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur">
@@ -29,7 +48,7 @@ const current = pathWithoutLang.replace(/^\/+|\/+$/g, '')
               href={href}
               class:list={[
                 'text-sm transition-colors',
-                active ? 'font-semibold text-sage' : 'text-ink-muted hover:text-ink',
+                active ? 'font-semibold text-sage underline decoration-gold-soft underline-offset-8' : 'text-ink-muted hover:text-ink',
               ]}
               aria-current={active ? 'page' : undefined}
             >
@@ -42,28 +61,14 @@ const current = pathWithoutLang.replace(/^\/+|\/+$/g, '')
 
     <div class="flex items-center gap-3">
       <LanguageSwitcher client:load lang={lang} pathWithoutLang={pathWithoutLang} ariaLabel={dict.lang.label} />
-      <details class="relative lg:hidden">
-        <summary class="cursor-pointer list-none rounded-md border border-line px-3 py-2 text-sm">
-          {dict.nav.menu}
-        </summary>
-        <div class="absolute right-0 mt-2 w-56 rounded-lg border border-line bg-white p-3 shadow-lg">
-          <div class="flex flex-col gap-2">
-            {
-              navKeys.map((key) => (
-                <a href={pathFor(lang, navRoutes[key])} class="rounded px-2 py-2 text-sm hover:bg-paper-warm">
-                  {dict.nav[key]}
-                </a>
-              ))
-            }
-            <a href={pathFor(lang, 'faq')} class="rounded px-2 py-2 text-sm hover:bg-paper-warm">
-              {dict.nav.faq}
-            </a>
-            <a href={pathFor(lang, 'seating')} class="rounded px-2 py-2 text-sm hover:bg-paper-warm">
-              {dict.nav.seating}
-            </a>
-          </div>
-        </div>
-      </details>
+      <MobileNav
+        client:load
+        lang={lang}
+        monogram={site.monogram}
+        menuLabel={dict.nav.menu}
+        closeLabel={dict.nav.close}
+        items={mobileItems}
+      />
     </div>
   </div>
 </header>

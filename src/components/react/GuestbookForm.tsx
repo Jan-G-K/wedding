@@ -3,7 +3,6 @@ import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Textarea } from './ui/textarea'
 import { Label } from './ui/label'
-import { getSupabase } from '@/lib/supabase'
 
 type Labels = {
   name: string
@@ -23,25 +22,38 @@ export function GuestbookForm({ labels }: { labels: Labels }) {
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const supabase = getSupabase()
-    if (!supabase) {
-      setStatus('unavailable')
-      return
-    }
     const form = new FormData(event.currentTarget)
     setStatus('loading')
-    const { error } = await supabase.from('guestbook_entries').insert({
-      name: String(form.get('name') || ''),
-      message: String(form.get('message') || ''),
-      type,
-    })
-    setStatus(error ? 'error' : 'success')
-    if (!error) event.currentTarget.reset()
+
+    try {
+      const res = await fetch('/api/guestbook', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: String(form.get('name') || ''),
+          message: String(form.get('message') || ''),
+          type,
+        }),
+      })
+
+      if (res.status === 503) {
+        setStatus('unavailable')
+        return
+      }
+      if (!res.ok) {
+        setStatus('error')
+        return
+      }
+      setStatus('success')
+      event.currentTarget.reset()
+    } catch {
+      setStatus('error')
+    }
   }
 
   return (
     <form className="space-y-4" onSubmit={onSubmit}>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Button
           type="button"
           variant={type === 'comment' ? 'default' : 'outline'}

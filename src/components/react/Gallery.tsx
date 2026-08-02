@@ -2,7 +2,6 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Label } from './ui/label'
-import { getSupabase } from '@/lib/supabase'
 import { Dialog } from './Lightbox'
 
 type Photo = {
@@ -44,37 +43,20 @@ export function PhotoUpload({
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const supabase = getSupabase()
-    if (!supabase) {
-      setStatus('unavailable')
-      return
-    }
-
-    const form = new FormData(event.currentTarget)
-    const fileInput = event.currentTarget.elements.namedItem('files')
-    const files =
-      fileInput instanceof HTMLInputElement && fileInput.files
-        ? Array.from(fileInput.files)
-        : []
-    if (!files.length) return
-
     setStatus('loading')
-    const uploader = String(form.get('name') || 'Guest')
-    const caption = String(form.get('caption') || '') || null
 
     try {
-      for (const file of files) {
-        const path = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`
-        const { error: uploadError } = await supabase.storage
-          .from('wedding-photos')
-          .upload(path, file)
-        if (uploadError) throw uploadError
-        const { error: insertError } = await supabase.from('photos').insert({
-          uploader_name: uploader,
-          storage_path: path,
-          caption,
-        })
-        if (insertError) throw insertError
+      const res = await fetch('/api/photos', {
+        method: 'POST',
+        body: new FormData(event.currentTarget),
+      })
+      if (res.status === 503) {
+        setStatus('unavailable')
+        return
+      }
+      if (!res.ok) {
+        setStatus('error')
+        return
       }
       setStatus('success')
       event.currentTarget.reset()
@@ -115,22 +97,15 @@ export function GalleryGrid({ emptyLabel }: { emptyLabel: string }) {
   const [active, setActive] = useState<Photo | null>(null)
 
   useEffect(() => {
-    const supabase = getSupabase()
-    if (!supabase) return
     void (async () => {
-      const { data } = await supabase
-        .from('photos')
-        .select('id, uploader_name, storage_path, caption')
-        .eq('approved', true)
-        .order('created_at', { ascending: false })
-      if (!data) return
-      const withUrls = data.map((photo) => {
-        const { data: urlData } = supabase.storage
-          .from('wedding-photos')
-          .getPublicUrl(photo.storage_path)
-        return { ...photo, url: urlData.publicUrl }
-      })
-      setPhotos(withUrls)
+      try {
+        const res = await fetch('/api/photos')
+        if (!res.ok) return
+        const data = (await res.json()) as { photos?: Photo[] }
+        setPhotos(data.photos ?? [])
+      } catch {
+        setPhotos([])
+      }
     })()
   }, [])
 
@@ -163,7 +138,11 @@ export function GalleryGrid({ emptyLabel }: { emptyLabel: string }) {
         title={active?.caption || active?.uploader_name || ''}
       >
         {active?.url && (
-          <img src={active.url} alt={active.caption || active.uploader_name} className="max-h-[70vh] w-full object-contain" />
+          <img
+            src={active.url}
+            alt={active.caption || active.uploader_name}
+            className="max-h-[70vh] w-full object-contain"
+          />
         )}
       </Dialog>
     </>

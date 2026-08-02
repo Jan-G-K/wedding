@@ -55,6 +55,12 @@
     display: none !important;
   }
 
+  header,
+  footer,
+  nav {
+    display: none !important;
+  }
+
   body {
     background: white;
     color: black;
@@ -63,5 +69,9 @@
   .print-invitation {
     padding: 2rem !important;
     min-height: auto !important;
+  }
+
+  .print-invitation a {
+    display: none !important;
   }
 }

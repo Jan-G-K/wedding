@@ -6,7 +6,7 @@ Astro + React + Tailwind CSS site for Jan & Sofía, with EN / DE / ES support.
 
 - Hidden digital invitation (`/[lang]/invitation`) with CTA to the main site
 - Landing page, our story, location & schedule, wedding party, FAQ, seating placeholder
-- RSVP, guestbook, Spotify playlist, photo gallery (Supabase-backed)
+- RSVP, guestbook, Spotify playlist, photo gallery via Astro API routes + Supabase
 - Deploy target: Vercel
 
 ## Development
@@ -19,13 +19,32 @@ npm run dev
 
 Open `/en/invitation` for the invite entry, or `/en/` for the main site.
 
-## Supabase
+Localized invite shortcuts: `/de/einladung`, `/es/invitacion`.
+
+## Supabase setup
 
 1. Create a Supabase project
 2. Run [`supabase/migrations/20260802000000_init.sql`](supabase/migrations/20260802000000_init.sql)
-3. Set `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_ANON_KEY` in `.env` / Vercel
+3. Set in `.env` / Vercel:
+   - `PUBLIC_SUPABASE_URL`
+   - `PUBLIC_SUPABASE_ANON_KEY`
+   - `SUPABASE_SERVICE_ROLE_KEY` (server API routes)
 
-Approve guestbook entries and photos in the Supabase table editor (`approved = true`).
+### Admin moderation
+
+There is no custom admin UI yet. In the Supabase Table Editor:
+
+1. Open `guestbook_entries` or `photos`
+2. Set `approved = true` for items that should appear publicly
+3. Leave others as `false` until reviewed
+
+Optional: set `PUBLIC_GALLERY_UNLOCK_DATE` to unlock uploads before/after the wedding date.
+
+## API routes
+
+- `POST /api/rsvp`
+- `GET|POST /api/guestbook`
+- `GET|POST /api/photos`
 
 ## Deploy (Vercel)
 

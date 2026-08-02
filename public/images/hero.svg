@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1600" viewBox="0 0 2400 1600" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7A8F9C"/>
+      <stop offset="45%" stop-color="#C9B59A"/>
+      <stop offset="100%" stop-color="#5F6F52"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0.5" y1="0.2" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#F4E6C8" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#F4E6C8" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="2400" height="1600" fill="url(#sky)"/>
+  <circle cx="1780" cy="420" r="120" fill="#F2D7A4" opacity="0.85"/>
+  <ellipse cx="1200" cy="520" rx="700" ry="260" fill="url(#glow)"/>
+  <path d="M0 980 C420 860 780 1040 1200 960 C1620 880 1980 1020 2400 920 L2400 1600 L0 1600 Z" fill="#4A5740"/>
+  <path d="M0 1080 C480 980 860 1140 1280 1060 C1700 980 2040 1120 2400 1040 L2400 1600 L0 1600 Z" fill="#3D4735"/>
+  <rect x="980" y="620" width="440" height="520" fill="#E8DFD2" opacity="0.92"/>
+  <rect x="1010" y="660" width="90" height="120" fill="#5F6F52" opacity="0.55"/>
+  <rect x="1300" y="660" width="90" height="120" fill="#5F6F52" opacity="0.55"/>
+  <rect x="1155" y="920" width="90" height="220" fill="#A67C52" opacity="0.75"/>
+  <path d="M940 620 L1200 430 L1460 620 Z" fill="#D9CFC0"/>
+  <rect x="860" y="900" width="120" height="240" fill="#CFC4B4" opacity="0.85"/>
+  <rect x="1420" y="900" width="120" height="240" fill="#CFC4B4" opacity="0.85"/>
+  <path d="M200 1180 C360 1120 480 1200 620 1160 C760 1120 860 1180 980 1150" stroke="#A67C52" stroke-width="3" opacity="0.35" fill="none"/>
+  <path d="M1500 1160 C1640 1120 1760 1190 1900 1150 C2040 1110 2160 1180 2300 1140" stroke="#A67C52" stroke-width="3" opacity="0.35" fill="none"/>
+</svg>

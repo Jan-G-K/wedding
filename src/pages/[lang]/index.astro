@@ -2,6 +2,8 @@
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import { FadeIn } from '@/components/react/FadeIn'
 import { Countdown } from '@/components/react/Countdown'
+import { ParallaxHero } from '@/components/react/ParallaxHero'
+import { QuickLinks } from '@/components/react/QuickLinks'
 import VenueCard from '@/components/astro/VenueCard.astro'
 import { getDictionary, isLang } from '@/lib/i18n'
 import { pathFor, site } from '@/lib/site'
@@ -14,30 +16,56 @@ const lang = langParam
 const dict = getDictionary(lang)
 
 const cards = [
-  { key: 'rsvp', href: pathFor(lang, 'rsvp') },
-  { key: 'location', href: pathFor(lang, 'location') },
-  { key: 'story', href: pathFor(lang, 'story') },
-  { key: 'guestbook', href: pathFor(lang, 'guestbook') },
-  { key: 'party', href: pathFor(lang, 'party') },
-  { key: 'gallery', href: pathFor(lang, 'gallery') },
-] as const
+  {
+    key: 'rsvp' as const,
+    href: pathFor(lang, 'rsvp'),
+    title: dict.landing.cards.rsvp.title,
+    body: dict.landing.cards.rsvp.body,
+  },
+  {
+    key: 'location' as const,
+    href: pathFor(lang, 'location'),
+    title: dict.landing.cards.location.title,
+    body: dict.landing.cards.location.body,
+  },
+  {
+    key: 'story' as const,
+    href: pathFor(lang, 'story'),
+    title: dict.landing.cards.story.title,
+    body: dict.landing.cards.story.body,
+  },
+  {
+    key: 'guestbook' as const,
+    href: pathFor(lang, 'guestbook'),
+    title: dict.landing.cards.guestbook.title,
+    body: dict.landing.cards.guestbook.body,
+  },
+  {
+    key: 'party' as const,
+    href: pathFor(lang, 'party'),
+    title: dict.landing.cards.party.title,
+    body: dict.landing.cards.party.body,
+  },
+  {
+    key: 'gallery' as const,
+    href: pathFor(lang, 'gallery'),
+    title: dict.landing.cards.gallery.title,
+    body: dict.landing.cards.gallery.body,
+  },
+]
 ---
 
-<BaseLayout lang={lang} dict={dict} pathWithoutLang="">
-  <section class="relative overflow-hidden">
-    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(95,111,82,0.18),_transparent_55%),linear-gradient(160deg,#f3efe8_0%,#faf8f5_45%,#ebe6dc_100%)]"></div>
-    <div class="absolute inset-0 opacity-40" style="background-image:url(\"data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23a67c52' fill-opacity='0.08'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E\")"></div>
-    <div class="container-page relative grid min-h-[85svh] place-items-center py-20 text-center">
-      <FadeIn client:visible>
-        <p class="text-sm uppercase tracking-[0.25em] text-gold">{dict.landing.heroSubtitle}</p>
-        <h1 class="mt-4 font-display text-5xl md:text-7xl">{dict.landing.heroTitle}</h1>
-        <p class="mt-4 text-lg text-ink-muted">{dict.landing.heroDate}</p>
-      </FadeIn>
+<BaseLayout lang={lang} dict={dict} pathWithoutLang="" ogImage="/images/hero.svg">
+  <ParallaxHero client:load imageSrc="/images/hero.svg" imageAlt={`${site.partner1} & ${site.partner2}`}>
+    <div>
+      <p class="text-sm uppercase tracking-[0.25em] text-gold-soft">{dict.landing.heroSubtitle}</p>
+      <h1 class="mt-4 font-display text-5xl drop-shadow md:text-7xl">{dict.landing.heroTitle}</h1>
+      <p class="mt-4 text-lg text-white/90">{dict.landing.heroDate}</p>
     </div>
-  </section>
+  </ParallaxHero>
 
   <section class="container-page -mt-10 pb-16">
-    <FadeIn client:visible className="rounded-2xl border border-line bg-white/80 p-6 shadow-sm backdrop-blur md:p-8">
+    <FadeIn client:visible className="rounded-2xl border border-line bg-white/90 p-6 shadow-sm backdrop-blur md:p-8">
       <Countdown
         client:visible
         targetIso={site.weddingDateIso}
@@ -59,24 +87,7 @@ const cards = [
     </FadeIn>
   </section>
 
-  <section class="container-page py-12">
-    <h2 class="mb-8 text-center font-display text-3xl">{dict.landing.quickTitle}</h2>
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {
-        cards.map((card, index) => (
-          <FadeIn client:visible delay={index * 0.05}>
-            <a
-              href={card.href}
-              class="block h-full rounded-2xl border border-line bg-white p-6 transition hover:-translate-y-0.5 hover:border-sage/40 hover:shadow-md"
-            >
-              <h3 class="font-display text-2xl">{dict.landing.cards[card.key].title}</h3>
-              <p class="mt-2 text-ink-muted">{dict.landing.cards[card.key].body}</p>
-            </a>
-          </FadeIn>
-        ))
-      }
-    </div>
-  </section>
+  <QuickLinks client:visible title={dict.landing.quickTitle} cards={cards} />
 
   <section class="container-page grid gap-8 py-16 lg:grid-cols-2 lg:items-center">
     <div>

@@ -4,7 +4,7 @@ import PageHeader from '@/components/astro/PageHeader.astro'
 import { GuestbookForm } from '@/components/react/GuestbookForm'
 import { SpotifyEmbed } from '@/components/react/SpotifyEmbed'
 import { getDictionary, isLang } from '@/lib/i18n'
-import { getSupabase } from '@/lib/supabase'
+import { createServerSupabase } from '@/lib/supabase-server'
 import { site } from '@/lib/site'
 
 const { lang: langParam } = Astro.params
@@ -12,7 +12,7 @@ if (!langParam || !isLang(langParam)) return Astro.redirect('/en/guestbook')
 const lang = langParam
 const dict = getDictionary(lang)
 
-const supabase = getSupabase()
+const supabase = createServerSupabase()
 let comments: Array<{ id: string; name: string; message: string }> = []
 let songs: Array<{ id: string; name: string; message: string }> = []
 

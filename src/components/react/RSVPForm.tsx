@@ -3,7 +3,6 @@ import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Textarea } from './ui/textarea'
 import { Label } from './ui/label'
-import { getSupabase } from '@/lib/supabase'
 import type { Lang } from '@/lib/site'
 
 type Labels = {
@@ -25,27 +24,38 @@ export function RSVPForm({ lang, labels }: { lang: Lang; labels: Labels }) {
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const supabase = getSupabase()
-    if (!supabase) {
-      setStatus('unavailable')
-      return
-    }
-
     const form = new FormData(event.currentTarget)
     setStatus('loading')
-    const { error } = await supabase.from('rsvps').insert({
-      name: String(form.get('name') || ''),
-      email: String(form.get('email') || '') || null,
-      attending_ceremony: form.get('ceremony') === 'on',
-      attending_reception: form.get('reception') === 'on',
-      guest_count: Number(form.get('guests') || 1),
-      dietary_notes: String(form.get('dietary') || '') || null,
-      message: String(form.get('message') || '') || null,
-      language: lang,
-    })
 
-    setStatus(error ? 'error' : 'success')
-    if (!error) event.currentTarget.reset()
+    try {
+      const res = await fetch('/api/rsvp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: String(form.get('name') || ''),
+          email: String(form.get('email') || ''),
+          attending_ceremony: form.get('ceremony') === 'on',
+          attending_reception: form.get('reception') === 'on',
+          guest_count: Number(form.get('guests') || 1),
+          dietary_notes: String(form.get('dietary') || ''),
+          message: String(form.get('message') || ''),
+          language: lang,
+        }),
+      })
+
+      if (res.status === 503) {
+        setStatus('unavailable')
+        return
+      }
+      if (!res.ok) {
+        setStatus('error')
+        return
+      }
+      setStatus('success')
+      event.currentTarget.reset()
+    } catch {
+      setStatus('error')
+    }
   }
 
   if (status === 'success') {
@@ -60,11 +70,11 @@ export function RSVPForm({ lang, labels }: { lang: Lang; labels: Labels }) {
     <form className="space-y-4" onSubmit={onSubmit}>
       <div className="space-y-2">
         <Label htmlFor="name">{labels.name}</Label>
-        <Input id="name" name="name" required />
+        <Input id="name" name="name" required autoComplete="name" />
       </div>
       <div className="space-y-2">
         <Label htmlFor="email">{labels.email}</Label>
-        <Input id="email" name="email" type="email" />
+        <Input id="email" name="email" type="email" autoComplete="email" />
       </div>
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" name="ceremony" className="size-4 accent-sage" defaultChecked />
