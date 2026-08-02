@@ -68,19 +68,74 @@
   },
   "story": {
     "title": "Nuestra historia",
-    "subtitle": "Cómo dos caminos se hicieron uno",
-    "metTitle": "Cómo nos conocimos",
-    "metBody": "Nos conocimos por amigos en un fin de semana que debía ser corto. Las conversaciones se alargaron, las noches se convirtieron en visitas entre países — y de pronto casa significaba el uno al otro.",
-    "timelineTitle": "Nuestra línea del tiempo",
-    "culturesTitle": "Dos culturas, una celebración",
-    "culturesBody": "La precisión alemana se encuentra con la calidez colombiana. Esperad un día que honre ambas — tradiciones con las que crecimos y otras nuevas que creamos juntos.",
-    "events": [
-      { "year": "2019", "title": "Primer encuentro", "body": "Un fin de semana que lo cambió todo." },
-      { "year": "2020", "title": "A distancia", "body": "Videollamadas, billetes de tren y aprender el idioma del otro." },
-      { "year": "2022", "title": "Más cerca", "body": "Elegimos una ciudad — y construimos una vida." },
-      { "year": "2025", "title": "La propuesta", "body": "Un momento tranquilo y un sí que se sentía inevitable." },
-      { "year": "2026", "title": "La boda", "body": "No vemos la hora de celebrarlo con vosotros en Barranquilla." }
-    ]
+    "subtitle": "Un cuento de dos ciudades — y un sí valiente",
+    "prologueLabel": "Érase una vez",
+    "prologue": "Algunas historias de amor empiezan con fuegos artificiales. La suya empezó con valor, un estanque tranquilo y una mano un poco demasiado cálida… y, aun así, exactamente correcta.",
+    "worlds": {
+      "leftCity": "Barranquilla",
+      "leftCountry": "Colombia",
+      "leftDate": "09.01.1997",
+      "rightCity": "Neunkirchen",
+      "rightCountry": "Alemania",
+      "rightDate": "08.04.1997",
+      "caption": "Un océano de por medio y solo tres meses de diferencia — como si el mundo ya hubiera empezado a escribir la misma frase en dos idiomas."
+    },
+    "mafe": {
+      "eyebrow": "Capítulo I · Mafe",
+      "title": "La chica de la ciudad de colores",
+      "meta": "Barranquilla · hermana mayor · enfermera · soñadora",
+      "paragraphs": [
+        "Nació el 9 de enero de 1997 en Barranquilla — una ciudad de calor, familia y color. Allí creció como la hija mayor, con una hermana menor que la miraba hacia arriba, en un hogar tan cálido como el aire del Caribe.",
+        "Colombia fue donde aprendió, estudió y se hizo ella misma. Fue — y sigue siendo — su tierra: un lugar que se siente un poco encantado, como una canción viva de familia y pertenencia. Por eso quiere casarse allí — decir para siempre en el sitio que primero le enseñó qué puede significar para siempre.",
+        "Y entonces llegó el capítulo más valiente: lo dejó casi todo atrás y cruzó un océano hacia Alemania, con poco más que esperanza. En un país nuevo empezó de nuevo como enfermera — trabajo que todavía hace con el mismo corazón firme — sin saber que el destino ya estaba reordenando el mapa."
+      ]
+    },
+    "jan": {
+      "eyebrow": "Capítulo II · Jan",
+      "title": "El chico que aprendió a cambiar su propio cielo",
+      "meta": "Neunkirchen · el menor · halconero · desarrollador de software",
+      "paragraphs": [
+        "Solo tres meses después, el 8 de abril de 1997, nació en Neunkirchen. Creció como el menor — con un hermano y una hermana mayores — y aprendió pronto a encontrar su propio camino.",
+        "Allí fue a la escuela, se formó en comercio y durante casi nueve años trabajó como halconero en zoos y parques: paciencia, confianza y un vínculo silencioso con lo salvaje. Luego quiso cambiar de horizonte. Volvió tarde a terminar el bachillerato, estudió y encontró otro oficio.",
+        "Hoy desarrolla software en una empresa reconocida en St. Ingbert — prueba de que algunas personas no solo crecen; reescriben el final de su primer acto."
+      ]
+    },
+    "meeting": {
+      "eyebrow": "Capítulo III",
+      "title": "Cuando dos historias compartieron página",
+      "paragraphs": [
+        "En Alemania sus caminos se cruzaron — casi por casualidad, como suelen llegar los milagros más importantes. Ella había llegado con valor; él, con una vida ya reescrita una vez. Ninguno sabía que el otro era la frase que faltaba.",
+        "Su primera cita fue en Ottweiler, junto a un estanque. Caminaron. Hablaron. La tarde fue suave y romántica, y al final él simplemente tomó su mano. Ella notó, con una sonrisa privada, que la palma estaba un poco sudada — no el gran gesto de cine de los cuentos, sino algo mejor: honesto, humano y, por eso mismo, más romántico. Desde entonces quedó claro que se volverían a ver.",
+        "Los paseos se convirtieron en cine, cenas, minigolf y toda la magia ordinaria de dos personas que se eligen una y otra vez — hasta el 3 de agosto de 2024, cuando oficialmente se convirtieron en pareja. Desde entonces han conocido estaciones brillantes y otras más difíciles. El amor, para ellos, nunca fue solo fácil — fue leal."
+      ]
+    },
+    "travels": {
+      "eyebrow": "Interludio",
+      "title": "Pasaportes llenos de risa",
+      "intro": "Juntos viajaron lejos y cerca — reuniendo sol, calles y recuerdos compartidos como flores prensadas entre páginas.",
+      "places": [
+        "Gran Canaria",
+        "Ámsterdam",
+        "Roma",
+        "Venecia",
+        "Viena",
+        "Allgäu",
+        "Harz",
+        "y tantos rincones de Alemania"
+      ]
+    },
+    "proposal": {
+      "eyebrow": "Capítulo IV",
+      "title": "El castillo, la sorpresa, la pregunta",
+      "castle": "Disneyland París · frente al Castillo de la Bella Durmiente",
+      "paragraphs": [
+        "Después de tantos viajes, quiso regalarle uno que nunca olvidara. Por su segundo aniversario como pareja planeó una sorpresa — y ella subió al coche sin saber el final. Más de cinco horas después apareció París: la llamada ciudad del amor. Pero no era un París cualquiera. Durante cuatro días se abrió su sueño de infancia — Disneyland, para una mujer que siempre amó Disney con todo el corazón.",
+        "Como su familia vive en otro continente, él organizó otra magia familiar. El segundo día pasaron junto al Castillo de la Bella Durmiente — y allí, en el brillo de esa silueta de cuento, estaban su hermana y su sobrino. La sorpresa de Mafe fue pura alegría.",
+        "Los saludó, se giró… y apenas podía creer lo que veía. Ante el castillo, Jan estaba de rodillas, pidiendo su mano. Una propuesta verdaderamente romántica — como si la historia misma hubiera esperado exactamente ese encuadre.",
+        "Y porque ella dijo que sí, su cuento encontró el siguiente capítulo: no detrás de un cristal en un parque, sino aquí — entre quienes los quieren — en la tierra que ella nunca dejó de llevar en el corazón."
+      ]
+    },
+    "epilogue": "Dos cumpleaños. Dos países. Una mano sudada junto a un estanque — y una vida que empieza al pie de un castillo. Esta es su historia. Y ahora se convierte en una celebración compartida con vosotros."
   },
   "location": {
     "title": "Lugar y horario",
