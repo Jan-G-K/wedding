@@ -3,8 +3,6 @@ import BaseLayout from '@/layouts/BaseLayout.astro'
 import { FadeIn } from '@/components/react/FadeIn'
 import { Countdown } from '@/components/react/Countdown'
 import { ParallaxHero } from '@/components/react/ParallaxHero'
-import { QuickLinks } from '@/components/react/QuickLinks'
-import VenueCard from '@/components/astro/VenueCard.astro'
 import { getDictionary, isLang } from '@/lib/i18n'
 import { pathFor, site } from '@/lib/site'
 
@@ -14,45 +12,6 @@ if (!langParam || !isLang(langParam)) {
 }
 const lang = langParam
 const dict = getDictionary(lang)
-
-const cards = [
-  {
-    key: 'rsvp' as const,
-    href: pathFor(lang, 'rsvp'),
-    title: dict.landing.cards.rsvp.title,
-    body: dict.landing.cards.rsvp.body,
-  },
-  {
-    key: 'location' as const,
-    href: pathFor(lang, 'location'),
-    title: dict.landing.cards.location.title,
-    body: dict.landing.cards.location.body,
-  },
-  {
-    key: 'story' as const,
-    href: pathFor(lang, 'story'),
-    title: dict.landing.cards.story.title,
-    body: dict.landing.cards.story.body,
-  },
-  {
-    key: 'guestbook' as const,
-    href: pathFor(lang, 'guestbook'),
-    title: dict.landing.cards.guestbook.title,
-    body: dict.landing.cards.guestbook.body,
-  },
-  {
-    key: 'party' as const,
-    href: pathFor(lang, 'party'),
-    title: dict.landing.cards.party.title,
-    body: dict.landing.cards.party.body,
-  },
-  {
-    key: 'gallery' as const,
-    href: pathFor(lang, 'gallery'),
-    title: dict.landing.cards.gallery.title,
-    body: dict.landing.cards.gallery.body,
-  },
-]
 ---
 
 <BaseLayout lang={lang} dict={dict} pathWithoutLang="" ogImage="/images/hero.svg">
@@ -80,30 +39,11 @@ const cards = [
     </FadeIn>
   </section>
 
-  <section class="container-page py-12 md:py-16">
+  <section class="container-page py-12 md:py-20">
     <FadeIn client:visible className="mx-auto max-w-2xl text-center">
       <h2 class="font-display text-3xl md:text-4xl">{dict.landing.welcomeTitle}</h2>
       <p class="mt-4 text-lg leading-relaxed text-ink-muted">{dict.landing.welcomeBody}</p>
     </FadeIn>
-  </section>
-
-  <QuickLinks client:visible title={dict.landing.quickTitle} cards={cards} />
-
-  <section class="container-page grid gap-8 py-16 lg:grid-cols-2 lg:items-center">
-    <div>
-      <h2 class="font-display text-3xl">{dict.landing.locationPreviewTitle}</h2>
-      <p class="mt-3 text-ink-muted">{dict.landing.locationPreviewBody}</p>
-      <a href={pathFor(lang, 'location')} class="mt-6 inline-flex text-sage underline-offset-4 hover:underline">
-        {dict.landing.locationPreviewCta}
-      </a>
-    </div>
-    <VenueCard
-      title={site.maps.ceremony.name}
-      address={site.maps.ceremony.address}
-      embedUrl={site.maps.ceremony.embedUrl}
-      directionsUrl={site.maps.ceremony.directionsUrl}
-      directionsLabel={dict.location.directions}
-    />
   </section>
 
   <section class="border-y border-line bg-sage text-white">

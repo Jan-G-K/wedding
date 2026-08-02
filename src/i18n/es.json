@@ -84,17 +84,25 @@
   },
   "location": {
     "title": "Lugar y horario",
-    "subtitle": "Dónde estar y a qué hora",
+    "subtitle": "La noche, paso a paso",
+    "dayEyebrow": "26 de diciembre de 2026 · hora de Barranquilla",
     "dayTitle": "Horario del día",
-    "venuesTitle": "Lugares",
-    "directions": "Cómo llegar",
-    "travelTitle": "Consejos de viaje",
-    "travelBody": "Barranquilla se alcanza por el Aeropuerto Internacional Ernesto Cortissoz (BAQ). Ambos lugares están en Norte Centro Histórico y quedan a poca distancia — taxis y apps de transporte funcionan bien. Reservad alojamiento cerca para moveros fácilmente entre la ceremonia y la fiesta.",
-    "schedule": [
-      { "time": "18:45", "title": "Llegada de invitados", "place": "Iglesia de Fé y Adoración" },
-      { "time": "19:00", "title": "Ceremonia", "place": "Iglesia de Fé y Adoración" },
-      { "time": "20:00", "title": "Fiesta", "place": "Salón de Eventos Las Trinitarias" }
-    ]
+    "directions": "Abrir en Google Maps",
+    "mapsTitle": "Cómo llegar",
+    "mapsHint": "Mapas pequeños solo para orientación — tocad el enlace para navegar.",
+    "travelTitle": "Cómo llegar",
+    "travelBody": "Barranquilla se alcanza por el Aeropuerto Internacional Ernesto Cortissoz (BAQ). Ambos lugares están en Norte Centro Histórico y quedan a poca distancia — taxis y apps de transporte funcionan bien.",
+    "events": {
+      "proposal": {
+        "title": "Propuesta",
+        "note": "Llegad un poco antes para empezar juntos a las 19:00."
+      },
+      "party": {
+        "title": "Fiesta",
+        "note": "Cena, baile y celebración después de la propuesta en la iglesia.",
+        "until": "Hasta las 02:00"
+      }
+    }
   },
   "party": {
     "title": "Corte de honor",

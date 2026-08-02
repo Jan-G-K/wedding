@@ -84,17 +84,25 @@
   },
   "location": {
     "title": "Ort & Ablauf",
-    "subtitle": "Wann und wo ihr sein solltet",
+    "subtitle": "Der Abend, Schritt für Schritt",
+    "dayEyebrow": "26. Dezember 2026 · Barranquilla-Zeit",
     "dayTitle": "Ablauf am Hochzeitstag",
-    "venuesTitle": "Locations",
-    "directions": "Route öffnen",
-    "travelTitle": "Reisetipps",
-    "travelBody": "Barranquilla erreicht ihr über den Flughafen Ernesto Cortissoz (BAQ). Beide Locations liegen im Norte Centro Histórico und sind nur eine kurze Fahrt voneinander entfernt — Taxis und Ride-Hailing funktionieren gut. Bucht eine Unterkunft in der Nähe, damit der Weg von der Trauung zur Party einfach bleibt.",
-    "schedule": [
-      { "time": "18:45", "title": "Ankunft der Gäste", "place": "Iglesia de Fé y Adoración" },
-      { "time": "19:00", "title": "Trauung", "place": "Iglesia de Fé y Adoración" },
-      { "time": "20:00", "title": "Party", "place": "Salón de Eventos Las Trinitarias" }
-    ]
+    "directions": "In Google Maps öffnen",
+    "mapsTitle": "Anfahrt",
+    "mapsHint": "Kleine Karten nur zur Orientierung — Link tippen für die Navigation.",
+    "travelTitle": "Anreise",
+    "travelBody": "Barranquilla erreicht ihr über den Flughafen Ernesto Cortissoz (BAQ). Beide Locations liegen im Norte Centro Histórico und sind nur eine kurze Fahrt voneinander entfernt — Taxis und Ride-Hailing funktionieren gut.",
+    "events": {
+      "proposal": {
+        "title": "Antrag / Trauung",
+        "note": "Bitte kommt etwas früher, damit wir um 19:00 Uhr gemeinsam beginnen können."
+      },
+      "party": {
+        "title": "Feier",
+        "note": "Essen, Tanzen und Feiern nach dem Antrag in der Kirche.",
+        "until": "Bis 02:00"
+      }
+    }
   },
   "party": {
     "title": "Trauzeugen",

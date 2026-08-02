@@ -1,9 +1,7 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import PageHeader from '@/components/astro/PageHeader.astro'
-import Timeline from '@/components/astro/Timeline.astro'
-import VenueCard from '@/components/astro/VenueCard.astro'
-import { FadeIn } from '@/components/react/FadeIn'
+import DaySchedule from '@/components/astro/DaySchedule.astro'
 import { getDictionary, isLang } from '@/lib/i18n'
 import { site } from '@/lib/site'
 
@@ -11,39 +9,96 @@ const { lang: langParam } = Astro.params
 if (!langParam || !isLang(langParam)) return Astro.redirect('/en/location')
 const lang = langParam
 const dict = getDictionary(lang)
+
+const events = [
+  {
+    time: '19:00',
+    title: dict.location.events.proposal.title,
+    venue: site.maps.ceremony.name,
+    address: site.maps.ceremony.address,
+    note: dict.location.events.proposal.note,
+  },
+  {
+    time: '20:00',
+    title: dict.location.events.party.title,
+    venue: site.maps.reception.name,
+    address: site.maps.reception.address,
+    note: dict.location.events.party.note,
+    until: dict.location.events.party.until,
+  },
+]
 ---
 
 <BaseLayout lang={lang} dict={dict} title={dict.location.title} pathWithoutLang="location">
   <PageHeader title={dict.location.title} subtitle={dict.location.subtitle} />
-  <div class="container-page grid gap-16 py-16">
-    <FadeIn client:visible>
-      <h2 class="mb-8 font-display text-3xl">{dict.location.dayTitle}</h2>
-      <Timeline items={dict.location.schedule} />
-    </FadeIn>
 
-    <section>
-      <h2 class="mb-8 font-display text-3xl">{dict.location.venuesTitle}</h2>
-      <div class="grid gap-6 lg:grid-cols-2">
-        <VenueCard
-          title={site.maps.ceremony.name}
-          address={site.maps.ceremony.address}
-          embedUrl={site.maps.ceremony.embedUrl}
-          directionsUrl={site.maps.ceremony.directionsUrl}
-          directionsLabel={dict.location.directions}
-        />
-        <VenueCard
-          title={site.maps.reception.name}
-          address={site.maps.reception.address}
-          embedUrl={site.maps.reception.embedUrl}
-          directionsUrl={site.maps.reception.directionsUrl}
-          directionsLabel={dict.location.directions}
-        />
+  <div class="relative overflow-hidden">
+    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(166,124,82,0.08),_transparent_55%)]"></div>
+
+    <div class="container-page relative py-16 md:py-24">
+      <div>
+        <p class="mb-3 text-center text-xs uppercase tracking-[0.28em] text-gold">
+          {dict.location.dayEyebrow}
+        </p>
+        <h2 class="mb-14 text-center font-display text-3xl md:text-4xl">
+          {dict.location.dayTitle}
+        </h2>
+        <DaySchedule events={events} />
       </div>
-    </section>
 
-    <FadeIn client:visible className="rounded-2xl border border-line bg-white p-8">
-      <h2 class="font-display text-3xl">{dict.location.travelTitle}</h2>
-      <p class="mt-4 max-w-3xl leading-relaxed text-ink-muted">{dict.location.travelBody}</p>
-    </FadeIn>
+      <div class="mx-auto mt-20 max-w-3xl text-center">
+        <h2 class="font-display text-2xl md:text-3xl">{dict.location.travelTitle}</h2>
+        <p class="mt-4 leading-relaxed text-ink-muted">{dict.location.travelBody}</p>
+      </div>
+
+      <aside class="mx-auto mt-16 max-w-3xl border-t border-line pt-10">
+        <p class="text-center text-xs uppercase tracking-[0.2em] text-ink-muted">
+          {dict.location.mapsTitle}
+        </p>
+        <p class="mx-auto mt-2 max-w-md text-center text-sm text-ink-muted">
+          {dict.location.mapsHint}
+        </p>
+
+        <div class="mt-8 grid gap-6 sm:grid-cols-2">
+          <div class="rounded-xl border border-line bg-paper-warm/60 p-4">
+            <p class="text-sm font-medium text-ink">{site.maps.ceremony.name}</p>
+            <a
+              href={site.maps.ceremony.directionsUrl}
+              target="_blank"
+              rel="noreferrer"
+              class="mt-2 inline-flex text-sm text-sage underline-offset-4 hover:underline"
+            >
+              {dict.location.directions}
+            </a>
+            <iframe
+              title={site.maps.ceremony.name}
+              src={site.maps.ceremony.embedUrl}
+              class="mt-3 h-28 w-full rounded-lg border-0 opacity-90"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            ></iframe>
+          </div>
+
+          <div class="rounded-xl border border-line bg-paper-warm/60 p-4">
+            <p class="text-sm font-medium text-ink">{site.maps.reception.name}</p>
+            <a
+              href={site.maps.reception.directionsUrl}
+              target="_blank"
+              rel="noreferrer"
+              class="mt-2 inline-flex text-sm text-sage underline-offset-4 hover:underline"
+            >
+              {dict.location.directions}
+            </a>
+            <iframe
+              title={site.maps.reception.name}
+              src={site.maps.reception.embedUrl}
+              class="mt-3 h-28 w-full rounded-lg border-0 opacity-90"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            ></iframe>
+          </div>
+        </div>
+      </aside>
+    </div>
   </div>
 </BaseLayout>

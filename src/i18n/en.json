@@ -84,17 +84,25 @@
   },
   "location": {
     "title": "Location & Schedule",
-    "subtitle": "Where to be, and when",
+    "subtitle": "The evening, step by step",
+    "dayEyebrow": "26 December 2026 · Barranquilla time",
     "dayTitle": "Wedding day timeline",
-    "venuesTitle": "Venues",
-    "directions": "Get directions",
-    "travelTitle": "Travel tips",
-    "travelBody": "Barranquilla is reachable via Ernesto Cortissoz International Airport (BAQ). Both venues are in Norte Centro Histórico and only a short ride apart — taxis and ride-hailing apps work well. Book accommodation nearby so you can move easily between the ceremony and the party.",
-    "schedule": [
-      { "time": "18:45", "title": "Guest arrival", "place": "Iglesia de Fé y Adoración" },
-      { "time": "19:00", "title": "Ceremony", "place": "Iglesia de Fé y Adoración" },
-      { "time": "20:00", "title": "Party", "place": "Salón de Eventos Las Trinitarias" }
-    ]
+    "directions": "Open in Google Maps",
+    "mapsTitle": "Directions",
+    "mapsHint": "Small maps for orientation only — tap a link for full navigation.",
+    "travelTitle": "Getting there",
+    "travelBody": "Barranquilla is reachable via Ernesto Cortissoz International Airport (BAQ). Both venues are in Norte Centro Histórico and only a short ride apart — taxis and ride-hailing apps work well.",
+    "events": {
+      "proposal": {
+        "title": "Proposal",
+        "note": "Please arrive a little early so we can begin together at 7:00 PM."
+      },
+      "party": {
+        "title": "Celebration",
+        "note": "Dinner, dancing, and celebrating together after the proposal.",
+        "until": "Until 02:00"
+      }
+    }
   },
   "party": {
     "title": "Wedding Party",
