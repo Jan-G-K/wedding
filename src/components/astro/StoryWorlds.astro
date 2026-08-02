@@ -24,9 +24,8 @@ const flightRoundTrip = 'M120 150 C260 40, 540 40, 680 150 C540 40, 260 40, 120 
 ---
 
 <figure class="mx-auto max-w-4xl">
-  <div
-    class="rounded-[2rem] border border-stone-200/90 bg-white px-4 py-10 shadow-[0_22px_50px_-28px_rgba(28,25,23,0.28)] md:px-10 md:py-14"
-  >
+  <div class="story-card relative overflow-hidden px-4 py-10 md:px-10 md:py-14">
+    <div class="story-card__accent from-teal-500 via-amber-400 to-rose-400"></div>
     <svg
       class="mx-auto h-auto w-full max-w-3xl"
       viewBox="0 0 800 280"
@@ -37,18 +36,18 @@ const flightRoundTrip = 'M120 150 C260 40, 540 40, 680 150 C540 40, 260 40, 120 
     >
       <path
         id="story-flight"
+        class="story-flight-path"
         d={flightPath}
         stroke="#0d9488"
         stroke-width="2.5"
-        stroke-dasharray="6 8"
+        stroke-dasharray="7 10"
         fill="none"
       />
       <circle cx="120" cy="150" r="11" fill="#0d9488" />
       <circle cx="120" cy="150" r="4.5" fill="#fff" />
-      <circle cx="680" cy="150" r="11" fill="#0284c7" />
+      <circle cx="680" cy="150" r="11" fill="#c2410c" />
       <circle cx="680" cy="150" r="4.5" fill="#fff" />
 
-      {/* Round-trip path so rotate=auto always faces travel direction */}
       <g>
         <animateMotion
           dur="14s"
@@ -97,7 +96,7 @@ const flightRoundTrip = 'M120 150 C260 40, 540 40, 680 150 C540 40, 260 40, 120 
       <text x="680" y="222" text-anchor="middle" fill="#57534E" font-family="Arial, sans-serif" font-size="12">
         {rightCountry}
       </text>
-      <text x="680" y="244" text-anchor="middle" fill="#0284c7" font-family="Arial, sans-serif" font-size="12">
+      <text x="680" y="244" text-anchor="middle" fill="#c2410c" font-family="Arial, sans-serif" font-size="12">
         {rightDate}
       </text>
     </svg>
