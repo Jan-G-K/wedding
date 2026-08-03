@@ -43,20 +43,20 @@ export const site = {
 export const navKeys = [
   'home',
   'story',
-  'location',
-  'party',
-  'guestbook',
   'gallery',
+  'party',
+  'location',
+  'guestbook',
   'rsvp',
 ] as const
 
 export const navRoutes: Record<(typeof navKeys)[number], string> = {
   home: '',
   story: 'story',
-  location: 'location',
-  party: 'party',
-  guestbook: 'guestbook',
   gallery: 'gallery',
+  party: 'party',
+  location: 'location',
+  guestbook: 'guestbook',
   rsvp: 'rsvp',
 }
 

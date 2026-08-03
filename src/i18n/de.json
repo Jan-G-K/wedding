@@ -199,12 +199,19 @@
   },
   "guestbook": {
     "title": "Gästebuch & Wünsche",
-    "subtitle": "Hinterlasst eine Nachricht oder einen Song für die Tanzfläche",
+    "subtitle": "Hinterlasst eine Nachricht — und fügt einen Song zu unserer Wedding-Playlist hinzu",
     "moderationNote": "Nachrichten erscheinen nach unserer Freigabe.",
-    "commentsTitle": "Nachrichten",
+    "commentsTitle": "Nachricht hinterlassen",
+    "messagesListTitle": "Nachrichten",
     "songsTitle": "Songwünsche",
-    "spotifyTitle": "Unsere Playlist",
-    "spotifyBody": "Tragt euren Songwunsch ein — und hört in die Playlist hinein.",
+    "spotifyTitle": "Unsere Wedding-Playlist",
+    "spotifyBody": "Sucht auf Spotify und fügt einen Song zu „{playlist}“ hinzu. Songs können nur hinzugefügt, nicht gelöscht werden.",
+    "spotifyAdd": "Hinzufügen",
+    "spotifyAdding": "Wird hinzugefügt…",
+    "spotifyAdded": "Zur Playlist hinzugefügt",
+    "spotifyAddError": "Song konnte nicht hinzugefügt werden. Bitte einen anderen versuchen.",
+    "spotifyUnavailable": "Playlist-Hinzufügen ist noch nicht verbunden. Bitte später erneut schauen.",
+    "spotifyOpen": "In Spotify öffnen",
     "empty": "Noch keine Nachrichten. Seid die Ersten!",
     "form": {
       "name": "Euer Name",
@@ -215,12 +222,20 @@
       "submit": "Senden",
       "success": "Danke! Eure Nachricht wurde gesendet und wird geprüft.",
       "error": "Etwas ist schiefgelaufen. Bitte später erneut versuchen.",
-      "unavailable": "Das Gästebuch ist noch nicht verbunden. Schaut bald wieder vorbei."
+      "unavailable": "Das Gästebuch ist noch nicht verbunden. Schaut bald wieder vorbei.",
+      "songSearch": "Auf Spotify suchen",
+      "songSearchPlaceholder": "Song oder Künstler…",
+      "songSearching": "Suche läuft…",
+      "songNoResults": "Keine Treffer. Bitte anders suchen.",
+      "songSelected": "Als Songwunsch ausgewählt",
+      "songClear": "Ändern",
+      "songNeedTrack": "Bitte einen Song aus den Spotify-Treffern auswählen.",
+      "songUnavailable": "Spotify-Suche ist gerade nicht verfügbar."
     }
   },
   "gallery": {
-    "title": "Galerie",
-    "subtitle": "Momente von unserem Tag — und von euch",
+    "title": "Unser Album",
+    "subtitle": "Ein wachsendes Album mit Momenten aus unserer Geschichte",
     "empty": "Fotos erscheinen hier nach der Hochzeit.",
     "uploadTitle": "Teilt eure Fotos",
     "uploadLocked": "Uploads öffnen nach der Hochzeit. Danke für eure Geduld!",
@@ -423,7 +438,7 @@
       "tagLabelDe": "Bezeichnung (DE)",
       "tagLabelEs": "Bezeichnung (ES)",
       "addTag": "Tag hinzufügen",
-      "viewAlbum": "Öffentliches Album ansehen",
+      "viewAlbum": "Öffentliche Galerie ansehen",
       "okUploaded": "Upload abgeschlossen.",
       "okDeleted": "Eintrag gelöscht.",
       "okTagsSaved": "Tags aktualisiert.",
@@ -437,7 +452,16 @@
     },
     "spotify": {
       "title": "Spotify",
-      "body": "Song- und Playlist-Anfragen erscheinen hier mit demselben Prüfablauf wie beim Gästebuch."
+      "body": "Verbindet das Spotify-Konto, damit Gäste Songs zur Wedding-Playlist hinzufügen können.",
+      "connect": "Spotify verbinden",
+      "reconnect": "Spotify erneut verbinden",
+      "connected": "Verbunden mit Playlist „{playlist}“. Gäste können Songs hinzufügen (keine Löschungen).",
+      "disconnected": "Noch nicht verbunden. Verbindet das Spotify-Konto, dem die Playlist „{playlist}“ gehört.",
+      "openPlaylist": "Playlist öffnen",
+      "missingConfig": "Zuerst SPOTIFY_CLIENT_ID und SPOTIFY_CLIENT_SECRET in der Umgebung setzen.",
+      "hint": "Nach dem Verbinden die SQL-Migration spotify_connection ausführen, falls noch nicht geschehen.",
+      "redirectLabel": "Redirect-URI (muss exakt zur Spotify-App passen)",
+      "redirectHint": "Diese URI in Spotify Developer Dashboard → App → Redirect URIs eintragen und speichern. Für lokal und Produktion jeweils die passende URI hinzufügen."
     }
   }
 }

@@ -1,10 +1,11 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import PageHeader from '@/components/astro/PageHeader.astro'
-import { SpotifyEmbed } from '@/components/react/SpotifyEmbed'
+import { GuestbookForm } from '@/components/react/GuestbookForm'
+import { SpotifyPlaylistSection } from '@/components/react/SpotifyPlaylistSection'
 import { getDictionary, isLang } from '@/lib/i18n'
 import { createServerSupabase } from '@/lib/supabase-server'
-import { site } from '@/lib/site'
+import { getPreferredPlaylistName, getWeddingPlaylistEmbed, isPlaylistWriteReady } from '@/lib/spotify'
 
 const { lang: langParam } = Astro.params
 if (!langParam || !isLang(langParam)) return Astro.redirect('/en/guestbook')
@@ -12,140 +13,48 @@ const lang = langParam
 const dict = getDictionary(lang)
 const labels = dict.guestbook.form
 
-type FormStatus = 'idle' | 'success' | 'error' | 'unavailable' | 'missing'
-let formStatus: FormStatus = 'idle'
-let submittedType: 'comment' | 'song_wish' = 'comment'
-
-if (Astro.request.method === 'POST') {
-  const supabase = createServerSupabase()
-  if (!supabase) {
-    formStatus = 'unavailable'
-  } else {
-    const form = await Astro.request.formData()
-    const name = String(form.get('name') || '').trim()
-    const message = String(form.get('message') || '').trim()
-    const type = form.get('type') === 'song_wish' ? 'song_wish' : 'comment'
-    submittedType = type
-
-    if (!name || !message) {
-      formStatus = 'missing'
-    } else {
-      const { error } = await supabase.from('guestbook_entries').insert({
-        name,
-        message,
-        type,
-        approved: false,
-      })
-      formStatus = error ? 'error' : 'success'
-    }
-  }
-}
+const playlist = await getWeddingPlaylistEmbed()
+const canAdd = await isPlaylistWriteReady()
+const playlistName = playlist?.name || getPreferredPlaylistName()
 
 const supabase = createServerSupabase()
 let comments: Array<{ id: string; name: string; message: string }> = []
-let songs: Array<{ id: string; name: string; message: string }> = []
 
 if (supabase) {
   const { data } = await supabase
     .from('guestbook_entries')
     .select('id, name, message, type')
     .eq('approved', true)
+    .eq('type', 'comment')
     .order('created_at', { ascending: false })
-  comments = (data || []).filter((e) => e.type === 'comment')
-  songs = (data || []).filter((e) => e.type === 'song_wish')
+  comments = data || []
 }
-
-const statusMessage =
-  formStatus === 'success'
-    ? labels.success
-    : formStatus === 'unavailable'
-      ? labels.unavailable
-      : formStatus === 'missing' || formStatus === 'error'
-        ? labels.error
-        : null
 ---
 
 <BaseLayout lang={lang} dict={dict} title={dict.guestbook.title} pathWithoutLang="guestbook">
   <PageHeader title={dict.guestbook.title} subtitle={dict.guestbook.subtitle} />
-  <div class="container-page grid gap-12 py-16 lg:grid-cols-2">
-    <div>
-      <p class="mb-6 text-sm text-ink-muted">{dict.guestbook.moderationNote}</p>
-      <form method="POST" class="space-y-4">
-        <fieldset class="flex flex-wrap gap-2 border-0 p-0">
-          <legend class="sr-only">{labels.typeComment}</legend>
-          <label class="inline-flex cursor-pointer items-center">
-            <input
-              type="radio"
-              name="type"
-              value="comment"
-              class="peer sr-only"
-              checked={submittedType === 'comment'}
-            />
-            <span class="rounded-md border border-line bg-white px-4 py-2 text-sm peer-checked:border-sage peer-checked:bg-sage peer-checked:text-white">
-              {labels.typeComment}
-            </span>
-          </label>
-          <label class="inline-flex cursor-pointer items-center">
-            <input
-              type="radio"
-              name="type"
-              value="song_wish"
-              class="peer sr-only"
-              checked={submittedType === 'song_wish'}
-            />
-            <span class="rounded-md border border-line bg-white px-4 py-2 text-sm peer-checked:border-sage peer-checked:bg-sage peer-checked:text-white">
-              {labels.typeSong}
-            </span>
-          </label>
-        </fieldset>
 
-        <div class="space-y-2">
-          <label for="gb-name" class="text-sm font-medium">{labels.name}</label>
-          <input
-            id="gb-name"
-            name="name"
-            required
-            class="flex h-11 w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage"
-          />
-        </div>
-
-        <div class="space-y-2">
-          <label for="gb-message" class="text-sm font-medium" id="gb-message-label">
-            {submittedType === 'song_wish' ? labels.song : labels.message}
-          </label>
-          <textarea
-            id="gb-message"
-            name="message"
-            required
-            rows="5"
-            class="flex min-h-28 w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage"
-          ></textarea>
-        </div>
-
-        {
-          statusMessage && (
-            <p
-              class:list={[
-                'text-sm',
-                formStatus === 'success' ? 'text-sage-dark' : 'text-red-700',
-              ]}
-            >
-              {statusMessage}
-            </p>
-          )
-        }
-
-        <button
-          type="submit"
-          class="inline-flex h-11 items-center justify-center rounded-md bg-sage px-5 text-sm font-medium text-white transition hover:bg-sage-dark"
-        >
-          {labels.submit}
-        </button>
-      </form>
-    </div>
-    <div class="space-y-10">
-      <section>
-        <h2 class="mb-4 font-display text-2xl">{dict.guestbook.commentsTitle}</h2>
+  <div class="container-page space-y-20 pb-20 pt-10">
+    <section class="grid gap-10 lg:grid-cols-2" aria-labelledby="guestbook-messages-heading">
+      <div>
+        <h2 id="guestbook-messages-heading" class="font-display text-3xl text-ink md:text-4xl">
+          {dict.guestbook.commentsTitle}
+        </h2>
+        <p class="mt-3 mb-6 text-ink-muted">{dict.guestbook.moderationNote}</p>
+        <GuestbookForm
+          client:load
+          labels={{
+            name: labels.name,
+            message: labels.message,
+            submit: labels.submit,
+            success: labels.success,
+            error: labels.error,
+            unavailable: labels.unavailable,
+          }}
+        />
+      </div>
+      <div>
+        <h3 class="mb-4 font-display text-2xl text-ink">{dict.guestbook.messagesListTitle}</h3>
         {
           comments.length ? (
             <ul class="space-y-4">
@@ -160,28 +69,31 @@ const statusMessage =
             <p class="text-ink-muted">{dict.guestbook.empty}</p>
           )
         }
-      </section>
-      <section>
-        <h2 class="mb-4 font-display text-2xl">{dict.guestbook.songsTitle}</h2>
-        {
-          songs.length ? (
-            <ul class="space-y-3">
-              {songs.map((entry) => (
-                <li class="rounded-xl border border-line bg-white px-4 py-3 text-sm">
-                  <span class="font-medium">{entry.name}:</span> {entry.message}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p class="text-ink-muted">{dict.guestbook.empty}</p>
-          )
-        }
-      </section>
-      <section>
-        <h2 class="mb-2 font-display text-2xl">{dict.guestbook.spotifyTitle}</h2>
-        <p class="mb-4 text-ink-muted">{dict.guestbook.spotifyBody}</p>
-        <SpotifyEmbed client:visible url={site.spotifyPlaylistUrl} title={dict.guestbook.spotifyTitle} />
-      </section>
-    </div>
+      </div>
+    </section>
+
+    <section class="border-t border-line pt-16" aria-labelledby="guestbook-spotify-heading">
+      <SpotifyPlaylistSection
+        client:load
+        playlistName={playlistName}
+        embedUrl={playlist?.embedUrl || null}
+        openUrl={playlist?.openUrl || null}
+        canAdd={canAdd}
+        labels={{
+          title: dict.guestbook.spotifyTitle,
+          body: dict.guestbook.spotifyBody,
+          search: labels.songSearch,
+          searchPlaceholder: labels.songSearchPlaceholder,
+          searching: labels.songSearching,
+          noResults: labels.songNoResults,
+          add: dict.guestbook.spotifyAdd,
+          adding: dict.guestbook.spotifyAdding,
+          added: dict.guestbook.spotifyAdded,
+          addError: dict.guestbook.spotifyAddError,
+          unavailable: dict.guestbook.spotifyUnavailable,
+          openPlaylist: dict.guestbook.spotifyOpen,
+        }}
+      />
+    </section>
   </div>
 </BaseLayout>

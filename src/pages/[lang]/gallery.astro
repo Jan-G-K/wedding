@@ -1,31 +1,84 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import PageHeader from '@/components/astro/PageHeader.astro'
-import { GalleryGrid, PhotoUpload } from '@/components/react/Gallery'
+import { AlbumGrid } from '@/components/react/AlbumGrid'
+import { listAlbumPhotos, listAlbumTags, tagLabel } from '@/lib/album'
 import { getDictionary, isLang } from '@/lib/i18n'
-import { isGalleryUnlocked } from '@/lib/site'
+import { pathFor } from '@/lib/site'
+
+export const prerender = false
 
 const { lang: langParam } = Astro.params
 if (!langParam || !isLang(langParam)) return Astro.redirect('/en/gallery')
 const lang = langParam
 const dict = getDictionary(lang)
-const unlocked = isGalleryUnlocked()
+const copy = dict.album
+
+const tagRaw = (Astro.url.searchParams.get('tag') || 'all').toLowerCase()
+const tags = await listAlbumTags()
+const known = new Set(tags.map((t) => t.slug))
+const activeTag = tagRaw === 'all' || known.has(tagRaw) ? tagRaw : 'all'
+const media = await listAlbumPhotos(activeTag)
+const photos = media.filter((item) => item.media_type !== 'video')
+const videos = media.filter((item) => item.media_type === 'video')
+
+function galleryHref(tag: string) {
+  const base = pathFor(lang, 'gallery')
+  return tag === 'all' ? base : `${base}?tag=${encodeURIComponent(tag)}`
+}
 ---
 
-<BaseLayout lang={lang} dict={dict} title={dict.gallery.title} pathWithoutLang="gallery">
-  <PageHeader title={dict.gallery.title} subtitle={dict.gallery.subtitle} />
-  <div class="container-page grid gap-12 py-16 lg:grid-cols-[320px_1fr]">
-    <div>
-      <h2 class="mb-4 font-display text-2xl">{dict.gallery.uploadTitle}</h2>
-      <PhotoUpload
-        client:load
-        unlocked={unlocked}
-        lockedMessage={dict.gallery.uploadLocked}
-        labels={dict.gallery.form}
-      />
-    </div>
-    <div>
-      <GalleryGrid client:load emptyLabel={dict.gallery.empty} />
-    </div>
+<BaseLayout lang={lang} dict={dict} title={copy.title} pathWithoutLang="gallery">
+  <PageHeader title={copy.title} subtitle={copy.subtitle} />
+
+  <div class="container-page space-y-14 pb-20 pt-4">
+    <nav class="flex flex-wrap justify-center gap-2" aria-label={copy.filterLabel}>
+      <a
+        href={galleryHref('all')}
+        class:list={[
+          'rounded-full px-4 py-2 text-sm font-medium transition',
+          activeTag === 'all'
+            ? 'bg-sage text-white shadow-sm'
+            : 'bg-paper-warm text-ink-muted ring-1 ring-line hover:text-ink',
+        ]}
+      >
+        {copy.filterAll}
+      </a>
+      {
+        tags.map((tag) => (
+          <a
+            href={galleryHref(tag.slug)}
+            class:list={[
+              'rounded-full px-4 py-2 text-sm font-medium transition',
+              activeTag === tag.slug
+                ? 'bg-sage text-white shadow-sm'
+                : 'bg-paper-warm text-ink-muted ring-1 ring-line hover:text-ink',
+            ]}
+          >
+            {tagLabel(tag, lang)}
+          </a>
+        ))
+      }
+    </nav>
+
+    <section class="space-y-6" aria-labelledby="gallery-photos-heading">
+      <h2 id="gallery-photos-heading" class="font-display text-center text-3xl text-ink md:text-4xl">
+        {copy.photosTitle}
+      </h2>
+      <AlbumGrid client:load photos={photos} emptyLabel={copy.emptyPhotos} playErrorLabel={copy.playError} />
+    </section>
+
+    <section class="space-y-6" aria-labelledby="gallery-videos-heading">
+      <h2 id="gallery-videos-heading" class="font-display text-center text-3xl text-ink md:text-4xl">
+        {copy.videosTitle}
+      </h2>
+      <AlbumGrid client:load photos={videos} emptyLabel={copy.emptyVideos} playErrorLabel={copy.playError} />
+    </section>
+
+    <p class="text-center text-sm text-ink-muted">
+      <a class="underline decoration-line underline-offset-4 hover:text-ink" href={pathFor(lang, 'story')}>
+        ← {dict.nav.story}
+      </a>
+    </p>
   </div>
 </BaseLayout>

@@ -199,12 +199,19 @@
   },
   "guestbook": {
     "title": "Guestbook & Wishes",
-    "subtitle": "Leave a message or a song for the dance floor",
+    "subtitle": "Leave a message — and add a song to our Wedding playlist",
     "moderationNote": "Messages appear after we approve them.",
-    "commentsTitle": "Messages",
+    "commentsTitle": "Leave a message",
+    "messagesListTitle": "Messages",
     "songsTitle": "Song wishes",
-    "spotifyTitle": "Our playlist",
-    "spotifyBody": "Add your song wish below — and browse the playlist we'll play.",
+    "spotifyTitle": "Our Wedding playlist",
+    "spotifyBody": "Search Spotify and add a song to “{playlist}”. Songs can only be added, not removed.",
+    "spotifyAdd": "Add",
+    "spotifyAdding": "Adding…",
+    "spotifyAdded": "Added to the playlist",
+    "spotifyAddError": "Could not add this song. Please try another one.",
+    "spotifyUnavailable": "Playlist adding isn’t connected yet. Please check back soon.",
+    "spotifyOpen": "Open in Spotify",
     "empty": "No messages yet. Be the first!",
     "form": {
       "name": "Your name",
@@ -215,12 +222,20 @@
       "submit": "Send",
       "success": "Thank you! Your message was sent and will be reviewed.",
       "error": "Something went wrong. Please try again later.",
-      "unavailable": "The guestbook isn't connected yet. Check back soon."
+      "unavailable": "The guestbook isn't connected yet. Check back soon.",
+      "songSearch": "Search Spotify",
+      "songSearchPlaceholder": "Song or artist…",
+      "songSearching": "Searching…",
+      "songNoResults": "No tracks found. Try another search.",
+      "songSelected": "Selected for your wish",
+      "songClear": "Change",
+      "songNeedTrack": "Please pick a song from the Spotify results.",
+      "songUnavailable": "Spotify search isn’t available right now."
     }
   },
   "gallery": {
-    "title": "Gallery",
-    "subtitle": "Moments from our day — and yours",
+    "title": "Our album",
+    "subtitle": "A growing album of moments from our story",
     "empty": "Photos will appear here after the wedding.",
     "uploadTitle": "Share your photos",
     "uploadLocked": "Photo uploads open after the wedding. Thank you for your patience!",
@@ -423,7 +438,7 @@
       "tagLabelDe": "Label (DE)",
       "tagLabelEs": "Label (ES)",
       "addTag": "Add tag",
-      "viewAlbum": "View public album",
+      "viewAlbum": "View public gallery",
       "okUploaded": "Upload complete.",
       "okDeleted": "Item deleted.",
       "okTagsSaved": "Tags updated.",
@@ -437,7 +452,16 @@
     },
     "spotify": {
       "title": "Spotify",
-      "body": "Song and playlist requests will appear here with the same review workflow as the guestbook."
+      "body": "Connect the couple Spotify account so guests can add songs to the Wedding playlist.",
+      "connect": "Connect Spotify",
+      "reconnect": "Reconnect Spotify",
+      "connected": "Connected to playlist “{playlist}”. Guests can add songs (no deletions).",
+      "disconnected": "Not connected yet. Connect the Spotify account that owns the “{playlist}” playlist.",
+      "openPlaylist": "Open playlist",
+      "missingConfig": "Add SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET to the environment first.",
+      "hint": "After connecting, run the spotify_connection SQL migration if you have not already.",
+      "redirectLabel": "Redirect URI (must match Spotify Dashboard exactly)",
+      "redirectHint": "Paste this into Spotify Developer Dashboard → your app → Redirect URIs, then Save. Use both localhost and production URIs if you connect from both."
     }
   }
 }

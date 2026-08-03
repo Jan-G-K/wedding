@@ -19,6 +19,13 @@ import {
   type AlbumTag,
 } from '@/lib/album'
 import { prepareImageUpload } from '@/lib/image-upload'
+import {
+  getPreferredPlaylistName,
+  getSpotifyRedirectUri,
+  getWeddingPlaylistEmbed,
+  isPlaylistWriteReady,
+  isSpotifyConfigured,
+} from '@/lib/spotify'
 
 export const prerender = false
 
@@ -527,10 +534,16 @@ const pageLabel = t(dict, 'admin.guestbook.pageOf', {
 const navItems = [
   { id: 'guestbook' as const, label: a.tabs.guestbook, icon: 'menu_book', soon: false },
   { id: 'pictures' as const, label: a.tabs.pictures, icon: 'photo_library', soon: false },
-  { id: 'spotify' as const, label: a.tabs.spotify, icon: 'music_note', soon: true },
+  { id: 'spotify' as const, label: a.tabs.spotify, icon: 'music_note', soon: false },
 ]
 const siteHref = `/${lang}/`
-const albumPublicHref = `/${lang}/album`
+const albumPublicHref = `/${lang}/gallery`
+const spotifyConfigured = isSpotifyConfigured()
+const spotifyPlaylist = await getWeddingPlaylistEmbed()
+const spotifyWriteReady = await isPlaylistWriteReady()
+const spotifyPlaylistName = spotifyPlaylist?.name || getPreferredPlaylistName()
+const spotifyConnectHref = '/api/spotify/login'
+const spotifyRedirectUri = getSpotifyRedirectUri(Astro.url)
 
 type PageToken = number | 'ellipsis'
 const pageTokens: PageToken[] = (() => {
@@ -953,6 +966,14 @@ const pageTokens: PageToken[] = (() => {
         align-items: center;
         gap: 0.5rem;
         margin-left: auto;
+      }
+      .top-actions .site-link {
+        text-decoration: none;
+        min-height: 36px;
+        padding: 0 1rem;
+      }
+      .top-actions .site-link .material-symbols-outlined {
+        font-size: 18px;
       }
       .top-actions .logout-form {
         margin: 0;
@@ -1879,6 +1900,12 @@ const pageTokens: PageToken[] = (() => {
         .top-actions .logout-btn .logout-label {
           display: none;
         }
+        .top-actions .site-link {
+          padding: 0 0.75rem;
+        }
+        .top-actions .site-link .site-link-label {
+          display: none;
+        }
       }
     </style>
   </head>
@@ -1973,6 +2000,10 @@ const pageTokens: PageToken[] = (() => {
                   </a>
                 ))}
               </nav>
+              <a class="md-btn md-btn-outlined site-link label-large" href={siteHref} aria-label={a.toSite}>
+                <span class="material-symbols-outlined" aria-hidden="true">home</span>
+                <span class="site-link-label">{a.toSite}</span>
+              </a>
               <form class="logout-form" method="POST">
                 <input type="hidden" name="intent" value="logout" />
                 <button
@@ -2700,17 +2731,59 @@ const pageTokens: PageToken[] = (() => {
                     <div class="page-header">
                       <div>
                         <h2 class="title-large">{a.spotify.title}</h2>
-                        <p class="body-medium">{a.subtitle}</p>
+                        <p class="body-medium">{a.spotify.body}</p>
                       </div>
                     </div>
                     <section class="panel">
-                      <div class="placeholder">
-                        <div class="icon-wrap" aria-hidden="true">
-                          <span class="material-symbols-outlined">music_note</span>
+                      <div class="stack" style="gap:1rem">
+                        <p class="body-medium">
+                          {spotifyWriteReady
+                            ? a.spotify.connected.replace('{playlist}', spotifyPlaylistName)
+                            : a.spotify.disconnected.replace('{playlist}', spotifyPlaylistName)}
+                        </p>
+                        {
+                          spotifyPlaylist?.openUrl && (
+                            <a
+                              class="md-btn md-btn-outlined label-large"
+                              href={spotifyPlaylist.openUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+                              {a.spotify.openPlaylist}
+                            </a>
+                          )
+                        }
+                        {
+                          spotifyConfigured ? (
+                            <a class="md-btn md-btn-filled label-large" href={spotifyConnectHref}>
+                              <span class="material-symbols-outlined" aria-hidden="true">link</span>
+                              {spotifyWriteReady ? a.spotify.reconnect : a.spotify.connect}
+                            </a>
+                          ) : (
+                            <p class="body-medium" style="color:var(--md-sys-color-error)">
+                              {a.spotify.missingConfig}
+                            </p>
+                          )
+                        }
+                        <p class="body-medium" style="color:var(--md-sys-color-on-surface-variant)">
+                          {a.spotify.hint}
+                        </p>
+                        <div class="field">
+                          <label class="label-large" for="spotify-redirect-uri">
+                            {a.spotify.redirectLabel}
+                          </label>
+                          <input
+                            id="spotify-redirect-uri"
+                            type="text"
+                            readonly
+                            value={spotifyRedirectUri}
+                            onclick="this.select()"
+                          />
+                          <p class="body-medium" style="color:var(--md-sys-color-on-surface-variant)">
+                            {a.spotify.redirectHint}
+                          </p>
                         </div>
-                        <h2 class="title-medium">{a.spotify.title}</h2>
-                        <p class="body-medium">{a.spotify.body}</p>
-                        <span class="badge-soon label-medium">{a.comingSoon}</span>
                       </div>
                     </section>
                   </>

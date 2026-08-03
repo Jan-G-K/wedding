@@ -9,12 +9,24 @@ export const GET: APIRoute = async () => {
 
   const { data, error } = await supabase
     .from('guestbook_entries')
-    .select('id, name, message, type, created_at')
+    .select('id, name, message, type, created_at, spotify_track_id, spotify_url')
     .eq('approved', true)
     .order('created_at', { ascending: false })
 
   if (error) {
-    return new Response(JSON.stringify({ error: error.message }), { status: 500 })
+    // Fallback if Spotify columns are not migrated yet
+    const fallback = await supabase
+      .from('guestbook_entries')
+      .select('id, name, message, type, created_at')
+      .eq('approved', true)
+      .order('created_at', { ascending: false })
+    if (fallback.error) {
+      return new Response(JSON.stringify({ error: fallback.error.message }), { status: 500 })
+    }
+    return new Response(JSON.stringify({ entries: fallback.data ?? [] }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    })
   }
 
   return new Response(JSON.stringify({ entries: data ?? [] }), {
@@ -39,17 +51,31 @@ export const POST: APIRoute = async ({ request }) => {
   const name = String(body.name || '').trim()
   const message = String(body.message || '').trim()
   const type = body.type === 'song_wish' ? 'song_wish' : 'comment'
+  const spotifyTrackId = String(body.spotify_track_id || '').trim() || null
+  const spotifyUrl = String(body.spotify_url || '').trim() || null
 
   if (!name || !message) {
     return new Response(JSON.stringify({ error: 'missing fields' }), { status: 400 })
   }
 
-  const { error } = await supabase.from('guestbook_entries').insert({
+  const base = {
     name,
     message,
     type,
-    approved: false,
+    approved: false as const,
+  }
+
+  let { error } = await supabase.from('guestbook_entries').insert({
+    ...base,
+    spotify_track_id: type === 'song_wish' ? spotifyTrackId : null,
+    spotify_url: type === 'song_wish' ? spotifyUrl : null,
   })
+
+  // Older DBs without Spotify columns still accept the wish as plain text.
+  if (error && (spotifyTrackId || spotifyUrl)) {
+    const retry = await supabase.from('guestbook_entries').insert(base)
+    error = retry.error
+  }
 
   if (error) {
     return new Response(JSON.stringify({ error: error.message }), { status: 500 })

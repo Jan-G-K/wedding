@@ -35,18 +35,24 @@ export type Database = {
           type: 'comment' | 'song_wish'
           approved: boolean
           created_at: string
+          spotify_track_id: string | null
+          spotify_url: string | null
         }
         Insert: {
           name: string
           message: string
           type: 'comment' | 'song_wish'
           approved?: boolean
+          spotify_track_id?: string | null
+          spotify_url?: string | null
         }
         Update: {
           name?: string
           message?: string
           type?: 'comment' | 'song_wish'
           approved?: boolean
+          spotify_track_id?: string | null
+          spotify_url?: string | null
         }
       }
       photos: {
@@ -106,6 +112,40 @@ export type Database = {
           caption?: string | null
           tags?: string[]
           media_type?: 'image' | 'video'
+        }
+      }
+      spotify_connection: {
+        Row: {
+          id: number
+          refresh_token: string
+          access_token: string | null
+          access_token_expires_at: string | null
+          playlist_id: string | null
+          playlist_name: string | null
+          playlist_uri: string | null
+          spotify_user_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          id?: number
+          refresh_token: string
+          access_token?: string | null
+          access_token_expires_at?: string | null
+          playlist_id?: string | null
+          playlist_name?: string | null
+          playlist_uri?: string | null
+          spotify_user_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          refresh_token?: string
+          access_token?: string | null
+          access_token_expires_at?: string | null
+          playlist_id?: string | null
+          playlist_name?: string | null
+          playlist_uri?: string | null
+          spotify_user_id?: string | null
+          updated_at?: string
         }
       }
     }

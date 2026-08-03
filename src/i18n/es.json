@@ -217,12 +217,19 @@
   },
   "guestbook": {
     "title": "Libro de firmas y deseos",
-    "subtitle": "Dejen un mensaje o una canción para la pista",
+    "subtitle": "Dejen un mensaje — y añadan una canción a nuestra playlist Wedding",
     "moderationNote": "Los mensajes aparecen cuando los aprobemos.",
-    "commentsTitle": "Mensajes",
+    "commentsTitle": "Dejar un mensaje",
+    "messagesListTitle": "Mensajes",
     "songsTitle": "Canciones",
-    "spotifyTitle": "Nuestra playlist",
-    "spotifyBody": "Propongan una canción — y escuchen la playlist que pondremos.",
+    "spotifyTitle": "Nuestra playlist Wedding",
+    "spotifyBody": "Busquen en Spotify y añadan una canción a “{playlist}”. Solo se pueden añadir canciones, no eliminarlas.",
+    "spotifyAdd": "Añadir",
+    "spotifyAdding": "Añadiendo…",
+    "spotifyAdded": "Añadida a la playlist",
+    "spotifyAddError": "No se pudo añadir esta canción. Prueben con otra.",
+    "spotifyUnavailable": "Aún no se pueden añadir canciones a la playlist. Vuelvan pronto.",
+    "spotifyOpen": "Abrir en Spotify",
     "empty": "Aún no hay mensajes. ¡Sean los primeros!",
     "form": {
       "name": "Su nombre",
@@ -233,12 +240,20 @@
       "submit": "Enviar",
       "success": "¡Gracias! Su mensaje fue enviado y será revisado.",
       "error": "Algo salió mal. Inténtelo más tarde.",
-      "unavailable": "El libro de firmas aún no está conectado."
+      "unavailable": "El libro de firmas aún no está conectado.",
+      "songSearch": "Buscar en Spotify",
+      "songSearchPlaceholder": "Canción o artista…",
+      "songSearching": "Buscando…",
+      "songNoResults": "Sin resultados. Pruebe otra búsqueda.",
+      "songSelected": "Seleccionada para su deseo",
+      "songClear": "Cambiar",
+      "songNeedTrack": "Elija una canción de los resultados de Spotify.",
+      "songUnavailable": "La búsqueda de Spotify no está disponible ahora."
     }
   },
   "gallery": {
-    "title": "Galería",
-    "subtitle": "Momentos de nuestro día — y los suyos",
+    "title": "Nuestro álbum",
+    "subtitle": "Un álbum que crece con momentos de nuestra historia",
     "empty": "Las fotos aparecerán aquí después de la boda.",
     "uploadTitle": "Compartan sus fotos",
     "uploadLocked": "Las subidas se abren después de la boda. ¡Gracias por la paciencia!",
@@ -441,7 +456,7 @@
       "tagLabelDe": "Etiqueta (DE)",
       "tagLabelEs": "Etiqueta (ES)",
       "addTag": "Añadir etiqueta",
-      "viewAlbum": "Ver álbum público",
+      "viewAlbum": "Ver galería pública",
       "okUploaded": "Carga completa.",
       "okDeleted": "Elemento eliminado.",
       "okTagsSaved": "Etiquetas actualizadas.",
@@ -455,7 +470,16 @@
     },
     "spotify": {
       "title": "Spotify",
-      "body": "Las solicitudes de canciones y playlist aparecerán aquí con el mismo flujo de revisión que el libro de firmas."
+      "body": "Conecten la cuenta de Spotify para que los invitados puedan añadir canciones a la playlist Wedding.",
+      "connect": "Conectar Spotify",
+      "reconnect": "Reconectar Spotify",
+      "connected": "Conectado a la playlist “{playlist}”. Los invitados pueden añadir canciones (sin borrar).",
+      "disconnected": "Aún no está conectado. Conecten la cuenta de Spotify dueña de la playlist “{playlist}”.",
+      "openPlaylist": "Abrir playlist",
+      "missingConfig": "Primero añadan SPOTIFY_CLIENT_ID y SPOTIFY_CLIENT_SECRET al entorno.",
+      "hint": "Después de conectar, ejecuten la migración SQL spotify_connection si aún no lo han hecho.",
+      "redirectLabel": "Redirect URI (debe coincidir exactamente con Spotify)",
+      "redirectHint": "Péguenla en Spotify Developer Dashboard → app → Redirect URIs y guarden. Añadan URI local y de producción si conectan desde ambos."
     }
   }
 }
