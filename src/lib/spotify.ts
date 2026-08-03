@@ -410,6 +410,39 @@ export async function searchSpotifyTracks(query: string, limit = 8): Promise<Spo
   }))
 }
 
+export async function playlistContainsTrack(playlistId: string, trackUri: string, accessToken: string) {
+  let offset = 0
+  while (offset < 500) {
+    const url = new URL(`https://api.spotify.com/v1/playlists/${playlistId}/items`)
+    url.searchParams.set('limit', '50')
+    url.searchParams.set('offset', String(offset))
+
+    const res = await fetch(url, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    })
+    if (!res.ok) return null
+
+    const data = (await res.json()) as {
+      items?: Array<{
+        item?: { uri?: string; type?: string } | null
+        track?: { uri?: string } | null
+        uri?: string
+      }>
+      next?: string | null
+    }
+
+    const found = (data.items || []).some((entry) => {
+      const uri = entry.item?.uri || entry.track?.uri || entry.uri
+      return uri === trackUri
+    })
+    if (found) return true
+    if (!data.next) break
+    offset += 50
+  }
+
+  return false
+}
+
 export async function addTrackToWeddingPlaylist(trackUri: string) {
   const uri = trackUri.trim()
   if (!uri.startsWith('spotify:track:')) {
@@ -422,6 +455,10 @@ export async function addTrackToWeddingPlaylist(trackUri: string) {
 
   const token = await getUserAccessToken()
   if (!token) return { ok: false as const, error: 'not_connected' }
+
+  const alreadyThere = await playlistContainsTrack(playlistId, uri, token)
+  if (alreadyThere) return { ok: false as const, error: 'duplicate' }
+  // null = could not check; still attempt add (Spotify allows duplicates by default)
 
   // Feb 2026 Web API: /tracks was renamed to /items (old path returns 403 in Dev Mode).
   const res = await fetch(`https://api.spotify.com/v1/playlists/${playlistId}/items`, {

@@ -18,6 +18,7 @@ type Labels = {
   addError: string
   addForbidden: string
   addMissingScope: string
+  addDuplicate: string
   unavailable: string
   openPlaylist: string
 }
@@ -42,15 +43,24 @@ export function SpotifyPlaylistSection({
   )
   const [pendingId, setPendingId] = useState<string | null>(null)
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
+  const [toast, setToast] = useState<string | null>(null)
   const debounceRef = useRef<number | null>(null)
   const embedRef = useRef<SpotifyEmbedHandle>(null)
   const refreshTimerRef = useRef<number | null>(null)
+  const toastTimerRef = useRef<number | null>(null)
 
   useEffect(() => {
     return () => {
       if (refreshTimerRef.current) window.clearTimeout(refreshTimerRef.current)
+      if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current)
     }
   }, [])
+
+  function showToast(text: string) {
+    setToast(text)
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current)
+    toastTimerRef.current = window.setTimeout(() => setToast(null), 3200)
+  }
 
   function scheduleEmbedRefresh() {
     if (refreshTimerRef.current) window.clearTimeout(refreshTimerRef.current)
@@ -123,7 +133,12 @@ export function SpotifyPlaylistSection({
             ? labels.addForbidden
             : code === 'missing_scope'
               ? labels.addMissingScope
-              : labels.addError
+              : code === 'duplicate'
+                ? labels.addDuplicate
+                : labels.addError
+        if (code === 'duplicate') {
+          showToast(labels.addDuplicate)
+        }
         setFeedback({ type: 'err', text })
         return
       }
@@ -144,6 +159,14 @@ export function SpotifyPlaylistSection({
 
   return (
     <div className="space-y-8">
+      {toast && (
+        <div
+          role="status"
+          className="fixed bottom-6 left-1/2 z-50 max-w-sm -translate-x-1/2 rounded-xl border border-line bg-paper-warm px-4 py-3 text-center text-sm text-ink shadow-lg"
+        >
+          {toast}
+        </div>
+      )}
       <div>
         <h2 className="font-display text-3xl text-ink md:text-4xl">{labels.title}</h2>
         <p className="mt-3 max-w-2xl text-ink-muted">

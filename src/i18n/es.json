@@ -230,6 +230,7 @@
     "spotifyAddError": "No se pudo añadir esta canción. Prueben con otra.",
     "spotifyAddForbidden": "Sin permiso para editar esta playlist. Reconecten Spotify con la cuenta dueña de la playlist Wedding.",
     "spotifyAddMissingScope": "Faltan permisos de Spotify. Reconecten Spotify en Admin y acepten todos los permisos.",
+    "spotifyAddDuplicate": "Esta canción ya está en la playlist.",
     "spotifyUnavailable": "Aún no se pueden añadir canciones a la playlist. Vuelvan pronto.",
     "spotifyOpen": "Abrir en Spotify",
     "empty": "Aún no hay mensajes. ¡Sean los primeros!",

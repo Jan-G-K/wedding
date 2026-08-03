@@ -212,6 +212,7 @@
     "spotifyAddError": "Song konnte nicht hinzugefügt werden. Bitte einen anderen versuchen.",
     "spotifyAddForbidden": "Keine Berechtigung für diese Playlist. Spotify erneut verbinden — mit dem Konto, dem die Wedding-Playlist gehört.",
     "spotifyAddMissingScope": "Spotify-Rechte sind unvollständig. Bitte in Admin erneut verbinden und alle Berechtigungen akzeptieren.",
+    "spotifyAddDuplicate": "Dieser Song ist schon in der Playlist.",
     "spotifyUnavailable": "Playlist-Hinzufügen ist noch nicht verbunden. Bitte später erneut schauen.",
     "spotifyOpen": "In Spotify öffnen",
     "empty": "Noch keine Nachrichten. Seid die Ersten!",
