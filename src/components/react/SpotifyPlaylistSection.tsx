@@ -16,6 +16,7 @@ type Labels = {
   adding: string
   added: string
   addError: string
+  addForbidden: string
   unavailable: string
   openPlaylist: string
 }
@@ -93,7 +94,18 @@ export function SpotifyPlaylistSection({
         body: JSON.stringify({ uri: track.uri }),
       })
       if (!res.ok) {
-        setFeedback({ type: 'err', text: labels.addError })
+        let code = 'add_failed'
+        try {
+          const data = (await res.json()) as { error?: string }
+          code = data.error || code
+        } catch {
+          // ignore
+        }
+        const text =
+          code === 'not_owner' || code === 'forbidden'
+            ? labels.addForbidden
+            : labels.addError
+        setFeedback({ type: 'err', text })
         return
       }
       setFeedback({

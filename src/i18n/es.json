@@ -228,6 +228,7 @@
     "spotifyAdding": "Añadiendo…",
     "spotifyAdded": "Añadida a la playlist",
     "spotifyAddError": "No se pudo añadir esta canción. Prueben con otra.",
+    "spotifyAddForbidden": "Sin permiso para editar esta playlist. Reconecten Spotify con la cuenta dueña de la playlist Wedding.",
     "spotifyUnavailable": "Aún no se pueden añadir canciones a la playlist. Vuelvan pronto.",
     "spotifyOpen": "Abrir en Spotify",
     "empty": "Aún no hay mensajes. ¡Sean los primeros!",

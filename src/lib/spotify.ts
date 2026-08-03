@@ -277,11 +277,15 @@ export async function getCurrentSpotifyUser(accessToken: string) {
   return (await res.json()) as { id: string; display_name?: string }
 }
 
-export async function findPlaylistByName(accessToken: string, name: string) {
+export async function findPlaylistByName(
+  accessToken: string,
+  name: string,
+  ownerId?: string | null,
+) {
   const target = name.trim().toLowerCase()
   let offset = 0
 
-  while (offset < 100) {
+  while (offset < 150) {
     const url = new URL('https://api.spotify.com/v1/me/playlists')
     url.searchParams.set('limit', '50')
     url.searchParams.set('offset', String(offset))
@@ -295,17 +299,27 @@ export async function findPlaylistByName(accessToken: string, name: string) {
         id: string
         name: string
         uri: string
+        collaborative?: boolean
+        owner?: { id?: string }
         external_urls?: { spotify?: string }
       }>
       next?: string | null
     }
 
-    const match = (data.items || []).find((item) => item.name.trim().toLowerCase() === target)
+    const items = data.items || []
+    // Prefer a playlist the connected user owns (followed playlists return 403 on add).
+    const match = items.find((item) => {
+      if (item.name.trim().toLowerCase() !== target) return false
+      if (!ownerId) return true
+      return item.owner?.id === ownerId
+    })
+
     if (match) {
       return {
         id: match.id,
         name: match.name,
         uri: match.uri,
+        ownerId: match.owner?.id || null,
         url: match.external_urls?.spotify || `https://open.spotify.com/playlist/${match.id}`,
       }
     }
@@ -399,18 +413,41 @@ export async function addTrackToWeddingPlaylist(trackUri: string) {
   const token = await getUserAccessToken()
   if (!token) return { ok: false as const, error: 'not_connected' }
 
+  // Confirm we can write to this playlist (owned / collaborative).
+  const metaRes = await fetch(`https://api.spotify.com/v1/playlists/${playlistId}?fields=id,name,owner(id),collaborative`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  if (metaRes.ok) {
+    const meta = (await metaRes.json()) as {
+      owner?: { id?: string }
+      collaborative?: boolean
+    }
+    const me = await getCurrentSpotifyUser(token)
+    const owns = Boolean(me?.id && meta.owner?.id === me.id)
+    if (!owns && !meta.collaborative) {
+      return { ok: false as const, error: 'not_owner' }
+    }
+  }
+
   const res = await fetch(`https://api.spotify.com/v1/playlists/${playlistId}/tracks`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ uris: [uri] }),
+    body: JSON.stringify({ uris: [uri], position: 0 }),
   })
 
   if (!res.ok) {
-    const text = await res.text()
-    return { ok: false as const, error: text || 'add_failed' }
+    let message = 'add_failed'
+    try {
+      const payload = (await res.json()) as { error?: { status?: number; message?: string } }
+      if (payload.error?.status === 403) message = 'forbidden'
+      else if (payload.error?.message) message = payload.error.message
+    } catch {
+      // ignore parse errors
+    }
+    return { ok: false as const, error: message }
   }
 
   return { ok: true as const }

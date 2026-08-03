@@ -44,11 +44,11 @@ export const GET: APIRoute = async ({ url }) => {
     } else {
       const user = await getCurrentSpotifyUser(tokens.access_token)
       const preferred = getPreferredPlaylistName()
-      const playlist = await findPlaylistByName(tokens.access_token, preferred)
+      const playlist = await findPlaylistByName(tokens.access_token, preferred, user?.id)
 
       if (!playlist) {
         failed = true
-        detail = `Keine Playlist mit dem Namen „${preferred}“ im verbundenen Spotify-Konto gefunden. Bitte Playlist anlegen oder umbenennen und erneut verbinden.`
+        detail = `Keine Playlist „${preferred}“, die diesem Spotify-Konto gehört, gefunden. Die Playlist muss von dir erstellt/besessen sein (nicht nur gefolgt). Bitte umbenennen oder neu anlegen und erneut verbinden.`
       } else {
         const saved = await saveSpotifyConnection({
           refresh_token: tokens.refresh_token,
