@@ -1,13 +1,13 @@
 {
   "meta": {
     "siteName": "Jan & Mafe",
-    "description": "Estáis invitados a celebrar nuestra boda en Barranquilla."
+    "description": "Están invitados a celebrar nuestra boda en Barranquilla."
   },
   "nav": {
     "home": "Inicio",
     "story": "Nuestra historia",
     "location": "Lugar",
-    "party": "Corte de honor",
+    "party": "Testigos",
     "guestbook": "Libro de firmas",
     "gallery": "Galería",
     "rsvp": "Confirmación",
@@ -17,7 +17,7 @@
     "close": "Cerrar"
   },
   "footer": {
-    "giftsNote": "Vuestra presencia es el mejor regalo. Los detalles están en el FAQ.",
+    "giftsNote": "Su presencia es el mejor regalo. Los detalles están en el FAQ.",
     "contact": "Contacto",
     "rights": "Con cariño, Jan & Mafe"
   },
@@ -28,16 +28,16 @@
     "es": "Español"
   },
   "invitation": {
-    "eyebrow": "Estáis invitados",
+    "eyebrow": "Están invitados",
     "title": "A la boda de",
     "and": "&",
     "date": "Sábado, 26 de diciembre de 2026",
     "time": "Ceremonia a las 19:00",
     "place": "Barranquilla, Colombia",
     "dress": "Código de vestimenta: cóctel / elegante",
-    "message": "Celebrad con nosotros un amor que une culturas — raíces alemanas y alma colombiana — con familia y amigos de cerca y de lejos.",
+    "message": "Celebren con nosotros un amor que une culturas — raíces alemanas y alma colombiana — con familia y amigos de cerca y de lejos.",
     "cta": "Abrir la web de la boda",
-    "rsvpHint": "Por favor, confirmad cuando podáis."
+    "rsvpHint": "Por favor, confirmen cuando puedan."
   },
   "landing": {
     "heroTitle": "Jan & Mafe",
@@ -45,19 +45,19 @@
     "heroDate": "26 de diciembre de 2026 · Barranquilla",
     "heroCtaPrimary": "Confirmar",
     "heroCtaSecondary": "Nuestra historia",
-    "countdownLabel": "Hasta el sí quiero",
+    "countdownLabel": "Hasta el sí acepto",
     "days": "Días",
     "hours": "Horas",
     "minutes": "Minutos",
     "seconds": "Segundos",
     "welcomeEyebrow": "Con cariño",
     "welcomeTitle": "Bienvenidos",
-    "welcomeBody": "Estamos muy felices de celebrar con vosotros. Nuestra boda une tradiciones alemanas y colombianas — y a las personas que queremos en ambos mundos.",
+    "welcomeBody": "Estamos muy felices de celebrar con ustedes. Nuestra boda une tradiciones alemanas y colombianas — y a las personas que queremos en ambos mundos.",
     "quickTitle": "Explorar",
     "cards": {
       "rsvp": {
         "title": "Confirmación",
-        "body": "Decidnos si podéis venir."
+        "body": "Cuéntenos si pueden venir."
       },
       "location": {
         "title": "Lugar y horario",
@@ -69,22 +69,22 @@
       },
       "guestbook": {
         "title": "Libro de firmas",
-        "body": "Dejad un mensaje o una canción."
+        "body": "Dejen un mensaje o una canción."
       },
       "party": {
-        "title": "Corte de honor",
-        "body": "Conoced al padrino y a la dama de honor."
+        "title": "Testigos",
+        "body": "Conozcan al padrino y a la dama de honor."
       },
       "gallery": {
         "title": "Galería",
-        "body": "Fotos del día — y las vuestras después."
+        "body": "Fotos del día — y las suyas después."
       }
     },
     "locationPreviewTitle": "Dónde celebramos",
     "locationPreviewBody": "Ceremonia en la Iglesia de Fé y Adoración y después la fiesta en el Salón de Eventos Las Trinitarias.",
     "locationPreviewCta": "Ver todos los detalles",
-    "rsvpBannerTitle": "¿Venís?",
-    "rsvpBannerBody": "Confirmad vuestra asistencia para que podamos organizar el día perfecto.",
+    "rsvpBannerTitle": "¿Vienen?",
+    "rsvpBannerBody": "Confirmen su asistencia para que podamos organizar el día perfecto.",
     "rsvpBannerCta": "Confirmar ahora"
   },
   "story": {
@@ -117,7 +117,7 @@
       "meta": "Neunkirchen · el menor · halconero · desarrollador de software",
       "paragraphs": [
         "Solo tres meses después, el 8 de abril de 1997, nació en Neunkirchen. Creció como el menor — con un hermano y una hermana mayores — y aprendió pronto a encontrar su propio camino.",
-        "Allí fue a la escuela, se formó en comercio y durante casi nueve años trabajó como halconero en zoos y parques: paciencia, confianza y un vínculo silencioso con lo salvaje. Luego quiso cambiar de horizonte. Volvió tarde a terminar el bachillerato, estudió y encontró otro oficio.",
+        "Allí fue a la escuela, se formó en comercio y durante casi nueve años trabajó como halconero en zoológicos y parques: paciencia, confianza y un vínculo silencioso con lo salvaje. Luego quiso cambiar de horizonte. Volvió tarde a terminar el bachillerato, estudió y encontró otro oficio.",
         "Hoy desarrolla software en una empresa reconocida en St. Ingbert — y demuestra que nunca es tarde para empezar de nuevo con valentía."
       ]
     },
@@ -150,13 +150,28 @@
       "title": "El castillo, la sorpresa, la pregunta",
       "castle": "Disneyland París · frente al Castillo de la Bella Durmiente",
       "paragraphs": [
-        "Después de tantos viajes, quiso regalarle uno que nunca olvidara. Por su segundo aniversario como pareja planeó una sorpresa — y ella subió al coche sin saber el final. Más de cinco horas después apareció París: la llamada ciudad del amor. Pero no era un París cualquiera. Durante cuatro días se abrió su sueño de infancia — Disneyland, para una mujer que siempre amó Disney de todo corazón.",
+        "Después de tantos viajes, quiso regalarle uno que nunca olvidara. Por su segundo aniversario como pareja planeó una sorpresa — y ella subió al carro sin saber el final. Más de cinco horas después apareció París: la llamada ciudad del amor. Pero no era un París cualquiera. Durante cuatro días se abrió su sueño de infancia — Disneyland, para una mujer que siempre amó Disney de todo corazón.",
         "Como su familia vive en otro continente, él organizó otra magia familiar. El segundo día pasaron junto al Castillo de la Bella Durmiente — y allí, en el brillo de esa silueta de cuento, ya esperaban su hermana y su sobrino, casi sin poder contener la emoción. La sorpresa de Mafe fue pura alegría.",
         "Sin sospechar nada, los saludó, se volvió a girar — y se quedó quieta. Ante el castillo, Jan estaba de rodillas, pidiendo su mano. Una propuesta verdaderamente romántica — como si la historia misma hubiera esperado exactamente ese encuadre.",
         "Y porque ella dijo que sí, su cuento encuentra ahora el siguiente capítulo: no solo como un hermoso recuerdo de un día en el parque, sino aquí — entre quienes los quieren — en la tierra que ella nunca dejó de llevar en el corazón."
       ]
     },
-    "epilogue": "Dos países, dos culturas. Una mano sudada junto a un estanque y una vida que empieza al pie de un castillo. Este es el comienzo de su historia juntos — ojalá una larga. Y precisamente este comienzo lo celebran ahora aquí con vosotros."
+    "epilogue": "Dos países, dos culturas. Una mano sudada junto a un estanque y una vida que empieza al pie de un castillo. Este es el comienzo de su historia juntos — ojalá una larga. Y precisamente este comienzo lo celebran ahora aquí con ustedes.",
+    "galleryEyebrow": "Álbum de fotos",
+    "galleryTitle": "Momentos de nuestra historia",
+    "galleryBody": "Vacaciones, el día a día y todo lo demás — fotos que fuimos juntando en el camino.",
+    "galleryCta": "Abrir galería de fotos"
+  },
+  "album": {
+    "title": "Nuestro álbum",
+    "subtitle": "Un álbum que crece con momentos de nuestra historia",
+    "photosTitle": "Nuestras fotos",
+    "videosTitle": "Nuestros videos",
+    "filterLabel": "Filtrar por etiqueta",
+    "filterAll": "Todas",
+    "emptyPhotos": "Aún no hay fotos en este filtro.",
+    "emptyVideos": "Aún no hay videos en este filtro.",
+    "playError": "Este video no se puede reproducir en este navegador. Expórtenlo como MP4 (H.264) o abran la página en Safari."
   },
   "location": {
     "title": "Lugar y horario",
@@ -165,28 +180,19 @@
     "dayTitle": "Horario del día",
     "directions": "Abrir en Google Maps",
     "mapsTitle": "Cómo llegar",
-    "mapsHint": "Mapas pequeños solo para orientación — tocad el enlace para navegar.",
+    "mapsHint": "Mapas pequeños solo para orientación — toquen el enlace para navegar.",
     "travelTitle": "Cómo llegar",
     "travelBody": "Barranquilla se alcanza por el Aeropuerto Internacional Ernesto Cortissoz (BAQ). Ambos lugares están en Norte Centro Histórico y quedan a poca distancia — taxis y apps de transporte funcionan bien.",
-    "travelHint": "Tened en cuenta que cada quien organiza su propio traslado a los lugares. Si necesitáis ayuda para coordinar un viaje — o si podéis ofrecer asientos entre la iglesia y la celebración — contactadnos lo antes posible para poder organizarlo.",
+    "travelHint": "Tengan en cuenta que cada quien organiza su propio traslado a los lugares. Si necesitan ayuda para coordinar un viaje — o si pueden ofrecer asientos entre la iglesia y la celebración — contáctennos lo antes posible para poder organizarlo.",
     "events": {
       "proposal": {
         "title": "Propuesta",
-        "note": "Llegad un poco antes para empezar juntos a las 19:00."
+        "note": "Lleguen un poco antes para empezar juntos a las 19:00."
       },
       "party": {
         "title": "Fiesta",
         "note": "Cena, baile y celebración después de la propuesta en la iglesia.",
         "until": "Hasta las 02:00"
-      },
-      "cake": {
-        "title": "Tarta en el salón"
-      },
-      "dancing": {
-        "title": "Bailando a la luz de la luna"
-      },
-      "lateParty": {
-        "title": "¡Party hard!"
       },
       "home": {
         "title": "Cierre del salón — gracias por celebrar con nosotros"
@@ -194,7 +200,7 @@
     }
   },
   "party": {
-    "title": "Corte de honor",
+    "title": "Testigos",
     "subtitle": "Quienes están a nuestro lado",
     "bestMan": {
       "role": "Padrino",
@@ -211,57 +217,57 @@
   },
   "guestbook": {
     "title": "Libro de firmas y deseos",
-    "subtitle": "Dejad un mensaje o una canción para la pista",
+    "subtitle": "Dejen un mensaje o una canción para la pista",
     "moderationNote": "Los mensajes aparecen cuando los aprobemos.",
     "commentsTitle": "Mensajes",
     "songsTitle": "Canciones",
     "spotifyTitle": "Nuestra playlist",
-    "spotifyBody": "Proponed una canción — y escuchad la playlist que pondremos.",
-    "empty": "Aún no hay mensajes. ¡Sed los primeros!",
+    "spotifyBody": "Propongan una canción — y escuchen la playlist que pondremos.",
+    "empty": "Aún no hay mensajes. ¡Sean los primeros!",
     "form": {
-      "name": "Vuestro nombre",
-      "message": "Vuestro mensaje",
+      "name": "Su nombre",
+      "message": "Su mensaje",
       "song": "Canción y artista",
       "typeComment": "Dejar un mensaje",
       "typeSong": "Sugerir una canción",
       "submit": "Enviar",
-      "success": "¡Gracias! Lo revisaremos pronto.",
-      "error": "Algo salió mal. Intentadlo más tarde.",
+      "success": "¡Gracias! Su mensaje fue enviado y será revisado.",
+      "error": "Algo salió mal. Inténtelo más tarde.",
       "unavailable": "El libro de firmas aún no está conectado."
     }
   },
   "gallery": {
     "title": "Galería",
-    "subtitle": "Momentos de nuestro día — y los vuestros",
+    "subtitle": "Momentos de nuestro día — y los suyos",
     "empty": "Las fotos aparecerán aquí después de la boda.",
-    "uploadTitle": "Compartid vuestras fotos",
+    "uploadTitle": "Compartan sus fotos",
     "uploadLocked": "Las subidas se abren después de la boda. ¡Gracias por la paciencia!",
     "form": {
-      "name": "Vuestro nombre",
+      "name": "Su nombre",
       "caption": "Pie de foto (opcional)",
       "file": "Elegir fotos",
       "submit": "Subir",
       "success": "¡Subido! Las fotos aparecen tras aprobación.",
-      "error": "Error al subir. Intentadlo de nuevo.",
+      "error": "Error al subir. Inténtelo de nuevo.",
       "unavailable": "Las subidas aún no están conectadas."
     }
   },
   "rsvp": {
     "title": "Confirmación",
-    "subtitle": "Esperamos celebrarlo con vosotros",
-    "deadline": "Por favor, responded antes del 15 de noviembre de 2026.",
+    "subtitle": "Esperamos celebrarlo con ustedes",
+    "deadline": "Por favor, respondan antes del 15 de noviembre de 2026.",
     "form": {
       "name": "Nombre completo",
       "email": "Correo",
       "ceremony": "Asistiré a la ceremonia",
       "reception": "Asistiré a la recepción y fiesta",
-      "guests": "Número de invitados (incluidos vosotros)",
+      "guests": "Número de invitados (incluidos ustedes)",
       "dietary": "Requisitos alimentarios",
       "message": "Mensaje (opcional)",
       "submit": "Enviar confirmación",
-      "success": "¡Gracias! Hemos recibido vuestra confirmación.",
-      "error": "No pudimos guardar la confirmación. Intentadlo de nuevo.",
-      "unavailable": "La confirmación aún no está conectada. Escribidnos por correo."
+      "success": "¡Gracias! Hemos recibido su confirmación.",
+      "error": "No pudimos guardar la confirmación. Inténtelo de nuevo.",
+      "unavailable": "La confirmación aún no está conectada. Escríbanos por correo."
     }
   },
   "faq": {
@@ -282,15 +288,15 @@
       },
       {
         "q": "¿Hay niños?",
-        "a": "Sí — indicad edades en la confirmación para planificar."
+        "a": "Sí — indiquen edades en la confirmación para planificar."
       },
       {
         "q": "¿A quién escribo si tengo dudas?",
-        "a": "Escribid a {email} — con gusto os ayudamos."
+        "a": "Escriban a {email} — con gusto les ayudamos."
       }
     ],
     "giftsTitle": "Regalos",
-    "giftsBody": "Vuestra presencia lo es todo. Si queréis hacernos un regalo, una aportación a nuestro futuro juntos nos emocionaría.",
+    "giftsBody": "Su presencia lo es todo. Si quieren hacernos un regalo, una aportación a nuestro futuro juntos nos emocionaría.",
     "iban": "IBAN",
     "bic": "BIC",
     "accountName": "Titular"
@@ -298,6 +304,158 @@
   "seating": {
     "title": "Plan de mesas",
     "subtitle": "Próximamente",
-    "body": "Todavía estamos organizando las mesas. Volved más cerca de la boda — vuestro sitio os esperará."
+    "body": "Todavía estamos organizando las mesas. Vuelvan más cerca de la boda — su lugar les esperará."
+  },
+  "admin": {
+    "pageTitle": "Admin",
+    "brand": "Admin de la boda",
+    "notConfiguredTitle": "Admin no configurado",
+    "notConfiguredBody": "Configuren ADMIN_PASSWORD en .env (mín. 8 caracteres) y reinicien el servidor.",
+    "loginTitle": "Iniciar sesión",
+    "loginBody": "Ingresen la contraseña de admin para moderar publicaciones de invitados.",
+    "password": "Contraseña",
+    "signIn": "Iniciar sesión",
+    "wrongPassword": "Contraseña incorrecta.",
+    "logout": "Cerrar sesión",
+    "toSite": "Sitio de la boda",
+    "title": "Admin",
+    "subtitle": "Revisen y publiquen las publicaciones de invitados.",
+    "langLabel": "Idioma",
+    "navLabel": "Secciones",
+    "comingSoon": "Próximamente",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "tabs": {
+      "guestbook": "Libro",
+      "pictures": "Fotos",
+      "spotify": "Spotify"
+    },
+    "guestbook": {
+      "title": "Libro de firmas",
+      "subtitle": "Aprueben, retengan o eliminen mensajes de invitados.",
+      "pending": "Pendientes",
+      "approved": "Aprobados",
+      "all": "Todos",
+      "searchLabel": "Buscar por nombre",
+      "searchPlaceholder": "Buscar nombres",
+      "search": "Buscar",
+      "clear": "Limpiar",
+      "perPage": "Filas",
+      "perAll": "Todos",
+      "showing": "{from}–{to} de {total}",
+      "showingMatch": "{from}–{to} de {total} para “{q}”",
+      "zero": "0 resultados",
+      "zeroMatch": "Sin resultados para “{q}”",
+      "emptyFilter": "No hay comentarios en este filtro.",
+      "emptyTitle": "Sin comentarios",
+      "songWish": "Canción",
+      "message": "Mensaje",
+      "badgeApproved": "Aprobado",
+      "badgePending": "Pendiente",
+      "approve": "Aprobar",
+      "markPending": "Retener",
+      "delete": "Eliminar",
+      "edit": "Editar",
+      "editTitle": "Editar comentario",
+      "editName": "Nombre",
+      "editMessage": "Mensaje",
+      "save": "Guardar",
+      "selectAll": "Seleccionar todo",
+      "selectEntry": "Seleccionar comentario",
+      "selectedCount": "{count} seleccionados",
+      "approveSelected": "Aprobar selección",
+      "holdSelected": "Retener selección",
+      "deleteSelected": "Eliminar selección",
+      "deleteTitle": "¿Eliminar comentario?",
+      "deleteConfirm": "Se eliminará de forma permanente. Esta acción no se puede deshacer.",
+      "deleteSelectedTitle": "¿Eliminar comentarios seleccionados?",
+      "deleteSelectedConfirm": "Se eliminarán de forma permanente todos los seleccionados. Esta acción no se puede deshacer.",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "pageOf": "{page} / {total}",
+      "actionsLabel": "Acciones",
+      "okApproved": "Comentario aprobado.",
+      "okUnapproved": "Comentario marcado como pendiente.",
+      "okDeleted": "Comentario eliminado.",
+      "okEdited": "Comentario actualizado.",
+      "okBulkApproved": "Comentarios seleccionados aprobados.",
+      "okBulkUnapproved": "Comentarios seleccionados retenidos.",
+      "okBulkDeleted": "Comentarios seleccionados eliminados.",
+      "errSupabase": "Supabase no está configurado.",
+      "errSupabaseKeys": "Supabase no está configurado. Revisen las claves en .env.",
+      "errMissingId": "Falta el id de la entrada.",
+      "errNoSelection": "Seleccione al menos un comentario.",
+      "errEditRequired": "El nombre y el mensaje son obligatorios."
+    },
+    "pictures": {
+      "title": "Fotos",
+      "subtitle": "Suban fotos al álbum de la historia y asígnenles etiquetas para filtrar en la galería.",
+      "panelUpload": "Subir fotos",
+      "panelTags": "Añadir etiqueta",
+      "panelLibrary": "Biblioteca del álbum",
+      "uploadTitle": "Subir fotos",
+      "files": "Fotos y videos",
+      "videoHint": "Los videos se suben directo al almacenamiento (MP4 funciona mejor; MOV a veces solo en Safari).",
+      "videoBadge": "Video",
+      "repairVideo": "Reparar reproducción",
+      "repairVideoOk": "Metadatos actualizados. Prueben el álbum de nuevo.",
+      "repairVideoErr": "No se pudo reparar este video.",
+      "caption": "Pie de foto (opcional)",
+      "captionPlaceholder": "Nota breve para estas fotos",
+      "tags": "Etiquetas",
+      "tagsHint": "Elijan una o más etiquetas. Los invitados podrán filtrar el álbum con ellas.",
+      "upload": "Subir",
+      "uploading": "Subiendo…",
+      "libraryTitle": "Biblioteca del álbum",
+      "filterAll": "Todas",
+      "empty": "Aún no hay medios subidos.",
+      "selectAll": "Seleccionar todo",
+      "selectItem": "Seleccionar elemento",
+      "selectedCount": "{count} seleccionados",
+      "delete": "Eliminar",
+      "deleteConfirm": "¿Eliminar este elemento de forma permanente?",
+      "deleteSelected": "Eliminar selección",
+      "deleteSelectedTitle": "¿Eliminar elementos seleccionados?",
+      "deleteSelectedConfirm": "Se eliminarán de forma permanente todas las fotos y videos seleccionados.",
+      "rename": "Renombrar",
+      "renameTitle": "Renombrar",
+      "renameLabel": "Nombre visible",
+      "renameHint": "Se muestra como pie de foto en el álbum. Déjenlo vacío para usar el nombre del archivo.",
+      "editTags": "Etiquetas",
+      "editTagsTitle": "Editar etiquetas",
+      "saveTags": "Guardar etiquetas",
+      "tagsSelected": "Etiquetar selección",
+      "tagsSelectedTitle": "Etiquetas para la selección",
+      "tagsSelectedHint": "Reemplaza las etiquetas de todos los elementos seleccionados.",
+      "typeImage": "Foto",
+      "typeVideo": "Video",
+      "untitled": "Sin título",
+      "errNoSelection": "Seleccione al menos un elemento.",
+      "okBulkDeleted": "Elementos seleccionados eliminados.",
+      "okBulkTagsSaved": "Etiquetas actualizadas en la selección.",
+      "okRenamed": "Nombre actualizado.",
+      "addTagTitle": "Añadir etiqueta",
+      "tagSlug": "Slug",
+      "tagSlugHint": "Id en minúsculas para filtros (p. ej. vacation)",
+      "tagLabelEn": "Etiqueta (EN)",
+      "tagLabelDe": "Etiqueta (DE)",
+      "tagLabelEs": "Etiqueta (ES)",
+      "addTag": "Añadir etiqueta",
+      "viewAlbum": "Ver álbum público",
+      "okUploaded": "Carga completa.",
+      "okDeleted": "Elemento eliminado.",
+      "okTagsSaved": "Etiquetas actualizadas.",
+      "okTagAdded": "Etiqueta añadida.",
+      "errSupabase": "Supabase no está configurado.",
+      "errNoFiles": "Elijan al menos un archivo.",
+      "errNoTags": "Elijan al menos una etiqueta.",
+      "errMissingId": "Falta el id del elemento.",
+      "errTagExists": "Ese slug de etiqueta ya existe.",
+      "errTagInvalid": "Ingresen un slug y etiquetas válidos."
+    },
+    "spotify": {
+      "title": "Spotify",
+      "body": "Las solicitudes de canciones y playlist aparecerán aquí con el mismo flujo de revisión que el libro de firmas."
+    }
   }
 }

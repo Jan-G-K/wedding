@@ -156,6 +156,20 @@ const s = dict.story
 
         <StoryFireworks />
 
+        <section class="story-reveal story-card mx-auto max-w-3xl overflow-hidden px-6 py-12 text-center md:px-12 md:py-14">
+          <p class="text-xs uppercase tracking-[0.28em] text-[#c0265e]">{s.galleryEyebrow}</p>
+          <h2 class="mt-4 font-display text-3xl text-ink md:text-4xl">{s.galleryTitle}</h2>
+          <p class="mx-auto mt-5 max-w-xl text-base leading-relaxed text-ink-muted md:text-lg">
+            {s.galleryBody}
+          </p>
+          <a
+            href={pathFor(lang, 'album')}
+            class="mt-8 inline-flex items-center justify-center rounded-full bg-gradient-to-r from-rose-600 via-rose-500 to-teal-600 px-7 py-3 text-sm font-medium tracking-wide text-white no-underline shadow-md transition hover:brightness-105"
+          >
+            {s.galleryCta} →
+          </a>
+        </section>
+
         <a
           href={pathFor(lang, 'rsvp')}
           class="story-reveal story-card story-card--epilogue relative block overflow-hidden px-6 py-12 text-center no-underline md:px-14 md:py-16"

@@ -1,5 +1,5 @@
 import { motion } from 'motion/react'
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 
 export function FadeIn({
   children,
@@ -10,6 +10,17 @@ export function FadeIn({
   className?: string
   delay?: number
 }) {
+  const [canAnimate, setCanAnimate] = useState(false)
+
+  useEffect(() => {
+    setCanAnimate(true)
+  }, [])
+
+  // SSR + failed hydration: stay visible. Only fade after React mounts.
+  if (!canAnimate) {
+    return <div className={className}>{children}</div>
+  }
+
   return (
     <motion.div
       className={className}

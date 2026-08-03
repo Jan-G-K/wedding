@@ -46,6 +46,10 @@ export function GuestbookForm({ labels }: { labels: Labels }) {
       }
       setStatus('success')
       event.currentTarget.reset()
+      // Show the new message after a short beat (approved immediately for now)
+      window.setTimeout(() => {
+        window.location.reload()
+      }, 700)
     } catch {
       setStatus('error')
     }

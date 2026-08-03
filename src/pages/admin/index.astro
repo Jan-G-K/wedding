@@ -1,0 +1,3350 @@
+---
+import { createServerSupabase } from '@/lib/supabase-server'
+import {
+  adminSessionCookie,
+  clearAdminSessionCookie,
+  createAdminToken,
+  isAdminConfigured,
+  isAdminRequest,
+} from '@/lib/admin-auth'
+import { getDictionary, isLang, t } from '@/lib/i18n'
+import { languages, type Lang } from '@/lib/site'
+import {
+  listAlbumPhotos,
+  listAlbumTags,
+  sanitizeAlbumFilename,
+  slugifyTag,
+  tagLabel,
+  type AlbumPhoto,
+  type AlbumTag,
+} from '@/lib/album'
+import { prepareImageUpload } from '@/lib/image-upload'
+
+export const prerender = false
+
+type Entry = {
+  id: string
+  name: string
+  message: string
+  type: string
+  approved: boolean
+  created_at: string
+}
+
+const langRaw = Astro.url.searchParams.get('lang') || 'es'
+const lang: Lang = isLang(langRaw) ? langRaw : 'es'
+const dict = getDictionary(lang)
+const a = dict.admin
+const g = a.guestbook
+const p = a.pictures
+
+const TABS = ['guestbook', 'pictures', 'spotify'] as const
+type Tab = (typeof TABS)[number]
+
+const tabRaw = Astro.url.searchParams.get('tab') || 'guestbook'
+const tab: Tab = (TABS as readonly string[]).includes(tabRaw) ? (tabRaw as Tab) : 'guestbook'
+
+const PAGE_SIZES = ['5', '10', '20', '50', 'all'] as const
+type PageSize = (typeof PAGE_SIZES)[number]
+
+const filter = Astro.url.searchParams.get('filter') || 'pending'
+const filterKey = ['pending', 'approved', 'all'].includes(filter) ? filter : 'pending'
+
+const nameQuery = String(Astro.url.searchParams.get('q') || '').trim()
+
+const albumTagRaw = (Astro.url.searchParams.get('tag') || 'all').toLowerCase()
+const albumTagFilter = albumTagRaw || 'all'
+
+const PICTURE_VIEWS = ['upload', 'tags', 'library'] as const
+type PictureView = (typeof PICTURE_VIEWS)[number]
+const pictureViewRaw = Astro.url.searchParams.get('view') || 'library'
+const pictureView: PictureView = (PICTURE_VIEWS as readonly string[]).includes(pictureViewRaw)
+  ? (pictureViewRaw as PictureView)
+  : 'library'
+
+const perRaw = Astro.url.searchParams.get('per') || '10'
+const perKey: PageSize = (PAGE_SIZES as readonly string[]).includes(perRaw)
+  ? (perRaw as PageSize)
+  : '10'
+const pageRaw = Number(Astro.url.searchParams.get('page') || '1')
+const page = Number.isFinite(pageRaw) && pageRaw > 0 ? Math.floor(pageRaw) : 1
+
+function escapeIlike(value: string) {
+  return value.replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_')
+}
+
+function formatAdminDate(iso: string, locale: Lang) {
+  return new Date(iso).toLocaleString(locale, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
+
+function adminHref(opts: {
+  lang?: Lang
+  tab?: Tab
+  filter?: string
+  per?: string
+  page?: number
+  q?: string
+  tag?: string
+  view?: PictureView
+  ok?: string
+} = {}) {
+  const params = new URLSearchParams()
+  params.set('lang', opts.lang ?? lang)
+  params.set('tab', opts.tab ?? tab)
+  if ((opts.tab ?? tab) === 'guestbook') {
+    params.set('filter', opts.filter ?? filterKey)
+    params.set('per', opts.per ?? perKey)
+    const q = opts.q !== undefined ? opts.q.trim() : nameQuery
+    if (q) params.set('q', q)
+    const nextPage = opts.page ?? page
+    if ((opts.per ?? perKey) !== 'all' && nextPage > 1) {
+      params.set('page', String(nextPage))
+    }
+  }
+  if ((opts.tab ?? tab) === 'pictures') {
+    const view = opts.view ?? pictureView
+    if (view !== 'library') params.set('view', view)
+    if (view === 'library') {
+      const tag = opts.tag ?? albumTagFilter
+      if (tag && tag !== 'all') params.set('tag', tag)
+    }
+  }
+  if (opts.ok) params.set('ok', opts.ok)
+  return `/admin?${params.toString()}`
+}
+
+let authed = isAdminRequest(Astro.request)
+let loginError = ''
+let actionError = ''
+let actionOk = ''
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData()
+  const intent = String(form.get('intent') || '')
+
+  if (intent === 'login') {
+    const password = String(form.get('password') || '')
+    const token = createAdminToken(password)
+    if (!token) {
+      loginError = a.wrongPassword
+    } else {
+      return new Response(null, {
+        status: 303,
+        headers: {
+          Location: adminHref({ tab: 'guestbook', filter: 'pending', per: '10', page: 1 }),
+          'Set-Cookie': adminSessionCookie(token),
+        },
+      })
+    }
+  } else if (intent === 'logout') {
+    return new Response(null, {
+      status: 303,
+      headers: {
+        Location: adminHref({ tab: 'guestbook' }),
+        'Set-Cookie': clearAdminSessionCookie(),
+      },
+    })
+  } else if (authed && tab === 'guestbook') {
+    const supabase = createServerSupabase()
+    const id = String(form.get('id') || '')
+    const ids = form
+      .getAll('ids')
+      .map((value) => String(value).trim())
+      .filter(Boolean)
+
+    if (!supabase) {
+      actionError = g.errSupabase
+    } else if (intent === 'bulk_approve' || intent === 'bulk_unapprove' || intent === 'bulk_delete') {
+      if (ids.length === 0) {
+        actionError = g.errNoSelection
+      } else if (intent === 'bulk_approve') {
+        const { error } = await supabase
+          .from('guestbook_entries')
+          .update({ approved: true })
+          .in('id', ids)
+        if (error) actionError = error.message
+        else return Astro.redirect(adminHref({ tab: 'guestbook', ok: 'bulk_approved' }))
+      } else if (intent === 'bulk_unapprove') {
+        const { error } = await supabase
+          .from('guestbook_entries')
+          .update({ approved: false })
+          .in('id', ids)
+        if (error) actionError = error.message
+        else return Astro.redirect(adminHref({ tab: 'guestbook', ok: 'bulk_unapproved' }))
+      } else {
+        const { error } = await supabase.from('guestbook_entries').delete().in('id', ids)
+        if (error) actionError = error.message
+        else return Astro.redirect(adminHref({ tab: 'guestbook', ok: 'bulk_deleted' }))
+      }
+    } else if (intent === 'edit') {
+      const name = String(form.get('name') || '').trim()
+      const message = String(form.get('message') || '').trim()
+      if (!id) {
+        actionError = g.errMissingId
+      } else if (!name || !message) {
+        actionError = g.errEditRequired
+      } else {
+        const { error } = await supabase
+          .from('guestbook_entries')
+          .update({ name, message })
+          .eq('id', id)
+        if (error) actionError = error.message
+        else return Astro.redirect(adminHref({ tab: 'guestbook', ok: 'edited' }))
+      }
+    } else if (!id) {
+      actionError = g.errMissingId
+    } else if (intent === 'approve') {
+      const { error } = await supabase
+        .from('guestbook_entries')
+        .update({ approved: true })
+        .eq('id', id)
+      if (error) actionError = error.message
+      else {
+        return Astro.redirect(adminHref({ tab: 'guestbook', ok: 'approved' }))
+      }
+    } else if (intent === 'unapprove') {
+      const { error } = await supabase
+        .from('guestbook_entries')
+        .update({ approved: false })
+        .eq('id', id)
+      if (error) actionError = error.message
+      else {
+        return Astro.redirect(adminHref({ tab: 'guestbook', ok: 'unapproved' }))
+      }
+    } else if (intent === 'delete') {
+      const { error } = await supabase.from('guestbook_entries').delete().eq('id', id)
+      if (error) actionError = error.message
+      else {
+        return Astro.redirect(adminHref({ tab: 'guestbook', ok: 'deleted' }))
+      }
+    }
+  } else if (authed && tab === 'pictures') {
+    const supabase = createServerSupabase()
+    if (!supabase) {
+      actionError = p.errSupabase
+    } else if (intent === 'upload_photos') {
+      const caption = String(form.get('caption') || '').trim()
+      const tags = form
+        .getAll('tags')
+        .map((value) => String(value).trim().toLowerCase())
+        .filter(Boolean)
+      const files = form
+        .getAll('files')
+        .filter((value): value is File => value instanceof File && value.size > 0)
+
+      if (!files.length) {
+        actionError = p.errNoFiles
+      } else if (!tags.length) {
+        actionError = p.errNoTags
+      } else {
+        let uploadError = ''
+        for (const file of files) {
+          try {
+            const prepared = await prepareImageUpload(file)
+            const path = `album/${Date.now()}-${sanitizeAlbumFilename(prepared.filename)}`
+            const { error: storageError } = await supabase.storage
+              .from('wedding-photos')
+              .upload(path, prepared.bytes, {
+                contentType: prepared.contentType,
+                upsert: false,
+              })
+            if (storageError) {
+              uploadError = storageError.message
+              break
+            }
+            const { error: insertError } = await supabase.from('album_photos').insert({
+              storage_path: path,
+              caption: caption || null,
+              tags,
+              media_type: 'image',
+            })
+            if (insertError) {
+              uploadError = insertError.message
+              await supabase.storage.from('wedding-photos').remove([path])
+              break
+            }
+          } catch (err) {
+            uploadError = err instanceof Error ? err.message : 'Upload failed'
+            break
+          }
+        }
+        if (uploadError) actionError = uploadError
+        else return Astro.redirect(adminHref({ tab: 'pictures', view: 'library', ok: 'photos_uploaded' }))
+      }
+    } else if (intent === 'delete_photo') {
+      const id = String(form.get('id') || '')
+      if (!id) {
+        actionError = p.errMissingId
+      } else {
+        const { data: row } = await supabase
+          .from('album_photos')
+          .select('storage_path')
+          .eq('id', id)
+          .maybeSingle()
+        const { error } = await supabase.from('album_photos').delete().eq('id', id)
+        if (error) actionError = error.message
+        else {
+          if (row?.storage_path) {
+            await supabase.storage.from('wedding-photos').remove([row.storage_path])
+          }
+          return Astro.redirect(adminHref({ tab: 'pictures', view: 'library', ok: 'photo_deleted' }))
+        }
+      }
+    } else if (intent === 'bulk_delete_photos') {
+      const ids = form
+        .getAll('ids')
+        .map((value) => String(value).trim())
+        .filter(Boolean)
+      if (!ids.length) {
+        actionError = p.errNoSelection
+      } else {
+        const { data: rows } = await supabase
+          .from('album_photos')
+          .select('storage_path')
+          .in('id', ids)
+        const { error } = await supabase.from('album_photos').delete().in('id', ids)
+        if (error) actionError = error.message
+        else {
+          const paths = (rows || []).map((row) => row.storage_path).filter(Boolean)
+          if (paths.length) {
+            await supabase.storage.from('wedding-photos').remove(paths)
+          }
+          return Astro.redirect(adminHref({ tab: 'pictures', view: 'library', ok: 'photos_bulk_deleted' }))
+        }
+      }
+    } else if (intent === 'rename_photo') {
+      const id = String(form.get('id') || '')
+      const caption = String(form.get('caption') || '').trim()
+      if (!id) {
+        actionError = p.errMissingId
+      } else {
+        const { error } = await supabase
+          .from('album_photos')
+          .update({ caption: caption || null })
+          .eq('id', id)
+        if (error) actionError = error.message
+        else return Astro.redirect(adminHref({ tab: 'pictures', view: 'library', ok: 'photo_renamed' }))
+      }
+    } else if (intent === 'update_photo_tags') {
+      const id = String(form.get('id') || '')
+      const tags = form
+        .getAll('tags')
+        .map((value) => String(value).trim().toLowerCase())
+        .filter(Boolean)
+      if (!id) {
+        actionError = p.errMissingId
+      } else if (!tags.length) {
+        actionError = p.errNoTags
+      } else {
+        const { error } = await supabase.from('album_photos').update({ tags }).eq('id', id)
+        if (error) actionError = error.message
+        else return Astro.redirect(adminHref({ tab: 'pictures', view: 'library', ok: 'photo_tags' }))
+      }
+    } else if (intent === 'bulk_update_photo_tags') {
+      const ids = form
+        .getAll('ids')
+        .map((value) => String(value).trim())
+        .filter(Boolean)
+      const tags = form
+        .getAll('tags')
+        .map((value) => String(value).trim().toLowerCase())
+        .filter(Boolean)
+      if (!ids.length) {
+        actionError = p.errNoSelection
+      } else if (!tags.length) {
+        actionError = p.errNoTags
+      } else {
+        const { error } = await supabase.from('album_photos').update({ tags }).in('id', ids)
+        if (error) actionError = error.message
+        else return Astro.redirect(adminHref({ tab: 'pictures', view: 'library', ok: 'photos_bulk_tags' }))
+      }
+    } else if (intent === 'add_tag') {
+      const slug = slugifyTag(String(form.get('slug') || ''))
+      const label_en = String(form.get('label_en') || '').trim()
+      const label_de = String(form.get('label_de') || '').trim()
+      const label_es = String(form.get('label_es') || '').trim()
+      if (!slug || !label_en || !label_de || !label_es) {
+        actionError = p.errTagInvalid
+      } else {
+        const { count } = await supabase
+          .from('album_tags')
+          .select('slug', { count: 'exact', head: true })
+        const { error } = await supabase.from('album_tags').insert({
+          slug,
+          label_en,
+          label_de,
+          label_es,
+          sort_order: (count ?? 0) + 1,
+        })
+        if (error) {
+          actionError = error.code === '23505' ? p.errTagExists : error.message
+        } else {
+          return Astro.redirect(adminHref({ tab: 'pictures', view: 'tags', ok: 'tag_added' }))
+        }
+      }
+    }
+  }
+
+  authed = isAdminRequest(Astro.request)
+}
+
+const ok = Astro.url.searchParams.get('ok')
+if (ok === 'approved') actionOk = g.okApproved
+if (ok === 'unapproved') actionOk = g.okUnapproved
+if (ok === 'deleted') actionOk = g.okDeleted
+if (ok === 'edited') actionOk = g.okEdited
+if (ok === 'bulk_approved') actionOk = g.okBulkApproved
+if (ok === 'bulk_unapproved') actionOk = g.okBulkUnapproved
+if (ok === 'bulk_deleted') actionOk = g.okBulkDeleted
+if (ok === 'photos_uploaded') actionOk = p.okUploaded
+if (ok === 'photo_deleted') actionOk = p.okDeleted
+if (ok === 'photos_bulk_deleted') actionOk = p.okBulkDeleted
+if (ok === 'photo_tags') actionOk = p.okTagsSaved
+if (ok === 'photos_bulk_tags') actionOk = p.okBulkTagsSaved
+if (ok === 'photo_renamed') actionOk = p.okRenamed
+if (ok === 'tag_added') actionOk = p.okTagAdded
+
+let entries: Entry[] = []
+let loadError = ''
+let totalCount = 0
+let totalPages = 1
+let currentPage = page
+let countPending = 0
+let countApproved = 0
+let countAll = 0
+
+if (authed && tab === 'guestbook') {
+  const supabase = createServerSupabase()
+  if (!supabase) {
+    loadError = g.errSupabaseKeys
+  } else {
+    const [pendingRes, approvedRes, allRes] = await Promise.all([
+      supabase
+        .from('guestbook_entries')
+        .select('id', { count: 'exact', head: true })
+        .eq('approved', false),
+      supabase
+        .from('guestbook_entries')
+        .select('id', { count: 'exact', head: true })
+        .eq('approved', true),
+      supabase.from('guestbook_entries').select('id', { count: 'exact', head: true }),
+    ])
+    countPending = pendingRes.count ?? 0
+    countApproved = approvedRes.count ?? 0
+    countAll = allRes.count ?? 0
+
+    let query = supabase
+      .from('guestbook_entries')
+      .select('id, name, message, type, approved, created_at', { count: 'exact' })
+      .order('created_at', { ascending: false })
+
+    if (filterKey === 'pending') query = query.eq('approved', false)
+    if (filterKey === 'approved') query = query.eq('approved', true)
+    if (nameQuery) {
+      query = query.ilike('name', `%${escapeIlike(nameQuery)}%`)
+    }
+
+    if (perKey !== 'all') {
+      const size = Number(perKey)
+      const from = (page - 1) * size
+      const to = from + size - 1
+      query = query.range(from, to)
+    }
+
+    const { data, error, count } = await query
+    if (error) {
+      loadError = error.message
+    } else {
+      entries = (data || []) as Entry[]
+      totalCount = count ?? entries.length
+      if (perKey === 'all') {
+        totalPages = 1
+        currentPage = 1
+      } else {
+        const size = Number(perKey)
+        totalPages = Math.max(1, Math.ceil(totalCount / size))
+        currentPage = Math.min(page, totalPages)
+        if (page > totalPages && totalCount > 0) {
+          return Astro.redirect(adminHref({ tab: 'guestbook', page: totalPages }))
+        }
+      }
+    }
+  }
+}
+
+let albumTags: AlbumTag[] = []
+let albumPhotos: AlbumPhoto[] = []
+let activeAlbumTag = albumTagFilter
+
+if (authed && tab === 'pictures') {
+  albumTags = await listAlbumTags()
+  const known = new Set(albumTags.map((tag) => tag.slug))
+  activeAlbumTag = albumTagFilter === 'all' || known.has(albumTagFilter) ? albumTagFilter : 'all'
+  albumPhotos = await listAlbumPhotos(activeAlbumTag)
+}
+
+const configured = isAdminConfigured()
+const showingFrom =
+  perKey === 'all' || totalCount === 0 ? (totalCount === 0 ? 0 : 1) : (currentPage - 1) * Number(perKey) + 1
+const showingTo =
+  perKey === 'all' ? totalCount : Math.min(currentPage * Number(perKey), totalCount)
+
+const countLabel =
+  totalCount === 0
+    ? nameQuery
+      ? t(dict, 'admin.guestbook.zeroMatch', { q: nameQuery })
+      : g.zero
+    : nameQuery
+      ? t(dict, 'admin.guestbook.showingMatch', {
+          from: showingFrom,
+          to: showingTo,
+          total: totalCount,
+          q: nameQuery,
+        })
+      : t(dict, 'admin.guestbook.showing', {
+          from: showingFrom,
+          to: showingTo,
+          total: totalCount,
+        })
+
+function mediaDisplayName(photo: AlbumPhoto) {
+  const caption = photo.caption?.trim()
+  if (caption) return caption
+  return photo.storage_path.split('/').pop() || photo.id
+}
+
+const pageLabel = t(dict, 'admin.guestbook.pageOf', {
+  page: currentPage,
+  total: totalPages,
+})
+
+const navItems = [
+  { id: 'guestbook' as const, label: a.tabs.guestbook, icon: 'menu_book', soon: false },
+  { id: 'pictures' as const, label: a.tabs.pictures, icon: 'photo_library', soon: false },
+  { id: 'spotify' as const, label: a.tabs.spotify, icon: 'music_note', soon: true },
+]
+const siteHref = `/${lang}/`
+const albumPublicHref = `/${lang}/album`
+
+type PageToken = number | 'ellipsis'
+const pageTokens: PageToken[] = (() => {
+  if (totalPages <= 1) return []
+  const nums = Array.from({ length: totalPages }, (_, i) => i + 1).filter((n) => {
+    if (totalPages <= 7) return true
+    return n === 1 || n === totalPages || Math.abs(n - currentPage) <= 1
+  })
+  const tokens: PageToken[] = []
+  for (let i = 0; i < nums.length; i++) {
+    if (i > 0 && nums[i] - nums[i - 1] > 1) tokens.push('ellipsis')
+    tokens.push(nums[i])
+  }
+  return tokens
+})()
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="light" />
+    <title>{a.pageTitle}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&family=Roboto:ital,wght@0,400;0,500;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --md-sys-color-primary: #2559a9;
+        --md-sys-color-on-primary: #ffffff;
+        --md-sys-color-primary-container: #d7e3ff;
+        --md-sys-color-on-primary-container: #001b3f;
+        --md-sys-color-secondary: #545f71;
+        --md-sys-color-on-secondary: #ffffff;
+        --md-sys-color-secondary-container: #d8e3f8;
+        --md-sys-color-on-secondary-container: #111c2b;
+        --md-sys-color-tertiary: #6d5677;
+        --md-sys-color-on-tertiary: #ffffff;
+        --md-sys-color-tertiary-container: #f5d9ff;
+        --md-sys-color-on-tertiary-container: #271430;
+        --md-sys-color-error: #ba1a1a;
+        --md-sys-color-on-error: #ffffff;
+        --md-sys-color-error-container: #ffdad6;
+        --md-sys-color-on-error-container: #410002;
+        --md-sys-color-surface: #f7f9fc;
+        --md-sys-color-on-surface: #181c22;
+        --md-sys-color-surface-variant: #e0e2ec;
+        --md-sys-color-on-surface-variant: #43474e;
+        --md-sys-color-surface-container-lowest: #ffffff;
+        --md-sys-color-surface-container-low: #f1f4f9;
+        --md-sys-color-surface-container: #ebefi5;
+        --md-sys-color-surface-container-high: #e5e9f0;
+        --md-sys-color-surface-container-highest: #dfe3ea;
+        --md-sys-color-outline: #73777f;
+        --md-sys-color-outline-variant: #c3c6cf;
+        --md-sys-color-inverse-surface: #2d3137;
+        --md-sys-color-inverse-on-surface: #eef1f6;
+        --md-sys-color-inverse-primary: #abc7ff;
+        --md-sys-color-success: #2e6b3a;
+        --md-sys-color-success-container: #b8f1b9;
+        --md-sys-color-on-success-container: #002107;
+        --md-sys-color-warning-container: #ffddb5;
+        --md-sys-color-on-warning-container: #2a1700;
+        --md-elevation-1: 0 1px 2px rgba(24, 28, 34, 0.08), 0 1px 3px 1px rgba(24, 28, 34, 0.05);
+        --md-elevation-2: 0 1px 2px rgba(24, 28, 34, 0.1), 0 2px 6px 2px rgba(24, 28, 34, 0.06);
+        --md-elevation-3: 0 4px 8px 3px rgba(24, 28, 34, 0.08), 0 1px 3px rgba(24, 28, 34, 0.1);
+        --md-shape-corner-extra-small: 4px;
+        --md-shape-corner-small: 8px;
+        --md-shape-corner-medium: 12px;
+        --md-shape-corner-large: 16px;
+        --md-shape-corner-extra-large: 28px;
+        --md-shape-corner-full: 999px;
+        --rail-width: 92px;
+        --app-bar-height: 64px;
+        color-scheme: light;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+
+      body {
+        font-family: Roboto, system-ui, sans-serif;
+        font-size: 0.875rem;
+        line-height: 1.43;
+        letter-spacing: 0.016em;
+        color: var(--md-sys-color-on-surface);
+        background: var(--md-sys-color-surface);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      .material-symbols-outlined {
+        font-family: 'Material Symbols Outlined';
+        font-weight: normal;
+        font-style: normal;
+        font-size: 24px;
+        line-height: 1;
+        letter-spacing: normal;
+        text-transform: none;
+        display: inline-block;
+        white-space: nowrap;
+        word-wrap: normal;
+        direction: ltr;
+        font-variation-settings:
+          'FILL' 0,
+          'wght' 400,
+          'GRAD' 0,
+          'opsz' 24;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      .material-symbols-outlined.filled {
+        font-variation-settings:
+          'FILL' 1,
+          'wght' 400,
+          'GRAD' 0,
+          'opsz' 24;
+      }
+
+      /* —— Typography —— */
+      .title-large {
+        font-size: 1.375rem;
+        line-height: 1.27;
+        font-weight: 400;
+        letter-spacing: 0;
+      }
+      .title-medium {
+        font-size: 1rem;
+        line-height: 1.5;
+        font-weight: 500;
+        letter-spacing: 0.009em;
+      }
+      .title-small {
+        font-size: 0.875rem;
+        line-height: 1.43;
+        font-weight: 500;
+        letter-spacing: 0.007em;
+      }
+      .body-large {
+        font-size: 1rem;
+        line-height: 1.5;
+        font-weight: 400;
+        letter-spacing: 0.031em;
+      }
+      .body-medium {
+        font-size: 0.875rem;
+        line-height: 1.43;
+        font-weight: 400;
+        letter-spacing: 0.016em;
+      }
+      .body-small {
+        font-size: 0.75rem;
+        line-height: 1.33;
+        font-weight: 400;
+        letter-spacing: 0.033em;
+      }
+      .label-large {
+        font-size: 0.875rem;
+        line-height: 1.43;
+        font-weight: 500;
+        letter-spacing: 0.007em;
+      }
+      .label-medium {
+        font-size: 0.75rem;
+        line-height: 1.33;
+        font-weight: 500;
+        letter-spacing: 0.042em;
+      }
+      .label-small {
+        font-size: 0.6875rem;
+        line-height: 1.45;
+        font-weight: 500;
+        letter-spacing: 0.045em;
+      }
+
+      /* —— Buttons —— */
+      .md-btn {
+        appearance: none;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 40px;
+        padding: 0 1.5rem;
+        border-radius: var(--md-shape-corner-full);
+        cursor: pointer;
+        text-decoration: none;
+        white-space: nowrap;
+        transition:
+          background-color 120ms ease,
+          box-shadow 120ms ease,
+          color 120ms ease;
+        position: relative;
+        overflow: hidden;
+      }
+      .md-btn:focus-visible {
+        outline: 2px solid var(--md-sys-color-primary);
+        outline-offset: 2px;
+      }
+      .md-btn .material-symbols-outlined {
+        font-size: 18px;
+      }
+      .md-btn-filled {
+        background: var(--md-sys-color-primary);
+        color: var(--md-sys-color-on-primary);
+        box-shadow: var(--md-elevation-1);
+      }
+      .md-btn-filled:hover {
+        box-shadow: var(--md-elevation-2);
+        filter: brightness(1.05);
+      }
+      .md-btn-tonal {
+        background: var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
+      }
+      .md-btn-tonal:hover {
+        filter: brightness(0.97);
+      }
+      .md-btn-outlined {
+        background: transparent;
+        color: var(--md-sys-color-primary);
+        box-shadow: inset 0 0 0 1px var(--md-sys-color-outline);
+      }
+      .md-btn-outlined:hover {
+        background: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent);
+      }
+      .md-btn-text {
+        background: transparent;
+        color: var(--md-sys-color-primary);
+        padding-inline: 0.75rem;
+      }
+      .md-btn-text:hover {
+        background: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent);
+      }
+      .md-btn-text.danger {
+        color: var(--md-sys-color-error);
+      }
+      .md-btn-text.danger:hover {
+        background: color-mix(in srgb, var(--md-sys-color-error) 8%, transparent);
+      }
+      .md-btn-filled.danger {
+        background: var(--md-sys-color-error);
+        color: var(--md-sys-color-on-error);
+      }
+      .md-icon-btn {
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: var(--md-sys-color-on-surface-variant);
+        width: 40px;
+        height: 40px;
+        border-radius: var(--md-shape-corner-full);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        text-decoration: none;
+        transition: background-color 120ms ease;
+      }
+      .md-icon-btn:hover {
+        background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+      }
+      .md-icon-btn:focus-visible {
+        outline: 2px solid var(--md-sys-color-primary);
+        outline-offset: 2px;
+      }
+      .md-icon-btn.danger {
+        color: var(--md-sys-color-error);
+      }
+      .md-icon-btn.danger:hover {
+        background: color-mix(in srgb, var(--md-sys-color-error) 8%, transparent);
+      }
+
+      /* —— Auth screens —— */
+      .auth-shell {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 1.5rem;
+        background:
+          radial-gradient(1000px 520px at 8% -8%, color-mix(in srgb, var(--md-sys-color-primary) 16%, transparent), transparent 60%),
+          radial-gradient(800px 420px at 100% 0%, color-mix(in srgb, var(--md-sys-color-tertiary) 12%, transparent), transparent 55%),
+          linear-gradient(180deg, var(--md-sys-color-surface-container-low), var(--md-sys-color-surface));
+      }
+      .auth-card {
+        width: min(420px, 100%);
+        background: var(--md-sys-color-surface-container-lowest);
+        border-radius: var(--md-shape-corner-extra-large);
+        box-shadow: var(--md-elevation-3);
+        border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 60%, transparent);
+        padding: 2rem 1.75rem 1.75rem;
+      }
+      .auth-card .brand-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+      .auth-card .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+      .auth-card .brand-mark {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: var(--md-sys-color-primary-container);
+        color: var(--md-sys-color-on-primary-container);
+        display: grid;
+        place-items: center;
+      }
+      .auth-card h1 {
+        margin: 0 0 0.35rem;
+      }
+      .auth-card .lede {
+        margin: 0 0 1.5rem;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .field {
+        display: grid;
+        gap: 0.35rem;
+        margin-bottom: 1.25rem;
+      }
+      .field label {
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .field input {
+        height: 56px;
+        border-radius: var(--md-shape-corner-extra-small);
+        border: 1px solid var(--md-sys-color-outline);
+        background: var(--md-sys-color-surface-container-lowest);
+        padding: 0 1rem;
+        color: var(--md-sys-color-on-surface);
+      }
+      .field input:focus {
+        outline: none;
+        border-color: var(--md-sys-color-primary);
+        box-shadow: inset 0 0 0 1px var(--md-sys-color-primary);
+      }
+      .auth-card .md-btn-filled {
+        width: 100%;
+      }
+
+      /* —— App shell —— */
+      .app {
+        min-height: 100vh;
+        display: grid;
+        grid-template-rows: var(--app-bar-height) 1fr;
+      }
+      .top-app-bar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        height: var(--app-bar-height);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0 1rem 0 1.1rem;
+        background: color-mix(in srgb, var(--md-sys-color-surface-container) 88%, transparent);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-bottom: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 70%, transparent);
+        box-shadow: none;
+      }
+      .top-app-bar .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-width: 0;
+        flex: 1;
+      }
+      .top-app-bar .brand-mark {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: var(--md-sys-color-primary);
+        color: var(--md-sys-color-on-primary);
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+      .top-app-bar .brand-mark .material-symbols-outlined {
+        font-size: 20px;
+      }
+      .top-app-bar h1 {
+        margin: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-left: auto;
+      }
+      .top-actions .logout-form {
+        margin: 0;
+      }
+      .top-actions .logout-btn {
+        min-height: 36px;
+        padding: 0 1rem;
+      }
+      .top-actions .logout-btn .material-symbols-outlined {
+        font-size: 18px;
+      }
+      .lang-menu {
+        display: flex;
+        align-items: center;
+        gap: 0.15rem;
+        padding: 0.2rem;
+        border-radius: var(--md-shape-corner-full);
+        background: var(--md-sys-color-surface-container-high);
+      }
+      .lang-menu a {
+        text-decoration: none;
+        min-width: 36px;
+        height: 32px;
+        border-radius: var(--md-shape-corner-full);
+        display: grid;
+        place-items: center;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .lang-menu a.active {
+        background: var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
+        font-weight: 500;
+      }
+      .lang-menu a:hover:not(.active) {
+        background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+      }
+
+      .shell {
+        display: grid;
+        grid-template-columns: var(--rail-width) minmax(0, 1fr);
+        min-height: calc(100vh - var(--app-bar-height));
+      }
+
+      .nav-rail {
+        position: sticky;
+        top: var(--app-bar-height);
+        align-self: start;
+        height: calc(100vh - var(--app-bar-height));
+        padding: 1rem 0.65rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        background: var(--md-sys-color-surface);
+        border-right: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 80%, transparent);
+      }
+      .nav-rail .nav-spacer {
+        flex: 1;
+        min-height: 0.75rem;
+      }
+      .nav-rail .nav-divider {
+        height: 1px;
+        margin: 0.5rem 0.85rem;
+        background: var(--md-sys-color-outline-variant);
+      }
+      .nav-rail a {
+        text-decoration: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.55rem 0.35rem;
+        border-radius: var(--md-shape-corner-large);
+        color: var(--md-sys-color-on-surface-variant);
+        position: relative;
+        transition: background-color 140ms ease, color 140ms ease;
+      }
+      .nav-rail a:hover {
+        background: color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent);
+      }
+      .nav-rail a.active {
+        color: var(--md-sys-color-on-secondary-container);
+      }
+      .nav-rail a .icon-wrap {
+        width: 56px;
+        height: 32px;
+        border-radius: var(--md-shape-corner-full);
+        display: grid;
+        place-items: center;
+        transition: background-color 140ms ease;
+      }
+      .nav-rail a.active .icon-wrap {
+        background: var(--md-sys-color-secondary-container);
+      }
+      .nav-rail a .label {
+        text-align: center;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .nav-rail .soon-dot {
+        position: absolute;
+        top: 0.45rem;
+        right: 0.85rem;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--md-sys-color-tertiary);
+      }
+
+      .main {
+        min-width: 0;
+        padding: 1.5rem 1.75rem 3.5rem;
+        max-width: 1100px;
+      }
+      .page-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        justify-content: space-between;
+        gap: 0.75rem 1.25rem;
+        margin-bottom: 1.25rem;
+      }
+      .page-header h2 {
+        margin: 0 0 0.25rem;
+        letter-spacing: -0.01em;
+      }
+      .page-header p {
+        margin: 0;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .secondary-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        margin: 0 0 1.25rem;
+        padding: 0.3rem;
+        border-radius: var(--md-shape-corner-extra-large);
+        background: var(--md-sys-color-surface-container);
+      }
+      .secondary-tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        min-height: 40px;
+        padding: 0 1rem;
+        border-radius: var(--md-shape-corner-full);
+        text-decoration: none;
+        color: var(--md-sys-color-on-surface-variant);
+        transition: background-color 140ms ease, color 140ms ease;
+      }
+      .secondary-tab .material-symbols-outlined {
+        font-size: 18px;
+      }
+      .secondary-tab:hover {
+        background: color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent);
+        color: var(--md-sys-color-on-surface);
+      }
+      .secondary-tab.active {
+        background: var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
+        font-weight: 500;
+      }
+
+      .panel {
+        background: var(--md-sys-color-surface-container-lowest);
+        border-radius: var(--md-shape-corner-extra-large);
+        box-shadow: var(--md-elevation-1);
+        overflow: hidden;
+        border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 55%, transparent);
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem 1rem;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container-low);
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        min-height: 32px;
+        padding: 0 0.85rem;
+        border-radius: var(--md-shape-corner-small);
+        text-decoration: none;
+        color: var(--md-sys-color-on-surface-variant);
+        box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant);
+        background: transparent;
+        transition: background-color 120ms ease;
+      }
+      .chip:hover {
+        background: color-mix(in srgb, var(--md-sys-color-on-surface) 6%, transparent);
+      }
+      .chip.active {
+        background: var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
+        box-shadow: none;
+      }
+      .chip .count {
+        min-width: 1.25rem;
+        height: 1.25rem;
+        padding: 0 0.35rem;
+        border-radius: var(--md-shape-corner-full);
+        display: inline-grid;
+        place-items: center;
+        background: color-mix(in srgb, currentColor 12%, transparent);
+      }
+
+      .search-form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        align-items: center;
+        flex: 1 1 240px;
+        justify-content: flex-end;
+      }
+      .search-field {
+        position: relative;
+        flex: 1 1 220px;
+        max-width: 320px;
+      }
+      .search-field .material-symbols-outlined {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--md-sys-color-on-surface-variant);
+        font-size: 20px;
+        pointer-events: none;
+      }
+      .search-field input {
+        width: 100%;
+        height: 40px;
+        border-radius: var(--md-shape-corner-full);
+        border: 1px solid var(--md-sys-color-outline);
+        background: var(--md-sys-color-surface-container-lowest);
+        padding: 0 0.85rem 0 2.5rem;
+        color: var(--md-sys-color-on-surface);
+      }
+      .search-field input:focus {
+        outline: none;
+        border-color: var(--md-sys-color-primary);
+        box-shadow: inset 0 0 0 1px var(--md-sys-color-primary);
+      }
+
+      .meta-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.65rem 1.25rem;
+        border-bottom: 1px solid var(--md-sys-color-outline-variant);
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .per-page {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .per-page select {
+        height: 36px;
+        border-radius: var(--md-shape-corner-extra-small);
+        border: 1px solid var(--md-sys-color-outline);
+        background: var(--md-sys-color-surface-container-lowest);
+        padding: 0 0.5rem;
+        color: var(--md-sys-color-on-surface);
+      }
+
+      .entry-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .list-head {
+        display: grid;
+        grid-template-columns: auto auto minmax(0, 1fr);
+        gap: 0.85rem 0.75rem;
+        align-items: center;
+        padding: 0.55rem 1.25rem;
+        border-bottom: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container-low);
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .entry {
+        display: grid;
+        grid-template-columns: auto auto minmax(0, 1fr) auto;
+        gap: 0.85rem 0.75rem;
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--md-sys-color-outline-variant);
+        align-items: start;
+      }
+      .entry:last-child {
+        border-bottom: none;
+      }
+      .entry:hover {
+        background: color-mix(in srgb, var(--md-sys-color-primary) 3%, transparent);
+      }
+      .entry.is-selected {
+        background: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent);
+      }
+      .md-check {
+        width: 40px;
+        height: 40px;
+        display: grid;
+        place-items: center;
+        margin-top: 0;
+      }
+      .md-check input {
+        appearance: none;
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        border: 2px solid var(--md-sys-color-outline);
+        border-radius: 2px;
+        background: var(--md-sys-color-surface-container-lowest);
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+      }
+      .md-check input:checked {
+        background: var(--md-sys-color-primary);
+        border-color: var(--md-sys-color-primary);
+      }
+      .md-check input:checked::after {
+        content: '';
+        width: 4px;
+        height: 8px;
+        border: solid var(--md-sys-color-on-primary);
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg) translate(-1px, -1px);
+      }
+      .md-check input:focus-visible {
+        outline: 2px solid var(--md-sys-color-primary);
+        outline-offset: 2px;
+      }
+      .md-check input:indeterminate {
+        background: var(--md-sys-color-primary);
+        border-color: var(--md-sys-color-primary);
+      }
+      .md-check input:indeterminate::after {
+        content: '';
+        width: 10px;
+        height: 2px;
+        background: var(--md-sys-color-on-primary);
+        border: none;
+        transform: none;
+      }
+      .selection-bar {
+        display: none;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.75rem;
+        padding: 0.65rem 1.25rem;
+        border-bottom: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
+      }
+      .selection-bar.is-visible {
+        display: flex;
+      }
+      .selection-bar .count {
+        margin-right: auto;
+      }
+      .selection-bar .md-btn {
+        min-height: 36px;
+        padding-inline: 1rem;
+      }
+      .avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: var(--md-shape-corner-full);
+        background: var(--md-sys-color-primary-container);
+        color: var(--md-sys-color-on-primary-container);
+        display: grid;
+        place-items: center;
+        font-weight: 500;
+        text-transform: uppercase;
+      }
+      .entry-main {
+        min-width: 0;
+      }
+      .entry-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.45rem 0.75rem;
+        margin-bottom: 0.25rem;
+      }
+      .entry-head strong {
+        font-weight: 500;
+      }
+      .entry-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem 0.75rem;
+        color: var(--md-sys-color-on-surface-variant);
+        margin-bottom: 0.5rem;
+      }
+      .entry-meta .dot {
+        opacity: 0.5;
+      }
+      .entry-body {
+        margin: 0;
+        white-space: pre-wrap;
+        color: var(--md-sys-color-on-surface);
+        overflow-wrap: anywhere;
+      }
+      .entry-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        justify-content: flex-end;
+        align-items: center;
+      }
+      .entry-actions form {
+        margin: 0;
+      }
+
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        min-height: 24px;
+        padding: 0 0.55rem;
+        border-radius: var(--md-shape-corner-extra-small);
+      }
+      .status .material-symbols-outlined {
+        font-size: 14px;
+      }
+      .status.pending {
+        background: var(--md-sys-color-warning-container);
+        color: var(--md-sys-color-on-warning-container);
+      }
+      .status.approved {
+        background: var(--md-sys-color-success-container);
+        color: var(--md-sys-color-on-success-container);
+      }
+
+      .empty-state {
+        display: grid;
+        place-items: center;
+        text-align: center;
+        gap: 0.5rem;
+        padding: 3.5rem 1.5rem;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .empty-state .icon-wrap {
+        width: 64px;
+        height: 64px;
+        border-radius: var(--md-shape-corner-full);
+        background: var(--md-sys-color-surface-container-high);
+        display: grid;
+        place-items: center;
+        margin-bottom: 0.5rem;
+      }
+      .empty-state h3 {
+        margin: 0;
+        color: var(--md-sys-color-on-surface);
+      }
+      .empty-state p {
+        margin: 0;
+        max-width: 28rem;
+      }
+
+      .pager {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.75rem 1.25rem;
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container-low);
+      }
+      .pager-pages {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+        align-items: center;
+      }
+      .pager a,
+      .pager span.current {
+        min-width: 36px;
+        height: 36px;
+        border-radius: var(--md-shape-corner-full);
+        display: inline-grid;
+        place-items: center;
+        text-decoration: none;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .pager a:hover {
+        background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent);
+      }
+      .pager span.current {
+        background: var(--md-sys-color-primary);
+        color: var(--md-sys-color-on-primary);
+      }
+      .pager a.disabled {
+        opacity: 0.38;
+        pointer-events: none;
+      }
+
+      .placeholder {
+        padding: 3rem 1.75rem;
+        text-align: center;
+      }
+      .placeholder .icon-wrap {
+        width: 72px;
+        height: 72px;
+        margin: 0 auto 1rem;
+        border-radius: var(--md-shape-corner-full);
+        background: var(--md-sys-color-primary-container);
+        color: var(--md-sys-color-on-primary-container);
+        display: grid;
+        place-items: center;
+      }
+      .placeholder h2 {
+        margin: 0 0 0.35rem;
+      }
+      .placeholder p {
+        margin: 0 auto 1rem;
+        max-width: 32rem;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .badge-soon {
+        display: inline-flex;
+        align-items: center;
+        min-height: 24px;
+        padding: 0 0.65rem;
+        border-radius: var(--md-shape-corner-extra-small);
+        background: var(--md-sys-color-tertiary-container);
+        color: var(--md-sys-color-on-tertiary-container);
+      }
+
+      .banner {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        padding: 0.85rem 1rem;
+        border-radius: var(--md-shape-corner-small);
+      }
+      .banner.error {
+        background: var(--md-sys-color-error-container);
+        color: var(--md-sys-color-on-error-container);
+      }
+      .banner .material-symbols-outlined {
+        flex-shrink: 0;
+      }
+      .banner p {
+        margin: 0;
+      }
+
+      .snackbar {
+        position: fixed;
+        left: 50%;
+        bottom: 1.5rem;
+        transform: translateX(-50%);
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-width: min(360px, calc(100vw - 2rem));
+        max-width: calc(100vw - 2rem);
+        padding: 0.85rem 1rem;
+        border-radius: var(--md-shape-corner-extra-small);
+        background: var(--md-sys-color-inverse-surface);
+        color: var(--md-sys-color-inverse-on-surface);
+        box-shadow: var(--md-elevation-3);
+        animation: snack-in 180ms ease-out;
+      }
+      .snackbar.hiding {
+        animation: snack-out 160ms ease-in forwards;
+      }
+      .snackbar button {
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: var(--md-sys-color-inverse-primary);
+        cursor: pointer;
+        font-weight: 500;
+        margin-left: auto;
+        padding: 0.25rem 0.4rem;
+      }
+      @keyframes snack-in {
+        from {
+          opacity: 0;
+          transform: translate(-50%, 12px);
+        }
+        to {
+          opacity: 1;
+          transform: translate(-50%, 0);
+        }
+      }
+      @keyframes snack-out {
+        to {
+          opacity: 0;
+          transform: translate(-50%, 8px);
+        }
+      }
+
+      dialog.delete-dialog,
+      dialog.edit-dialog {
+        border: none;
+        border-radius: var(--md-shape-corner-extra-large);
+        padding: 0;
+        max-width: min(420px, calc(100vw - 2rem));
+        width: 100%;
+        background: var(--md-sys-color-surface-container-high);
+        color: var(--md-sys-color-on-surface);
+        box-shadow: var(--md-elevation-3);
+      }
+      dialog.delete-dialog::backdrop,
+      dialog.edit-dialog::backdrop {
+        background: rgba(26, 27, 35, 0.4);
+      }
+      .dialog-body {
+        padding: 1.5rem 1.5rem 0.5rem;
+      }
+      .dialog-body h3 {
+        margin: 0 0 0.75rem;
+      }
+      .dialog-body p {
+        margin: 0;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .dialog-body .field {
+        margin-bottom: 1rem;
+      }
+      .dialog-body textarea {
+        width: 100%;
+        min-height: 140px;
+        resize: vertical;
+        border-radius: var(--md-shape-corner-extra-small);
+        border: 1px solid var(--md-sys-color-outline);
+        background: var(--md-sys-color-surface-container-lowest);
+        padding: 0.85rem 1rem;
+        color: var(--md-sys-color-on-surface);
+        font: inherit;
+      }
+      .dialog-body textarea:focus,
+      .dialog-body input:focus {
+        outline: none;
+        border-color: var(--md-sys-color-primary);
+        box-shadow: inset 0 0 0 1px var(--md-sys-color-primary);
+      }
+      .dialog-body input {
+        width: 100%;
+        height: 56px;
+        border-radius: var(--md-shape-corner-extra-small);
+        border: 1px solid var(--md-sys-color-outline);
+        background: var(--md-sys-color-surface-container-lowest);
+        padding: 0 1rem;
+        color: var(--md-sys-color-on-surface);
+      }
+      .dialog-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.35rem;
+        padding: 1rem 1rem 1rem;
+      }
+
+      .media-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .media-row {
+        display: grid;
+        grid-template-columns: auto auto minmax(0, 1fr) auto;
+        gap: 0.75rem;
+        align-items: center;
+        padding: 0.65rem 1.25rem;
+        border-bottom: 1px solid var(--md-sys-color-outline-variant);
+      }
+      .media-row:last-child {
+        border-bottom: none;
+      }
+      .media-row:hover,
+      .media-row.is-selected {
+        background: color-mix(in srgb, var(--md-sys-color-primary) 6%, transparent);
+      }
+      .media-thumb {
+        width: 48px;
+        height: 48px;
+        border-radius: var(--md-shape-corner-small);
+        object-fit: cover;
+        background: var(--md-sys-color-surface-container-high);
+        display: grid;
+        place-items: center;
+        color: var(--md-sys-color-on-surface-variant);
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+      .media-thumb img,
+      .media-thumb video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .media-main {
+        min-width: 0;
+      }
+      .media-main strong {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .media-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem 0.65rem;
+        color: var(--md-sys-color-on-surface-variant);
+        margin-top: 0.15rem;
+      }
+      .media-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.3rem;
+        margin-top: 0.35rem;
+      }
+      .media-tags span {
+        display: inline-flex;
+        min-height: 22px;
+        align-items: center;
+        padding: 0 0.5rem;
+        border-radius: var(--md-shape-corner-extra-small);
+        background: var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
+      }
+      .media-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+        justify-content: flex-end;
+      }
+      .media-actions form {
+        margin: 0;
+      }
+      @media (max-width: 860px) {
+        .media-row {
+          grid-template-columns: auto auto minmax(0, 1fr);
+        }
+        .media-actions {
+          grid-column: 1 / -1;
+          justify-content: flex-start;
+        }
+      }
+
+      .photo-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 1rem;
+        padding: 1.25rem;
+      }
+      .photo-card {
+        border-radius: var(--md-shape-corner-medium);
+        overflow: hidden;
+        background: var(--md-sys-color-surface-container-low);
+        border: 1px solid var(--md-sys-color-outline-variant);
+      }
+      .photo-card img,
+      .photo-card video {
+        display: block;
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+        background: var(--md-sys-color-surface-container-high);
+      }
+      .photo-card .body {
+        padding: 0.85rem;
+        display: grid;
+        gap: 0.65rem;
+      }
+      .photo-card .caption {
+        margin: 0;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .tag-checks {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .tag-checks label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        min-height: 32px;
+        padding: 0 0.75rem;
+        border-radius: var(--md-shape-corner-small);
+        box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant);
+        cursor: pointer;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .tag-checks input {
+        accent-color: var(--md-sys-color-primary);
+      }
+      .upload-panel,
+      .tag-panel {
+        padding: 1.25rem;
+        border-bottom: 1px solid var(--md-sys-color-outline-variant);
+      }
+      .upload-panel h3,
+      .tag-panel h3,
+      .library-head h3 {
+        margin: 0 0 0.35rem;
+      }
+      .upload-panel .hint,
+      .tag-panel .hint {
+        margin: 0 0 1rem;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .upload-panel .field,
+      .tag-panel .field {
+        margin-bottom: 1rem;
+      }
+      .upload-panel input[type='text'],
+      .tag-panel input[type='text'],
+      .upload-panel input[type='file'] {
+        width: 100%;
+        min-height: 48px;
+        border-radius: var(--md-shape-corner-extra-small);
+        border: 1px solid var(--md-sys-color-outline);
+        background: var(--md-sys-color-surface-container-lowest);
+        padding: 0.65rem 0.85rem;
+        color: var(--md-sys-color-on-surface);
+      }
+      .library-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container-low);
+      }
+      .stack-gap {
+        display: grid;
+        gap: 1rem;
+      }
+
+      .mobile-nav {
+        display: none;
+      }
+
+      @media (max-width: 860px) {
+        .shell {
+          grid-template-columns: 1fr;
+        }
+        .nav-rail {
+          display: none;
+        }
+        .mobile-nav {
+          display: flex;
+          position: sticky;
+          bottom: 0;
+          z-index: 30;
+          background: var(--md-sys-color-surface-container);
+          border-top: 1px solid var(--md-sys-color-outline-variant);
+          padding: 0.35rem 0.5rem calc(0.35rem + env(safe-area-inset-bottom));
+          gap: 0.25rem;
+        }
+        .mobile-nav a {
+          flex: 1;
+          text-decoration: none;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 0.15rem;
+          padding: 0.45rem 0.25rem;
+          border-radius: var(--md-shape-corner-medium);
+          color: var(--md-sys-color-on-surface-variant);
+        }
+        .mobile-nav a.active {
+          color: var(--md-sys-color-on-secondary-container);
+        }
+        .mobile-nav a.active .icon-wrap {
+          background: var(--md-sys-color-secondary-container);
+        }
+        .mobile-nav .icon-wrap {
+          width: 64px;
+          height: 32px;
+          border-radius: var(--md-shape-corner-full);
+          display: grid;
+          place-items: center;
+        }
+        .main {
+          padding: 1rem 1rem 5.5rem;
+        }
+        .entry {
+          grid-template-columns: auto auto minmax(0, 1fr);
+        }
+        .entry-actions {
+          grid-column: 1 / -1;
+          justify-content: stretch;
+        }
+        .entry-actions .md-btn {
+          flex: 1;
+        }
+        .selection-bar .md-btn .btn-label {
+          display: none;
+        }
+        .top-app-bar .brand-text-sub {
+          display: none;
+        }
+        .top-actions .logout-btn {
+          padding: 0 0.75rem;
+        }
+        .top-actions .logout-btn .logout-label {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    {
+      !configured ? (
+        <div class="auth-shell">
+          <section class="auth-card" aria-labelledby="cfg-title">
+            <div class="brand-row">
+              <div class="brand">
+                <div class="brand-mark" aria-hidden="true">
+                  <span class="material-symbols-outlined">admin_panel_settings</span>
+                </div>
+                <div>
+                  <p class="title-small" style="margin:0">{a.brand}</p>
+                </div>
+              </div>
+            </div>
+            <h1 id="cfg-title" class="title-large">{a.notConfiguredTitle}</h1>
+            <p class="lede body-medium">{a.notConfiguredBody}</p>
+          </section>
+        </div>
+      ) : !authed ? (
+        <div class="auth-shell">
+          <section class="auth-card" aria-labelledby="login-title">
+            <div class="brand-row">
+              <div class="brand">
+                <div class="brand-mark" aria-hidden="true">
+                  <span class="material-symbols-outlined">admin_panel_settings</span>
+                </div>
+                <div>
+                  <p class="title-small" style="margin:0">{a.brand}</p>
+                </div>
+              </div>
+              <nav class="lang-menu" aria-label={a.langLabel}>
+                {languages.map((code) => (
+                  <a class={code === lang ? 'active' : ''} href={adminHref({ lang: code })}>
+                    {code.toUpperCase()}
+                  </a>
+                ))}
+              </nav>
+            </div>
+            <h1 id="login-title" class="title-large">{a.loginTitle}</h1>
+            <p class="lede body-medium">{a.loginBody}</p>
+            {
+              loginError && (
+                <div class="banner error" role="alert">
+                  <span class="material-symbols-outlined" aria-hidden="true">
+                    error
+                  </span>
+                  <p class="body-medium">{loginError}</p>
+                </div>
+              )
+            }
+            <form method="POST">
+              <input type="hidden" name="intent" value="login" />
+              <div class="field">
+                <label class="label-large" for="password">
+                  {a.password}
+                </label>
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  required
+                  autocomplete="current-password"
+                  autofocus
+                />
+              </div>
+              <button class="md-btn md-btn-filled label-large" type="submit">
+                {a.signIn}
+              </button>
+            </form>
+          </section>
+        </div>
+      ) : (
+        <div class="app">
+          <header class="top-app-bar">
+            <div class="brand">
+              <div class="brand-mark" aria-hidden="true">
+                <span class="material-symbols-outlined">admin_panel_settings</span>
+              </div>
+              <div class="brand-text">
+                <h1 class="title-medium">{a.brand}</h1>
+              </div>
+            </div>
+            <div class="top-actions">
+              <nav class="lang-menu" aria-label={a.langLabel}>
+                {languages.map((code) => (
+                  <a class={code === lang ? 'active' : ''} href={adminHref({ lang: code })}>
+                    {code.toUpperCase()}
+                  </a>
+                ))}
+              </nav>
+              <form class="logout-form" method="POST">
+                <input type="hidden" name="intent" value="logout" />
+                <button
+                  class="md-btn md-btn-outlined logout-btn label-large"
+                  type="submit"
+                  aria-label={a.logout}
+                >
+                  <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+                  <span class="logout-label">{a.logout}</span>
+                </button>
+              </form>
+            </div>
+          </header>
+
+          <div class="shell">
+            <nav class="nav-rail" aria-label={a.navLabel}>
+              {
+                navItems.map((item) => (
+                  <a
+                    class={tab === item.id ? 'active' : ''}
+                    href={adminHref({ tab: item.id, page: 1 })}
+                    aria-current={tab === item.id ? 'page' : undefined}
+                  >
+                    <span class="icon-wrap">
+                      <span class:list={['material-symbols-outlined', tab === item.id && 'filled']}>
+                        {item.icon}
+                      </span>
+                    </span>
+                    <span class="label label-medium">{item.label}</span>
+                    {item.soon && <span class="soon-dot" title={a.comingSoon} />}
+                  </a>
+                ))
+              }
+              <div class="nav-spacer" aria-hidden="true"></div>
+              <div class="nav-divider" aria-hidden="true"></div>
+              <a href={siteHref}>
+                <span class="icon-wrap">
+                  <span class="material-symbols-outlined">home</span>
+                </span>
+                <span class="label label-medium">{a.toSite}</span>
+              </a>
+            </nav>
+
+            <main class="main">
+              {
+                tab === 'guestbook' ? (
+                  <>
+                    <div class="page-header">
+                      <div>
+                        <h2 class="title-large">{g.title}</h2>
+                        <p class="body-medium">{g.subtitle}</p>
+                      </div>
+                    </div>
+
+                    {
+                      (actionError || loadError) && (
+                        <div class="banner error" role="alert">
+                          <span class="material-symbols-outlined" aria-hidden="true">
+                            error
+                          </span>
+                          <p class="body-medium">{actionError || loadError}</p>
+                        </div>
+                      )
+                    }
+
+                    <section class="panel" aria-label={g.title}>
+                      <div class="toolbar">
+                        <div class="chips" role="tablist" aria-label={g.title}>
+                          <a
+                            class:list={['chip', 'label-large', filterKey === 'pending' && 'active']}
+                            href={adminHref({ tab: 'guestbook', filter: 'pending', page: 1 })}
+                            role="tab"
+                            aria-selected={filterKey === 'pending'}
+                          >
+                            {g.pending}
+                            <span class="count label-small">{countPending}</span>
+                          </a>
+                          <a
+                            class:list={['chip', 'label-large', filterKey === 'approved' && 'active']}
+                            href={adminHref({ tab: 'guestbook', filter: 'approved', page: 1 })}
+                            role="tab"
+                            aria-selected={filterKey === 'approved'}
+                          >
+                            {g.approved}
+                            <span class="count label-small">{countApproved}</span>
+                          </a>
+                          <a
+                            class:list={['chip', 'label-large', filterKey === 'all' && 'active']}
+                            href={adminHref({ tab: 'guestbook', filter: 'all', page: 1 })}
+                            role="tab"
+                            aria-selected={filterKey === 'all'}
+                          >
+                            {g.all}
+                            <span class="count label-small">{countAll}</span>
+                          </a>
+                        </div>
+
+                        <form class="search-form" method="GET" action="/admin">
+                          <input type="hidden" name="lang" value={lang} />
+                          <input type="hidden" name="tab" value="guestbook" />
+                          <input type="hidden" name="filter" value={filterKey} />
+                          <input type="hidden" name="per" value={perKey} />
+                          <div class="search-field">
+                            <span class="material-symbols-outlined" aria-hidden="true">
+                              search
+                            </span>
+                            <label class="visually-hidden" for="q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">
+                              {g.searchLabel}
+                            </label>
+                            <input
+                              id="q"
+                              name="q"
+                              type="search"
+                              value={nameQuery}
+                              placeholder={g.searchPlaceholder}
+                              autocomplete="off"
+                            />
+                          </div>
+                          <button class="md-btn md-btn-tonal label-large" type="submit">
+                            {g.search}
+                          </button>
+                          {
+                            nameQuery && (
+                              <a
+                                class="md-btn md-btn-text label-large"
+                                href={adminHref({ tab: 'guestbook', q: '', page: 1 })}
+                              >
+                                {g.clear}
+                              </a>
+                            )
+                          }
+                        </form>
+                      </div>
+
+                      <div class="meta-bar body-small">
+                        <span>{countLabel}</span>
+                        <form class="per-page" method="GET" action="/admin">
+                          <input type="hidden" name="lang" value={lang} />
+                          <input type="hidden" name="tab" value="guestbook" />
+                          <input type="hidden" name="filter" value={filterKey} />
+                          {nameQuery && <input type="hidden" name="q" value={nameQuery} />}
+                          <label for="per">{g.perPage}</label>
+                          <select id="per" name="per" onchange="this.form.submit()">
+                            {PAGE_SIZES.map((size) => (
+                              <option value={size} selected={size === perKey}>
+                                {size === 'all' ? g.perAll : size}
+                              </option>
+                            ))}
+                          </select>
+                        </form>
+                      </div>
+
+                      {
+                        !loadError && entries.length === 0 ? (
+                          <div class="empty-state">
+                            <div class="icon-wrap" aria-hidden="true">
+                              <span class="material-symbols-outlined">inbox</span>
+                            </div>
+                            <h3 class="title-medium">{g.emptyTitle}</h3>
+                            <p class="body-medium">{g.emptyFilter}</p>
+                          </div>
+                        ) : (
+                          <>
+                            <form
+                              id="bulk-form"
+                              method="POST"
+                              class="selection-bar"
+                              data-selection-bar
+                              data-selected-template={g.selectedCount}
+                            >
+                              <span class="count label-large" data-selected-count>
+                                {t(dict, 'admin.guestbook.selectedCount', { count: 0 })}
+                              </span>
+                              <button
+                                class="md-btn md-btn-filled label-large"
+                                type="submit"
+                                name="intent"
+                                value="bulk_approve"
+                              >
+                                <span class="material-symbols-outlined" aria-hidden="true">
+                                  check
+                                </span>
+                                <span class="btn-label">{g.approveSelected}</span>
+                              </button>
+                              <button
+                                class="md-btn md-btn-tonal label-large"
+                                type="submit"
+                                name="intent"
+                                value="bulk_unapprove"
+                              >
+                                <span class="material-symbols-outlined" aria-hidden="true">
+                                  pause
+                                </span>
+                                <span class="btn-label">{g.holdSelected}</span>
+                              </button>
+                              <button
+                                class="md-btn md-btn-text danger label-large"
+                                type="button"
+                                data-bulk-delete-open
+                              >
+                                <span class="material-symbols-outlined" aria-hidden="true">
+                                  delete
+                                </span>
+                                <span class="btn-label">{g.deleteSelected}</span>
+                              </button>
+                            </form>
+
+                            <div class="list-head">
+                              <label class="md-check">
+                                <input
+                                  type="checkbox"
+                                  id="select-all"
+                                  data-select-all
+                                  aria-label={g.selectAll}
+                                />
+                              </label>
+                              <span class="label-medium" style="grid-column: 2 / -1">
+                                {g.selectAll}
+                              </span>
+                            </div>
+
+                            <ul class="entry-list">
+                              {entries.map((entry) => {
+                                const initial = (entry.name.trim()[0] || '?').toUpperCase()
+                                const typeLabel = entry.type === 'song_wish' ? g.songWish : g.message
+                                const when = formatAdminDate(entry.created_at, lang)
+                                return (
+                                  <li class="entry" data-entry-row>
+                                    <label class="md-check">
+                                      <input
+                                        type="checkbox"
+                                        name="ids"
+                                        value={entry.id}
+                                        form="bulk-form"
+                                        data-entry-check
+                                        aria-label={`${g.selectEntry}: ${entry.name}`}
+                                      />
+                                    </label>
+                                    <div class="avatar" aria-hidden="true">
+                                      {initial}
+                                    </div>
+                                    <div class="entry-main">
+                                      <div class="entry-head">
+                                        <strong class="title-small">{entry.name}</strong>
+                                        <span
+                                          class:list={[
+                                            'status',
+                                            'label-small',
+                                            entry.approved ? 'approved' : 'pending',
+                                          ]}
+                                        >
+                                          <span class="material-symbols-outlined" aria-hidden="true">
+                                            {entry.approved ? 'check_circle' : 'schedule'}
+                                          </span>
+                                          {entry.approved ? g.badgeApproved : g.badgePending}
+                                        </span>
+                                      </div>
+                                      <div class="entry-meta body-small">
+                                        <span>{typeLabel}</span>
+                                        <span class="dot" aria-hidden="true">
+                                          ·
+                                        </span>
+                                        <time datetime={entry.created_at}>{when}</time>
+                                      </div>
+                                      <p class="entry-body body-medium">{entry.message}</p>
+                                    </div>
+                                    <div class="entry-actions" aria-label={g.actionsLabel}>
+                                      {!entry.approved ? (
+                                        <form method="POST">
+                                          <input type="hidden" name="intent" value="approve" />
+                                          <input type="hidden" name="id" value={entry.id} />
+                                          <button class="md-btn md-btn-filled label-large" type="submit">
+                                            <span class="material-symbols-outlined" aria-hidden="true">
+                                              check
+                                            </span>
+                                            {g.approve}
+                                          </button>
+                                        </form>
+                                      ) : (
+                                        <form method="POST">
+                                          <input type="hidden" name="intent" value="unapprove" />
+                                          <input type="hidden" name="id" value={entry.id} />
+                                          <button class="md-btn md-btn-tonal label-large" type="submit">
+                                            <span class="material-symbols-outlined" aria-hidden="true">
+                                              pause
+                                            </span>
+                                            {g.markPending}
+                                          </button>
+                                        </form>
+                                      )}
+                                      <button
+                                        class="md-icon-btn"
+                                        type="button"
+                                        title={g.edit}
+                                        aria-label={g.edit}
+                                        data-edit-open
+                                        data-id={entry.id}
+                                        data-name={entry.name}
+                                        data-message={entry.message}
+                                      >
+                                        <span class="material-symbols-outlined">edit</span>
+                                      </button>
+                                      <button
+                                        class="md-icon-btn danger"
+                                        type="button"
+                                        title={g.delete}
+                                        aria-label={g.delete}
+                                        data-delete-open
+                                        data-id={entry.id}
+                                      >
+                                        <span class="material-symbols-outlined">delete</span>
+                                      </button>
+                                    </div>
+                                  </li>
+                                )
+                              })}
+                            </ul>
+                          </>
+                        )
+                      }
+
+                      {
+                        !loadError && perKey !== 'all' && totalPages > 1 && (
+                          <div class="pager">
+                            <a
+                              class:list={['md-btn', 'md-btn-text', 'label-large', currentPage <= 1 && 'disabled']}
+                              href={adminHref({
+                                tab: 'guestbook',
+                                page: Math.max(1, currentPage - 1),
+                              })}
+                            >
+                              <span class="material-symbols-outlined" aria-hidden="true">
+                                chevron_left
+                              </span>
+                              {g.previous}
+                            </a>
+                            <div class="pager-pages">
+                              <span class="body-small" style="margin-inline:0.5rem">
+                                {pageLabel}
+                              </span>
+                              {
+                                pageTokens.map((n) =>
+                                  n === 'ellipsis' ? (
+                                    <span class="body-small" style="padding:0 0.25rem">
+                                      …
+                                    </span>
+                                  ) : n === currentPage ? (
+                                    <span class="current label-large">{n}</span>
+                                  ) : (
+                                    <a class="label-large" href={adminHref({ tab: 'guestbook', page: n })}>
+                                      {n}
+                                    </a>
+                                  ),
+                                )
+                              }
+                            </div>
+                            <a
+                              class:list={[
+                                'md-btn',
+                                'md-btn-text',
+                                'label-large',
+                                currentPage >= totalPages && 'disabled',
+                              ]}
+                              href={adminHref({
+                                tab: 'guestbook',
+                                page: Math.min(totalPages, currentPage + 1),
+                              })}
+                            >
+                              {g.next}
+                              <span class="material-symbols-outlined" aria-hidden="true">
+                                chevron_right
+                              </span>
+                            </a>
+                          </div>
+                        )
+                      }
+                    </section>
+                  </>
+                ) : tab === 'pictures' ? (
+                  <>
+                    <div class="page-header">
+                      <div>
+                        <h2 class="title-large">{p.title}</h2>
+                        <p class="body-medium">{p.subtitle}</p>
+                      </div>
+                      <a class="md-btn md-btn-outlined label-large" href={albumPublicHref} target="_blank" rel="noreferrer">
+                        <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+                        {p.viewAlbum}
+                      </a>
+                    </div>
+
+                    <nav class="secondary-tabs" aria-label={p.title}>
+                      <a
+                        class:list={['secondary-tab', pictureView === 'upload' && 'active']}
+                        href={adminHref({ tab: 'pictures', view: 'upload' })}
+                      >
+                        <span class="material-symbols-outlined" aria-hidden="true">upload</span>
+                        {p.panelUpload}
+                      </a>
+                      <a
+                        class:list={['secondary-tab', pictureView === 'tags' && 'active']}
+                        href={adminHref({ tab: 'pictures', view: 'tags' })}
+                      >
+                        <span class="material-symbols-outlined" aria-hidden="true">new_label</span>
+                        {p.panelTags}
+                      </a>
+                      <a
+                        class:list={['secondary-tab', pictureView === 'library' && 'active']}
+                        href={adminHref({ tab: 'pictures', view: 'library' })}
+                      >
+                        <span class="material-symbols-outlined" aria-hidden="true">photo_library</span>
+                        {p.panelLibrary}
+                      </a>
+                    </nav>
+
+                    {
+                      actionError && tab === 'pictures' && (
+                        <div class="banner error" role="alert">
+                          <span class="material-symbols-outlined" aria-hidden="true">
+                            error
+                          </span>
+                          <p class="body-medium">{actionError}</p>
+                        </div>
+                      )
+                    }
+
+                    {
+                      pictureView === 'upload' ? (
+                      <section class="panel">
+                        <div class="upload-panel">
+                          <h3 class="title-medium">{p.uploadTitle}</h3>
+                          <p class="hint body-small">{p.tagsHint}</p>
+                          <form
+                            id="album-upload-form"
+                            method="POST"
+                            enctype="multipart/form-data"
+                            data-ok-href={adminHref({ tab: 'pictures', view: 'library', ok: 'photos_uploaded' })}
+                            data-err-tags={p.errNoTags}
+                            data-err-files={p.errNoFiles}
+                            data-uploading={p.uploading}
+                            data-upload-label={p.upload}
+                          >
+                            <input type="hidden" name="intent" value="upload_photos" />
+                            <div class="field">
+                              <label class="label-large" for="album-files">
+                                {p.files}
+                              </label>
+                              <input
+                                id="album-files"
+                                name="files"
+                                type="file"
+                                accept="image/*,video/*,.heic,.heif,.mp4,.mov,.webm,.m4v,image/heic,image/heif"
+                                multiple
+                                required
+                              />
+                              <p class="hint body-small" style="margin-top:0.4rem">{p.videoHint}</p>
+                            </div>
+                            <div class="field">
+                              <label class="label-large" for="album-caption">
+                                {p.caption}
+                              </label>
+                              <input
+                                id="album-caption"
+                                name="caption"
+                                type="text"
+                                maxlength="200"
+                                placeholder={p.captionPlaceholder}
+                              />
+                            </div>
+                            <div class="field">
+                              <p class="label-large" style="margin:0 0 0.5rem">
+                                {p.tags}
+                              </p>
+                              <div class="tag-checks">
+                                {
+                                  albumTags.map((tag) => (
+                                    <label class="label-large">
+                                      <input type="checkbox" name="tags" value={tag.slug} />
+                                      {tagLabel(tag, lang)}
+                                    </label>
+                                  ))
+                                }
+                              </div>
+                            </div>
+                            <button class="md-btn md-btn-filled label-large" type="submit" data-upload-submit>
+                              <span class="material-symbols-outlined" aria-hidden="true">
+                                upload
+                              </span>
+                              <span data-upload-text>{p.upload}</span>
+                            </button>
+                          </form>
+                        </div>
+                      </section>
+                      ) : pictureView === 'tags' ? (
+                      <section class="panel">
+                        <div class="tag-panel">
+                          <h3 class="title-medium">{p.addTagTitle}</h3>
+                          <p class="hint body-small">{p.tagSlugHint}</p>
+                          <form method="POST">
+                            <input type="hidden" name="intent" value="add_tag" />
+                            <div class="field">
+                              <label class="label-large" for="tag-slug">
+                                {p.tagSlug}
+                              </label>
+                              <input id="tag-slug" name="slug" type="text" required maxlength="40" />
+                            </div>
+                            <div class="field">
+                              <label class="label-large" for="tag-en">
+                                {p.tagLabelEn}
+                              </label>
+                              <input id="tag-en" name="label_en" type="text" required maxlength="40" />
+                            </div>
+                            <div class="field">
+                              <label class="label-large" for="tag-de">
+                                {p.tagLabelDe}
+                              </label>
+                              <input id="tag-de" name="label_de" type="text" required maxlength="40" />
+                            </div>
+                            <div class="field">
+                              <label class="label-large" for="tag-es">
+                                {p.tagLabelEs}
+                              </label>
+                              <input id="tag-es" name="label_es" type="text" required maxlength="40" />
+                            </div>
+                            <button class="md-btn md-btn-tonal label-large" type="submit">
+                              {p.addTag}
+                            </button>
+                          </form>
+                        </div>
+                      </section>
+                      ) : (
+                      <section class="panel">
+                        <div class="library-head">
+                          <h3 class="title-medium">{p.libraryTitle}</h3>
+                          <div class="chips">
+                            <a
+                              class:list={['chip', 'label-large', activeAlbumTag === 'all' && 'active']}
+                              href={adminHref({ tab: 'pictures', view: 'library', tag: 'all' })}
+                            >
+                              {p.filterAll}
+                            </a>
+                            {
+                              albumTags.map((tag) => (
+                                <a
+                                  class:list={[
+                                    'chip',
+                                    'label-large',
+                                    activeAlbumTag === tag.slug && 'active',
+                                  ]}
+                                  href={adminHref({ tab: 'pictures', view: 'library', tag: tag.slug })}
+                                >
+                                  {tagLabel(tag, lang)}
+                                </a>
+                              ))
+                            }
+                          </div>
+                        </div>
+
+                        {
+                          albumPhotos.length === 0 ? (
+                            <div class="empty-state">
+                              <div class="icon-wrap" aria-hidden="true">
+                                <span class="material-symbols-outlined">photo_library</span>
+                              </div>
+                              <h3 class="title-medium">{p.empty}</h3>
+                            </div>
+                          ) : (
+                            <>
+                              <form
+                                id="media-bulk-form"
+                                method="POST"
+                                class="selection-bar"
+                                data-media-selection-bar
+                                data-selected-template={p.selectedCount}
+                              >
+                                <span class="count label-large" data-media-selected-count>
+                                  {t(dict, 'admin.pictures.selectedCount', { count: 0 })}
+                                </span>
+                                <button
+                                  class="md-btn md-btn-tonal label-large"
+                                  type="button"
+                                  data-media-bulk-tags-open
+                                >
+                                  <span class="material-symbols-outlined" aria-hidden="true">
+                                    sell
+                                  </span>
+                                  <span class="btn-label">{p.tagsSelected}</span>
+                                </button>
+                                <button
+                                  class="md-btn md-btn-text danger label-large"
+                                  type="button"
+                                  data-media-bulk-delete-open
+                                >
+                                  <span class="material-symbols-outlined" aria-hidden="true">
+                                    delete
+                                  </span>
+                                  <span class="btn-label">{p.deleteSelected}</span>
+                                </button>
+                              </form>
+
+                              <div class="list-head">
+                                <label class="md-check">
+                                  <input
+                                    type="checkbox"
+                                    data-media-select-all
+                                    aria-label={p.selectAll}
+                                  />
+                                </label>
+                                <span class="label-medium" style="grid-column: 2 / -1">
+                                  {p.selectAll}
+                                </span>
+                              </div>
+
+                              <ul class="media-list">
+                                {
+                                  albumPhotos.map((photo) => {
+                                    const name = mediaDisplayName(photo)
+                                    const isVideo = photo.media_type === 'video'
+                                    return (
+                                      <li class="media-row" data-media-row>
+                                        <label class="md-check">
+                                          <input
+                                            type="checkbox"
+                                            name="ids"
+                                            value={photo.id}
+                                            form="media-bulk-form"
+                                            data-media-check
+                                            aria-label={`${p.selectItem}: ${name}`}
+                                          />
+                                        </label>
+                                        <div class="media-thumb" aria-hidden="true">
+                                          {isVideo ? (
+                                            <span class="material-symbols-outlined">movie</span>
+                                          ) : (
+                                            <img src={photo.url} alt="" loading="lazy" />
+                                          )}
+                                        </div>
+                                        <div class="media-main">
+                                          <strong class="title-small">{name}</strong>
+                                          <div class="media-meta body-small">
+                                            <span>{isVideo ? p.typeVideo : p.typeImage}</span>
+                                            <span aria-hidden="true">·</span>
+                                            <time datetime={photo.created_at}>
+                                              {formatAdminDate(photo.created_at, lang)}
+                                            </time>
+                                          </div>
+                                          {
+                                            photo.tags.length > 0 && (
+                                              <div class="media-tags">
+                                                {photo.tags.map((slug) => {
+                                                  const tag = albumTags.find((item) => item.slug === slug)
+                                                  return (
+                                                    <span class="label-small">
+                                                      {tag ? tagLabel(tag, lang) : slug}
+                                                    </span>
+                                                  )
+                                                })}
+                                              </div>
+                                            )
+                                          }
+                                        </div>
+                                        <div class="media-actions">
+                                          <button
+                                            class="md-icon-btn"
+                                            type="button"
+                                            title={p.rename}
+                                            aria-label={p.rename}
+                                            data-media-rename-open
+                                            data-id={photo.id}
+                                            data-caption={photo.caption || ''}
+                                          >
+                                            <span class="material-symbols-outlined">drive_file_rename_outline</span>
+                                          </button>
+                                          <button
+                                            class="md-icon-btn"
+                                            type="button"
+                                            title={p.editTags}
+                                            aria-label={p.editTags}
+                                            data-media-tags-open
+                                            data-id={photo.id}
+                                            data-tags={photo.tags.join(',')}
+                                          >
+                                            <span class="material-symbols-outlined">sell</span>
+                                          </button>
+                                          {
+                                            isVideo && (
+                                              <button
+                                                class="md-icon-btn"
+                                                type="button"
+                                                title={p.repairVideo}
+                                                aria-label={p.repairVideo}
+                                                data-repair-video={photo.id}
+                                                data-repair-ok={p.repairVideoOk}
+                                                data-repair-err={p.repairVideoErr}
+                                              >
+                                                <span class="material-symbols-outlined">build</span>
+                                              </button>
+                                            )
+                                          }
+                                          <button
+                                            class="md-icon-btn danger"
+                                            type="button"
+                                            title={p.delete}
+                                            aria-label={p.delete}
+                                            data-media-delete-open
+                                            data-id={photo.id}
+                                          >
+                                            <span class="material-symbols-outlined">delete</span>
+                                          </button>
+                                        </div>
+                                      </li>
+                                    )
+                                  })
+                                }
+                              </ul>
+                            </>
+                          )
+                        }
+                      </section>
+                      )
+                    }
+                  </>
+                ) : (
+                  <>
+                    <div class="page-header">
+                      <div>
+                        <h2 class="title-large">{a.spotify.title}</h2>
+                        <p class="body-medium">{a.subtitle}</p>
+                      </div>
+                    </div>
+                    <section class="panel">
+                      <div class="placeholder">
+                        <div class="icon-wrap" aria-hidden="true">
+                          <span class="material-symbols-outlined">music_note</span>
+                        </div>
+                        <h2 class="title-medium">{a.spotify.title}</h2>
+                        <p class="body-medium">{a.spotify.body}</p>
+                        <span class="badge-soon label-medium">{a.comingSoon}</span>
+                      </div>
+                    </section>
+                  </>
+                )
+              }
+            </main>
+          </div>
+
+          <nav class="mobile-nav" aria-label={a.navLabel}>
+            {
+              navItems.map((item) => (
+                <a
+                  class={tab === item.id ? 'active' : ''}
+                  href={adminHref({ tab: item.id, page: 1 })}
+                  aria-current={tab === item.id ? 'page' : undefined}
+                >
+                  <span class="icon-wrap">
+                    <span class:list={['material-symbols-outlined', tab === item.id && 'filled']}>
+                      {item.icon}
+                    </span>
+                  </span>
+                  <span class="label-small">{item.label}</span>
+                </a>
+              ))
+            }
+            <a href={siteHref}>
+              <span class="icon-wrap">
+                <span class="material-symbols-outlined">home</span>
+              </span>
+              <span class="label-small">{a.toSite}</span>
+            </a>
+          </nav>
+
+          <dialog class="delete-dialog" id="delete-dialog" aria-labelledby="delete-title">
+            <form method="POST">
+              <input type="hidden" name="intent" value="delete" />
+              <input type="hidden" name="id" id="delete-id" value="" />
+              <div class="dialog-body">
+                <h3 id="delete-title" class="title-large">
+                  {g.deleteTitle}
+                </h3>
+                <p class="body-medium">{g.deleteConfirm}</p>
+              </div>
+              <div class="dialog-actions">
+                <button class="md-btn md-btn-text label-large" type="button" data-dialog-cancel="delete-dialog">
+                  {a.cancel}
+                </button>
+                <button class="md-btn md-btn-filled danger label-large" type="submit">
+                  <span class="material-symbols-outlined" aria-hidden="true">
+                    delete
+                  </span>
+                  {g.delete}
+                </button>
+              </div>
+            </form>
+          </dialog>
+
+          <dialog class="delete-dialog" id="bulk-delete-dialog" aria-labelledby="bulk-delete-title">
+            <form method="POST" id="bulk-delete-form">
+              <input type="hidden" name="intent" value="bulk_delete" />
+              <div id="bulk-delete-ids"></div>
+              <div class="dialog-body">
+                <h3 id="bulk-delete-title" class="title-large">
+                  {g.deleteSelectedTitle}
+                </h3>
+                <p class="body-medium">{g.deleteSelectedConfirm}</p>
+              </div>
+              <div class="dialog-actions">
+                <button
+                  class="md-btn md-btn-text label-large"
+                  type="button"
+                  data-dialog-cancel="bulk-delete-dialog"
+                >
+                  {a.cancel}
+                </button>
+                <button class="md-btn md-btn-filled danger label-large" type="submit">
+                  <span class="material-symbols-outlined" aria-hidden="true">
+                    delete
+                  </span>
+                  {g.deleteSelected}
+                </button>
+              </div>
+            </form>
+          </dialog>
+
+          <dialog class="edit-dialog" id="edit-dialog" aria-labelledby="edit-title">
+            <form method="POST">
+              <input type="hidden" name="intent" value="edit" />
+              <input type="hidden" name="id" id="edit-id" value="" />
+              <div class="dialog-body">
+                <h3 id="edit-title" class="title-large">
+                  {g.editTitle}
+                </h3>
+                <div class="field">
+                  <label class="label-large" for="edit-name">
+                    {g.editName}
+                  </label>
+                  <input id="edit-name" name="name" type="text" required maxlength="120" autocomplete="off" />
+                </div>
+                <div class="field">
+                  <label class="label-large" for="edit-message">
+                    {g.editMessage}
+                  </label>
+                  <textarea id="edit-message" name="message" required maxlength="2000"></textarea>
+                </div>
+              </div>
+              <div class="dialog-actions">
+                <button class="md-btn md-btn-text label-large" type="button" data-dialog-cancel="edit-dialog">
+                  {a.cancel}
+                </button>
+                <button class="md-btn md-btn-filled label-large" type="submit">
+                  <span class="material-symbols-outlined" aria-hidden="true">
+                    save
+                  </span>
+                  {g.save}
+                </button>
+              </div>
+            </form>
+          </dialog>
+
+          <dialog class="edit-dialog" id="media-rename-dialog" aria-labelledby="media-rename-title">
+            <form method="POST">
+              <input type="hidden" name="intent" value="rename_photo" />
+              <input type="hidden" name="id" id="media-rename-id" value="" />
+              <div class="dialog-body">
+                <h3 id="media-rename-title" class="title-large">
+                  {p.renameTitle}
+                </h3>
+                <p class="body-small" style="margin-bottom:1rem;color:var(--md-sys-color-on-surface-variant)">
+                  {p.renameHint}
+                </p>
+                <div class="field">
+                  <label class="label-large" for="media-rename-caption">
+                    {p.renameLabel}
+                  </label>
+                  <input id="media-rename-caption" name="caption" type="text" maxlength="200" />
+                </div>
+              </div>
+              <div class="dialog-actions">
+                <button
+                  class="md-btn md-btn-text label-large"
+                  type="button"
+                  data-dialog-cancel="media-rename-dialog"
+                >
+                  {a.cancel}
+                </button>
+                <button class="md-btn md-btn-filled label-large" type="submit">
+                  {g.save}
+                </button>
+              </div>
+            </form>
+          </dialog>
+
+          <dialog class="edit-dialog" id="media-tags-dialog" aria-labelledby="media-tags-title">
+            <form method="POST">
+              <input type="hidden" name="intent" value="update_photo_tags" />
+              <input type="hidden" name="id" id="media-tags-id" value="" />
+              <div class="dialog-body">
+                <h3 id="media-tags-title" class="title-large">
+                  {p.editTagsTitle}
+                </h3>
+                <div class="tag-checks" style="margin-top:1rem">
+                  {
+                    albumTags.map((tag) => (
+                      <label class="label-large">
+                        <input type="checkbox" name="tags" value={tag.slug} data-media-tag-option />
+                        {tagLabel(tag, lang)}
+                      </label>
+                    ))
+                  }
+                </div>
+              </div>
+              <div class="dialog-actions">
+                <button
+                  class="md-btn md-btn-text label-large"
+                  type="button"
+                  data-dialog-cancel="media-tags-dialog"
+                >
+                  {a.cancel}
+                </button>
+                <button class="md-btn md-btn-filled label-large" type="submit">
+                  {p.saveTags}
+                </button>
+              </div>
+            </form>
+          </dialog>
+
+          <dialog class="delete-dialog" id="media-delete-dialog" aria-labelledby="media-delete-title">
+            <form method="POST">
+              <input type="hidden" name="intent" value="delete_photo" />
+              <input type="hidden" name="id" id="media-delete-id" value="" />
+              <div class="dialog-body">
+                <h3 id="media-delete-title" class="title-large">
+                  {p.delete}
+                </h3>
+                <p class="body-medium">{p.deleteConfirm}</p>
+              </div>
+              <div class="dialog-actions">
+                <button
+                  class="md-btn md-btn-text label-large"
+                  type="button"
+                  data-dialog-cancel="media-delete-dialog"
+                >
+                  {a.cancel}
+                </button>
+                <button class="md-btn md-btn-filled danger label-large" type="submit">
+                  {p.delete}
+                </button>
+              </div>
+            </form>
+          </dialog>
+
+          <dialog class="delete-dialog" id="media-bulk-delete-dialog" aria-labelledby="media-bulk-delete-title">
+            <form method="POST" id="media-bulk-delete-form">
+              <input type="hidden" name="intent" value="bulk_delete_photos" />
+              <div id="media-bulk-delete-ids"></div>
+              <div class="dialog-body">
+                <h3 id="media-bulk-delete-title" class="title-large">
+                  {p.deleteSelectedTitle}
+                </h3>
+                <p class="body-medium">{p.deleteSelectedConfirm}</p>
+              </div>
+              <div class="dialog-actions">
+                <button
+                  class="md-btn md-btn-text label-large"
+                  type="button"
+                  data-dialog-cancel="media-bulk-delete-dialog"
+                >
+                  {a.cancel}
+                </button>
+                <button class="md-btn md-btn-filled danger label-large" type="submit">
+                  {p.deleteSelected}
+                </button>
+              </div>
+            </form>
+          </dialog>
+
+          <dialog class="edit-dialog" id="media-bulk-tags-dialog" aria-labelledby="media-bulk-tags-title">
+            <form method="POST" id="media-bulk-tags-form">
+              <input type="hidden" name="intent" value="bulk_update_photo_tags" />
+              <div id="media-bulk-tags-ids"></div>
+              <div class="dialog-body">
+                <h3 id="media-bulk-tags-title" class="title-large">
+                  {p.tagsSelectedTitle}
+                </h3>
+                <p class="body-small" style="margin-bottom:1rem;color:var(--md-sys-color-on-surface-variant)">
+                  {p.tagsSelectedHint}
+                </p>
+                <div class="tag-checks">
+                  {
+                    albumTags.map((tag) => (
+                      <label class="label-large">
+                        <input type="checkbox" name="tags" value={tag.slug} />
+                        {tagLabel(tag, lang)}
+                      </label>
+                    ))
+                  }
+                </div>
+              </div>
+              <div class="dialog-actions">
+                <button
+                  class="md-btn md-btn-text label-large"
+                  type="button"
+                  data-dialog-cancel="media-bulk-tags-dialog"
+                >
+                  {a.cancel}
+                </button>
+                <button class="md-btn md-btn-filled label-large" type="submit">
+                  {p.saveTags}
+                </button>
+              </div>
+            </form>
+          </dialog>
+
+          {
+            actionOk && (
+              <div class="snackbar body-medium" id="snackbar" role="status">
+                <span>{actionOk}</span>
+                <button type="button" data-snack-dismiss>
+                  {a.close}
+                </button>
+              </div>
+            )
+          }
+        </div>
+      )
+    }
+
+    <script is:inline>
+      (() => {
+        const selectedLabel = document.querySelector('[data-selected-count]')
+        const selectionBar = document.querySelector('[data-selection-bar]')
+        const selectAll = document.querySelector('[data-select-all]')
+        const checks = () => Array.from(document.querySelectorAll('[data-entry-check]'))
+        const countTemplate = selectionBar?.getAttribute('data-selected-template') || '{count} selected'
+
+        function syncSelection() {
+          const boxes = checks()
+          const selected = boxes.filter((box) => box.checked)
+          const count = selected.length
+
+          if (selectedLabel) {
+            selectedLabel.textContent = countTemplate.replaceAll('{count}', String(count))
+          }
+          selectionBar?.classList.toggle('is-visible', count > 0)
+
+          boxes.forEach((box) => {
+            box.closest('[data-entry-row]')?.classList.toggle('is-selected', box.checked)
+          })
+
+          if (selectAll) {
+            selectAll.checked = count > 0 && count === boxes.length
+            selectAll.indeterminate = count > 0 && count < boxes.length
+          }
+        }
+
+        selectAll?.addEventListener('change', () => {
+          const on = selectAll.checked
+          checks().forEach((box) => {
+            box.checked = on
+          })
+          syncSelection()
+        })
+
+        document.addEventListener('change', (event) => {
+          const target = event.target
+          if (target && target.matches && target.matches('[data-entry-check]')) syncSelection()
+        })
+
+        syncSelection()
+
+        function openDialog(id) {
+          const dialog = document.getElementById(id)
+          if (dialog && typeof dialog.showModal === 'function') dialog.showModal()
+        }
+        function closeDialog(id) {
+          const dialog = document.getElementById(id)
+          if (dialog && typeof dialog.close === 'function') dialog.close()
+        }
+
+        document.querySelectorAll('[data-dialog-cancel]').forEach((btn) => {
+          btn.addEventListener('click', () => closeDialog(btn.getAttribute('data-dialog-cancel')))
+        })
+
+        ;[
+          'delete-dialog',
+          'bulk-delete-dialog',
+          'edit-dialog',
+          'media-rename-dialog',
+          'media-tags-dialog',
+          'media-delete-dialog',
+          'media-bulk-delete-dialog',
+          'media-bulk-tags-dialog',
+        ].forEach((id) => {
+          const dialog = document.getElementById(id)
+          dialog?.addEventListener('click', (event) => {
+            if (event.target === dialog) dialog.close()
+          })
+        })
+
+        document.querySelectorAll('[data-delete-open]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const input = document.getElementById('delete-id')
+            if (input) input.value = btn.getAttribute('data-id') || ''
+            openDialog('delete-dialog')
+          })
+        })
+
+        document.querySelectorAll('[data-edit-open]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = document.getElementById('edit-id')
+            const name = document.getElementById('edit-name')
+            const message = document.getElementById('edit-message')
+            if (id) id.value = btn.getAttribute('data-id') || ''
+            if (name) name.value = btn.getAttribute('data-name') || ''
+            if (message) message.value = btn.getAttribute('data-message') || ''
+            openDialog('edit-dialog')
+            if (name) name.focus()
+          })
+        })
+
+        document.querySelector('[data-bulk-delete-open]')?.addEventListener('click', () => {
+          const selected = checks().filter((box) => box.checked)
+          if (!selected.length) return
+          const holder = document.getElementById('bulk-delete-ids')
+          if (!holder) return
+          holder.innerHTML = ''
+          selected.forEach((box) => {
+            const input = document.createElement('input')
+            input.type = 'hidden'
+            input.name = 'ids'
+            input.value = box.value
+            holder.appendChild(input)
+          })
+          openDialog('bulk-delete-dialog')
+        })
+
+        document.querySelectorAll('[data-repair-video]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const id = btn.getAttribute('data-repair-video')
+            if (!id) return
+            btn.setAttribute('disabled', 'true')
+            try {
+              const res = await fetch('/api/admin/album-repair-video', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id }),
+              })
+              const data = await res.json()
+              if (!res.ok) throw new Error(data.error || 'repair failed')
+              window.alert(btn.getAttribute('data-repair-ok') || 'OK')
+            } catch (err) {
+              window.alert(
+                err instanceof Error
+                  ? err.message
+                  : btn.getAttribute('data-repair-err') || 'Error',
+              )
+            } finally {
+              btn.removeAttribute('disabled')
+            }
+          })
+        })
+
+        const mediaSelectedLabel = document.querySelector('[data-media-selected-count]')
+        const mediaSelectionBar = document.querySelector('[data-media-selection-bar]')
+        const mediaSelectAll = document.querySelector('[data-media-select-all]')
+        const mediaChecks = () => Array.from(document.querySelectorAll('[data-media-check]'))
+        const mediaCountTemplate =
+          mediaSelectionBar?.getAttribute('data-selected-template') || '{count} selected'
+
+        function syncMediaSelection() {
+          const boxes = mediaChecks()
+          const selected = boxes.filter((box) => box.checked)
+          const count = selected.length
+          if (mediaSelectedLabel) {
+            mediaSelectedLabel.textContent = mediaCountTemplate.replaceAll('{count}', String(count))
+          }
+          mediaSelectionBar?.classList.toggle('is-visible', count > 0)
+          boxes.forEach((box) => {
+            box.closest('[data-media-row]')?.classList.toggle('is-selected', box.checked)
+          })
+          if (mediaSelectAll) {
+            mediaSelectAll.checked = count > 0 && count === boxes.length
+            mediaSelectAll.indeterminate = count > 0 && count < boxes.length
+          }
+        }
+
+        mediaSelectAll?.addEventListener('change', () => {
+          const on = mediaSelectAll.checked
+          mediaChecks().forEach((box) => {
+            box.checked = on
+          })
+          syncMediaSelection()
+        })
+
+        document.addEventListener('change', (event) => {
+          const target = event.target
+          if (target && target.matches && target.matches('[data-media-check]')) syncMediaSelection()
+        })
+        syncMediaSelection()
+
+        function fillIds(holderId, selected) {
+          const holder = document.getElementById(holderId)
+          if (!holder) return
+          holder.innerHTML = ''
+          selected.forEach((box) => {
+            const input = document.createElement('input')
+            input.type = 'hidden'
+            input.name = 'ids'
+            input.value = box.value
+            holder.appendChild(input)
+          })
+        }
+
+        document.querySelectorAll('[data-media-rename-open]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = document.getElementById('media-rename-id')
+            const caption = document.getElementById('media-rename-caption')
+            if (id) id.value = btn.getAttribute('data-id') || ''
+            if (caption) caption.value = btn.getAttribute('data-caption') || ''
+            openDialog('media-rename-dialog')
+            caption?.focus()
+          })
+        })
+
+        document.querySelectorAll('[data-media-tags-open]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = document.getElementById('media-tags-id')
+            if (id) id.value = btn.getAttribute('data-id') || ''
+            const current = new Set((btn.getAttribute('data-tags') || '').split(',').filter(Boolean))
+            document.querySelectorAll('[data-media-tag-option]').forEach((input) => {
+              input.checked = current.has(input.value)
+            })
+            openDialog('media-tags-dialog')
+          })
+        })
+
+        document.querySelectorAll('[data-media-delete-open]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = document.getElementById('media-delete-id')
+            if (id) id.value = btn.getAttribute('data-id') || ''
+            openDialog('media-delete-dialog')
+          })
+        })
+
+        document.querySelector('[data-media-bulk-delete-open]')?.addEventListener('click', () => {
+          const selected = mediaChecks().filter((box) => box.checked)
+          if (!selected.length) return
+          fillIds('media-bulk-delete-ids', selected)
+          openDialog('media-bulk-delete-dialog')
+        })
+
+        document.querySelector('[data-media-bulk-tags-open]')?.addEventListener('click', () => {
+          const selected = mediaChecks().filter((box) => box.checked)
+          if (!selected.length) return
+          fillIds('media-bulk-tags-ids', selected)
+          openDialog('media-bulk-tags-dialog')
+        })
+
+        const snackbar = document.getElementById('snackbar')
+        if (snackbar) {
+          const dismiss = () => {
+            snackbar.classList.add('hiding')
+            window.setTimeout(() => snackbar.remove(), 160)
+          }
+          snackbar.querySelector('[data-snack-dismiss]')?.addEventListener('click', dismiss)
+          window.setTimeout(dismiss, 4200)
+        }
+
+        const albumForm = document.getElementById('album-upload-form')
+        albumForm?.addEventListener('submit', async (event) => {
+          const filesInput = albumForm.querySelector('#album-files')
+          const files = Array.from(filesInput?.files || [])
+          const isVideo = (file) => {
+            const name = (file.name || '').toLowerCase()
+            const type = (file.type || '').toLowerCase()
+            return (
+              type.startsWith('video/') ||
+              name.endsWith('.mp4') ||
+              name.endsWith('.mov') ||
+              name.endsWith('.webm') ||
+              name.endsWith('.m4v')
+            )
+          }
+          const videos = files.filter(isVideo)
+          const images = files.filter((file) => !isVideo(file))
+          if (!videos.length) return
+
+          event.preventDefault()
+
+          const tags = Array.from(albumForm.querySelectorAll('input[name="tags"]:checked')).map(
+            (input) => input.value,
+          )
+          if (!tags.length) {
+            window.alert(albumForm.getAttribute('data-err-tags') || 'Select at least one tag.')
+            return
+          }
+          if (!files.length) {
+            window.alert(albumForm.getAttribute('data-err-files') || 'Choose at least one file.')
+            return
+          }
+
+          const submitBtn = albumForm.querySelector('[data-upload-submit]')
+          const submitText = albumForm.querySelector('[data-upload-text]')
+          const uploadingLabel = albumForm.getAttribute('data-uploading') || 'Uploading…'
+          const uploadLabel = albumForm.getAttribute('data-upload-label') || 'Upload'
+          const caption = albumForm.querySelector('#album-caption')?.value || ''
+          const okHref = albumForm.getAttribute('data-ok-href') || window.location.href
+
+          if (submitBtn) submitBtn.disabled = true
+          if (submitText) submitText.textContent = uploadingLabel
+
+          try {
+            for (const video of videos) {
+              const signRes = await fetch('/api/admin/album-sign', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  filename: video.name,
+                  contentType: video.type || 'video/mp4',
+                }),
+              })
+              const signData = await signRes.json()
+              if (!signRes.ok) throw new Error(signData.error || 'Could not start video upload')
+
+              const putRes = await fetch(signData.signedUrl, {
+                method: 'PUT',
+                headers: {
+                  'Content-Type': signData.contentType || video.type || 'video/mp4',
+                  'x-upsert': 'true',
+                },
+                body: video,
+              })
+              if (!putRes.ok) throw new Error('Video upload failed')
+
+              const finalRes = await fetch('/api/admin/album-finalize', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  path: signData.path,
+                  caption,
+                  tags,
+                  media_type: 'video',
+                  contentType: signData.contentType || video.type || 'video/mp4',
+                  filename: video.name,
+                }),
+              })
+              const finalData = await finalRes.json()
+              if (!finalRes.ok) throw new Error(finalData.error || 'Could not save video')
+            }
+
+            if (images.length) {
+              const fd = new FormData()
+              fd.set('intent', 'upload_photos')
+              fd.set('caption', caption)
+              tags.forEach((tag) => fd.append('tags', tag))
+              images.forEach((file) => fd.append('files', file))
+              const imageRes = await fetch(window.location.href, {
+                method: 'POST',
+                body: fd,
+                redirect: 'follow',
+              })
+              window.location.href = imageRes.redirected ? imageRes.url : okHref
+              return
+            }
+
+            window.location.href = okHref
+          } catch (err) {
+            window.alert(err instanceof Error ? err.message : 'Upload failed')
+            if (submitBtn) submitBtn.disabled = false
+            if (submitText) submitText.textContent = uploadLabel
+          }
+        })
+      })()
+    </script>
+  </body>
+</html>

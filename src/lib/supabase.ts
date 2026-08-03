@@ -40,6 +40,13 @@ export type Database = {
           name: string
           message: string
           type: 'comment' | 'song_wish'
+          approved?: boolean
+        }
+        Update: {
+          name?: string
+          message?: string
+          type?: 'comment' | 'song_wish'
+          approved?: boolean
         }
       }
       photos: {
@@ -55,6 +62,50 @@ export type Database = {
           uploader_name: string
           storage_path: string
           caption?: string | null
+        }
+      }
+      album_tags: {
+        Row: {
+          slug: string
+          label_en: string
+          label_de: string
+          label_es: string
+          sort_order: number
+          created_at: string
+        }
+        Insert: {
+          slug: string
+          label_en: string
+          label_de: string
+          label_es: string
+          sort_order?: number
+        }
+        Update: {
+          label_en?: string
+          label_de?: string
+          label_es?: string
+          sort_order?: number
+        }
+      }
+      album_photos: {
+        Row: {
+          id: string
+          storage_path: string
+          caption: string | null
+          tags: string[]
+          media_type: 'image' | 'video'
+          created_at: string
+        }
+        Insert: {
+          storage_path: string
+          caption?: string | null
+          tags?: string[]
+          media_type?: 'image' | 'video'
+        }
+        Update: {
+          caption?: string | null
+          tags?: string[]
+          media_type?: 'image' | 'video'
         }
       }
     }
