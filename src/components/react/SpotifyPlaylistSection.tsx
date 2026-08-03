@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Label } from './ui/label'
-import { SpotifyEmbed } from './SpotifyEmbed'
+import { SpotifyEmbed, type SpotifyEmbedHandle } from './SpotifyEmbed'
 import type { SpotifyTrack } from '@/lib/spotify'
 
 type Labels = {
@@ -43,6 +43,22 @@ export function SpotifyPlaylistSection({
   const [pendingId, setPendingId] = useState<string | null>(null)
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
   const debounceRef = useRef<number | null>(null)
+  const embedRef = useRef<SpotifyEmbedHandle>(null)
+  const refreshTimerRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (refreshTimerRef.current) window.clearTimeout(refreshTimerRef.current)
+    }
+  }, [])
+
+  function scheduleEmbedRefresh() {
+    if (refreshTimerRef.current) window.clearTimeout(refreshTimerRef.current)
+    // Give Spotify a moment to propagate the new playlist snapshot before reloading the embed.
+    refreshTimerRef.current = window.setTimeout(() => {
+      embedRef.current?.refreshIfIdle()
+    }, 1800)
+  }
 
   useEffect(() => {
     if (debounceRef.current) window.clearTimeout(debounceRef.current)
@@ -118,6 +134,7 @@ export function SpotifyPlaylistSection({
       setQuery('')
       setResults([])
       setSearchStatus('idle')
+      scheduleEmbedRefresh()
     } catch {
       setFeedback({ type: 'err', text: labels.addError })
     } finally {
@@ -137,7 +154,7 @@ export function SpotifyPlaylistSection({
       <div className="grid gap-10 lg:grid-cols-2">
         <div className="space-y-4">
           {embedUrl ? (
-            <SpotifyEmbed url={embedUrl} title={playlistName} />
+            <SpotifyEmbed ref={embedRef} url={embedUrl} title={playlistName} />
           ) : (
             <div className="rounded-xl border border-line bg-paper-warm px-4 py-10 text-center text-ink-muted">
               {labels.unavailable}
