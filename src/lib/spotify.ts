@@ -171,7 +171,16 @@ async function refreshUserAccessToken(refreshToken: string) {
     access_token: string
     refresh_token?: string
     expires_in: number
+    scope?: string
   }
+}
+
+/** Refresh once and return the granted OAuth scopes (for admin diagnostics). */
+export async function getUserTokenScopes(): Promise<string | null> {
+  const connection = await loadSpotifyConnection()
+  if (!connection?.refresh_token) return null
+  const refreshed = await refreshUserAccessToken(connection.refresh_token)
+  return refreshed?.scope || null
 }
 
 export async function loadSpotifyConnection(): Promise<SpotifyConnection | null> {
@@ -414,7 +423,8 @@ export async function addTrackToWeddingPlaylist(trackUri: string) {
   const token = await getUserAccessToken()
   if (!token) return { ok: false as const, error: 'not_connected' }
 
-  const res = await fetch(`https://api.spotify.com/v1/playlists/${playlistId}/tracks`, {
+  // Feb 2026 Web API: /tracks was renamed to /items (old path returns 403 in Dev Mode).
+  const res = await fetch(`https://api.spotify.com/v1/playlists/${playlistId}/items`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,

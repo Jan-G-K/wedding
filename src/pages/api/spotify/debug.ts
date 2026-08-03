@@ -3,6 +3,7 @@ import { isAdminRequest } from '@/lib/admin-auth'
 import {
   getCurrentSpotifyUser,
   getUserAccessToken,
+  getUserTokenScopes,
   loadSpotifyConnection,
 } from '@/lib/spotify'
 
@@ -14,6 +15,7 @@ export const GET: APIRoute = async ({ request }) => {
   const connection = await loadSpotifyConnection()
   const token = await getUserAccessToken()
   const me = token ? await getCurrentSpotifyUser(token) : null
+  const tokenScopes = await getUserTokenScopes()
 
   let playlist: unknown = null
   let playlistStatus: number | null = null
@@ -43,6 +45,8 @@ export const GET: APIRoute = async ({ request }) => {
           playlist &&
           'owner' in playlist &&
           (playlist as { owner?: { id?: string } }).owner?.id === me.id,
+        tokenScopes,
+        addEndpoint: 'POST /v1/playlists/{id}/items',
       },
       null,
       2,
