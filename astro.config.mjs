@@ -4,7 +4,7 @@ import vercel from '@astrojs/vercel'
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
-  site: 'https://wedding-mu-khaki.vercel.app',
+  site: 'https://mafe-jan.vercel.app',
   output: 'server',
   adapter: vercel(),
   integrations: [react()],
