@@ -48,7 +48,7 @@ export const POST: APIRoute = async ({ request }) => {
     name,
     message,
     type,
-    approved: true,
+    approved: false,
   })
 
   if (error) {

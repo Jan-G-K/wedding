@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import PageHeader from '@/components/astro/PageHeader.astro'
-import { GuestbookForm } from '@/components/react/GuestbookForm'
 import { SpotifyEmbed } from '@/components/react/SpotifyEmbed'
 import { getDictionary, isLang } from '@/lib/i18n'
 import { createServerSupabase } from '@/lib/supabase-server'
@@ -11,6 +10,36 @@ const { lang: langParam } = Astro.params
 if (!langParam || !isLang(langParam)) return Astro.redirect('/en/guestbook')
 const lang = langParam
 const dict = getDictionary(lang)
+const labels = dict.guestbook.form
+
+type FormStatus = 'idle' | 'success' | 'error' | 'unavailable' | 'missing'
+let formStatus: FormStatus = 'idle'
+let submittedType: 'comment' | 'song_wish' = 'comment'
+
+if (Astro.request.method === 'POST') {
+  const supabase = createServerSupabase()
+  if (!supabase) {
+    formStatus = 'unavailable'
+  } else {
+    const form = await Astro.request.formData()
+    const name = String(form.get('name') || '').trim()
+    const message = String(form.get('message') || '').trim()
+    const type = form.get('type') === 'song_wish' ? 'song_wish' : 'comment'
+    submittedType = type
+
+    if (!name || !message) {
+      formStatus = 'missing'
+    } else {
+      const { error } = await supabase.from('guestbook_entries').insert({
+        name,
+        message,
+        type,
+        approved: false,
+      })
+      formStatus = error ? 'error' : 'success'
+    }
+  }
+}
 
 const supabase = createServerSupabase()
 let comments: Array<{ id: string; name: string; message: string }> = []
@@ -25,6 +54,15 @@ if (supabase) {
   comments = (data || []).filter((e) => e.type === 'comment')
   songs = (data || []).filter((e) => e.type === 'song_wish')
 }
+
+const statusMessage =
+  formStatus === 'success'
+    ? labels.success
+    : formStatus === 'unavailable'
+      ? labels.unavailable
+      : formStatus === 'missing' || formStatus === 'error'
+        ? labels.error
+        : null
 ---
 
 <BaseLayout lang={lang} dict={dict} title={dict.guestbook.title} pathWithoutLang="guestbook">
@@ -32,7 +70,78 @@ if (supabase) {
   <div class="container-page grid gap-12 py-16 lg:grid-cols-2">
     <div>
       <p class="mb-6 text-sm text-ink-muted">{dict.guestbook.moderationNote}</p>
-      <GuestbookForm client:load labels={dict.guestbook.form} />
+      <form method="POST" class="space-y-4">
+        <fieldset class="flex flex-wrap gap-2 border-0 p-0">
+          <legend class="sr-only">{labels.typeComment}</legend>
+          <label class="inline-flex cursor-pointer items-center">
+            <input
+              type="radio"
+              name="type"
+              value="comment"
+              class="peer sr-only"
+              checked={submittedType === 'comment'}
+            />
+            <span class="rounded-md border border-line bg-white px-4 py-2 text-sm peer-checked:border-sage peer-checked:bg-sage peer-checked:text-white">
+              {labels.typeComment}
+            </span>
+          </label>
+          <label class="inline-flex cursor-pointer items-center">
+            <input
+              type="radio"
+              name="type"
+              value="song_wish"
+              class="peer sr-only"
+              checked={submittedType === 'song_wish'}
+            />
+            <span class="rounded-md border border-line bg-white px-4 py-2 text-sm peer-checked:border-sage peer-checked:bg-sage peer-checked:text-white">
+              {labels.typeSong}
+            </span>
+          </label>
+        </fieldset>
+
+        <div class="space-y-2">
+          <label for="gb-name" class="text-sm font-medium">{labels.name}</label>
+          <input
+            id="gb-name"
+            name="name"
+            required
+            class="flex h-11 w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage"
+          />
+        </div>
+
+        <div class="space-y-2">
+          <label for="gb-message" class="text-sm font-medium" id="gb-message-label">
+            {submittedType === 'song_wish' ? labels.song : labels.message}
+          </label>
+          <textarea
+            id="gb-message"
+            name="message"
+            required
+            rows="5"
+            class="flex min-h-28 w-full rounded-md border border-line bg-white px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage"
+          ></textarea>
+        </div>
+
+        {
+          statusMessage && (
+            <p
+              class:list={[
+                'text-sm',
+                formStatus === 'success' ? 'text-sage-dark' : 'text-red-700',
+              ]}
+            >
+              {statusMessage}
+            </p>
+          )
+        }
+
+        <button
+          type="submit"
+          class="inline-flex h-11 items-center justify-center rounded-md bg-sage px-5 text-sm font-medium text-white transition hover:bg-sage-dark"
+        >
+          {labels.submit}
+        </button>
+      </form>
     </div>
     <div class="space-y-10">
       <section>

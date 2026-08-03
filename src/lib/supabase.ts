@@ -42,6 +42,12 @@ export type Database = {
           type: 'comment' | 'song_wish'
           approved?: boolean
         }
+        Update: {
+          name?: string
+          message?: string
+          type?: 'comment' | 'song_wish'
+          approved?: boolean
+        }
       }
       photos: {
         Row: {

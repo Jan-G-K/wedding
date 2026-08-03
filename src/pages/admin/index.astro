@@ -1,0 +1,394 @@
+---
+import { createServerSupabase } from '@/lib/supabase-server'
+import {
+  adminSessionCookie,
+  clearAdminSessionCookie,
+  createAdminToken,
+  isAdminConfigured,
+  isAdminRequest,
+} from '@/lib/admin-auth'
+
+export const prerender = false
+
+type Entry = {
+  id: string
+  name: string
+  message: string
+  type: string
+  approved: boolean
+  created_at: string
+}
+
+const filter = Astro.url.searchParams.get('filter') || 'pending'
+const filterKey = ['pending', 'approved', 'all'].includes(filter) ? filter : 'pending'
+
+let authed = isAdminRequest(Astro.request)
+let loginError = ''
+let actionError = ''
+let actionOk = ''
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData()
+  const intent = String(form.get('intent') || '')
+
+  if (intent === 'login') {
+    const password = String(form.get('password') || '')
+    const token = createAdminToken(password)
+    if (!token) {
+      loginError = 'Wrong password.'
+    } else {
+      return new Response(null, {
+        status: 303,
+        headers: {
+          Location: '/admin?filter=pending',
+          'Set-Cookie': adminSessionCookie(token),
+        },
+      })
+    }
+  } else if (intent === 'logout') {
+    return new Response(null, {
+      status: 303,
+      headers: {
+        Location: '/admin',
+        'Set-Cookie': clearAdminSessionCookie(),
+      },
+    })
+  } else if (authed) {
+    const supabase = createServerSupabase()
+    const id = String(form.get('id') || '')
+    if (!supabase) {
+      actionError = 'Supabase is not configured.'
+    } else if (!id) {
+      actionError = 'Missing entry id.'
+    } else if (intent === 'approve') {
+      const { error } = await supabase
+        .from('guestbook_entries')
+        .update({ approved: true })
+        .eq('id', id)
+      if (error) actionError = error.message
+      else {
+        return Astro.redirect(`/admin?filter=${filterKey}&ok=approved`)
+      }
+    } else if (intent === 'unapprove') {
+      const { error } = await supabase
+        .from('guestbook_entries')
+        .update({ approved: false })
+        .eq('id', id)
+      if (error) actionError = error.message
+      else {
+        return Astro.redirect(`/admin?filter=${filterKey}&ok=unapproved`)
+      }
+    } else if (intent === 'delete') {
+      const { error } = await supabase.from('guestbook_entries').delete().eq('id', id)
+      if (error) actionError = error.message
+      else {
+        return Astro.redirect(`/admin?filter=${filterKey}&ok=deleted`)
+      }
+    }
+  }
+
+  authed = isAdminRequest(Astro.request)
+}
+
+const ok = Astro.url.searchParams.get('ok')
+if (ok === 'approved') actionOk = 'Comment approved.'
+if (ok === 'unapproved') actionOk = 'Comment marked pending.'
+if (ok === 'deleted') actionOk = 'Comment deleted.'
+
+let entries: Entry[] = []
+let loadError = ''
+
+if (authed) {
+  const supabase = createServerSupabase()
+  if (!supabase) {
+    loadError = 'Supabase is not configured. Check your .env keys.'
+  } else {
+    let query = supabase
+      .from('guestbook_entries')
+      .select('id, name, message, type, approved, created_at')
+      .order('created_at', { ascending: false })
+
+    if (filterKey === 'pending') query = query.eq('approved', false)
+    if (filterKey === 'approved') query = query.eq('approved', true)
+
+    const { data, error } = await query
+    if (error) loadError = error.message
+    else entries = (data || []) as Entry[]
+  }
+}
+
+const configured = isAdminConfigured()
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Admin · Guestbook</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Source+Sans+3:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #1c1917;
+        --muted: #57534e;
+        --paper: #faf8f5;
+        --line: #e7e2d9;
+        --sage: #5f6f52;
+        --sage-dark: #4a5740;
+        --gold: #a67c52;
+        --danger: #b91c1c;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: 'Source Sans 3', system-ui, sans-serif;
+        color: var(--ink);
+        background: linear-gradient(180deg, #f3efe8 0%, var(--paper) 40%, #eef2ea 100%);
+        min-height: 100vh;
+      }
+      h1,
+      h2 {
+        font-family: 'Playfair Display', Georgia, serif;
+        font-weight: 500;
+        letter-spacing: -0.02em;
+      }
+      .wrap {
+        width: min(960px, calc(100% - 2rem));
+        margin: 0 auto;
+        padding: 2.5rem 0 4rem;
+      }
+      .card {
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.92);
+        border-radius: 1rem;
+        padding: 1.25rem 1.5rem;
+      }
+      .top {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        align-items: end;
+        margin-bottom: 1.5rem;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+      }
+      .filters a {
+        text-decoration: none;
+        color: var(--muted);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 0.4rem 0.9rem;
+        font-size: 0.9rem;
+        background: white;
+      }
+      .filters a.active {
+        color: white;
+        background: var(--sage);
+        border-color: var(--sage);
+      }
+      .msg {
+        margin: 0 0 1rem;
+        padding: 0.75rem 1rem;
+        border-radius: 0.75rem;
+        font-size: 0.95rem;
+      }
+      .msg.ok {
+        background: #ecf4e8;
+        color: var(--sage-dark);
+      }
+      .msg.err {
+        background: #fef2f2;
+        color: var(--danger);
+      }
+      .entry {
+        display: grid;
+        gap: 0.75rem;
+        margin-bottom: 0.85rem;
+      }
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1rem;
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        padding: 0.15rem 0.55rem;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .badge.pending {
+        background: #fff7ed;
+        color: #9a3412;
+      }
+      .badge.approved {
+        background: #ecf4e8;
+        color: var(--sage-dark);
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      button,
+      .btn {
+        appearance: none;
+        border: 1px solid var(--line);
+        background: white;
+        color: var(--ink);
+        border-radius: 0.5rem;
+        padding: 0.45rem 0.85rem;
+        font: inherit;
+        font-size: 0.9rem;
+        cursor: pointer;
+      }
+      button.primary {
+        background: var(--sage);
+        border-color: var(--sage);
+        color: white;
+      }
+      button.danger {
+        color: var(--danger);
+        border-color: #fecaca;
+      }
+      input[type='password'] {
+        width: 100%;
+        height: 2.75rem;
+        border: 1px solid var(--line);
+        border-radius: 0.5rem;
+        padding: 0 0.85rem;
+        font: inherit;
+        margin: 0.75rem 0 1rem;
+      }
+      .login {
+        max-width: 420px;
+        margin: 4rem auto;
+      }
+      .empty {
+        color: var(--muted);
+        padding: 1rem 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      {
+        !configured ? (
+          <div class="card login">
+            <h1>Admin not configured</h1>
+            <p class="muted">
+              Set <code>ADMIN_PASSWORD</code> in <code>.env</code> (min. 8 characters), then restart the
+              server.
+            </p>
+          </div>
+        ) : !authed ? (
+          <div class="card login">
+            <h1>Guestbook admin</h1>
+            <p class="muted">Sign in to moderate comments.</p>
+            {loginError && <p class="msg err">{loginError}</p>}
+            <form method="POST">
+              <input type="hidden" name="intent" value="login" />
+              <label for="password">Password</label>
+              <input id="password" name="password" type="password" required autocomplete="current-password" />
+              <button class="primary" type="submit">Sign in</button>
+            </form>
+          </div>
+        ) : (
+          <>
+            <div class="top">
+              <div>
+                <h1>Guestbook moderation</h1>
+                <p class="muted">Approve, unapprove, or delete guest messages.</p>
+              </div>
+              <form method="POST">
+                <input type="hidden" name="intent" value="logout" />
+                <button type="submit">Log out</button>
+              </form>
+            </div>
+
+            <div class="filters">
+              <a class={filterKey === 'pending' ? 'active' : ''} href="/admin?filter=pending">
+                Pending
+              </a>
+              <a class={filterKey === 'approved' ? 'active' : ''} href="/admin?filter=approved">
+                Approved
+              </a>
+              <a class={filterKey === 'all' ? 'active' : ''} href="/admin?filter=all">
+                All
+              </a>
+            </div>
+
+            {actionOk && <p class="msg ok">{actionOk}</p>}
+            {actionError && <p class="msg err">{actionError}</p>}
+            {loadError && <p class="msg err">{loadError}</p>}
+
+            {
+              !loadError && entries.length === 0 ? (
+                <p class="empty">No comments in this filter.</p>
+              ) : (
+                entries.map((entry) => (
+                  <article class="card entry">
+                    <div class="meta">
+                      <strong style="color:var(--ink)">{entry.name}</strong>
+                      <span>{entry.type === 'song_wish' ? 'Song wish' : 'Message'}</span>
+                      <span>{new Date(entry.created_at).toLocaleString()}</span>
+                      <span class:list={['badge', entry.approved ? 'approved' : 'pending']}>
+                        {entry.approved ? 'Approved' : 'Pending'}
+                      </span>
+                    </div>
+                    <p style="margin:0; white-space:pre-wrap">{entry.message}</p>
+                    <div class="actions">
+                      {
+                        !entry.approved ? (
+                          <form method="POST">
+                            <input type="hidden" name="intent" value="approve" />
+                            <input type="hidden" name="id" value={entry.id} />
+                            <button class="primary" type="submit">
+                              Approve
+                            </button>
+                          </form>
+                        ) : (
+                          <form method="POST">
+                            <input type="hidden" name="intent" value="unapprove" />
+                            <input type="hidden" name="id" value={entry.id} />
+                            <button type="submit">Mark pending</button>
+                          </form>
+                        )
+                      }
+                      <form method="POST" onsubmit="return confirm('Delete this comment permanently?')">
+                        <input type="hidden" name="intent" value="delete" />
+                        <input type="hidden" name="id" value={entry.id} />
+                        <button class="danger" type="submit">
+                          Delete
+                        </button>
+                      </form>
+                    </div>
+                  </article>
+                ))
+              )
+            }
+          </>
+        )
+      }
+    </div>
+  </body>
+</html>

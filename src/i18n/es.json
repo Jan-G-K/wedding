@@ -216,7 +216,7 @@
       "typeComment": "Dejar un mensaje",
       "typeSong": "Sugerir una canción",
       "submit": "Enviar",
-      "success": "¡Gracias! Lo revisaremos pronto.",
+      "success": "¡Gracias! Su mensaje fue enviado y será revisado.",
       "error": "Algo salió mal. Inténtelo más tarde.",
       "unavailable": "El libro de firmas aún no está conectado."
     }

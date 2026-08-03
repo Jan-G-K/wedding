@@ -198,7 +198,7 @@
       "typeComment": "Leave a message",
       "typeSong": "Suggest a song",
       "submit": "Send",
-      "success": "Thank you! We'll review it soon.",
+      "success": "Thank you! Your message was sent and will be reviewed.",
       "error": "Something went wrong. Please try again later.",
       "unavailable": "The guestbook isn't connected yet. Check back soon."
     }
