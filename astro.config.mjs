@@ -11,9 +11,7 @@ export default defineConfig({
   i18n: {
     defaultLocale: 'es',
     locales: ['en', 'de', 'es'],
-    routing: {
-      prefixDefaultLocale: true,
-    },
+    routing: 'manual',
   },
   vite: {
     plugins: [tailwindcss()],

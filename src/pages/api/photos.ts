@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro'
 import { createServerSupabase } from '@/lib/supabase-server'
+import { prepareImageUpload } from '@/lib/image-upload'
 import { isGalleryUnlocked } from '@/lib/site'
 
 export const GET: APIRoute = async () => {
@@ -44,7 +45,7 @@ export const POST: APIRoute = async ({ request }) => {
   const form = await request.formData()
   const uploader = String(form.get('name') || 'Guest').trim()
   const caption = String(form.get('caption') || '') || null
-  const files = form.getAll('files').filter((f): f is File => f instanceof File)
+  const files = form.getAll('files').filter((f): f is File => f instanceof File && f.size > 0)
 
   if (!uploader || !files.length) {
     return new Response(JSON.stringify({ error: 'missing fields' }), { status: 400 })
@@ -52,11 +53,11 @@ export const POST: APIRoute = async ({ request }) => {
 
   try {
     for (const file of files) {
-      const path = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`
-      const buffer = new Uint8Array(await file.arrayBuffer())
+      const prepared = await prepareImageUpload(file)
+      const path = `${Date.now()}-${prepared.filename.replace(/[^a-zA-Z0-9._-]/g, '_')}`
       const { error: uploadError } = await supabase.storage
         .from('wedding-photos')
-        .upload(path, buffer, { contentType: file.type || 'image/jpeg' })
+        .upload(path, prepared.bytes, { contentType: prepared.contentType })
       if (uploadError) throw uploadError
 
       const { error: insertError } = await supabase.from('photos').insert({
