@@ -80,6 +80,8 @@ function ensureSpotifyIframeApi(): Promise<SpotifyIFrameAPI> {
   })
 }
 
+const EMBED_HEIGHT = 560
+
 export const SpotifyEmbed = forwardRef<
   SpotifyEmbedHandle,
   { url: string; title: string }
@@ -115,7 +117,7 @@ export const SpotifyEmbed = forwardRef<
             uri: uriRef.current || undefined,
             url: uriRef.current ? undefined : url,
             width: '100%',
-            height: 320,
+            height: EMBED_HEIGHT,
           },
           (created) => {
             if (cancelled) {
@@ -139,7 +141,8 @@ export const SpotifyEmbed = forwardRef<
         const iframe = document.createElement('iframe')
         iframe.title = title
         iframe.src = url
-        iframe.className = 'h-80 w-full rounded-xl border-0'
+        iframe.style.height = `${EMBED_HEIGHT}px`
+        iframe.className = 'w-full rounded-xl border-0'
         iframe.allow =
           'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture'
         iframe.loading = 'lazy'
@@ -180,7 +183,8 @@ export const SpotifyEmbed = forwardRef<
   return (
     <div
       ref={hostRef}
-      className="h-80 w-full overflow-hidden rounded-xl [&_iframe]:h-80 [&_iframe]:w-full [&_iframe]:rounded-xl [&_iframe]:border-0"
+      className="w-full overflow-hidden rounded-xl [&_iframe]:h-full [&_iframe]:w-full [&_iframe]:rounded-xl [&_iframe]:border-0"
+      style={{ height: EMBED_HEIGHT }}
       aria-label={title}
     />
   )
