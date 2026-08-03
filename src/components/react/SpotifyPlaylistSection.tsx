@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { Search } from 'lucide-react'
 import { Button } from './ui/button'
-import { Input } from './ui/input'
-import { Label } from './ui/label'
 import { SpotifyEmbed, type SpotifyEmbedHandle } from './SpotifyEmbed'
 import type { SpotifyTrack } from '@/lib/spotify'
 
@@ -21,6 +20,12 @@ type Labels = {
   addDuplicate: string
   unavailable: string
   openPlaylist: string
+}
+
+const TRACK_EMBED_HEIGHT = 80
+
+function trackEmbedUrl(trackId: string) {
+  return `https://open.spotify.com/embed/track/${trackId}?utm_source=generator`
 }
 
 export function SpotifyPlaylistSection({
@@ -174,7 +179,7 @@ export function SpotifyPlaylistSection({
         </p>
       </div>
 
-      <div className="grid gap-10 lg:grid-cols-2">
+      <div className="grid gap-10 lg:grid-cols-2 lg:items-start">
         <div className="space-y-4">
           {embedUrl ? (
             <SpotifyEmbed ref={embedRef} url={embedUrl} title={playlistName} />
@@ -195,59 +200,108 @@ export function SpotifyPlaylistSection({
           )}
         </div>
 
-        <div className="space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="spotify-search">{labels.search}</Label>
-            <Input
-              id="spotify-search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={labels.searchPlaceholder}
-              autoComplete="off"
-              disabled={!canAdd}
-            />
+        <div className="overflow-hidden rounded-2xl border border-line bg-gradient-to-b from-paper-warm/80 to-white shadow-[0_18px_40px_-28px_rgba(28,25,23,0.35)]">
+          <div className="border-b border-line/80 px-5 py-4 md:px-6">
+            <label htmlFor="spotify-search" className="font-display text-xl text-ink">
+              {labels.search}
+            </label>
+            <div className="relative mt-3">
+              <Search
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
+                aria-hidden
+              />
+              <input
+                id="spotify-search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={labels.searchPlaceholder}
+                autoComplete="off"
+                disabled={!canAdd}
+                className="h-12 w-full rounded-xl border border-line bg-white pl-10 pr-4 text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-sage focus:ring-2 focus:ring-sage/20 disabled:cursor-not-allowed disabled:opacity-60"
+              />
+            </div>
+            {!canAdd && <p className="mt-3 text-sm text-ink-muted">{labels.unavailable}</p>}
           </div>
 
-          {!canAdd && <p className="text-sm text-ink-muted">{labels.unavailable}</p>}
+          <div className="space-y-3 px-4 py-4 md:px-5">
+            {searchStatus === 'idle' && canAdd && (
+              <p className="px-1 py-6 text-center text-sm text-ink-muted">{labels.searchPlaceholder}</p>
+            )}
+            {searchStatus === 'loading' && (
+              <div className="space-y-3" aria-live="polite" aria-busy="true">
+                <p className="px-1 text-sm text-ink-muted">{labels.searching}</p>
+                {[0, 1, 2].map((i) => (
+                  <div
+                    key={i}
+                    className="h-20 animate-pulse rounded-xl bg-line/40"
+                    style={{ animationDelay: `${i * 80}ms` }}
+                  />
+                ))}
+              </div>
+            )}
+            {searchStatus === 'ready' && results.length === 0 && (
+              <p className="px-1 py-6 text-center text-sm text-ink-muted">{labels.noResults}</p>
+            )}
 
-          {searchStatus === 'loading' && <p className="text-sm text-ink-muted">{labels.searching}</p>}
-          {searchStatus === 'ready' && results.length === 0 && (
-            <p className="text-sm text-ink-muted">{labels.noResults}</p>
-          )}
-
-          {results.length > 0 && (
-            <ul className="max-h-96 overflow-auto rounded-xl border border-line bg-white divide-y divide-line">
-              {results.map((track) => (
-                <li key={track.id} className="flex items-center gap-3 px-3 py-2.5">
-                  {track.imageUrl ? (
-                    <img src={track.imageUrl} alt="" className="h-12 w-12 rounded-md object-cover" />
-                  ) : (
-                    <div className="h-12 w-12 rounded-md bg-line/50" />
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-ink">{track.name}</p>
-                    <p className="truncate text-sm text-ink-muted">{track.artists}</p>
-                  </div>
-                  <Button
-                    type="button"
-                    size="sm"
-                    disabled={!canAdd || pendingId === track.id}
-                    onClick={() => addTrack(track)}
+            {results.length > 0 && (
+              <ul className="max-h-[36rem] space-y-3 overflow-auto pr-1">
+                {results.map((track, index) => (
+                  <li
+                    key={track.id}
+                    className="overflow-hidden rounded-xl border border-line/80 bg-white/90 shadow-sm transition hover:border-sage/35 hover:shadow-md"
+                    style={{
+                      animation: 'spotify-result-in 320ms ease both',
+                      animationDelay: `${Math.min(index, 6) * 40}ms`,
+                    }}
                   >
-                    {pendingId === track.id ? labels.adding : labels.add}
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
+                    <iframe
+                      title={`${track.name} — ${track.artists}`}
+                      src={trackEmbedUrl(track.id)}
+                      height={TRACK_EMBED_HEIGHT}
+                      className="block w-full border-0"
+                      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                      loading="lazy"
+                    />
+                    <div className="flex items-center justify-between gap-3 border-t border-line/70 px-3 py-2.5">
+                      <p className="min-w-0 truncate text-xs text-ink-muted">
+                        {track.album || track.artists}
+                      </p>
+                      <Button
+                        type="button"
+                        size="sm"
+                        disabled={!canAdd || pendingId === track.id}
+                        onClick={() => addTrack(track)}
+                        className="shrink-0 rounded-full px-4"
+                      >
+                        {pendingId === track.id ? labels.adding : labels.add}
+                      </Button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
 
-          {feedback && (
-            <p className={`text-sm ${feedback.type === 'ok' ? 'text-sage-dark' : 'text-red-700'}`}>
-              {feedback.text}
-            </p>
-          )}
+            {feedback && (
+              <p
+                className={`rounded-lg px-3 py-2 text-sm ${
+                  feedback.type === 'ok'
+                    ? 'bg-sage/10 text-sage-dark'
+                    : 'bg-red-50 text-red-700'
+                }`}
+              >
+                {feedback.text}
+              </p>
+            )}
+          </div>
         </div>
       </div>
+
+      <style>{`
+        @keyframes spotify-result-in {
+          from { opacity: 0; transform: translateY(6px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+      `}</style>
     </div>
   )
 }

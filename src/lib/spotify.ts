@@ -372,7 +372,7 @@ export async function searchSpotifyTracks(query: string, limit = 8): Promise<Spo
   const url = new URL('https://api.spotify.com/v1/search')
   url.searchParams.set('q', q)
   url.searchParams.set('type', 'track')
-  url.searchParams.set('limit', String(Math.min(Math.max(limit, 1), 20)))
+  url.searchParams.set('limit', String(Math.min(Math.max(limit, 1), 10)))
   url.searchParams.set('market', 'DE')
 
   const res = await fetch(url, {
