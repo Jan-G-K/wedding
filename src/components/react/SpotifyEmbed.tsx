@@ -16,8 +16,10 @@ type SpotifyIFrameAPI = {
 type SpotifyEmbedController = {
   loadUri: (uri: string) => void
   loadEntity: (spotifyUriOrUrl: string) => void
+  play: () => void
+  pause: () => void
   destroy: () => void
-  addListener: (event: string, cb: (e: { data: PlaybackUpdate }) => void) => void
+  addListener: (event: string, cb: (e?: { data: PlaybackUpdate }) => void) => void
   removeListener?: (event: string, cb?: (...args: unknown[]) => void) => void
 }
 
@@ -84,16 +86,21 @@ const EMBED_HEIGHT = 560
 
 export const SpotifyEmbed = forwardRef<
   SpotifyEmbedHandle,
-  { url: string; title: string }
->(function SpotifyEmbed({ url, title }, ref) {
+  { url: string; title: string; autoplay?: boolean }
+>(function SpotifyEmbed({ url, title, autoplay = false }, ref) {
   const hostRef = useRef<HTMLDivElement>(null)
   const controllerRef = useRef<SpotifyEmbedController | null>(null)
   const playingRef = useRef(false)
   const uriRef = useRef(playlistUriFromEmbedUrl(url))
+  const autoplayRef = useRef(autoplay)
 
   useEffect(() => {
     uriRef.current = playlistUriFromEmbedUrl(url)
   }, [url])
+
+  useEffect(() => {
+    autoplayRef.current = autoplay
+  }, [autoplay])
 
   useEffect(() => {
     const host = hostRef.current
@@ -102,10 +109,26 @@ export const SpotifyEmbed = forwardRef<
     let cancelled = false
     let controller: SpotifyEmbedController | null = null
 
+    function mountPlainIframe() {
+      if (!hostRef.current) return
+      hostRef.current.replaceChildren()
+      const iframe = document.createElement('iframe')
+      iframe.title = title
+      // theme=0 keeps the dark compact player; autoplay is attempted via iFrame API below.
+      iframe.src = url
+      iframe.style.height = `${EMBED_HEIGHT}px`
+      iframe.className = 'w-full rounded-xl border-0'
+      iframe.allow =
+        'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture'
+      iframe.loading = 'eager'
+      hostRef.current.appendChild(iframe)
+    }
+
+    mountPlainIframe()
+
     ensureSpotifyIframeApi()
       .then((api) => {
         if (cancelled || !hostRef.current) return
-        // createController replaces the element; keep a stable empty host child.
         hostRef.current.replaceChildren()
         const mount = document.createElement('div')
         mount.setAttribute('title', title)
@@ -127,26 +150,27 @@ export const SpotifyEmbed = forwardRef<
             controller = created
             controllerRef.current = created
             created.addListener('playback_update', (event) => {
-              const { isPaused, isBuffering, position } = event.data || {}
-              // Treat as "running" when actively playing or buffering mid-session.
+              const { isPaused, isBuffering, position } = event?.data || {}
               playingRef.current = isPaused === false || (Boolean(isBuffering) && (position || 0) > 0)
+            })
+            created.addListener('ready', () => {
+              if (cancelled || !autoplayRef.current) return
+              // Browsers may still block this without a prior user gesture.
+              window.setTimeout(() => {
+                if (cancelled) return
+                try {
+                  created.play()
+                } catch {
+                  // ignore autoplay rejection
+                }
+              }, 250)
             })
           },
         )
       })
       .catch(() => {
-        // Fall back to a plain iframe if the iFrame API fails to load.
         if (cancelled || !hostRef.current) return
-        hostRef.current.replaceChildren()
-        const iframe = document.createElement('iframe')
-        iframe.title = title
-        iframe.src = url
-        iframe.style.height = `${EMBED_HEIGHT}px`
-        iframe.className = 'w-full rounded-xl border-0'
-        iframe.allow =
-          'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture'
-        iframe.loading = 'lazy'
-        hostRef.current.appendChild(iframe)
+        if (!hostRef.current.querySelector('iframe')) mountPlainIframe()
       })
 
     return () => {

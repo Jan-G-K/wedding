@@ -1423,6 +1423,179 @@ const pageTokens: PageToken[] = (() => {
         background: var(--md-sys-color-success-container);
         color: var(--md-sys-color-on-success-container);
       }
+      .status.offline {
+        background: var(--md-sys-color-surface-container-high);
+        color: var(--md-sys-color-on-surface-variant);
+      }
+
+      .spotify-layout {
+        display: grid;
+        gap: 1.25rem;
+      }
+      @media (min-width: 900px) {
+        .spotify-layout {
+          grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+          align-items: start;
+        }
+      }
+      .spotify-card {
+        display: grid;
+        gap: 1.25rem;
+        padding: 1.35rem 1.4rem 1.5rem;
+      }
+      .spotify-card-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.75rem 1rem;
+      }
+      .spotify-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        min-width: 0;
+      }
+      .spotify-brand .icon-bubble {
+        width: 48px;
+        height: 48px;
+        border-radius: var(--md-shape-corner-full);
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        background: color-mix(in srgb, #1db954 18%, var(--md-sys-color-surface-container-high));
+        color: #1a7a3c;
+      }
+      .spotify-brand .icon-bubble .material-symbols-outlined {
+        font-size: 26px;
+      }
+      .spotify-brand h3 {
+        margin: 0 0 0.2rem;
+      }
+      .spotify-brand p {
+        margin: 0;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .spotify-copy {
+        margin: 0;
+        color: var(--md-sys-color-on-surface-variant);
+        max-width: 40rem;
+        line-height: 1.5;
+      }
+      .spotify-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+      }
+      .spotify-embed-wrap {
+        overflow: hidden;
+        border-radius: var(--md-shape-corner-large);
+        border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 70%, transparent);
+        background: #121212;
+        min-height: 360px;
+      }
+      .spotify-embed-wrap iframe {
+        display: block;
+        width: 100%;
+        height: 380px;
+        border: 0;
+      }
+      .spotify-embed-empty {
+        display: grid;
+        place-items: center;
+        gap: 0.5rem;
+        min-height: 280px;
+        padding: 2rem 1.25rem;
+        text-align: center;
+        color: var(--md-sys-color-on-surface-variant);
+        background:
+          radial-gradient(circle at top left, color-mix(in srgb, #1db954 10%, transparent), transparent 45%),
+          var(--md-sys-color-surface-container-low);
+      }
+      .spotify-embed-empty .icon-wrap {
+        width: 56px;
+        height: 56px;
+        border-radius: var(--md-shape-corner-full);
+        display: grid;
+        place-items: center;
+        background: var(--md-sys-color-surface-container-high);
+        margin-bottom: 0.25rem;
+      }
+      .spotify-embed-empty h3 {
+        margin: 0;
+      }
+      .spotify-embed-empty p {
+        margin: 0;
+        max-width: 22rem;
+      }
+      .spotify-setup {
+        display: grid;
+        gap: 1rem;
+        padding: 1.35rem 1.4rem 1.5rem;
+      }
+      .spotify-setup h3 {
+        margin: 0 0 0.2rem;
+      }
+      .spotify-setup > p {
+        margin: 0;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .spotify-uri-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+        align-items: stretch;
+      }
+      .spotify-uri-row input {
+        flex: 1 1 16rem;
+        min-width: 0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.82rem;
+      }
+      .spotify-checklist {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 0.65rem;
+      }
+      .spotify-checklist li {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.65rem;
+        padding: 0.75rem 0.85rem;
+        border-radius: var(--md-shape-corner-medium);
+        background: var(--md-sys-color-surface-container-low);
+      }
+      .spotify-checklist .material-symbols-outlined {
+        flex-shrink: 0;
+        margin-top: 0.05rem;
+        color: var(--md-sys-color-primary);
+      }
+      .spotify-checklist strong {
+        display: block;
+        margin-bottom: 0.15rem;
+      }
+      .spotify-checklist span {
+        color: var(--md-sys-color-on-surface-variant);
+        font-size: 0.9rem;
+        line-height: 1.4;
+      }
+      .spotify-alert {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.65rem;
+        padding: 0.85rem 1rem;
+        border-radius: var(--md-shape-corner-medium);
+        background: var(--md-sys-color-error-container);
+        color: var(--md-sys-color-on-error-container);
+      }
+      .spotify-alert .material-symbols-outlined {
+        flex-shrink: 0;
+      }
+      .spotify-alert p {
+        margin: 0;
+      }
 
       .empty-state {
         display: grid;
@@ -2733,59 +2906,180 @@ const pageTokens: PageToken[] = (() => {
                         <h2 class="title-large">{a.spotify.title}</h2>
                         <p class="body-medium">{a.spotify.body}</p>
                       </div>
+                      {
+                        spotifyConfigured && (
+                          <a class="md-btn md-btn-filled label-large" href={spotifyConnectHref}>
+                            <span class="material-symbols-outlined" aria-hidden="true">
+                              {spotifyWriteReady ? 'sync' : 'link'}
+                            </span>
+                            {spotifyWriteReady ? a.spotify.reconnect : a.spotify.connect}
+                          </a>
+                        )
+                      }
                     </div>
-                    <section class="panel">
-                      <div class="stack" style="gap:1rem">
-                        <p class="body-medium">
+
+                    {
+                      !spotifyConfigured && (
+                        <div class="spotify-alert" role="alert" style="margin-bottom:1.25rem">
+                          <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+                          <p class="body-medium">{a.spotify.missingConfig}</p>
+                        </div>
+                      )
+                    }
+
+                    <div class="spotify-layout">
+                      <section class="panel spotify-card">
+                        <div class="spotify-card-head">
+                          <div class="spotify-brand">
+                            <div class="icon-bubble" aria-hidden="true">
+                              <span class="material-symbols-outlined">music_note</span>
+                            </div>
+                            <div>
+                              <h3 class="title-medium">{spotifyPlaylistName}</h3>
+                              <p class="body-small">{a.spotify.playlistLabel}</p>
+                            </div>
+                          </div>
+                          <span
+                            class:list={[
+                              'status',
+                              'label-medium',
+                              spotifyWriteReady ? 'approved' : 'offline',
+                            ]}
+                          >
+                            <span class="material-symbols-outlined" aria-hidden="true">
+                              {spotifyWriteReady ? 'check_circle' : 'link_off'}
+                            </span>
+                            {spotifyWriteReady ? a.spotify.statusConnected : a.spotify.statusDisconnected}
+                          </span>
+                        </div>
+
+                        <p class="spotify-copy body-medium">
                           {spotifyWriteReady
                             ? a.spotify.connected.replace('{playlist}', spotifyPlaylistName)
                             : a.spotify.disconnected.replace('{playlist}', spotifyPlaylistName)}
                         </p>
+
+                        <div class="spotify-actions">
+                          {
+                            spotifyConfigured ? (
+                              <a class="md-btn md-btn-tonal label-large" href={spotifyConnectHref}>
+                                <span class="material-symbols-outlined" aria-hidden="true">
+                                  {spotifyWriteReady ? 'sync' : 'link'}
+                                </span>
+                                {spotifyWriteReady ? a.spotify.reconnect : a.spotify.connect}
+                              </a>
+                            ) : null
+                          }
+                          {
+                            spotifyPlaylist?.openUrl && (
+                              <a
+                                class="md-btn md-btn-outlined label-large"
+                                href={spotifyPlaylist.openUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                              >
+                                <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+                                {a.spotify.openPlaylist}
+                              </a>
+                            )
+                          }
+                          <a
+                            class="md-btn md-btn-text label-large"
+                            href={`/${lang}/guestbook`}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+                            {a.spotify.viewGuestbook}
+                          </a>
+                        </div>
+
                         {
-                          spotifyPlaylist?.openUrl && (
-                            <a
-                              class="md-btn md-btn-outlined label-large"
-                              href={spotifyPlaylist.openUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
-                              {a.spotify.openPlaylist}
-                            </a>
-                          )
-                        }
-                        {
-                          spotifyConfigured ? (
-                            <a class="md-btn md-btn-filled label-large" href={spotifyConnectHref}>
-                              <span class="material-symbols-outlined" aria-hidden="true">link</span>
-                              {spotifyWriteReady ? a.spotify.reconnect : a.spotify.connect}
-                            </a>
+                          spotifyPlaylist?.embedUrl ? (
+                            <div class="spotify-embed-wrap">
+                              <iframe
+                                title={spotifyPlaylistName}
+                                src={spotifyPlaylist.embedUrl}
+                                loading="lazy"
+                                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                              />
+                            </div>
                           ) : (
-                            <p class="body-medium" style="color:var(--md-sys-color-error)">
-                              {a.spotify.missingConfig}
-                            </p>
+                            <div class="spotify-embed-empty">
+                              <div class="icon-wrap" aria-hidden="true">
+                                <span class="material-symbols-outlined">queue_music</span>
+                              </div>
+                              <h3 class="title-medium">{a.spotify.previewEmptyTitle}</h3>
+                              <p class="body-medium">{a.spotify.previewEmptyBody}</p>
+                            </div>
                           )
                         }
-                        <p class="body-medium" style="color:var(--md-sys-color-on-surface-variant)">
-                          {a.spotify.hint}
-                        </p>
+                      </section>
+
+                      <section class="panel spotify-setup">
+                        <div>
+                          <h3 class="title-medium">{a.spotify.setupTitle}</h3>
+                          <p class="body-medium">{a.spotify.setupBody}</p>
+                        </div>
+
+                        <ul class="spotify-checklist">
+                          <li>
+                            <span class="material-symbols-outlined" aria-hidden="true">vpn_key</span>
+                            <div>
+                              <strong class="label-large">{a.spotify.stepEnvTitle}</strong>
+                              <span>{a.spotify.stepEnvBody}</span>
+                            </div>
+                          </li>
+                          <li>
+                            <span class="material-symbols-outlined" aria-hidden="true">playlist_add</span>
+                            <div>
+                              <strong class="label-large">{a.spotify.stepPlaylistTitle}</strong>
+                              <span>
+                                {a.spotify.stepPlaylistBody.replace('{playlist}', spotifyPlaylistName)}
+                              </span>
+                            </div>
+                          </li>
+                          <li>
+                            <span class="material-symbols-outlined" aria-hidden="true">database</span>
+                            <div>
+                              <strong class="label-large">{a.spotify.stepMigrationTitle}</strong>
+                              <span>{a.spotify.stepMigrationBody}</span>
+                            </div>
+                          </li>
+                        </ul>
+
                         <div class="field">
                           <label class="label-large" for="spotify-redirect-uri">
                             {a.spotify.redirectLabel}
                           </label>
-                          <input
-                            id="spotify-redirect-uri"
-                            type="text"
-                            readonly
-                            value={spotifyRedirectUri}
-                            onclick="this.select()"
-                          />
-                          <p class="body-medium" style="color:var(--md-sys-color-on-surface-variant)">
+                          <div class="spotify-uri-row">
+                            <input
+                              id="spotify-redirect-uri"
+                              type="text"
+                              readonly
+                              value={spotifyRedirectUri}
+                              onclick="this.select()"
+                            />
+                            <button
+                              class="md-btn md-btn-tonal label-large"
+                              type="button"
+                              data-copy-spotify-uri
+                              data-copied={a.spotify.copied}
+                            >
+                              <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+                              <span data-copy-label>{a.spotify.copyUri}</span>
+                            </button>
+                          </div>
+                          <p class="body-medium" style="color:var(--md-sys-color-on-surface-variant);margin:0.55rem 0 0">
                             {a.spotify.redirectHint}
                           </p>
                         </div>
-                      </div>
-                    </section>
+
+                        <p class="body-medium" style="color:var(--md-sys-color-on-surface-variant);margin:0">
+                          {a.spotify.hint}
+                        </p>
+                      </section>
+                    </div>
                   </>
                 )
               }
@@ -3415,6 +3709,26 @@ const pageTokens: PageToken[] = (() => {
             window.alert(err instanceof Error ? err.message : 'Upload failed')
             if (submitBtn) submitBtn.disabled = false
             if (submitText) submitText.textContent = uploadLabel
+          }
+        })
+      })()
+
+      ;(() => {
+        const copyBtn = document.querySelector('[data-copy-spotify-uri]')
+        const input = document.getElementById('spotify-redirect-uri')
+        const labelEl = copyBtn?.querySelector('[data-copy-label]')
+        if (!copyBtn || !input || !labelEl) return
+        const label = labelEl.textContent || 'Copy'
+        const copied = copyBtn.getAttribute('data-copied') || 'Copied'
+        copyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(input.value)
+            labelEl.textContent = copied
+            window.setTimeout(() => {
+              labelEl.textContent = label
+            }, 1600)
+          } catch {
+            input.select()
           }
         })
       })()

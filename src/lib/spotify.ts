@@ -410,8 +410,10 @@ export async function searchSpotifyTracks(query: string, limit = 8): Promise<Spo
   }))
 }
 
-export async function playlistContainsTrack(playlistId: string, trackUri: string, accessToken: string) {
+export async function getPlaylistTrackUris(playlistId: string, accessToken: string) {
+  const uris = new Set<string>()
   let offset = 0
+
   while (offset < 500) {
     const url = new URL(`https://api.spotify.com/v1/playlists/${playlistId}/items`)
     url.searchParams.set('limit', '50')
@@ -431,23 +433,33 @@ export async function playlistContainsTrack(playlistId: string, trackUri: string
       next?: string | null
     }
 
-    const found = (data.items || []).some((entry) => {
+    for (const entry of data.items || []) {
       const uri = entry.item?.uri || entry.track?.uri || entry.uri
-      return uri === trackUri
-    })
-    if (found) return true
+      if (uri) uris.add(uri)
+    }
+
     if (!data.next) break
     offset += 50
   }
 
-  return false
+  return uris
 }
 
-export async function addTrackToWeddingPlaylist(trackUri: string) {
-  const uri = trackUri.trim()
-  if (!uri.startsWith('spotify:track:')) {
-    return { ok: false as const, error: 'invalid_track' }
-  }
+export async function playlistContainsTrack(playlistId: string, trackUri: string, accessToken: string) {
+  const uris = await getPlaylistTrackUris(playlistId, accessToken)
+  if (!uris) return null
+  return uris.has(trackUri)
+}
+
+export async function addTracksToWeddingPlaylist(trackUris: string[]) {
+  const uris = [
+    ...new Set(
+      trackUris
+        .map((uri) => uri.trim())
+        .filter((uri) => uri.startsWith('spotify:track:')),
+    ),
+  ]
+  if (!uris.length) return { ok: false as const, error: 'invalid_track' }
 
   const connection = await loadSpotifyConnection()
   const playlistId = connection?.playlist_id || env('SPOTIFY_PLAYLIST_ID')
@@ -456,19 +468,23 @@ export async function addTrackToWeddingPlaylist(trackUri: string) {
   const token = await getUserAccessToken()
   if (!token) return { ok: false as const, error: 'not_connected' }
 
-  const alreadyThere = await playlistContainsTrack(playlistId, uri, token)
-  if (alreadyThere) return { ok: false as const, error: 'duplicate' }
-  // null = could not check; still attempt add (Spotify allows duplicates by default)
+  const existing = await getPlaylistTrackUris(playlistId, token)
+  const toAdd = existing ? uris.filter((uri) => !existing.has(uri)) : uris
+  const skippedDuplicates = uris.length - toAdd.length
+
+  if (!toAdd.length) {
+    return { ok: false as const, error: 'duplicate', skippedDuplicates }
+  }
 
   // Feb 2026 Web API: /tracks was renamed to /items (old path returns 403 in Dev Mode).
+  // Spotify accepts up to 100 uris per request.
   const res = await fetch(`https://api.spotify.com/v1/playlists/${playlistId}/items`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
     },
-    // Append to end; position:0 is unnecessary and can fail on some playlists.
-    body: JSON.stringify({ uris: [uri] }),
+    body: JSON.stringify({ uris: toAdd.slice(0, 100) }),
   })
 
   if (!res.ok) {
@@ -490,7 +506,15 @@ export async function addTrackToWeddingPlaylist(trackUri: string) {
     return { ok: false as const, error: message }
   }
 
-  return { ok: true as const }
+  return {
+    ok: true as const,
+    added: Math.min(toAdd.length, 100),
+    skippedDuplicates,
+  }
+}
+
+export async function addTrackToWeddingPlaylist(trackUri: string) {
+  return addTracksToWeddingPlaylist([trackUri])
 }
 
 export function formatSpotifyTrackLabel(track: Pick<SpotifyTrack, 'name' | 'artists'>) {

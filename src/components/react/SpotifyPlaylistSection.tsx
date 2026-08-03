@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Search } from 'lucide-react'
+import { Check, Search } from 'lucide-react'
 import { Button } from './ui/button'
 import { SpotifyEmbed, type SpotifyEmbedHandle } from './SpotifyEmbed'
 import type { SpotifyTrack } from '@/lib/spotify'
@@ -14,10 +14,13 @@ type Labels = {
   add: string
   adding: string
   added: string
+  addedCount: string
   addError: string
   addForbidden: string
   addMissingScope: string
   addDuplicate: string
+  choose: string
+  selectedCount: string
   unavailable: string
   openPlaylist: string
 }
@@ -43,16 +46,19 @@ export function SpotifyPlaylistSection({
 }) {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<SpotifyTrack[]>([])
+  const [selectedIds, setSelectedIds] = useState<string[]>([])
   const [searchStatus, setSearchStatus] = useState<'idle' | 'loading' | 'ready' | 'error' | 'unavailable'>(
     'idle',
   )
-  const [pendingId, setPendingId] = useState<string | null>(null)
+  const [pending, setPending] = useState(false)
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const debounceRef = useRef<number | null>(null)
   const embedRef = useRef<SpotifyEmbedHandle>(null)
   const refreshTimerRef = useRef<number | null>(null)
   const toastTimerRef = useRef<number | null>(null)
+
+  const selected = results.filter((track) => selectedIds.includes(track.id))
 
   useEffect(() => {
     return () => {
@@ -69,10 +75,15 @@ export function SpotifyPlaylistSection({
 
   function scheduleEmbedRefresh() {
     if (refreshTimerRef.current) window.clearTimeout(refreshTimerRef.current)
-    // Give Spotify a moment to propagate the new playlist snapshot before reloading the embed.
     refreshTimerRef.current = window.setTimeout(() => {
       embedRef.current?.refreshIfIdle()
     }, 1800)
+  }
+
+  function toggleTrack(trackId: string) {
+    setSelectedIds((current) =>
+      current.includes(trackId) ? current.filter((id) => id !== trackId) : [...current, trackId],
+    )
   }
 
   useEffect(() => {
@@ -80,6 +91,7 @@ export function SpotifyPlaylistSection({
     const q = query.trim()
     if (q.length < 2) {
       setResults([])
+      setSelectedIds([])
       setSearchStatus('idle')
       return
     }
@@ -91,19 +103,24 @@ export function SpotifyPlaylistSection({
         if (res.status === 503) {
           setSearchStatus('unavailable')
           setResults([])
+          setSelectedIds([])
           return
         }
         if (!res.ok) {
           setSearchStatus('error')
           setResults([])
+          setSelectedIds([])
           return
         }
         const data = (await res.json()) as { tracks?: SpotifyTrack[] }
-        setResults(data.tracks || [])
+        const tracks = data.tracks || []
+        setResults(tracks)
+        setSelectedIds([])
         setSearchStatus('ready')
       } catch {
         setSearchStatus('error')
         setResults([])
+        setSelectedIds([])
       }
     }, 350)
 
@@ -112,27 +129,29 @@ export function SpotifyPlaylistSection({
     }
   }, [query])
 
-  async function addTrack(track: SpotifyTrack) {
+  async function addSelected() {
     if (!canAdd) {
       setFeedback({ type: 'err', text: labels.unavailable })
       return
     }
-    setPendingId(track.id)
+    if (!selected.length) return
+
+    setPending(true)
     setFeedback(null)
     try {
       const res = await fetch('/api/spotify/playlist-add', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ uri: track.uri }),
+        body: JSON.stringify({ uris: selected.map((track) => track.uri) }),
       })
+      const data = (await res.json().catch(() => ({}))) as {
+        error?: string
+        added?: number
+        skippedDuplicates?: number
+      }
+
       if (!res.ok) {
-        let code = 'add_failed'
-        try {
-          const data = (await res.json()) as { error?: string }
-          code = data.error || code
-        } catch {
-          // ignore
-        }
+        const code = data.error || 'add_failed'
         const text =
           code === 'not_owner' || code === 'forbidden'
             ? labels.addForbidden
@@ -147,18 +166,27 @@ export function SpotifyPlaylistSection({
         setFeedback({ type: 'err', text })
         return
       }
+
+      const added = data.added || selected.length
       setFeedback({
         type: 'ok',
-        text: `${labels.added}: ${track.name} — ${track.artists}`,
+        text:
+          added === 1 && selected.length === 1
+            ? `${labels.added}: ${selected[0].name} — ${selected[0].artists}`
+            : labels.addedCount.replace('{count}', String(added)),
       })
+      if (data.skippedDuplicates) {
+        showToast(labels.addDuplicate)
+      }
       setQuery('')
       setResults([])
+      setSelectedIds([])
       setSearchStatus('idle')
       scheduleEmbedRefresh()
     } catch {
       setFeedback({ type: 'err', text: labels.addError })
     } finally {
-      setPendingId(null)
+      setPending(false)
     }
   }
 
@@ -182,7 +210,7 @@ export function SpotifyPlaylistSection({
       <div className="grid gap-10 lg:grid-cols-2 lg:items-start">
         <div className="space-y-4">
           {embedUrl ? (
-            <SpotifyEmbed ref={embedRef} url={embedUrl} title={playlistName} />
+            <SpotifyEmbed ref={embedRef} url={embedUrl} title={playlistName} autoplay />
           ) : (
             <div className="rounded-xl border border-line bg-paper-warm px-4 py-10 text-center text-ink-muted">
               {labels.unavailable}
@@ -223,7 +251,7 @@ export function SpotifyPlaylistSection({
             {!canAdd && <p className="mt-3 text-sm text-ink-muted">{labels.unavailable}</p>}
           </div>
 
-          <div className="space-y-3 px-4 py-4 md:px-5">
+          <div className="space-y-3 px-5 py-4 md:px-6">
             {searchStatus === 'idle' && canAdd && (
               <p className="px-1 py-6 text-center text-sm text-ink-muted">{labels.searchPlaceholder}</p>
             )}
@@ -244,41 +272,80 @@ export function SpotifyPlaylistSection({
             )}
 
             {results.length > 0 && (
-              <ul className="max-h-[36rem] space-y-3 overflow-auto pr-1">
-                {results.map((track, index) => (
-                  <li
-                    key={track.id}
-                    className="overflow-hidden rounded-xl border border-line/80 bg-white/90 shadow-sm transition hover:border-sage/35 hover:shadow-md"
-                    style={{
-                      animation: 'spotify-result-in 320ms ease both',
-                      animationDelay: `${Math.min(index, 6) * 40}ms`,
-                    }}
-                  >
-                    <iframe
-                      title={`${track.name} — ${track.artists}`}
-                      src={trackEmbedUrl(track.id)}
-                      height={TRACK_EMBED_HEIGHT}
-                      className="block w-full border-0"
-                      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                      loading="lazy"
-                    />
-                    <div className="flex items-center justify-between gap-3 border-t border-line/70 px-3 py-2.5">
-                      <p className="min-w-0 truncate text-xs text-ink-muted">
-                        {track.album || track.artists}
-                      </p>
-                      <Button
-                        type="button"
-                        size="sm"
-                        disabled={!canAdd || pendingId === track.id}
-                        onClick={() => addTrack(track)}
-                        className="shrink-0 rounded-full px-4"
+              <div className="space-y-3">
+                <ul
+                  className="max-h-[28rem] space-y-2.5 overflow-y-auto"
+                  role="group"
+                  aria-label={labels.choose}
+                >
+                  {results.map((track, index) => {
+                    const isSelected = selectedIds.includes(track.id)
+                    return (
+                      <li
+                        key={track.id}
+                        style={{
+                          animation: 'spotify-result-in 320ms ease both',
+                          animationDelay: `${Math.min(index, 6) * 40}ms`,
+                        }}
+                        className={`flex items-center gap-3 rounded-xl p-1 transition ${
+                          isSelected ? 'bg-sage/10 ring-1 ring-sage/35' : 'hover:bg-paper-warm/80'
+                        }`}
                       >
-                        {pendingId === track.id ? labels.adding : labels.add}
-                      </Button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+                        <button
+                          type="button"
+                          role="checkbox"
+                          aria-checked={isSelected}
+                          onClick={() => toggleTrack(track.id)}
+                          disabled={!canAdd}
+                          aria-label={`${labels.choose}: ${track.name}`}
+                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
+                        >
+                          <span
+                            className={`flex h-5 w-5 items-center justify-center rounded-md border-2 transition ${
+                              isSelected
+                                ? 'border-sage bg-sage text-white'
+                                : 'border-ink-muted/40 bg-white'
+                            }`}
+                          >
+                            {isSelected && <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden />}
+                          </span>
+                        </button>
+                        <div className="min-w-0 flex-1 overflow-hidden rounded-lg bg-[#121212]">
+                          <iframe
+                            title={`${track.name} — ${track.artists}`}
+                            src={trackEmbedUrl(track.id)}
+                            height={TRACK_EMBED_HEIGHT}
+                            className="block w-full border-0"
+                            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                            loading="lazy"
+                          />
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ul>
+
+                <div className="flex items-center gap-3 rounded-xl border border-line bg-white px-3 py-2.5">
+                  <div className="min-w-0 flex-1">
+                    {selected.length > 0 ? (
+                      <p className="text-sm font-medium text-ink">
+                        {labels.selectedCount.replace('{count}', String(selected.length))}
+                      </p>
+                    ) : (
+                      <p className="text-sm text-ink-muted">{labels.choose}</p>
+                    )}
+                  </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={!canAdd || selected.length === 0 || pending}
+                    onClick={addSelected}
+                    className="shrink-0 rounded-full px-4"
+                  >
+                    {pending ? labels.adding : labels.add}
+                  </Button>
+                </div>
+              </div>
             )}
 
             {feedback && (

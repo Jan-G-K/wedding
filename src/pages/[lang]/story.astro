@@ -164,9 +164,10 @@ const s = dict.story
           </p>
           <a
             href={pathFor(lang, 'gallery')}
-            class="mt-8 inline-flex items-center justify-center rounded-full bg-gradient-to-r from-rose-600 via-rose-500 to-teal-600 px-7 py-3 text-sm font-medium tracking-wide text-white no-underline shadow-md transition hover:brightness-105"
+            class="story-gallery-cta mt-8 inline-flex items-center gap-2 rounded-full border border-rose-300/80 bg-white/70 px-7 py-3 text-sm font-medium tracking-wide text-rose-900 no-underline shadow-sm transition hover:border-rose-400 hover:bg-rose-50 hover:shadow-md"
           >
-            {s.galleryCta} →
+            <span>{s.galleryCta}</span>
+            <span aria-hidden="true" class="translate-y-px text-base leading-none">→</span>
           </a>
         </section>
 
@@ -276,6 +277,15 @@ const s = dict.story
     background: linear-gradient(90deg, transparent, #fb7185, #14b8a6, transparent);
     background-size: 200% 100%;
     animation: story-shimmer 4.5s ease-in-out infinite;
+  }
+
+  .story-page .story-gallery-cta {
+    letter-spacing: 0.04em;
+  }
+
+  .story-page .story-gallery-cta:focus-visible {
+    outline: 2px solid #e11d48;
+    outline-offset: 3px;
   }
 
   .story-page .chapter-figure {
