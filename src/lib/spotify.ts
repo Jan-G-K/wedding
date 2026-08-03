@@ -33,6 +33,7 @@ const PLAYLIST_SCOPES = [
   'playlist-modify-private',
   'playlist-read-private',
   'playlist-read-collaborative',
+  'user-read-private',
 ].join(' ')
 
 function env(name: string) {
@@ -413,37 +414,29 @@ export async function addTrackToWeddingPlaylist(trackUri: string) {
   const token = await getUserAccessToken()
   if (!token) return { ok: false as const, error: 'not_connected' }
 
-  // Confirm we can write to this playlist (owned / collaborative).
-  const metaRes = await fetch(`https://api.spotify.com/v1/playlists/${playlistId}?fields=id,name,owner(id),collaborative`, {
-    headers: { Authorization: `Bearer ${token}` },
-  })
-  if (metaRes.ok) {
-    const meta = (await metaRes.json()) as {
-      owner?: { id?: string }
-      collaborative?: boolean
-    }
-    const me = await getCurrentSpotifyUser(token)
-    const owns = Boolean(me?.id && meta.owner?.id === me.id)
-    if (!owns && !meta.collaborative) {
-      return { ok: false as const, error: 'not_owner' }
-    }
-  }
-
   const res = await fetch(`https://api.spotify.com/v1/playlists/${playlistId}/tracks`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ uris: [uri], position: 0 }),
+    // Append to end; position:0 is unnecessary and can fail on some playlists.
+    body: JSON.stringify({ uris: [uri] }),
   })
 
   if (!res.ok) {
     let message = 'add_failed'
     try {
       const payload = (await res.json()) as { error?: { status?: number; message?: string } }
-      if (payload.error?.status === 403) message = 'forbidden'
-      else if (payload.error?.message) message = payload.error.message
+      const spotifyMessage = payload.error?.message || ''
+      if (payload.error?.status === 403) {
+        message =
+          /scope/i.test(spotifyMessage) || /insufficient/i.test(spotifyMessage)
+            ? 'missing_scope'
+            : 'forbidden'
+      } else if (spotifyMessage) {
+        message = spotifyMessage
+      }
     } catch {
       // ignore parse errors
     }

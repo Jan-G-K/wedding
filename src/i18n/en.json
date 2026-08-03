@@ -211,6 +211,7 @@
     "spotifyAdded": "Added to the playlist",
     "spotifyAddError": "Could not add this song. Please try another one.",
     "spotifyAddForbidden": "No permission to edit this playlist. Reconnect Spotify with the account that owns the Wedding playlist.",
+    "spotifyAddMissingScope": "Spotify permissions are incomplete. Please reconnect Spotify in Admin and accept all permissions.",
     "spotifyUnavailable": "Playlist adding isn’t connected yet. Please check back soon.",
     "spotifyOpen": "Open in Spotify",
     "empty": "No messages yet. Be the first!",

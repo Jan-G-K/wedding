@@ -17,6 +17,7 @@ type Labels = {
   added: string
   addError: string
   addForbidden: string
+  addMissingScope: string
   unavailable: string
   openPlaylist: string
 }
@@ -104,7 +105,9 @@ export function SpotifyPlaylistSection({
         const text =
           code === 'not_owner' || code === 'forbidden'
             ? labels.addForbidden
-            : labels.addError
+            : code === 'missing_scope'
+              ? labels.addMissingScope
+              : labels.addError
         setFeedback({ type: 'err', text })
         return
       }
