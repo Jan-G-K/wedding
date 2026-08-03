@@ -9,7 +9,7 @@ export default defineConfig({
   adapter: vercel(),
   integrations: [react()],
   i18n: {
-    defaultLocale: 'en',
+    defaultLocale: 'es',
     locales: ['en', 'de', 'es'],
     routing: {
       prefixDefaultLocale: true,

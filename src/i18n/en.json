@@ -7,7 +7,7 @@
     "home": "Home",
     "story": "Our Story",
     "location": "Location",
-    "party": "Wedding Party",
+    "party": "Witnesses",
     "guestbook": "Guestbook",
     "gallery": "Gallery",
     "rsvp": "RSVP",
@@ -59,7 +59,7 @@
       "location": { "title": "Location & schedule", "body": "Ceremony, reception, and how to get there." },
       "story": { "title": "Our story", "body": "How we met and the road to forever." },
       "guestbook": { "title": "Guestbook", "body": "Leave a note or a song wish." },
-      "party": { "title": "Wedding party", "body": "Meet our best man and maid of honor." },
+      "party": { "title": "Witnesses", "body": "Meet our best man and maid of honor." },
       "gallery": { "title": "Gallery", "body": "Photos from the day — and yours later." }
     },
     "locationPreviewTitle": "Where we'll celebrate",
@@ -161,22 +161,13 @@
         "note": "Dinner, dancing, and celebrating together after the proposal.",
         "until": "Until 02:00"
       },
-      "cake": {
-        "title": "Cake at venue"
-      },
-      "dancing": {
-        "title": "Dancing in the moonlight"
-      },
-      "lateParty": {
-        "title": "Party hard!"
-      },
       "home": {
         "title": "Venue closes — thank you for celebrating with us"
       }
     }
   },
   "party": {
-    "title": "Wedding Party",
+    "title": "Witnesses",
     "subtitle": "The people standing beside us",
     "bestMan": {
       "role": "Best man",

@@ -40,6 +40,7 @@ export type Database = {
           name: string
           message: string
           type: 'comment' | 'song_wish'
+          approved?: boolean
         }
       }
       photos: {
