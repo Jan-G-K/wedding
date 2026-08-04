@@ -26,7 +26,7 @@ import {
   isPlaylistWriteReady,
   isSpotifyConfigured,
 } from '@/lib/spotify'
-import { isContactMailConfigured } from '@/lib/mail'
+import { isContactMailConfigured, sendMailTest } from '@/lib/mail'
 import {
   addMailRecipient,
   deleteMailRecipient,
@@ -196,7 +196,16 @@ if (Astro.request.method === 'POST') {
   } else if (authed && tab === 'mail') {
     const id = String(form.get('id') || '')
 
-    if (intent === 'mail_add') {
+    if (intent === 'mail_test') {
+      const result = await sendMailTest()
+      if (!result.ok) {
+        if (result.error === 'missing_api_key') actionError = iq.errMailMissingKey
+        else if (result.error === 'no_recipients') actionError = iq.errMailNoRecipients
+        else actionError = t(dict, 'admin.inquiries.errMailSend', { error: result.error })
+      } else {
+        return Astro.redirect(adminHref({ tab: 'mail', ok: 'mail_test_sent' }))
+      }
+    } else if (intent === 'mail_add') {
       const result = await addMailRecipient({
         email: String(form.get('email') || ''),
         label: String(form.get('label') || ''),
@@ -531,6 +540,7 @@ if (ok === 'mail_added') actionOk = iq.okMailAdded
 if (ok === 'mail_removed') actionOk = iq.okMailRemoved
 if (ok === 'mail_enabled') actionOk = iq.okMailEnabled
 if (ok === 'mail_disabled') actionOk = iq.okMailDisabled
+if (ok === 'mail_test_sent') actionOk = iq.okMailTestSent
 if (ok === 'guest_photo_deleted') actionOk = gp.okDeleted
 if (ok === 'approved') actionOk = g.okApproved
 if (ok === 'unapproved') actionOk = g.okUnapproved
@@ -3851,6 +3861,13 @@ const pageTokens: PageToken[] = (() => {
                         <h2 class="title-large">{iq.mailTitle}</h2>
                         <p class="body-medium">{iq.mailSubtitle}</p>
                       </div>
+                      <form method="POST">
+                        <input type="hidden" name="intent" value="mail_test" />
+                        <button class="md-btn md-btn-filled label-large" type="submit">
+                          <span class="material-symbols-outlined" aria-hidden="true">send</span>
+                          {iq.mailTest}
+                        </button>
+                      </form>
                     </div>
 
                     {

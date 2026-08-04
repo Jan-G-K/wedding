@@ -531,13 +531,18 @@
       "mailEmpty": "Aún no hay destinatarios. Añadan al menos una dirección.",
       "mailFallbackNote": "Si la lista está vacía, se usa CONTACT_NOTIFY_TO / el correo del sitio como respaldo.",
       "mailConfigured": "La clave de Resend está configurada — se pueden enviar correos.",
-      "mailNotConfigured": "Configuren RESEND_API_KEY en .env / Vercel para habilitar el envío.",
+      "mailNotConfigured": "Configuren RESEND_API_KEY en .env / Vercel (Production) y vuelvan a desplegar para habilitar el envío.",
+      "mailTest": "Enviar correo de prueba",
       "okMailAdded": "Destinatario añadido.",
       "okMailRemoved": "Destinatario eliminado.",
       "okMailEnabled": "Destinatario activado.",
       "okMailDisabled": "Destinatario desactivado.",
+      "okMailTestSent": "Correo de prueba aceptado por Resend — revisen Resend → Emails y la bandeja.",
       "errMailInvalid": "Ingresen un correo válido.",
-      "errMailDuplicate": "Ese correo ya está en la lista."
+      "errMailDuplicate": "Ese correo ya está en la lista.",
+      "errMailMissingKey": "Falta RESEND_API_KEY en este entorno.",
+      "errMailNoRecipients": "Añadan al menos un destinatario activo primero.",
+      "errMailSend": "Error de Resend: {error}"
     },
     "guestbook": {
       "title": "Libro de firmas",

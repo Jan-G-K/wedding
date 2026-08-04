@@ -513,13 +513,18 @@
       "mailEmpty": "Noch keine Empfänger. Mindestens eine Adresse hinzufügen.",
       "mailFallbackNote": "Ist die Liste leer, wird CONTACT_NOTIFY_TO / die Standard-Site-E-Mail als Fallback genutzt.",
       "mailConfigured": "Resend-API-Key ist gesetzt — E-Mails können gesendet werden.",
-      "mailNotConfigured": "RESEND_API_KEY in .env / Vercel setzen, um Versand zu aktivieren.",
+      "mailNotConfigured": "RESEND_API_KEY in .env / Vercel (Production) setzen und neu deployen, um Versand zu aktivieren.",
+      "mailTest": "Test-E-Mail senden",
       "okMailAdded": "Empfänger hinzugefügt.",
       "okMailRemoved": "Empfänger entfernt.",
       "okMailEnabled": "Empfänger aktiviert.",
       "okMailDisabled": "Empfänger deaktiviert.",
+      "okMailTestSent": "Test-E-Mail von Resend akzeptiert — prüft Resend → Emails und den Posteingang.",
       "errMailInvalid": "Bitte eine gültige E-Mail-Adresse eingeben.",
-      "errMailDuplicate": "Diese E-Mail ist schon in der Liste."
+      "errMailDuplicate": "Diese E-Mail ist schon in der Liste.",
+      "errMailMissingKey": "RESEND_API_KEY fehlt in dieser Umgebung.",
+      "errMailNoRecipients": "Zuerst mindestens einen aktiven Empfänger hinzufügen.",
+      "errMailSend": "Resend-Fehler: {error}"
     },
     "guestbook": {
       "title": "Gästebuch",

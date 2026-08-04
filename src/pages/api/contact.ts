@@ -40,12 +40,15 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   // Best-effort: never fail the guest submission if mail is misconfigured.
-  await sendContactNotification({
+  const mailResult = await sendContactNotification({
     fullName,
     message,
     replyTo,
     language,
   })
+  if (!mailResult.ok) {
+    console.error('Contact notification not sent', mailResult.error, mailResult.to)
+  }
 
   return new Response(JSON.stringify({ ok: true }), { status: 201 })
 }

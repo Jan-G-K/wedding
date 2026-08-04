@@ -513,13 +513,18 @@
       "mailEmpty": "No recipients yet. Add at least one address.",
       "mailFallbackNote": "If this list is empty, the CONTACT_NOTIFY_TO / default site email is used as a fallback.",
       "mailConfigured": "Resend API key is set — emails can be sent.",
-      "mailNotConfigured": "Set RESEND_API_KEY in .env / Vercel to enable sending.",
+      "mailNotConfigured": "Set RESEND_API_KEY in .env / Vercel (Production) and redeploy to enable sending.",
+      "mailTest": "Send test email",
       "okMailAdded": "Recipient added.",
       "okMailRemoved": "Recipient removed.",
       "okMailEnabled": "Recipient enabled.",
       "okMailDisabled": "Recipient disabled.",
+      "okMailTestSent": "Test email accepted by Resend — check Resend → Emails and your inbox.",
       "errMailInvalid": "Enter a valid email address.",
-      "errMailDuplicate": "That email is already on the list."
+      "errMailDuplicate": "That email is already on the list.",
+      "errMailMissingKey": "RESEND_API_KEY is missing in this environment.",
+      "errMailNoRecipients": "Add at least one active recipient first.",
+      "errMailSend": "Resend error: {error}"
     },
     "guestbook": {
       "title": "Guestbook",
