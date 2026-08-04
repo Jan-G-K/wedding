@@ -12,7 +12,7 @@ const dict = getDictionary(lang)
 const s = dict.story
 ---
 
-<BaseLayout lang={lang} dict={dict} title={s.title} pathWithoutLang="story" navTone="story">
+<BaseLayout lang={lang} dict={dict} pathWithoutLang="story" navTone="story" sharePage="story">
   <div class="story-page relative -mb-20 overflow-hidden pb-20">
     <div class="story-atmosphere pointer-events-none absolute inset-0" aria-hidden="true"></div>
     <div class="story-atmosphere story-atmosphere--drift pointer-events-none absolute inset-0" aria-hidden="true"></div>
@@ -37,7 +37,7 @@ const s = dict.story
 
       <div class="container-page relative space-y-16 pb-16 pt-2 md:space-y-20 md:pb-24">
         <section class="story-reveal story-card mx-auto max-w-3xl px-6 py-10 text-center md:px-12 md:py-12">
-          <p class="text-xs uppercase tracking-[0.28em] text-[#c0265e]">{s.prologueLabel}</p>
+          <p class="text-kicker text-[#c0265e]">{s.prologueLabel}</p>
           <p class="mt-6 font-display text-2xl leading-relaxed text-ink md:text-3xl">
             {s.prologue}
           </p>
@@ -46,7 +46,7 @@ const s = dict.story
         <section class="grid items-stretch gap-8 lg:grid-cols-2">
           <article class="story-reveal story-card story-card--mafe relative min-h-full overflow-hidden p-8 md:p-10">
             <div class="story-card__accent from-teal-500 via-emerald-400 to-rose-400"></div>
-            <p class="text-xs uppercase tracking-[0.24em] text-teal-700">{s.mafe.eyebrow}</p>
+            <p class="text-kicker text-teal-700">{s.mafe.eyebrow}</p>
             <h2 class="mt-3 font-display text-3xl text-ink md:text-4xl">{s.mafe.title}</h2>
             <p class="mt-2 text-sm text-ink-muted">{s.mafe.meta}</p>
             <img
@@ -66,7 +66,7 @@ const s = dict.story
 
           <article class="story-reveal story-card story-card--jan relative min-h-full overflow-hidden p-8 md:p-10">
             <div class="story-card__accent from-lime-500 via-amber-400 to-violet-500"></div>
-            <p class="text-xs uppercase tracking-[0.24em] text-amber-800">{s.jan.eyebrow}</p>
+            <p class="text-kicker text-amber-800">{s.jan.eyebrow}</p>
             <h2 class="mt-3 font-display text-3xl text-ink md:text-4xl">{s.jan.title}</h2>
             <p class="mt-2 text-sm text-ink-muted">{s.jan.meta}</p>
             <img
@@ -99,7 +99,7 @@ const s = dict.story
 
         <section class="story-reveal story-card relative mx-auto max-w-3xl overflow-hidden px-6 py-10 md:px-12 md:py-12">
           <div class="story-card__accent from-rose-500 via-amber-400 to-rose-400"></div>
-          <p class="text-center text-xs uppercase tracking-[0.24em] text-[#c0265e]">{s.meeting.eyebrow}</p>
+          <p class="text-center text-kicker text-[#c0265e]">{s.meeting.eyebrow}</p>
           <h2 class="mt-3 text-center font-display text-3xl text-ink md:text-4xl">{s.meeting.title}</h2>
           {
             s.meeting.paragraphs.map((paragraph) => (
@@ -110,7 +110,7 @@ const s = dict.story
 
         <section class="story-reveal story-card relative overflow-hidden px-6 py-12 md:px-12">
           <div class="story-card__accent from-amber-500 via-teal-500 to-rose-400"></div>
-          <p class="text-center text-xs uppercase tracking-[0.24em] text-teal-800">{s.travels.eyebrow}</p>
+          <p class="text-center text-kicker text-teal-800">{s.travels.eyebrow}</p>
           <h2 class="mt-3 text-center font-display text-3xl text-ink md:text-4xl">{s.travels.title}</h2>
           <p class="mx-auto mt-5 max-w-2xl text-center leading-relaxed text-ink-muted">
             {s.travels.intro}
@@ -139,7 +139,7 @@ const s = dict.story
             class="story-castle pointer-events-none absolute left-1/2 top-1/2 w-[min(88%,26rem)] max-w-none select-none md:w-[30rem]"
           />
           <div class="relative text-center">
-            <p class="text-xs uppercase tracking-[0.24em] text-[#c0265e]">{s.proposal.eyebrow}</p>
+            <p class="text-kicker text-[#c0265e]">{s.proposal.eyebrow}</p>
             <h2 class="mt-3 font-display text-3xl text-ink md:text-4xl">{s.proposal.title}</h2>
             <p class="mx-auto mt-5 max-w-lg font-display text-base text-rose-800/80 md:text-lg">
               {s.proposal.castle}
@@ -157,7 +157,7 @@ const s = dict.story
         <StoryFireworks />
 
         <section class="story-reveal story-card mx-auto max-w-3xl overflow-hidden px-6 py-12 text-center md:px-12 md:py-14">
-          <p class="text-xs uppercase tracking-[0.28em] text-[#c0265e]">{s.galleryEyebrow}</p>
+          <p class="text-kicker text-[#c0265e]">{s.galleryEyebrow}</p>
           <h2 class="mt-4 font-display text-3xl text-ink md:text-4xl">{s.galleryTitle}</h2>
           <p class="mx-auto mt-5 max-w-xl text-base leading-relaxed text-ink-muted md:text-lg">
             {s.galleryBody}
@@ -180,7 +180,7 @@ const s = dict.story
             {s.epilogue}
           </p>
           <div class="relative mx-auto mt-8 h-px w-28 bg-gradient-to-r from-transparent via-rose-400 to-transparent"></div>
-          <p class="relative mt-8 text-sm uppercase tracking-[0.22em] text-teal-900">
+          <p class="relative mt-8 text-kicker text-teal-900">
             {site.partner1} & {site.partner2} · {site.city} · 26.12.2026
           </p>
           <p class="relative mt-5 text-sm font-medium tracking-wide text-rose-700">

@@ -245,7 +245,7 @@ export function SpotifyPlaylistSection({
                 placeholder={labels.searchPlaceholder}
                 autoComplete="off"
                 disabled={!canAdd}
-                className="h-12 w-full rounded-xl border border-line bg-white pl-10 pr-4 text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-sage focus:ring-2 focus:ring-sage/20 disabled:cursor-not-allowed disabled:opacity-60"
+                className="h-12 w-full rounded-xl border border-line bg-white pl-10 pr-4 text-base text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-sage focus:ring-2 focus:ring-sage/20 disabled:cursor-not-allowed disabled:opacity-60"
               />
             </div>
             {!canAdd && <p className="mt-3 text-sm text-ink-muted">{labels.unavailable}</p>}
@@ -298,16 +298,16 @@ export function SpotifyPlaylistSection({
                           onClick={() => toggleTrack(track.id)}
                           disabled={!canAdd}
                           aria-label={`${labels.choose}: ${track.name}`}
-                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
+                          className="flex size-11 shrink-0 items-center justify-center rounded-full"
                         >
                           <span
-                            className={`flex h-5 w-5 items-center justify-center rounded-md border-2 transition ${
+                            className={`flex size-6 items-center justify-center rounded-md border-2 transition ${
                               isSelected
                                 ? 'border-sage bg-sage text-white'
                                 : 'border-ink-muted/40 bg-white'
                             }`}
                           >
-                            {isSelected && <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden />}
+                            {isSelected && <Check className="h-4 w-4" strokeWidth={3} aria-hidden />}
                           </span>
                         </button>
                         <div className="min-w-0 flex-1 overflow-hidden rounded-lg bg-[#121212]">
@@ -350,7 +350,9 @@ export function SpotifyPlaylistSection({
 
             {feedback && (
               <p
-                className={`rounded-lg px-3 py-2 text-sm ${
+                role={feedback.type === 'ok' ? 'status' : 'alert'}
+                aria-live={feedback.type === 'ok' ? 'polite' : 'assertive'}
+                className={`rounded-lg px-3 py-2 text-base ${
                   feedback.type === 'ok'
                     ? 'bg-sage/10 text-sage-dark'
                     : 'bg-red-50 text-red-700'

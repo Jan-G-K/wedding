@@ -25,7 +25,7 @@ export function LanguageSwitcher({
 
   return (
     <div
-      className="flex items-center gap-1 text-sm"
+      className="flex items-center gap-0.5"
       role="navigation"
       aria-label={ariaLabel}
     >
@@ -36,11 +36,11 @@ export function LanguageSwitcher({
           className={
             code === lang
               ? light
-                ? 'rounded px-2 py-1 font-semibold text-[#e8d5b5]'
-                : 'rounded px-2 py-1 font-semibold text-sage'
+                ? 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-2.5 text-base font-semibold text-[#e8d5b5]'
+                : 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-2.5 text-base font-semibold text-sage-dark'
               : light
-                ? 'rounded px-2 py-1 text-[#f7f1e8]/65 hover:text-[#f7f1e8]'
-                : 'rounded px-2 py-1 text-ink-muted hover:text-ink'
+                ? 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-2.5 text-base text-[#f7f1e8]/85 hover:text-[#f7f1e8]'
+                : 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-2.5 text-base text-ink-muted hover:text-ink'
           }
           aria-current={code === lang ? 'page' : undefined}
           lang={code}

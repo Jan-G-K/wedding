@@ -4,20 +4,20 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage disabled:pointer-events-none disabled:opacity-50',
+  'inline-flex items-center justify-center gap-2 rounded-md text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage disabled:pointer-events-none disabled:opacity-50',
   {
     variants: {
       variant: {
-        default: 'bg-sage text-white hover:bg-sage-dark',
+        default: 'bg-sage-dark text-white hover:bg-sage',
         secondary: 'bg-paper-warm text-ink hover:bg-line',
         outline: 'border border-line bg-transparent hover:bg-paper-warm',
         ghost: 'hover:bg-paper-warm',
-        link: 'text-sage underline-offset-4 hover:underline',
+        link: 'text-sage-dark underline-offset-4 hover:underline',
       },
       size: {
-        default: 'h-11 px-5 py-2',
-        sm: 'h-9 px-3',
-        lg: 'h-12 px-8 text-base',
+        default: 'min-h-12 h-12 px-6 py-2.5',
+        sm: 'min-h-11 h-11 px-4 text-base',
+        lg: 'min-h-12 h-12 px-8 text-lg',
       },
     },
     defaultVariants: {

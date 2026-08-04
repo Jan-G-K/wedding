@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Menu, X } from 'lucide-react'
-import { motion, AnimatePresence } from 'motion/react'
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react'
 import type { Lang } from '@/lib/site'
 
 type NavItem = { href: string; label: string; active?: boolean }
@@ -20,65 +21,80 @@ export function MobileNav({
   light?: boolean
 }) {
   const [open, setOpen] = useState(false)
+  const [mounted, setMounted] = useState(false)
+  const reduceMotion = useReducedMotion()
 
   useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : ''
+    setMounted(true)
+  }, [])
+
+  useEffect(() => {
+    if (!open) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
     return () => {
-      document.body.style.overflow = ''
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', onKeyDown)
     }
   }, [open])
 
-  return (
-    <div className="lg:hidden">
-      <button
-        type="button"
-        className={
-          light
-            ? 'inline-flex items-center gap-2 rounded-md border border-white/25 px-3 py-2 text-sm text-[#f7f1e8]'
-            : 'inline-flex items-center gap-2 rounded-md border border-line px-3 py-2 text-sm'
-        }
-        aria-expanded={open}
-        aria-controls="mobile-nav-drawer"
-        onClick={() => setOpen(true)}
-      >
-        <Menu className="size-4" aria-hidden />
-        {menuLabel}
-      </button>
-
+  const drawer =
+    mounted &&
+    createPortal(
       <AnimatePresence>
         {open && (
           <motion.div
             id="mobile-nav-drawer"
-            className="fixed inset-0 z-50 flex flex-col bg-paper"
-            initial={{ opacity: 0 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={menuLabel}
+            className="fixed inset-0 z-[100] flex flex-col"
+            initial={reduceMotion ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            exit={reduceMotion ? undefined : { opacity: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.2 }}
           >
-            <div className="flex h-16 items-center justify-between border-b border-line px-4">
-              <span className="font-display text-lg">{monogram}</span>
+            <div
+              className="absolute inset-0 bg-[#f7f1e8]"
+              style={{
+                backgroundImage:
+                  'radial-gradient(ellipse 80% 50% at 10% 0%, rgba(95,111,82,0.12), transparent 55%), radial-gradient(ellipse 70% 45% at 100% 100%, rgba(166,124,82,0.1), transparent 50%)',
+              }}
+              aria-hidden
+            />
+
+            <div className="relative flex h-16 shrink-0 items-center justify-between border-b border-[#e7e2d9] bg-[#faf8f5]/95 px-4 shadow-sm backdrop-blur-sm">
+              <span className="font-display text-lg tracking-wide text-[#1c1917]">{monogram}</span>
               <button
                 type="button"
-                className="inline-flex items-center gap-2 rounded-md border border-line px-3 py-2 text-sm"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#e7e2d9] bg-white px-4 py-2.5 text-base font-medium text-[#1c1917] shadow-sm"
                 onClick={() => setOpen(false)}
               >
-                <X className="size-4" aria-hidden />
+                <X className="size-5" aria-hidden />
                 {closeLabel}
               </button>
             </div>
-            <nav className="flex flex-1 flex-col justify-center gap-2 px-6 pb-16">
+
+            <nav className="relative flex flex-1 flex-col gap-1 overflow-y-auto px-5 py-8">
               {items.map((item, index) => (
                 <motion.a
                   key={item.href}
                   href={item.href}
                   className={
                     item.active
-                      ? 'font-display text-3xl text-sage'
-                      : 'font-display text-3xl text-ink hover:text-sage'
+                      ? 'rounded-2xl bg-[#5f6f52]/12 px-4 py-3.5 font-display text-2xl text-[#4a5740] sm:text-3xl'
+                      : 'rounded-2xl px-4 py-3.5 font-display text-2xl text-[#1c1917] transition-colors hover:bg-[#5f6f52]/8 hover:text-[#4a5740] sm:text-3xl'
                   }
-                  initial={{ opacity: 0, y: 12 }}
+                  initial={reduceMotion ? false : { opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.05 * index }}
+                  transition={{
+                    delay: reduceMotion ? 0 : 0.04 * index,
+                    duration: reduceMotion ? 0 : 0.22,
+                  }}
                   onClick={() => setOpen(false)}
                   aria-current={item.active ? 'page' : undefined}
                 >
@@ -88,7 +104,27 @@ export function MobileNav({
             </nav>
           </motion.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>,
+      document.body,
+    )
+
+  return (
+    <div className="xl:hidden">
+      <button
+        type="button"
+        className={
+          light
+            ? 'inline-flex min-h-11 items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2.5 text-base text-[#f7f1e8] backdrop-blur-sm'
+            : 'inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-white/80 px-4 py-2.5 text-base text-ink shadow-sm'
+        }
+        aria-expanded={open}
+        aria-controls="mobile-nav-drawer"
+        onClick={() => setOpen(true)}
+      >
+        <Menu className="size-5" aria-hidden />
+        {menuLabel}
+      </button>
+      {drawer}
     </div>
   )
 }

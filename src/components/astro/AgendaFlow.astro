@@ -138,18 +138,20 @@ const { stops, mapsLabel } = Astro.props
 
   .agenda__until {
     font-family: var(--font-sans);
-    font-size: 0.68rem;
-    letter-spacing: 0.16em;
+    font-size: 0.8125rem;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
+    font-weight: 600;
     color: var(--color-ink-muted);
   }
 
   .agenda__label {
     margin: 0;
-    font-size: 0.68rem;
-    letter-spacing: 0.24em;
+    font-size: 0.8125rem;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--color-gold);
+    font-weight: 600;
+    color: var(--color-sage-dark);
   }
 
   .agenda__place {
@@ -187,10 +189,11 @@ const { stops, mapsLabel } = Astro.props
     align-items: center;
     gap: 0.4rem;
     margin-top: 0.9rem;
-    min-height: 2.4rem;
-    font-size: 0.9rem;
-    font-weight: 500;
-    color: var(--color-sage);
+    min-height: 2.75rem;
+    padding: 0.35rem 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-sage-dark);
     text-decoration: none;
     transition: color 0.2s ease;
   }

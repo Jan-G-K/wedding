@@ -79,9 +79,13 @@ export function PhotoUpload({
         <Label htmlFor="files">{labels.file}</Label>
         <Input id="files" name="files" type="file" accept="image/*" multiple required />
       </div>
-      {status === 'success' && <p className="text-sm text-sage-dark">{labels.success}</p>}
+      {status === 'success' && (
+        <p className="text-base text-sage-dark" role="status" aria-live="polite">
+          {labels.success}
+        </p>
+      )}
       {(status === 'error' || status === 'unavailable') && (
-        <p className="text-sm text-red-700">
+        <p className="text-base text-red-700" role="alert" aria-live="assertive">
           {status === 'unavailable' ? labels.unavailable : labels.error}
         </p>
       )}

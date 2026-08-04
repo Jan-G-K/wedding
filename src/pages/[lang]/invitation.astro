@@ -16,11 +16,9 @@ const dict = getDictionary(lang)
 <BaseLayout
   lang={lang}
   dict={dict}
-  title={`${dict.invitation.title} ${site.partner1} ${dict.invitation.and} ${site.partner2}`}
-  description={dict.meta.description}
   pathWithoutLang="invitation"
   hideNav
-  ogImage="/images/og-default.svg"
+  sharePage="invitation"
 >
   <LanguageSwitcher
     slot="header-actions"

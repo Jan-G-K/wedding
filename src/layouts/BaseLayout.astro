@@ -3,7 +3,7 @@ import '../styles/global.css'
 import { Analytics } from '@vercel/analytics/react'
 import type { Lang } from '@/lib/site'
 import type { Dictionary } from '@/lib/i18n'
-import { site } from '@/lib/site'
+import { absoluteUrl, defaultOgImage, site, type SharePage } from '@/lib/site'
 import Nav from '@/components/astro/Nav.astro'
 import Footer from '@/components/astro/Footer.astro'
 
@@ -14,22 +14,32 @@ interface Props {
   description?: string
   pathWithoutLang?: string
   hideNav?: boolean
+  /** Relative path under /public or absolute URL. Prefer JPG/PNG 1200×630 for WhatsApp. */
   ogImage?: string
+  /** Lookup key in dict.meta.share — sets title/description when those props are omitted. */
+  sharePage?: SharePage
   navTone?: 'default' | 'story' | 'location' | 'landing'
 }
 
 const {
   lang,
   dict,
-  title = dict.meta.siteName,
-  description = dict.meta.description,
   pathWithoutLang = '',
   hideNav = false,
-  ogImage = '/images/og-default.svg',
+  ogImage = defaultOgImage,
+  sharePage,
   navTone = 'default',
 } = Astro.props
 
-const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).toString()
+const share = sharePage ? dict.meta.share[sharePage] : undefined
+const title = Astro.props.title ?? share?.title ?? dict.meta.siteName
+const description = Astro.props.description ?? share?.description ?? dict.meta.description
+
+const siteOrigin = Astro.site?.origin ?? 'https://mafe-jan.vercel.app'
+const canonical = new URL(Astro.url.pathname, siteOrigin).toString()
+const ogImageAbsolute = absoluteUrl(ogImage, siteOrigin)
+const ogLocale =
+  lang === 'de' ? 'de_DE' : lang === 'es' ? 'es_CO' : 'en_US'
 ---
 
 <!doctype html>
@@ -42,8 +52,16 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).to
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={ogImage} />
+    <meta property="og:site_name" content={dict.meta.siteName} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:image" content={ogImageAbsolute} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageAbsolute} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -54,9 +72,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).to
     <title>{title}</title>
   </head>
   <body class="min-h-svh bg-paper text-ink">
+    <a class="skip-link" href="#main">{dict.nav.skipToContent}</a>
     {
       hideNav ? (
-        <header class="no-print border-b border-line bg-paper/90 backdrop-blur">
+        <header class="no-print border-b border-line bg-paper/95 backdrop-blur">
           <div class="container-page flex h-16 items-center justify-between">
             <span class="font-display text-lg tracking-wide">{site.monogram}</span>
             <slot name="header-actions" />
@@ -66,7 +85,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).to
         <Nav lang={lang} dict={dict} pathWithoutLang={pathWithoutLang} tone={navTone} />
       )
     }
-    <main>
+    <main id="main">
       <slot />
     </main>
     {!hideNav && <Footer lang={lang} dict={dict} tone={navTone} />}

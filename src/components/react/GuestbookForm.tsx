@@ -54,14 +54,17 @@ export function GuestbookForm({
       }
       setStatus('success')
       event.currentTarget.reset()
-      window.setTimeout(() => window.location.reload(), 700)
+      // Gentle refresh so the new entry appears without an abrupt flash
+      window.setTimeout(() => {
+        window.location.assign(window.location.pathname + window.location.search + '#guestbook-entries')
+      }, 1600)
     } catch {
       setStatus('error')
     }
   }
 
   return (
-    <form className="space-y-4" onSubmit={onSubmit}>
+    <form className="space-y-5" onSubmit={onSubmit}>
       <div className="space-y-2">
         <Label htmlFor="gb-name">{labels.name}</Label>
         <Input id="gb-name" name="name" required />
@@ -70,13 +73,17 @@ export function GuestbookForm({
         <Label htmlFor="gb-message">{labels.message}</Label>
         <Textarea id="gb-message" name="message" required rows={5} />
       </div>
-      {status === 'success' && <p className="text-sm text-sage-dark">{labels.success}</p>}
+      {status === 'success' && (
+        <p className="text-base text-sage-dark" role="status" aria-live="polite">
+          {labels.success}
+        </p>
+      )}
       {(status === 'error' || status === 'unavailable') && (
-        <p className="text-sm text-red-700">
+        <p className="text-base text-red-700" role="alert" aria-live="assertive">
           {status === 'unavailable' ? labels.unavailable : labels.error}
         </p>
       )}
-      <Button type="submit" disabled={status === 'loading'}>
+      <Button type="submit" disabled={status === 'loading' || status === 'success'}>
         {labels.submit}
       </Button>
     </form>

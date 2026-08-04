@@ -17,29 +17,29 @@ const dict = getDictionary(lang)
   lang={lang}
   dict={dict}
   pathWithoutLang=""
-  ogImage="/images/landing-dusk.svg"
+  sharePage="home"
   navTone="landing"
 >
   <LandingHero client:load imageSrc="/images/landing-dusk.svg" imageAlt={`${site.partner1} & ${site.partner2}`}>
-    <p class="text-xs uppercase tracking-[0.35em] text-[#e8d5b5]/90 md:text-sm">
+    <p class="text-kicker text-[#e8d5b5]">
       {dict.landing.heroSubtitle}
     </p>
     <h1 class="mt-5 font-display text-[clamp(3.25rem,10vw,5.75rem)] leading-[0.95] tracking-[-0.03em] text-[#faf6ef]">
       {dict.landing.heroTitle}
     </h1>
-    <p class="mx-auto mt-6 max-w-md text-base text-[#f7f1e8]/85 md:text-lg">
+    <p class="mx-auto mt-6 max-w-md text-base text-[#f7f1e8]/90 md:text-lg">
       {dict.landing.heroDate}
     </p>
     <div class="mt-10 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
       <a
         href={pathFor(lang, 'rsvp')}
-        class="inline-flex min-w-[9.5rem] items-center justify-center rounded-sm bg-[#f7f1e8] px-6 py-3 text-sm font-medium tracking-wide text-[#1c2620] transition hover:bg-white"
+        class="inline-flex min-h-12 min-w-[9.5rem] items-center justify-center rounded-sm bg-[#f7f1e8] px-6 py-3 text-base font-medium tracking-wide text-[#1c2620] transition hover:bg-white"
       >
         {dict.landing.heroCtaPrimary}
       </a>
       <a
         href={pathFor(lang, 'story')}
-        class="inline-flex min-w-[9.5rem] items-center justify-center rounded-sm border border-[#f7f1e8]/45 px-6 py-3 text-sm font-medium tracking-wide text-[#f7f1e8] transition hover:border-[#f7f1e8] hover:bg-[#f7f1e8]/10"
+        class="inline-flex min-h-12 min-w-[9.5rem] items-center justify-center rounded-sm border border-[#f7f1e8]/45 px-6 py-3 text-base font-medium tracking-wide text-[#f7f1e8] transition hover:border-[#f7f1e8] hover:bg-[#f7f1e8]/10"
       >
         {dict.landing.heroCtaSecondary}
       </a>
@@ -79,7 +79,7 @@ const dict = getDictionary(lang)
     >
     </div>
     <div class="container-page relative mx-auto max-w-2xl text-center">
-      <p class="text-xs uppercase tracking-[0.28em] text-gold">{dict.landing.welcomeEyebrow}</p>
+      <p class="text-kicker text-sage-dark">{dict.landing.welcomeEyebrow}</p>
       <h2 class="mt-4 font-display text-3xl text-ink md:text-5xl">{dict.landing.welcomeTitle}</h2>
       <p class="mt-6 text-lg leading-relaxed text-ink-muted md:text-xl">
         {dict.landing.welcomeBody}
@@ -107,7 +107,7 @@ const dict = getDictionary(lang)
       </div>
       <a
         href={pathFor(lang, 'rsvp')}
-        class="inline-flex shrink-0 rounded-sm bg-[#f7f1e8] px-7 py-3.5 text-sm font-medium tracking-wide text-[#3d4f3a] transition hover:bg-white"
+        class="inline-flex min-h-12 shrink-0 items-center rounded-sm bg-[#f7f1e8] px-7 py-3.5 text-base font-medium tracking-wide text-[#3d4f3a] transition hover:bg-white"
       >
         {dict.landing.rsvpBannerCta}
       </a>

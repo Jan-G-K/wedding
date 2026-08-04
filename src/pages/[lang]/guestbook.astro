@@ -31,7 +31,7 @@ if (supabase) {
 }
 ---
 
-<BaseLayout lang={lang} dict={dict} title={dict.guestbook.title} pathWithoutLang="guestbook">
+<BaseLayout lang={lang} dict={dict} pathWithoutLang="guestbook" sharePage="guestbook">
   <PageHeader title={dict.guestbook.title} subtitle={dict.guestbook.subtitle} />
 
   <div class="container-page space-y-20 pb-20 pt-10">
@@ -53,7 +53,7 @@ if (supabase) {
           }}
         />
       </div>
-      <div>
+      <div id="guestbook-entries">
         <h3 class="mb-4 font-display text-2xl text-ink">{dict.guestbook.messagesListTitle}</h3>
         {
           comments.length ? (

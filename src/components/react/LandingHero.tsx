@@ -1,4 +1,4 @@
-import { motion, useScroll, useTransform } from 'motion/react'
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { useRef, type ReactNode } from 'react'
 
 export function LandingHero({
@@ -11,13 +11,18 @@ export function LandingHero({
   children: ReactNode
 }) {
   const ref = useRef<HTMLElement>(null)
+  const reduceMotion = useReducedMotion()
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ['start start', 'end start'],
   })
-  const y = useTransform(scrollYProgress, [0, 1], ['0%', '18%'])
-  const contentOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0.25])
-  const contentY = useTransform(scrollYProgress, [0, 1], ['0%', '10%'])
+  const y = useTransform(scrollYProgress, [0, 1], reduceMotion ? ['0%', '0%'] : ['0%', '18%'])
+  const contentOpacity = useTransform(
+    scrollYProgress,
+    [0, 0.75],
+    reduceMotion ? [1, 1] : [1, 0.25],
+  )
+  const contentY = useTransform(scrollYProgress, [0, 1], reduceMotion ? ['0%', '0%'] : ['0%', '10%'])
 
   return (
     <section

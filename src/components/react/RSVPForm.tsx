@@ -60,14 +60,18 @@ export function RSVPForm({ lang, labels }: { lang: Lang; labels: Labels }) {
 
   if (status === 'success') {
     return (
-      <p className="rounded-lg border border-sage/30 bg-sage/10 p-4 text-sage-dark">
+      <p
+        className="rounded-lg border border-sage/30 bg-sage/10 p-4 text-base text-sage-dark"
+        role="status"
+        aria-live="polite"
+      >
         {labels.success}
       </p>
     )
   }
 
   return (
-    <form className="space-y-4" onSubmit={onSubmit}>
+    <form className="space-y-5" onSubmit={onSubmit}>
       <div className="space-y-2">
         <Label htmlFor="name">{labels.name}</Label>
         <Input id="name" name="name" required autoComplete="name" />
@@ -76,14 +80,17 @@ export function RSVPForm({ lang, labels }: { lang: Lang; labels: Labels }) {
         <Label htmlFor="email">{labels.email}</Label>
         <Input id="email" name="email" type="email" autoComplete="email" />
       </div>
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" name="ceremony" className="size-4 accent-sage" defaultChecked />
-        {labels.ceremony}
-      </label>
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" name="reception" className="size-4 accent-sage" defaultChecked />
-        {labels.reception}
-      </label>
+      <fieldset className="space-y-3">
+        <legend className="sr-only">Attendance</legend>
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 text-base">
+          <input type="checkbox" name="ceremony" className="size-5 accent-sage" />
+          {labels.ceremony}
+        </label>
+        <label className="flex min-h-11 cursor-pointer items-center gap-3 text-base">
+          <input type="checkbox" name="reception" className="size-5 accent-sage" />
+          {labels.reception}
+        </label>
+      </fieldset>
       <div className="space-y-2">
         <Label htmlFor="guests">{labels.guests}</Label>
         <Input id="guests" name="guests" type="number" min={1} max={10} defaultValue={1} required />
@@ -97,7 +104,7 @@ export function RSVPForm({ lang, labels }: { lang: Lang; labels: Labels }) {
         <Textarea id="message" name="message" />
       </div>
       {(status === 'error' || status === 'unavailable') && (
-        <p className="text-sm text-red-700">
+        <p className="text-base text-red-700" role="alert" aria-live="assertive">
           {status === 'unavailable' ? labels.unavailable : labels.error}
         </p>
       )}

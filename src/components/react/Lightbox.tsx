@@ -22,8 +22,11 @@ export function Dialog({
             <DialogPrimitive.Title className="font-display text-xl">
               {title}
             </DialogPrimitive.Title>
-            <DialogPrimitive.Close className="rounded p-1 hover:bg-paper-warm" aria-label="Close">
-              <X className="size-5" />
+            <DialogPrimitive.Close
+              className="inline-flex size-11 items-center justify-center rounded-md hover:bg-paper-warm"
+              aria-label="Close"
+            >
+              <X className="size-6" />
             </DialogPrimitive.Close>
           </div>
           {children}

@@ -1,7 +1,49 @@
 {
   "meta": {
     "siteName": "Jan & Mafe",
-    "description": "Ihr seid eingeladen, unsere Hochzeit in Barranquilla zu feiern."
+    "description": "Zwei Kulturen. Eine Feier — 26. Dezember 2026 in Barranquilla, Kolumbien.",
+    "share": {
+      "home": {
+        "title": "Jan & Mafe",
+        "description": "Zwei Kulturen. Eine Feier — 26. Dezember 2026 in Barranquilla, Kolumbien."
+      },
+      "invitation": {
+        "title": "Ihr seid eingeladen · Jan & Mafe",
+        "description": "Ihr seid eingeladen, unsere Hochzeit in Barranquilla zu feiern."
+      },
+      "story": {
+        "title": "Unsere Geschichte · Jan & Mafe",
+        "description": "Zwei Welten, eine Liebe — wie Deutschland und Kolumbien uns zusammengeführt haben."
+      },
+      "location": {
+        "title": "Ort & Ablauf · Jan & Mafe",
+        "description": "Trauung und Feier — alle Details zu unserem Hochzeitstag in Barranquilla."
+      },
+      "rsvp": {
+        "title": "Zusage · Jan & Mafe",
+        "description": "Sagt uns bitte, ob ihr am 26. Dezember 2026 mit uns feiern könnt."
+      },
+      "guestbook": {
+        "title": "Gästebuch · Jan & Mafe",
+        "description": "Hinterlasst eine Nachricht und fügt einen Song zu unserer Playlist hinzu."
+      },
+      "gallery": {
+        "title": "Galerie · Jan & Mafe",
+        "description": "Fotos unserer Reise — und vom Fest, das noch kommt."
+      },
+      "party": {
+        "title": "Trauzeugen · Jan & Mafe",
+        "description": "Lernt die Menschen kennen, die an unserem großen Tag an unserer Seite stehen."
+      },
+      "faq": {
+        "title": "FAQ · Jan & Mafe",
+        "description": "Dresscode, Geschenke, Anreise und praktische Infos für den Tag."
+      },
+      "contact": {
+        "title": "Kontakt · Jan & Mafe",
+        "description": "Erreicht Mafe oder Jan telefonisch oder per E-Mail bei Fragen zur Hochzeit."
+      }
+    }
   },
   "nav": {
     "home": "Start",
@@ -12,9 +54,10 @@
     "gallery": "Galerie",
     "rsvp": "Zusage",
     "faq": "FAQ",
-    "seating": "Sitzplan",
+    "contact": "Kontakt",
     "menu": "Menü",
-    "close": "Schließen"
+    "close": "Schließen",
+    "skipToContent": "Zum Inhalt springen"
   },
   "footer": {
     "giftsNote": "Eure Anwesenheit ist das schönste Geschenk. Details findet ihr in den FAQ.",
@@ -295,7 +338,7 @@
       },
       {
         "q": "Wen kontaktiere ich bei Fragen?",
-        "a": "Schreibt an {email} — wir helfen gerne."
+        "a": "Telefonnummern und E-Mail findet ihr auf der Kontaktseite — wir helfen gerne. Ein Kontaktformular im FAQ folgt später."
       }
     ],
     "giftsTitle": "Geschenke",
@@ -304,10 +347,16 @@
     "bic": "BIC",
     "accountName": "Kontoinhaber"
   },
-  "seating": {
-    "title": "Sitzplan",
-    "subtitle": "Demnächst",
-    "body": "Wir ordnen die Tische noch. Schaut näher am Hochzeitstag wieder vorbei — euer Platz wird bereitstehen."
+  "contact": {
+    "title": "Kontakt",
+    "subtitle": "Fragen zum Tag? Meldet euch gerne.",
+    "roles": {
+      "mafe": "Braut",
+      "jan": "Bräutigam"
+    },
+    "formNote": "Oder per Kontaktformular im",
+    "formLink": "FAQ",
+    "formSoon": " (wird später noch implementiert)."
   },
   "admin": {
     "pageTitle": "Admin",

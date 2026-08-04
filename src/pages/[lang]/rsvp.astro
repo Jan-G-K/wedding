@@ -10,7 +10,7 @@ const lang = langParam
 const dict = getDictionary(lang)
 ---
 
-<BaseLayout lang={lang} dict={dict} title={dict.rsvp.title} pathWithoutLang="rsvp">
+<BaseLayout lang={lang} dict={dict} pathWithoutLang="rsvp" sharePage="rsvp">
   <PageHeader title={dict.rsvp.title} subtitle={dict.rsvp.subtitle} />
   <div class="container-page max-w-xl py-16">
     <p class="mb-8 text-ink-muted">{dict.rsvp.deadline}</p>

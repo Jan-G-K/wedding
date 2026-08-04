@@ -1,7 +1,49 @@
 {
   "meta": {
     "siteName": "Jan & Mafe",
-    "description": "Están invitados a celebrar nuestra boda en Barranquilla."
+    "description": "Dos culturas. Una celebración — 26 de diciembre de 2026 en Barranquilla, Colombia.",
+    "share": {
+      "home": {
+        "title": "Jan & Mafe",
+        "description": "Dos culturas. Una celebración — 26 de diciembre de 2026 en Barranquilla, Colombia."
+      },
+      "invitation": {
+        "title": "Están invitados · Jan & Mafe",
+        "description": "Están invitados a celebrar nuestra boda en Barranquilla."
+      },
+      "story": {
+        "title": "Nuestra historia · Jan & Mafe",
+        "description": "Dos mundos, un amor — cómo Alemania y Colombia nos unieron."
+      },
+      "location": {
+        "title": "Lugar · Jan & Mafe",
+        "description": "Detalles de la ceremonia y la fiesta de nuestra boda en Barranquilla."
+      },
+      "rsvp": {
+        "title": "Confirmación · Jan & Mafe",
+        "description": "Por favor confirmen si pueden celebrar con nosotros el 26 de diciembre de 2026."
+      },
+      "guestbook": {
+        "title": "Libro de firmas · Jan & Mafe",
+        "description": "Dejen un mensaje y agreguen una canción a nuestra playlist."
+      },
+      "gallery": {
+        "title": "Galería · Jan & Mafe",
+        "description": "Fotos de nuestro camino — y de la celebración por venir."
+      },
+      "party": {
+        "title": "Testigos · Jan & Mafe",
+        "description": "Conozcan a quienes estarán a nuestro lado el día de la boda."
+      },
+      "faq": {
+        "title": "FAQ · Jan & Mafe",
+        "description": "Código de vestimenta, regalos, viaje e información práctica del día."
+      },
+      "contact": {
+        "title": "Contacto · Jan & Mafe",
+        "description": "Escriban o llamen a Mafe o Jan con cualquier duda sobre la boda."
+      }
+    }
   },
   "nav": {
     "home": "Inicio",
@@ -12,9 +54,10 @@
     "gallery": "Galería",
     "rsvp": "Confirmación",
     "faq": "FAQ",
-    "seating": "Mesas",
+    "contact": "Contacto",
     "menu": "Menú",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "skipToContent": "Saltar al contenido"
   },
   "footer": {
     "giftsNote": "Su presencia es el mejor regalo. Los detalles están en el FAQ.",
@@ -313,7 +356,7 @@
       },
       {
         "q": "¿A quién escribo si tengo dudas?",
-        "a": "Escriban a {email} — con gusto les ayudamos."
+        "a": "Teléfonos y correo están en la página de Contacto — con gusto les ayudamos. Más adelante habrá un formulario de contacto en el FAQ."
       }
     ],
     "giftsTitle": "Regalos",
@@ -322,10 +365,16 @@
     "bic": "BIC",
     "accountName": "Titular"
   },
-  "seating": {
-    "title": "Plan de mesas",
-    "subtitle": "Próximamente",
-    "body": "Todavía estamos organizando las mesas. Vuelvan más cerca de la boda — su lugar les esperará."
+  "contact": {
+    "title": "Contacto",
+    "subtitle": "¿Dudas sobre el día? Escríbannos cuando quieran.",
+    "roles": {
+      "mafe": "Novia",
+      "jan": "Novio"
+    },
+    "formNote": "O usen el formulario de contacto en el",
+    "formLink": "FAQ",
+    "formSoon": " (próximamente)."
   },
   "admin": {
     "pageTitle": "Admin",

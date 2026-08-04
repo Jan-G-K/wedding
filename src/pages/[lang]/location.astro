@@ -58,7 +58,7 @@ const venues = [
 ] as const
 ---
 
-<BaseLayout lang={lang} dict={dict} title={loc.title} pathWithoutLang="location" navTone="location">
+<BaseLayout lang={lang} dict={dict} pathWithoutLang="location" navTone="location" sharePage="location">
   <div class="location-page relative -mb-20 overflow-hidden pb-20">
     <div class="location-wash pointer-events-none absolute inset-0" aria-hidden="true"></div>
     <div class="location-wash location-wash--soft pointer-events-none absolute inset-0" aria-hidden="true"></div>
@@ -167,10 +167,11 @@ const venues = [
 
   .location-page .location-kicker {
     margin: 0 0 0.75rem;
-    font-size: 0.68rem;
-    letter-spacing: 0.28em;
+    font-size: 0.8125rem;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--color-gold);
+    font-weight: 600;
+    color: var(--color-sage-dark);
   }
 
   .location-page .location-hero h1 {
@@ -334,10 +335,11 @@ const venues = [
   }
 
   .location-page .location-map__meta span {
-    font-size: 0.68rem;
-    letter-spacing: 0.2em;
+    font-size: 0.8125rem;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--color-gold);
+    font-weight: 600;
+    color: var(--color-sage-dark);
   }
 
   .location-page .location-map__meta strong {
@@ -363,11 +365,11 @@ const venues = [
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    min-height: 2.5rem;
+    min-height: 2.75rem;
     margin-top: 0.75rem;
-    font-size: 0.92rem;
-    font-weight: 500;
-    color: var(--color-sage);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-sage-dark);
   }
 
   .location-page .location-reveal {

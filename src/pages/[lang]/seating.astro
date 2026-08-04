@@ -1,20 +1,9 @@
 ---
-import BaseLayout from '@/layouts/BaseLayout.astro'
-import PageHeader from '@/components/astro/PageHeader.astro'
-import { getDictionary, isLang } from '@/lib/i18n'
+import { isLang } from '@/lib/i18n'
+import { pathFor } from '@/lib/site'
 
+/** Old seating URLs redirect to contact (page removed). */
 const { lang: langParam } = Astro.params
-if (!langParam || !isLang(langParam)) return Astro.redirect('/en/seating')
-const lang = langParam
-const dict = getDictionary(lang)
+if (!langParam || !isLang(langParam)) return Astro.redirect('/en/contact')
+return Astro.redirect(pathFor(langParam, 'contact'))
 ---
-
-<BaseLayout lang={lang} dict={dict} title={dict.seating.title} pathWithoutLang="seating">
-  <PageHeader title={dict.seating.title} subtitle={dict.seating.subtitle} />
-  <div class="container-page py-20">
-    <div class="mx-auto max-w-xl rounded-2xl border border-dashed border-gold-soft bg-white/70 px-8 py-16 text-center">
-      <div class="mx-auto mb-6 size-16 rounded-full border border-line bg-paper-warm"></div>
-      <p class="text-lg leading-relaxed text-ink-muted">{dict.seating.body}</p>
-    </div>
-  </div>
-</BaseLayout>

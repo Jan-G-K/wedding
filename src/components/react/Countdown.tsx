@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { motion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 
 type Labels = {
   days: string
@@ -27,6 +27,7 @@ export function Countdown({
 }) {
   const target = new Date(targetIso).getTime()
   const [parts, setParts] = useState(() => getParts(target))
+  const reduceMotion = useReducedMotion()
 
   useEffect(() => {
     const id = window.setInterval(() => setParts(getParts(target)), 1000)
@@ -42,22 +43,25 @@ export function Countdown({
 
   return (
     <div className="text-center">
-      <p className="mb-8 text-xs uppercase tracking-[0.28em] text-sage">
+      <p className="text-kicker mb-8 text-sage-dark">
         {labels.label}
       </p>
       <div className="mx-auto grid max-w-xl grid-cols-4 gap-2 sm:gap-4">
         {items.map((item, index) => (
           <motion.div
             key={item.label}
-            initial={{ opacity: 0, y: 10 }}
+            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.06, duration: 0.45 }}
+            transition={{
+              delay: reduceMotion ? 0 : index * 0.06,
+              duration: reduceMotion ? 0 : 0.45,
+            }}
             className="relative px-1 py-2"
           >
             <div className="font-display text-4xl tracking-tight text-ink sm:text-5xl">
               {String(item.value).padStart(2, '0')}
             </div>
-            <div className="mt-2 text-[0.65rem] uppercase tracking-[0.18em] text-ink-muted sm:text-xs">
+            <div className="mt-2 text-[0.8125rem] uppercase tracking-[0.14em] text-ink-muted">
               {item.label}
             </div>
             {index < items.length - 1 && (

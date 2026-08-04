@@ -13,7 +13,22 @@ export const site = {
   weddingDateIso: '2026-12-26T19:00:00-05:00',
   city: 'Barranquilla',
   country: 'Colombia',
-  contactEmail: 'hello@example.com',
+  contactEmail: 'klasenjan977@gmail.com',
+  contacts: [
+    {
+      id: 'mafe',
+      name: 'Maria Fernanda Carbono Orellano',
+      phone: '+491633721095',
+      phoneDisplay: '+49 163 3721095',
+    },
+    {
+      id: 'jan',
+      name: 'Klasen Jan',
+      phone: '+4917636375846',
+      phoneDisplay: '+49 176 36375846',
+      email: 'klasenjan977@gmail.com',
+    },
+  ] as const,
   spotifyPlaylistUrl:
     'https://open.spotify.com/embed/playlist/37i9dQZF1DX4sWSpwq3LiO',
   maps: {
@@ -48,6 +63,8 @@ export const navKeys = [
   'location',
   'guestbook',
   'rsvp',
+  'faq',
+  'contact',
 ] as const
 
 export const navRoutes: Record<(typeof navKeys)[number], string> = {
@@ -58,12 +75,37 @@ export const navRoutes: Record<(typeof navKeys)[number], string> = {
   location: 'location',
   guestbook: 'guestbook',
   rsvp: 'rsvp',
+  faq: 'faq',
+  contact: 'contact',
 }
 
 export function pathFor(lang: Lang, route = '') {
   const clean = route.replace(/^\/+|\/+$/g, '')
   return clean ? `/${lang}/${clean}` : `/${lang}/`
 }
+
+/** Default WhatsApp / social share image (1200×630 JPG). Override per route later via BaseLayout `ogImage`. */
+export const defaultOgImage = '/images/og-default.jpg'
+
+/** Absolute URL for Open Graph tags (scrapers require full URLs). */
+export function absoluteUrl(path: string, siteOrigin = 'https://mafe-jan.vercel.app') {
+  if (/^https?:\/\//i.test(path)) return path
+  const origin = siteOrigin.replace(/\/+$/, '')
+  const normalized = path.startsWith('/') ? path : `/${path}`
+  return `${origin}${normalized}`
+}
+
+export type SharePage =
+  | 'home'
+  | 'invitation'
+  | 'story'
+  | 'location'
+  | 'rsvp'
+  | 'guestbook'
+  | 'gallery'
+  | 'party'
+  | 'faq'
+  | 'contact'
 
 export function isGalleryUnlocked() {
   const unlock =
