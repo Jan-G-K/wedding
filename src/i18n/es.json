@@ -25,7 +25,7 @@
       },
       "guestbook": {
         "title": "Libro de firmas · Jan & Mafe",
-        "description": "Dejen un mensaje y agreguen una canción a nuestra playlist."
+        "description": "Dejen un mensaje cariñoso para Jan y Mafe."
       },
       "gallery": {
         "title": "Galería · Jan & Mafe",
@@ -117,7 +117,7 @@
       },
       "guestbook": {
         "title": "Libro de firmas",
-        "body": "Dejen un mensaje o una canción."
+        "body": "Déjennos un mensaje cariñoso."
       },
       "party": {
         "title": "Testigos",
@@ -232,6 +232,8 @@
     "travelTitle": "Cómo llegar",
     "travelBody": "Barranquilla se alcanza por el Aeropuerto Internacional Ernesto Cortissoz (BAQ). Ambos lugares están en Norte Centro Histórico y quedan a poca distancia — taxis y apps de transporte funcionan bien.",
     "travelHint": "Tengan en cuenta que cada quien organiza su propio traslado a los lugares. Si necesitan ayuda para coordinar un viaje — o si pueden ofrecer asientos entre la iglesia y la celebración — contáctennos lo antes posible para poder organizarlo.",
+    "playlistTitle": "Playlist de la boda",
+    "playlistBody": "Busquen en Spotify y añadan una canción a “{playlist}”. Solo se pueden añadir canciones, no eliminarlas.",
     "events": {
       "proposal": {
         "title": "Propuesta",
@@ -264,11 +266,12 @@
     }
   },
   "guestbook": {
-    "title": "Libro de firmas y deseos",
-    "subtitle": "Dejen un mensaje — y añadan una canción a nuestra playlist Wedding",
+    "title": "Libro de firmas",
+    "eyebrow": "Para Jan & Mafe",
+    "subtitle": "Déjennos unas palabras — un deseo, un recuerdo o simplemente un hola.",
     "moderationNote": "Los mensajes aparecen cuando los aprobemos.",
-    "commentsTitle": "Dejar un mensaje",
-    "messagesListTitle": "Mensajes",
+    "commentsTitle": "Escribir una nota",
+    "messagesListTitle": "De nuestros invitados",
     "songsTitle": "Canciones",
     "spotifyTitle": "Nuestra playlist Wedding",
     "spotifyBody": "Busquen en Spotify y añadan una canción a “{playlist}”. Solo se pueden añadir canciones, no eliminarlas.",
@@ -388,7 +391,7 @@
       },
       {
         "q": "¿Puedo sugerir una canción para la playlist?",
-        "a": "¡Sí, por favor! En el {guestbook} pueden agregar canciones a nuestra playlist de la boda."
+        "a": "¡Sí, por favor! En {location} pueden agregar canciones a nuestra playlist de la boda."
       },
       {
         "q": "¿A quién escribo si tengo dudas?",
@@ -465,7 +468,8 @@
       "guestbook": "Libro",
       "guestPhotos": "Fotos invitados",
       "pictures": "Fotos",
-      "spotify": "Spotify"
+      "spotify": "Spotify",
+      "mail": "Correo"
     },
     "guestPhotos": {
       "title": "Fotos de invitados",
@@ -513,7 +517,27 @@
       "okDeleted": "Consulta eliminada.",
       "errSupabase": "Supabase no está configurado.",
       "errSupabaseKeys": "Supabase no está configurado. Revisen las claves en .env.",
-      "errMissingId": "Falta el id de la consulta."
+      "errMissingId": "Falta el id de la consulta.",
+      "mailTitle": "Notificaciones por correo",
+      "mailSubtitle": "Estas direcciones reciben un correo cuando alguien usa el formulario de contacto.",
+      "mailEmail": "Correo",
+      "mailLabel": "Etiqueta (opcional)",
+      "mailAdd": "Añadir destinatario",
+      "mailEnable": "Activar",
+      "mailDisable": "Desactivar",
+      "mailActive": "Activo",
+      "mailInactive": "Inactivo",
+      "mailRemove": "Quitar",
+      "mailEmpty": "Aún no hay destinatarios. Añadan al menos una dirección.",
+      "mailFallbackNote": "Si la lista está vacía, se usa CONTACT_NOTIFY_TO / el correo del sitio como respaldo.",
+      "mailConfigured": "La clave de Resend está configurada — se pueden enviar correos.",
+      "mailNotConfigured": "Configuren RESEND_API_KEY en .env / Vercel para habilitar el envío.",
+      "okMailAdded": "Destinatario añadido.",
+      "okMailRemoved": "Destinatario eliminado.",
+      "okMailEnabled": "Destinatario activado.",
+      "okMailDisabled": "Destinatario desactivado.",
+      "errMailInvalid": "Ingresen un correo válido.",
+      "errMailDuplicate": "Ese correo ya está en la lista."
     },
     "guestbook": {
       "title": "Libro de firmas",
@@ -649,7 +673,7 @@
       "statusDisconnected": "Sin conexión",
       "playlistLabel": "Playlist Wedding",
       "openPlaylist": "Abrir playlist",
-      "viewGuestbook": "Ver libro de visitas",
+      "viewGuestbook": "Ver playlist en el sitio",
       "previewEmptyTitle": "Sin vista previa aún",
       "previewEmptyBody": "Conecten Spotify para mostrar aquí la playlist Wedding.",
       "setupTitle": "Configuración",
@@ -661,7 +685,7 @@
       "stepMigrationTitle": "Migración de base de datos",
       "stepMigrationBody": "Ejecuten la migración SQL spotify_connection para guardar el refresh token.",
       "missingConfig": "Primero añadan SPOTIFY_CLIENT_ID y SPOTIFY_CLIENT_SECRET al entorno.",
-      "hint": "Tras conectar, los invitados pueden buscar y añadir canciones en el libro de visitas.",
+      "hint": "Tras conectar, los invitados pueden buscar y añadir canciones en la página de Lugar.",
       "redirectLabel": "Redirect URI",
       "redirectHint": "Péguenla en Spotify Developer Dashboard → app → Redirect URIs y guarden. Añadan URI local y de producción si conectan desde ambos.",
       "copyUri": "Copiar",

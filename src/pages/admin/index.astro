@@ -26,6 +26,14 @@ import {
   isPlaylistWriteReady,
   isSpotifyConfigured,
 } from '@/lib/spotify'
+import { isContactMailConfigured } from '@/lib/mail'
+import {
+  addMailRecipient,
+  deleteMailRecipient,
+  listMailRecipients,
+  setMailRecipientEnabled,
+  type MailRecipient,
+} from '@/lib/mail-recipients'
 
 export const prerender = false
 
@@ -66,7 +74,7 @@ const p = a.pictures
 const iq = a.inquiries
 const gp = a.guestPhotos
 
-const TABS = ['inquiries', 'guestbook', 'guestPhotos', 'pictures', 'spotify'] as const
+const TABS = ['inquiries', 'guestbook', 'guestPhotos', 'pictures', 'spotify', 'mail'] as const
 type Tab = (typeof TABS)[number]
 
 const tabRaw = Astro.url.searchParams.get('tab') || 'inquiries'
@@ -185,6 +193,48 @@ if (Astro.request.method === 'POST') {
         'Set-Cookie': clearAdminSessionCookie(),
       },
     })
+  } else if (authed && tab === 'mail') {
+    const id = String(form.get('id') || '')
+
+    if (intent === 'mail_add') {
+      const result = await addMailRecipient({
+        email: String(form.get('email') || ''),
+        label: String(form.get('label') || ''),
+      })
+      if (!result.ok) {
+        if (result.error === 'invalid_email') actionError = iq.errMailInvalid
+        else if (result.error === 'duplicate') actionError = iq.errMailDuplicate
+        else if (result.error === 'unavailable') actionError = iq.errSupabase
+        else actionError = result.error
+      } else {
+        return Astro.redirect(adminHref({ tab: 'mail', ok: 'mail_added' }))
+      }
+    } else if (intent === 'mail_enable' || intent === 'mail_disable') {
+      if (!id) actionError = iq.errMissingId
+      else {
+        const result = await setMailRecipientEnabled(id, intent === 'mail_enable')
+        if (!result.ok) {
+          actionError = result.error === 'unavailable' ? iq.errSupabase : result.error
+        } else {
+          return Astro.redirect(
+            adminHref({
+              tab: 'mail',
+              ok: intent === 'mail_enable' ? 'mail_enabled' : 'mail_disabled',
+            }),
+          )
+        }
+      }
+    } else if (intent === 'mail_delete') {
+      if (!id) actionError = iq.errMissingId
+      else {
+        const result = await deleteMailRecipient(id)
+        if (!result.ok) {
+          actionError = result.error === 'unavailable' ? iq.errSupabase : result.error
+        } else {
+          return Astro.redirect(adminHref({ tab: 'mail', ok: 'mail_removed' }))
+        }
+      }
+    }
   } else if (authed && tab === 'inquiries') {
     const supabase = createServerSupabase()
     const id = String(form.get('id') || '')
@@ -477,6 +527,10 @@ const ok = Astro.url.searchParams.get('ok')
 if (ok === 'inquiry_done') actionOk = iq.okDone
 if (ok === 'inquiry_open') actionOk = iq.okOpen
 if (ok === 'inquiry_deleted') actionOk = iq.okDeleted
+if (ok === 'mail_added') actionOk = iq.okMailAdded
+if (ok === 'mail_removed') actionOk = iq.okMailRemoved
+if (ok === 'mail_enabled') actionOk = iq.okMailEnabled
+if (ok === 'mail_disabled') actionOk = iq.okMailDisabled
 if (ok === 'guest_photo_deleted') actionOk = gp.okDeleted
 if (ok === 'approved') actionOk = g.okApproved
 if (ok === 'unapproved') actionOk = g.okUnapproved
@@ -496,6 +550,8 @@ if (ok === 'tag_added') actionOk = p.okTagAdded
 let entries: Entry[] = []
 let inquiries: Inquiry[] = []
 let guestPhotos: GuestPhoto[] = []
+let mailRecipients: MailRecipient[] = []
+let mailConfigured = false
 let loadError = ''
 let totalCount = 0
 let totalPages = 1
@@ -506,6 +562,11 @@ let countAll = 0
 let countOpen = 0
 let countDone = 0
 let countInquiriesAll = 0
+
+if (authed && tab === 'mail') {
+  mailConfigured = isContactMailConfigured()
+  mailRecipients = await listMailRecipients()
+}
 
 if (authed && tab === 'inquiries') {
   const supabase = createServerSupabase()
@@ -715,6 +776,7 @@ const navItems = [
   { id: 'guestPhotos' as const, label: a.tabs.guestPhotos, icon: 'photo_camera', soon: false },
   { id: 'pictures' as const, label: a.tabs.pictures, icon: 'photo_library', soon: false },
   { id: 'spotify' as const, label: a.tabs.spotify, icon: 'music_note', soon: false },
+  { id: 'mail' as const, label: a.tabs.mail, icon: 'alternate_email', soon: false },
 ]
 const siteHref = `/${lang}/`
 const albumPublicHref = `/${lang}/gallery`
@@ -2027,6 +2089,129 @@ const pageTokens: PageToken[] = (() => {
       }
       .media-row.guest-photo-row {
         grid-template-columns: auto minmax(0, 1fr) auto;
+      }
+      .media-row.mail-recipient-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+      }
+      .mail-layout {
+        display: grid;
+        gap: 1.25rem;
+        max-width: 44rem;
+      }
+      .mail-status {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        margin: 0;
+        padding: 0.9rem 1rem;
+        border-radius: var(--md-shape-corner-medium);
+        line-height: 1.45;
+      }
+      .mail-status .material-symbols-outlined {
+        flex-shrink: 0;
+        margin-top: 0.05rem;
+      }
+      .mail-status p {
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+      .mail-status.is-ok {
+        background: var(--md-sys-color-success-container);
+        color: var(--md-sys-color-on-success-container);
+      }
+      .mail-status.is-warn {
+        background: var(--md-sys-color-warning-container);
+        color: var(--md-sys-color-on-warning-container);
+      }
+      .mail-panel {
+        padding: 0;
+        overflow: hidden;
+      }
+      .mail-panel__head {
+        padding: 1.15rem 1.25rem 0.85rem;
+        border-bottom: 1px solid var(--md-sys-color-outline-variant);
+      }
+      .mail-panel__head h3 {
+        margin: 0;
+      }
+      .mail-panel__head p {
+        margin: 0.35rem 0 0;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .mail-list {
+        list-style: none;
+        margin: 0;
+        padding: 0.35rem 0;
+      }
+      .mail-item {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0.75rem 1rem;
+        align-items: center;
+        padding: 0.85rem 1.25rem;
+      }
+      .mail-item + .mail-item {
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+      }
+      .mail-item__email {
+        display: block;
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 500;
+        overflow-wrap: anywhere;
+      }
+      .mail-item__meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem 0.55rem;
+        margin-top: 0.35rem;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .mail-item__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        justify-content: flex-end;
+      }
+      .mail-item__actions form {
+        margin: 0;
+      }
+      .mail-empty {
+        margin: 0;
+        padding: 1.75rem 1.25rem;
+        text-align: center;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .mail-add-panel {
+        padding: 1.15rem 1.25rem 1.35rem;
+      }
+      .mail-add-form {
+        display: grid;
+        gap: 0.85rem;
+        margin-top: 1rem;
+      }
+      .mail-add-form .field {
+        margin: 0;
+        display: grid;
+        gap: 0.4rem;
+      }
+      .mail-add-form .field label {
+        margin: 0;
+      }
+      .mail-add-form .md-btn {
+        width: 100%;
+        justify-content: center;
+      }
+      @media (min-width: 720px) {
+        .mail-add-form {
+          grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr) auto;
+          align-items: end;
+        }
+        .mail-add-form .md-btn {
+          width: auto;
+          min-height: 2.75rem;
+        }
       }
       .media-row:last-child {
         border-bottom: none;
@@ -3477,7 +3662,7 @@ const pageTokens: PageToken[] = (() => {
                       )
                     }
                   </>
-                ) : (
+                ) : tab === 'spotify' ? (
                   <>
                     <div class="page-header">
                       <div>
@@ -3563,7 +3748,7 @@ const pageTokens: PageToken[] = (() => {
                           }
                           <a
                             class="md-btn md-btn-text label-large"
-                            href={`/${lang}/guestbook`}
+                            href={`/${lang}/location#playlist`}
                             target="_blank"
                             rel="noreferrer"
                           >
@@ -3656,6 +3841,152 @@ const pageTokens: PageToken[] = (() => {
                         <p class="body-medium" style="color:var(--md-sys-color-on-surface-variant);margin:0">
                           {a.spotify.hint}
                         </p>
+                      </section>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div class="page-header">
+                      <div>
+                        <h2 class="title-large">{iq.mailTitle}</h2>
+                        <p class="body-medium">{iq.mailSubtitle}</p>
+                      </div>
+                    </div>
+
+                    {
+                      actionError && (
+                        <div class="banner error" role="alert">
+                          <span class="material-symbols-outlined" aria-hidden="true">
+                            error
+                          </span>
+                          <p class="body-medium">{actionError}</p>
+                        </div>
+                      )
+                    }
+
+                    <div class="mail-layout">
+                      <div
+                        class:list={['mail-status', 'body-medium', mailConfigured ? 'is-ok' : 'is-warn']}
+                        role="status"
+                      >
+                        <span class="material-symbols-outlined" aria-hidden="true">
+                          {mailConfigured ? 'mark_email_read' : 'warning'}
+                        </span>
+                        <div>
+                          <p>{mailConfigured ? iq.mailConfigured : iq.mailNotConfigured}</p>
+                          <p class="body-small" style="margin-top:0.35rem; opacity:0.9">
+                            {iq.mailFallbackNote}
+                          </p>
+                        </div>
+                      </div>
+
+                      <section class="panel mail-panel" aria-label={iq.mailTitle}>
+                        <div class="mail-panel__head">
+                          <h3 class="title-medium">
+                            {iq.mailEmail}
+                            {mailRecipients.length > 0 ? ` · ${mailRecipients.length}` : ''}
+                          </h3>
+                        </div>
+
+                        {
+                          mailRecipients.length === 0 ? (
+                            <p class="mail-empty body-medium">{iq.mailEmpty}</p>
+                          ) : (
+                            <ul class="mail-list">
+                              {mailRecipients.map((recipient) => (
+                                <li class="mail-item">
+                                  <div>
+                                    <strong class="mail-item__email">{recipient.email}</strong>
+                                    <div class="mail-item__meta body-small">
+                                      {recipient.label && <span>{recipient.label}</span>}
+                                      <span
+                                        class:list={[
+                                          'status',
+                                          'label-small',
+                                          recipient.enabled ? 'approved' : 'pending',
+                                        ]}
+                                      >
+                                        {recipient.enabled ? iq.mailActive : iq.mailInactive}
+                                      </span>
+                                    </div>
+                                  </div>
+                                  <div class="mail-item__actions">
+                                    <form method="POST">
+                                      <input
+                                        type="hidden"
+                                        name="intent"
+                                        value={recipient.enabled ? 'mail_disable' : 'mail_enable'}
+                                      />
+                                      <input type="hidden" name="id" value={recipient.id} />
+                                      <button
+                                        class="md-btn md-btn-text label-large"
+                                        type="submit"
+                                        title={recipient.enabled ? iq.mailDisable : iq.mailEnable}
+                                      >
+                                        <span class="material-symbols-outlined" aria-hidden="true">
+                                          {recipient.enabled ? 'notifications_off' : 'notifications_active'}
+                                        </span>
+                                        {recipient.enabled ? iq.mailDisable : iq.mailEnable}
+                                      </button>
+                                    </form>
+                                    <form method="POST">
+                                      <input type="hidden" name="intent" value="mail_delete" />
+                                      <input type="hidden" name="id" value={recipient.id} />
+                                      <button
+                                        class="md-btn md-btn-text danger label-large"
+                                        type="submit"
+                                        title={iq.mailRemove}
+                                      >
+                                        <span class="material-symbols-outlined" aria-hidden="true">
+                                          delete
+                                        </span>
+                                        {iq.mailRemove}
+                                      </button>
+                                    </form>
+                                  </div>
+                                </li>
+                              ))}
+                            </ul>
+                          )
+                        }
+                      </section>
+
+                      <section class="panel mail-add-panel" aria-labelledby="mail-add-heading">
+                        <h3 id="mail-add-heading" class="title-medium">
+                          {iq.mailAdd}
+                        </h3>
+                        <form method="POST" class="mail-add-form">
+                          <input type="hidden" name="intent" value="mail_add" />
+                          <div class="field">
+                            <label class="label-large" for="mail-email">
+                              {iq.mailEmail}
+                            </label>
+                            <input
+                              id="mail-email"
+                              name="email"
+                              type="email"
+                              required
+                              autocomplete="email"
+                              placeholder="name@example.com"
+                            />
+                          </div>
+                          <div class="field">
+                            <label class="label-large" for="mail-label">
+                              {iq.mailLabel}
+                            </label>
+                            <input
+                              id="mail-label"
+                              name="label"
+                              type="text"
+                              maxlength="80"
+                              placeholder="Jan"
+                            />
+                          </div>
+                          <button class="md-btn md-btn-filled label-large" type="submit">
+                            <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+                            {iq.mailAdd}
+                          </button>
+                        </form>
                       </section>
                     </div>
                   </>

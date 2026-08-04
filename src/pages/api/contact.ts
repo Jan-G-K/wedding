@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro'
+import { sendContactNotification } from '@/lib/mail'
 import { createServerSupabase } from '@/lib/supabase-server'
 
 export const POST: APIRoute = async ({ request }) => {
@@ -37,6 +38,14 @@ export const POST: APIRoute = async ({ request }) => {
   if (error) {
     return new Response(JSON.stringify({ error: error.message }), { status: 500 })
   }
+
+  // Best-effort: never fail the guest submission if mail is misconfigured.
+  await sendContactNotification({
+    fullName,
+    message,
+    replyTo,
+    language,
+  })
 
   return new Response(JSON.stringify({ ok: true }), { status: 201 })
 }

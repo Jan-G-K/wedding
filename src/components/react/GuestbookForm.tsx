@@ -32,6 +32,7 @@ export function GuestbookForm({
     }
 
     setStatus('loading')
+    const formEl = event.currentTarget
 
     try {
       const res = await fetch('/api/guestbook', {
@@ -53,7 +54,7 @@ export function GuestbookForm({
         return
       }
       setStatus('success')
-      event.currentTarget.reset()
+      formEl.reset()
       // Gentle refresh so the new entry appears without an abrupt flash
       window.setTimeout(() => {
         window.location.assign(window.location.pathname + window.location.search + '#guestbook-entries')
@@ -67,11 +68,11 @@ export function GuestbookForm({
     <form className="space-y-5" onSubmit={onSubmit}>
       <div className="space-y-2">
         <Label htmlFor="gb-name">{labels.name}</Label>
-        <Input id="gb-name" name="name" required />
+        <Input id="gb-name" name="name" required autoComplete="name" className="min-h-12 text-base" />
       </div>
       <div className="space-y-2">
         <Label htmlFor="gb-message">{labels.message}</Label>
-        <Textarea id="gb-message" name="message" required rows={5} />
+        <Textarea id="gb-message" name="message" required rows={5} className="text-base" />
       </div>
       {status === 'success' && (
         <p className="text-base text-sage-dark" role="status" aria-live="polite">

@@ -1,29 +1,25 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro'
-import PageHeader from '@/components/astro/PageHeader.astro'
 import { GuestbookForm } from '@/components/react/GuestbookForm'
-import { SpotifyPlaylistSection } from '@/components/react/SpotifyPlaylistSection'
 import { getDictionary, isLang } from '@/lib/i18n'
 import { createServerSupabase } from '@/lib/supabase-server'
-import { getPreferredPlaylistName, getWeddingPlaylistEmbed, isPlaylistWriteReady } from '@/lib/spotify'
+
+export const prerender = false
 
 const { lang: langParam } = Astro.params
 if (!langParam || !isLang(langParam)) return Astro.redirect('/en/guestbook')
 const lang = langParam
 const dict = getDictionary(lang)
-const labels = dict.guestbook.form
-
-const playlist = await getWeddingPlaylistEmbed()
-const canAdd = await isPlaylistWriteReady()
-const playlistName = playlist?.name || getPreferredPlaylistName()
+const gb = dict.guestbook
+const labels = gb.form
 
 const supabase = createServerSupabase()
-let comments: Array<{ id: string; name: string; message: string }> = []
+let comments: Array<{ id: string; name: string; message: string; created_at?: string }> = []
 
 if (supabase) {
   const { data } = await supabase
     .from('guestbook_entries')
-    .select('id, name, message, type')
+    .select('id, name, message, type, created_at')
     .eq('approved', true)
     .eq('type', 'comment')
     .order('created_at', { ascending: false })
@@ -32,74 +28,136 @@ if (supabase) {
 ---
 
 <BaseLayout lang={lang} dict={dict} pathWithoutLang="guestbook" sharePage="guestbook">
-  <PageHeader title={dict.guestbook.title} subtitle={dict.guestbook.subtitle} />
+  <div class="guestbook-page relative overflow-hidden">
+    <div class="guestbook-atmosphere pointer-events-none absolute inset-0" aria-hidden="true"></div>
 
-  <div class="container-page space-y-20 pb-20 pt-10">
-    <section class="grid gap-10 lg:grid-cols-2" aria-labelledby="guestbook-messages-heading">
-      <div>
-        <h2 id="guestbook-messages-heading" class="font-display text-3xl text-ink md:text-4xl">
-          {dict.guestbook.commentsTitle}
+    <header class="guestbook-hero relative container-page max-w-2xl pb-10 pt-16 text-center md:pb-12 md:pt-20">
+      <p class="text-kicker text-sage-dark">{gb.eyebrow}</p>
+      <h1 class="mt-4 font-display text-4xl leading-tight text-ink md:text-5xl">{gb.title}</h1>
+      <div class="guestbook-rule mx-auto mt-5" aria-hidden="true"></div>
+      <p class="mt-5 text-lg leading-relaxed text-ink-muted md:text-xl">{gb.subtitle}</p>
+      <p class="mt-3 text-base text-ink-muted/90">{gb.moderationNote}</p>
+    </header>
+
+    <div class="relative container-page grid gap-14 pb-24 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16 lg:items-start">
+      <section class="guestbook-write" aria-labelledby="guestbook-write-heading">
+        <h2 id="guestbook-write-heading" class="font-display text-2xl text-ink md:text-3xl">
+          {gb.commentsTitle}
         </h2>
-        <p class="mt-3 mb-6 text-ink-muted">{dict.guestbook.moderationNote}</p>
-        <GuestbookForm
-          client:load
-          labels={{
-            name: labels.name,
-            message: labels.message,
-            submit: labels.submit,
-            success: labels.success,
-            error: labels.error,
-            unavailable: labels.unavailable,
-          }}
-        />
-      </div>
-      <div id="guestbook-entries">
-        <h3 class="mb-4 font-display text-2xl text-ink">{dict.guestbook.messagesListTitle}</h3>
+        <div class="mt-6">
+          <GuestbookForm
+            client:load
+            labels={{
+              name: labels.name,
+              message: labels.message,
+              submit: labels.submit,
+              success: labels.success,
+              error: labels.error,
+              unavailable: labels.unavailable,
+            }}
+          />
+        </div>
+      </section>
+
+      <section id="guestbook-entries" class="guestbook-read min-w-0" aria-labelledby="guestbook-read-heading">
+        <h2 id="guestbook-read-heading" class="font-display text-2xl text-ink md:text-3xl">
+          {gb.messagesListTitle}
+        </h2>
         {
           comments.length ? (
-            <ul class="space-y-4">
-              {comments.map((entry) => (
-                <li class="rounded-xl border border-line bg-white p-4">
-                  <p class="font-medium">{entry.name}</p>
-                  <p class="mt-2 text-ink-muted">{entry.message}</p>
+            <ul class="guestbook-stream mt-8">
+              {comments.map((entry, index) => (
+                <li
+                  class="guestbook-entry"
+                  style={`--entry-i: ${Math.min(index, 8)}`}
+                >
+                  <p class="guestbook-entry__name font-display">{entry.name}</p>
+                  <p class="guestbook-entry__message">{entry.message}</p>
                 </li>
               ))}
             </ul>
           ) : (
-            <p class="text-ink-muted">{dict.guestbook.empty}</p>
+            <p class="mt-10 text-lg text-ink-muted">{gb.empty}</p>
           )
         }
-      </div>
-    </section>
-
-    <section class="border-t border-line pt-16" aria-labelledby="guestbook-spotify-heading">
-      <SpotifyPlaylistSection
-        client:load
-        playlistName={playlistName}
-        embedUrl={playlist?.embedUrl || null}
-        openUrl={playlist?.openUrl || null}
-        canAdd={canAdd}
-        labels={{
-          title: dict.guestbook.spotifyTitle,
-          body: dict.guestbook.spotifyBody,
-          search: labels.songSearch,
-          searchPlaceholder: labels.songSearchPlaceholder,
-          searching: labels.songSearching,
-          noResults: labels.songNoResults,
-          add: dict.guestbook.spotifyAdd,
-          adding: dict.guestbook.spotifyAdding,
-          added: dict.guestbook.spotifyAdded,
-          addError: dict.guestbook.spotifyAddError,
-          addForbidden: dict.guestbook.spotifyAddForbidden,
-          addMissingScope: dict.guestbook.spotifyAddMissingScope,
-          addDuplicate: dict.guestbook.spotifyAddDuplicate,
-          choose: dict.guestbook.spotifyChoose,
-          selectedCount: dict.guestbook.spotifySelectedCount,
-          addedCount: dict.guestbook.spotifyAddedCount,
-          unavailable: dict.guestbook.spotifyUnavailable,
-          openPlaylist: dict.guestbook.spotifyOpen,
-        }}
-      />
-    </section>
+      </section>
+    </div>
   </div>
 </BaseLayout>
+
+<style is:global>
+  .guestbook-page .guestbook-atmosphere {
+    background:
+      radial-gradient(ellipse 70% 45% at 12% 0%, rgba(95, 111, 82, 0.11), transparent 55%),
+      radial-gradient(ellipse 50% 38% at 92% 18%, rgba(138, 98, 56, 0.09), transparent 50%),
+      radial-gradient(ellipse 45% 30% at 50% 100%, rgba(95, 111, 82, 0.06), transparent 55%),
+      linear-gradient(180deg, #f3efe8 0%, #faf8f5 40%, #faf8f5 100%);
+  }
+
+  .guestbook-page .guestbook-rule {
+    width: 4.5rem;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, var(--color-gold), var(--color-sage), transparent);
+  }
+
+  .guestbook-page .guestbook-write {
+    padding: 1.5rem 1.35rem 1.65rem;
+    border-radius: 1.25rem;
+    border: 1px solid color-mix(in srgb, var(--color-line) 85%, white);
+    background: color-mix(in srgb, white 78%, var(--color-paper-warm));
+    box-shadow: 0 18px 40px -32px rgb(28 25 23 / 0.35);
+  }
+
+  .guestbook-page .guestbook-stream {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .guestbook-page .guestbook-entry {
+    padding: 1.35rem 0;
+    border-bottom: 1px solid var(--color-line);
+    animation: guestbook-rise 0.55s ease both;
+    animation-delay: calc(var(--entry-i, 0) * 45ms);
+  }
+
+  .guestbook-page .guestbook-entry:first-child {
+    padding-top: 0.35rem;
+  }
+
+  .guestbook-page .guestbook-entry:last-child {
+    border-bottom: none;
+  }
+
+  .guestbook-page .guestbook-entry__name {
+    margin: 0;
+    font-size: 1.35rem;
+    line-height: 1.2;
+    color: var(--color-ink);
+  }
+
+  .guestbook-page .guestbook-entry__message {
+    margin: 0.55rem 0 0;
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: var(--color-ink-muted);
+  }
+
+  @keyframes guestbook-rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.55rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .guestbook-page .guestbook-entry {
+      animation: none;
+    }
+  }
+</style>

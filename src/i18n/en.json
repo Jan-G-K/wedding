@@ -25,7 +25,7 @@
       },
       "guestbook": {
         "title": "Guestbook · Jan & Mafe",
-        "description": "Leave a note and add a song to our wedding playlist."
+        "description": "Leave a warm note for Jan and Mafe."
       },
       "gallery": {
         "title": "Gallery · Jan & Mafe",
@@ -106,7 +106,7 @@
       "rsvp": { "title": "RSVP", "body": "Let us know if you can join." },
       "location": { "title": "Location & schedule", "body": "Ceremony, reception, and how to get there." },
       "story": { "title": "Our story", "body": "How we met and the road to forever." },
-      "guestbook": { "title": "Guestbook", "body": "Leave a note or a song wish." },
+      "guestbook": { "title": "Guestbook", "body": "Leave a warm note for us." },
       "party": { "title": "Witnesses", "body": "Meet our best man and maid of honor." },
       "gallery": { "title": "Gallery", "body": "Photos from the day — and yours later." }
     },
@@ -214,6 +214,8 @@
     "travelTitle": "Getting there",
     "travelBody": "Barranquilla is reachable via Ernesto Cortissoz International Airport (BAQ). Both venues are in Norte Centro Histórico and only a short ride apart — taxis and ride-hailing apps work well.",
     "travelHint": "Please note that everyone is responsible for arranging their own way to the venues. If you need help organizing a ride — or if you can offer seats between the church and the celebration — please contact us as early as possible so we can coordinate.",
+    "playlistTitle": "Wedding playlist",
+    "playlistBody": "Search Spotify and add a song to “{playlist}”. Songs can only be added, not removed.",
     "events": {
       "proposal": {
         "title": "Proposal",
@@ -246,11 +248,12 @@
     }
   },
   "guestbook": {
-    "title": "Guestbook & Wishes",
-    "subtitle": "Leave a message — and add a song to our Wedding playlist",
+    "title": "Guestbook",
+    "eyebrow": "For Jan & Mafe",
+    "subtitle": "Leave a few words for us — a wish, a memory, or simply hello.",
     "moderationNote": "Messages appear after we approve them.",
-    "commentsTitle": "Leave a message",
-    "messagesListTitle": "Messages",
+    "commentsTitle": "Write a note",
+    "messagesListTitle": "From our guests",
     "songsTitle": "Song wishes",
     "spotifyTitle": "Our Wedding playlist",
     "spotifyBody": "Search Spotify and add a song to “{playlist}”. Songs can only be added, not removed.",
@@ -370,7 +373,7 @@
       },
       {
         "q": "Can I suggest a song for the playlist?",
-        "a": "Yes, please do! In the {guestbook} you can add songs to our wedding playlist."
+        "a": "Yes, please do! Under {location} you can add songs to our wedding playlist."
       },
       {
         "q": "Who do I contact with questions?",
@@ -447,7 +450,8 @@
       "guestbook": "Guestbook",
       "guestPhotos": "Guest photos",
       "pictures": "Pictures",
-      "spotify": "Spotify"
+      "spotify": "Spotify",
+      "mail": "Mail"
     },
     "guestPhotos": {
       "title": "Guest photos",
@@ -495,7 +499,27 @@
       "okDeleted": "Inquiry deleted.",
       "errSupabase": "Supabase is not configured.",
       "errSupabaseKeys": "Supabase is not configured. Check your .env keys.",
-      "errMissingId": "Missing inquiry id."
+      "errMissingId": "Missing inquiry id.",
+      "mailTitle": "Email notifications",
+      "mailSubtitle": "These addresses get an email when someone uses the contact form.",
+      "mailEmail": "Email",
+      "mailLabel": "Label (optional)",
+      "mailAdd": "Add recipient",
+      "mailEnable": "Enable",
+      "mailDisable": "Disable",
+      "mailActive": "Active",
+      "mailInactive": "Off",
+      "mailRemove": "Remove",
+      "mailEmpty": "No recipients yet. Add at least one address.",
+      "mailFallbackNote": "If this list is empty, the CONTACT_NOTIFY_TO / default site email is used as a fallback.",
+      "mailConfigured": "Resend API key is set — emails can be sent.",
+      "mailNotConfigured": "Set RESEND_API_KEY in .env / Vercel to enable sending.",
+      "okMailAdded": "Recipient added.",
+      "okMailRemoved": "Recipient removed.",
+      "okMailEnabled": "Recipient enabled.",
+      "okMailDisabled": "Recipient disabled.",
+      "errMailInvalid": "Enter a valid email address.",
+      "errMailDuplicate": "That email is already on the list."
     },
     "guestbook": {
       "title": "Guestbook",
@@ -631,7 +655,7 @@
       "statusDisconnected": "Not connected",
       "playlistLabel": "Wedding playlist",
       "openPlaylist": "Open playlist",
-      "viewGuestbook": "View guestbook",
+      "viewGuestbook": "View playlist on site",
       "previewEmptyTitle": "No playlist preview yet",
       "previewEmptyBody": "Connect Spotify to load the Wedding playlist embed here.",
       "setupTitle": "Setup",
@@ -643,7 +667,7 @@
       "stepMigrationTitle": "Database migration",
       "stepMigrationBody": "Run the spotify_connection SQL migration so the refresh token can be stored.",
       "missingConfig": "Add SPOTIFY_CLIENT_ID and SPOTIFY_CLIENT_SECRET to the environment first.",
-      "hint": "After connecting, guests can search and add songs on the guestbook page.",
+      "hint": "After connecting, guests can search and add songs on the Location page.",
       "redirectLabel": "Redirect URI",
       "redirectHint": "Paste this into Spotify Developer Dashboard → your app → Redirect URIs, then Save. Add both localhost and production URIs if you connect from both.",
       "copyUri": "Copy",

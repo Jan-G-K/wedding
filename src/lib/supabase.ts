@@ -80,6 +80,25 @@ export type Database = {
           done?: boolean
         }
       }
+      contact_mail_recipients: {
+        Row: {
+          id: string
+          email: string
+          label: string | null
+          enabled: boolean
+          created_at: string
+        }
+        Insert: {
+          email: string
+          label?: string | null
+          enabled?: boolean
+        }
+        Update: {
+          email?: string
+          label?: string | null
+          enabled?: boolean
+        }
+      }
       photos: {
         Row: {
           id: string

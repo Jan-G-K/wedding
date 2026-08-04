@@ -25,7 +25,7 @@
       },
       "guestbook": {
         "title": "Gästebuch · Jan & Mafe",
-        "description": "Hinterlasst eine Nachricht und fügt einen Song zu unserer Playlist hinzu."
+        "description": "Hinterlasst eine herzliche Nachricht für Jan und Mafe."
       },
       "gallery": {
         "title": "Galerie · Jan & Mafe",
@@ -106,7 +106,7 @@
       "rsvp": { "title": "Zusage", "body": "Sagt uns, ob ihr dabei seid." },
       "location": { "title": "Ort & Ablauf", "body": "Trauung, Feier und Anfahrt." },
       "story": { "title": "Unsere Geschichte", "body": "Wie wir uns gefunden haben." },
-      "guestbook": { "title": "Gästebuch", "body": "Hinterlasst eine Nachricht oder einen Songwunsch." },
+      "guestbook": { "title": "Gästebuch", "body": "Hinterlasst uns eine herzliche Nachricht." },
       "party": { "title": "Trauzeugen", "body": "Lernt Brautjungfer und Trauzeugen kennen." },
       "gallery": { "title": "Galerie", "body": "Fotos vom Tag — und eure danach." }
     },
@@ -214,6 +214,8 @@
     "travelTitle": "Anreise",
     "travelBody": "Barranquilla erreicht ihr über den Flughafen Ernesto Cortissoz (BAQ). Beide Locations liegen im Norte Centro Histórico und sind nur eine kurze Fahrt voneinander entfernt — Taxis und Ride-Hailing funktionieren gut.",
     "travelHint": "Bitte plant eure Anreise zu den Locations selbst. Wenn ihr Hilfe bei der Organisation einer Mitfahrgelegenheit braucht — oder Plätze zwischen Kirche und Feier anbieten könnt — meldet euch bitte möglichst frühzeitig bei uns, damit wir das koordinieren können.",
+    "playlistTitle": "Wedding-Playlist",
+    "playlistBody": "Sucht auf Spotify und fügt einen Song zu „{playlist}“ hinzu. Songs können nur hinzugefügt, nicht gelöscht werden.",
     "events": {
       "proposal": {
         "title": "Antrag",
@@ -246,11 +248,12 @@
     }
   },
   "guestbook": {
-    "title": "Gästebuch & Wünsche",
-    "subtitle": "Hinterlasst eine Nachricht — und fügt einen Song zu unserer Wedding-Playlist hinzu",
+    "title": "Gästebuch",
+    "eyebrow": "Für Jan & Mafe",
+    "subtitle": "Hinterlasst uns ein paar Worte — einen Wunsch, eine Erinnerung oder einfach Hallo.",
     "moderationNote": "Nachrichten erscheinen nach unserer Freigabe.",
-    "commentsTitle": "Nachricht hinterlassen",
-    "messagesListTitle": "Nachrichten",
+    "commentsTitle": "Nachricht schreiben",
+    "messagesListTitle": "Von unseren Gästen",
     "songsTitle": "Songwünsche",
     "spotifyTitle": "Unsere Wedding-Playlist",
     "spotifyBody": "Sucht auf Spotify und fügt einen Song zu „{playlist}“ hinzu. Songs können nur hinzugefügt, nicht gelöscht werden.",
@@ -370,7 +373,7 @@
       },
       {
         "q": "Kann ich einen Song für die Playlist vorschlagen?",
-        "a": "Ja, sehr gerne! Im {guestbook} könnt ihr Songs zu unserer Wedding-Playlist hinzufügen."
+        "a": "Ja, sehr gerne! Unter {location} könnt ihr Songs zu unserer Wedding-Playlist hinzufügen."
       },
       {
         "q": "Wen kontaktiere ich bei Fragen?",
@@ -447,7 +450,8 @@
       "guestbook": "Gästebuch",
       "guestPhotos": "Gästefotos",
       "pictures": "Fotos",
-      "spotify": "Spotify"
+      "spotify": "Spotify",
+      "mail": "E-Mail"
     },
     "guestPhotos": {
       "title": "Gästefotos",
@@ -495,7 +499,27 @@
       "okDeleted": "Anfrage gelöscht.",
       "errSupabase": "Supabase ist nicht konfiguriert.",
       "errSupabaseKeys": "Supabase ist nicht konfiguriert. Prüft die .env-Schlüssel.",
-      "errMissingId": "Anfrage-ID fehlt."
+      "errMissingId": "Anfrage-ID fehlt.",
+      "mailTitle": "E-Mail-Benachrichtigungen",
+      "mailSubtitle": "Diese Adressen erhalten eine E-Mail, wenn jemand das Kontaktformular nutzt.",
+      "mailEmail": "E-Mail",
+      "mailLabel": "Label (optional)",
+      "mailAdd": "Empfänger hinzufügen",
+      "mailEnable": "Aktivieren",
+      "mailDisable": "Deaktivieren",
+      "mailActive": "Aktiv",
+      "mailInactive": "Aus",
+      "mailRemove": "Entfernen",
+      "mailEmpty": "Noch keine Empfänger. Mindestens eine Adresse hinzufügen.",
+      "mailFallbackNote": "Ist die Liste leer, wird CONTACT_NOTIFY_TO / die Standard-Site-E-Mail als Fallback genutzt.",
+      "mailConfigured": "Resend-API-Key ist gesetzt — E-Mails können gesendet werden.",
+      "mailNotConfigured": "RESEND_API_KEY in .env / Vercel setzen, um Versand zu aktivieren.",
+      "okMailAdded": "Empfänger hinzugefügt.",
+      "okMailRemoved": "Empfänger entfernt.",
+      "okMailEnabled": "Empfänger aktiviert.",
+      "okMailDisabled": "Empfänger deaktiviert.",
+      "errMailInvalid": "Bitte eine gültige E-Mail-Adresse eingeben.",
+      "errMailDuplicate": "Diese E-Mail ist schon in der Liste."
     },
     "guestbook": {
       "title": "Gästebuch",
@@ -631,7 +655,7 @@
       "statusDisconnected": "Nicht verbunden",
       "playlistLabel": "Wedding-Playlist",
       "openPlaylist": "Playlist öffnen",
-      "viewGuestbook": "Gästebuch ansehen",
+      "viewGuestbook": "Playlist auf der Seite ansehen",
       "previewEmptyTitle": "Noch keine Playlist-Vorschau",
       "previewEmptyBody": "Spotify verbinden, um die Wedding-Playlist hier anzuzeigen.",
       "setupTitle": "Einrichtung",
@@ -643,7 +667,7 @@
       "stepMigrationTitle": "Datenbank-Migration",
       "stepMigrationBody": "SQL-Migration spotify_connection ausführen, damit der Refresh-Token gespeichert werden kann.",
       "missingConfig": "Zuerst SPOTIFY_CLIENT_ID und SPOTIFY_CLIENT_SECRET in der Umgebung setzen.",
-      "hint": "Nach dem Verbinden können Gäste auf der Gästebuch-Seite suchen und Songs hinzufügen.",
+      "hint": "Nach dem Verbinden können Gäste auf der Seite Ort & Ablauf suchen und Songs hinzufügen.",
       "redirectLabel": "Redirect-URI",
       "redirectHint": "Diese URI in Spotify Developer Dashboard → App → Redirect URIs eintragen und speichern. Für lokal und Produktion jeweils die passende URI hinzufügen.",
       "copyUri": "Kopieren",

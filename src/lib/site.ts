@@ -60,13 +60,12 @@ export const navKeys = [
   'party',
   'location',
   'guestbook',
-  'rsvp',
-  'faq',
   'contact',
-  'weddingPhotos',
 ] as const
 
-export const navRoutes: Record<(typeof navKeys)[number], string> = {
+export type NavKey = (typeof navKeys)[number] | 'weddingPhotos'
+
+export const navRoutes: Record<NavKey | 'rsvp' | 'faq', string> = {
   home: '',
   story: 'story',
   gallery: 'gallery',
@@ -77,6 +76,11 @@ export const navRoutes: Record<(typeof navKeys)[number], string> = {
   rsvp: 'rsvp',
   faq: 'faq',
   contact: 'contact',
+}
+
+/** Header/mobile nav keys; wedding photos appear only after unlock day. */
+export function visibleNavKeys(unlocked = isGalleryUnlocked()): NavKey[] {
+  return unlocked ? [...navKeys, 'weddingPhotos'] : [...navKeys]
 }
 
 export function pathFor(lang: Lang, route = '') {

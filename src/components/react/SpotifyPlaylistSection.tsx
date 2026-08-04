@@ -37,12 +37,14 @@ export function SpotifyPlaylistSection({
   openUrl,
   playlistName,
   canAdd,
+  headingId,
 }: {
   labels: Labels
   embedUrl: string | null
   openUrl: string | null
   playlistName: string
   canAdd: boolean
+  headingId?: string
 }) {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<SpotifyTrack[]>([])
@@ -201,7 +203,9 @@ export function SpotifyPlaylistSection({
         </div>
       )}
       <div>
-        <h2 className="font-display text-3xl text-ink md:text-4xl">{labels.title}</h2>
+        <h2 id={headingId} className="font-display text-3xl text-ink md:text-4xl">
+          {labels.title}
+        </h2>
         <p className="mt-3 max-w-2xl text-ink-muted">
           {labels.body.replace('{playlist}', playlistName)}
         </p>

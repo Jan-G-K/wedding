@@ -31,9 +31,17 @@ const { lang, dict, tone = 'default' } = Astro.props
       <p class="mt-2 text-base text-ink-muted">{dict.footer.rights}</p>
     </div>
     <div class="flex flex-col gap-1 text-base">
-      <a class="inline-flex min-h-11 items-center hover:text-sage-dark" href={pathFor(lang, 'faq')}>{dict.nav.faq}</a>
+      <a class="inline-flex min-h-11 items-center hover:text-sage-dark" href={`${pathFor(lang, 'contact')}#faq`}>
+        {dict.nav.faq}
+      </a>
       <a class="inline-flex min-h-11 items-center hover:text-sage-dark" href={pathFor(lang, 'contact')}>
         {dict.footer.contact}
+      </a>
+      <a
+        class="inline-flex min-h-11 items-center hover:text-sage-dark"
+        href={pathFor(lang, 'wedding-photos')}
+      >
+        {dict.nav.weddingPhotos}
       </a>
     </div>
     <p class="text-base text-ink-muted md:text-right">{dict.footer.giftsNote}</p>
