@@ -5,6 +5,9 @@ import { Textarea } from './ui/textarea'
 import { Label } from './ui/label'
 
 type Labels = {
+  badge: string
+  title: string
+  intro: string
   name: string
   message: string
   submit: string
@@ -65,7 +68,15 @@ export function GuestbookForm({
   }
 
   return (
-    <form className="space-y-5" onSubmit={onSubmit}>
+    <form className="space-y-6" onSubmit={onSubmit}>
+      <header className="space-y-3 border-b border-line pb-5">
+        <p className="text-kicker text-sage-dark">{labels.badge}</p>
+        <h2 id="guestbook-write-heading" className="font-display text-2xl leading-tight text-ink md:text-3xl">
+          {labels.title}
+        </h2>
+        <p className="text-base leading-relaxed text-ink-muted">{labels.intro}</p>
+      </header>
+
       <div className="space-y-2">
         <Label htmlFor="gb-name">{labels.name}</Label>
         <Input id="gb-name" name="name" required autoComplete="name" className="min-h-12 text-base" />
@@ -75,7 +86,11 @@ export function GuestbookForm({
         <Textarea id="gb-message" name="message" required rows={5} className="text-base" />
       </div>
       {status === 'success' && (
-        <p className="text-base text-sage-dark" role="status" aria-live="polite">
+        <p
+          className="rounded-lg border border-sage/30 bg-sage/10 p-4 text-base text-sage-dark"
+          role="status"
+          aria-live="polite"
+        >
           {labels.success}
         </p>
       )}
@@ -84,7 +99,11 @@ export function GuestbookForm({
           {status === 'unavailable' ? labels.unavailable : labels.error}
         </p>
       )}
-      <Button type="submit" disabled={status === 'loading' || status === 'success'}>
+      <Button
+        type="submit"
+        disabled={status === 'loading' || status === 'success'}
+        className="min-h-12 w-full sm:w-auto"
+      >
         {labels.submit}
       </Button>
     </form>

@@ -25,7 +25,7 @@
       },
       "guestbook": {
         "title": "Libro de firmas · Jan & Mafe",
-        "description": "Dejen un mensaje cariñoso para Jan y Mafe."
+        "description": "Dejen una entrada pública en el libro de firmas — visible para todos tras nuestra aprobación."
       },
       "gallery": {
         "title": "Galería · Jan & Mafe",
@@ -45,7 +45,7 @@
       },
       "contact": {
         "title": "Contacto · Jan & Mafe",
-        "description": "Escriban o llamen a Mafe o Jan con cualquier duda sobre la boda."
+        "description": "Mensaje privado directamente a Mafe y Jan — no aparece en el sitio."
       }
     }
   },
@@ -117,7 +117,7 @@
       },
       "guestbook": {
         "title": "Libro de firmas",
-        "body": "Déjennos un mensaje cariñoso."
+        "body": "Entrada pública para todos los invitados."
       },
       "party": {
         "title": "Testigos",
@@ -267,11 +267,15 @@
   },
   "guestbook": {
     "title": "Libro de firmas",
-    "eyebrow": "Para Jan & Mafe",
-    "subtitle": "Déjennos unas palabras — un deseo, un recuerdo o simplemente un hola.",
-    "moderationNote": "Los mensajes aparecen cuando los aprobemos.",
-    "commentsTitle": "Escribir una nota",
+    "eyebrow": "Saludos públicos",
+    "subtitle": "Escriban una entrada en nuestro libro de firmas — un deseo, un recuerdo o simplemente un hola. Los demás invitados podrán leerla aquí.",
+    "moderationNote": "Las entradas aparecen en esta página cuando las aprobemos.",
+    "commentsTitle": "Firmar el libro",
+    "messagesListEyebrow": "Visible para todos",
     "messagesListTitle": "De nuestros invitados",
+    "messagesListIntro": "Las entradas aprobadas se muestran aquí en la página.",
+    "contactHint": "¿Solo una pregunta privada para nosotros — sin publicar?",
+    "contactLink": "Escríbannos en Contacto",
     "songsTitle": "Canciones",
     "spotifyTitle": "Nuestra playlist Wedding",
     "spotifyBody": "Busquen en Spotify y añadan una canción a “{playlist}”. Solo se pueden añadir canciones, no eliminarlas.",
@@ -287,15 +291,17 @@
     "spotifyAddedCount": "Se añadieron {count} canciones",
     "spotifyUnavailable": "Aún no se pueden añadir canciones a la playlist. Vuelvan pronto.",
     "spotifyOpen": "Abrir en Spotify",
-    "empty": "Aún no hay mensajes. ¡Sean los primeros!",
+    "empty": "Aún no hay entradas. ¡Sean los primeros!",
     "form": {
+      "badge": "Público · en esta página",
+      "intro": "Su texto aparecerá aquí en el libro de firmas — después de que lo aprobemos. No es un mensaje privado para nosotros.",
       "name": "Su nombre",
-      "message": "Su mensaje",
+      "message": "Su entrada para el libro",
       "song": "Canción y artista",
       "typeComment": "Dejar un mensaje",
       "typeSong": "Sugerir una canción",
-      "submit": "Enviar",
-      "success": "¡Gracias! Su mensaje fue enviado y será revisado.",
+      "submit": "Enviar al libro de firmas",
+      "success": "¡Gracias! Su entrada está con nosotros y aparecerá aquí cuando la aprobemos.",
       "error": "Algo salió mal. Inténtelo más tarde.",
       "unavailable": "El libro de firmas aún no está conectado.",
       "songSearch": "Buscar en Spotify",
@@ -424,22 +430,25 @@
   },
   "contact": {
     "title": "Contacto",
-    "subtitle": "¿Dudas sobre el día? Escríbannos cuando quieran.",
+    "subtitle": "¿Dudas sobre el día? Escríbannos directamente a nosotros.",
     "roles": {
       "mafe": "Novia",
       "jan": "Novio"
     },
     "form": {
-      "title": "Escribir un mensaje",
-      "intro": "Escríbannos cuando quieran — les responderemos lo antes posible.",
+      "badge": "Privado · solo para Mafe y Jan",
+      "title": "Escríbannos directamente",
+      "intro": "Este mensaje llega solo a nosotros dos — no aparece en el sitio. Lo leemos personalmente y les respondemos.",
       "name": "Nombre y apellido",
-      "message": "Su mensaje",
+      "message": "Su mensaje para Mafe y Jan",
       "replyTo": "¿Cómo podemos contactarles?",
       "replyToHint": "Teléfono, correo u otra forma",
-      "submit": "Enviar mensaje",
-      "success": "¡Gracias! Su mensaje llegó — nos pondremos en contacto.",
+      "submit": "Enviar a Mafe y Jan",
+      "success": "¡Gracias! Su mensaje privado llegó — nos pondremos en contacto.",
       "error": "Algo salió mal. Por favor inténtenlo de nuevo.",
-      "unavailable": "El formulario aún no está conectado. Por favor contáctennos directamente."
+      "unavailable": "El formulario aún no está conectado. Por favor contáctennos directamente.",
+      "guestbookHint": "¿Quieren dejar un saludo público para todos los invitados?",
+      "guestbookLink": "Escribir en el libro de firmas"
     }
   },
   "admin": {
@@ -530,6 +539,7 @@
       "mailRemove": "Quitar",
       "mailEmpty": "Aún no hay destinatarios. Añadan al menos una dirección.",
       "mailFallbackNote": "Si la lista está vacía, se usa CONTACT_NOTIFY_TO / el correo del sitio como respaldo.",
+      "mailTestingNote": "Con el remitente onboarding@resend.dev, Resend solo entrega al correo de la cuenta de Resend. Otros destinatarios requieren un dominio verificado y CONTACT_FROM_EMAIL en ese dominio. Cada dirección se envía por separado.",
       "mailConfigured": "La clave de Resend está configurada — se pueden enviar correos.",
       "mailNotConfigured": "Configuren RESEND_API_KEY en .env / Vercel (Production) y vuelvan a desplegar para habilitar el envío.",
       "mailTest": "Enviar correo de prueba",
@@ -542,6 +552,7 @@
       "errMailDuplicate": "Ese correo ya está en la lista.",
       "errMailMissingKey": "Falta RESEND_API_KEY en este entorno.",
       "errMailNoRecipients": "Añadan al menos un destinatario activo primero.",
+      "errMailPartial": "Enviado parcialmente a {delivered}. Falló: {error}",
       "errMailSend": "Error de Resend: {error}"
     },
     "guestbook": {

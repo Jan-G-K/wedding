@@ -6,6 +6,7 @@ import { Label } from './ui/label'
 import type { Lang } from '@/lib/site'
 
 type Labels = {
+  badge: string
   title: string
   intro: string
   name: string
@@ -78,11 +79,12 @@ export function ContactForm({ lang, labels }: { lang: Lang; labels: Labels }) {
   }
 
   return (
-    <form className="space-y-5" onSubmit={onSubmit} noValidate>
-      <div>
-        <h2 className="font-display text-2xl text-ink md:text-3xl">{labels.title}</h2>
-        <p className="mt-2 text-base text-ink-muted">{labels.intro}</p>
-      </div>
+    <form className="space-y-6" onSubmit={onSubmit} noValidate>
+      <header className="space-y-3 border-b border-line pb-5">
+        <p className="text-kicker text-gold">{labels.badge}</p>
+        <h2 className="font-display text-2xl leading-tight text-ink md:text-3xl">{labels.title}</h2>
+        <p className="text-base leading-relaxed text-ink-muted md:text-lg">{labels.intro}</p>
+      </header>
 
       <div className="space-y-2">
         <Label htmlFor="contact-name">{labels.name}</Label>
@@ -92,12 +94,20 @@ export function ContactForm({ lang, labels }: { lang: Lang; labels: Labels }) {
           autoComplete="name"
           required
           maxLength={200}
+          className="min-h-12 text-base"
         />
       </div>
 
       <div className="space-y-2">
         <Label htmlFor="contact-message">{labels.message}</Label>
-        <Textarea id="contact-message" name="message" required rows={6} maxLength={5000} />
+        <Textarea
+          id="contact-message"
+          name="message"
+          required
+          rows={6}
+          maxLength={5000}
+          className="text-base"
+        />
       </div>
 
       <div className="space-y-2">
@@ -109,6 +119,7 @@ export function ContactForm({ lang, labels }: { lang: Lang; labels: Labels }) {
           required
           maxLength={300}
           placeholder={labels.replyToHint}
+          className="min-h-12 text-base"
         />
       </div>
 
@@ -118,7 +129,7 @@ export function ContactForm({ lang, labels }: { lang: Lang; labels: Labels }) {
         </p>
       )}
 
-      <Button type="submit" disabled={status === 'loading'}>
+      <Button type="submit" disabled={status === 'loading'} className="min-h-12 w-full sm:w-auto">
         {labels.submit}
       </Button>
     </form>

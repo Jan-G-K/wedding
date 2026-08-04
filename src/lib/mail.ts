@@ -4,12 +4,31 @@ type ContactMailPayload = {
   fullName: string
   message: string
   replyTo: string
-  language: string
+}
+
+export type MailRecipientResult = {
+  email: string
+  ok: boolean
+  id?: string
+  error?: string
 }
 
 export type MailSendResult =
-  | { ok: true; id?: string; to: string[] }
-  | { ok: false; error: string; to?: string[] }
+  | {
+      ok: true
+      to: string[]
+      results: MailRecipientResult[]
+      /** True when every recipient succeeded. */
+      allOk: true
+    }
+  | {
+      ok: false
+      error: string
+      to?: string[]
+      results?: MailRecipientResult[]
+      /** Present when some recipients succeeded and some failed. */
+      partial?: true
+    }
 
 function env(name: string) {
   const fromProcess =
@@ -34,24 +53,21 @@ export function isContactMailConfigured() {
   return Boolean(getResendApiKey())
 }
 
-async function sendResendEmail(input: {
-  to: string[]
+async function sendResendEmailToOne(input: {
+  to: string
   subject: string
   text: string
   html: string
   replyTo?: string
-}): Promise<MailSendResult> {
+}): Promise<MailRecipientResult> {
   const apiKey = getResendApiKey()
   if (!apiKey) {
-    return { ok: false, error: 'missing_api_key', to: input.to }
-  }
-  if (!input.to.length) {
-    return { ok: false, error: 'no_recipients' }
+    return { email: input.to, ok: false, error: 'missing_api_key' }
   }
 
   const body: Record<string, unknown> = {
     from: getContactFromEmail(),
-    to: input.to,
+    to: [input.to],
     subject: input.subject,
     text: input.text,
     html: input.html,
@@ -71,7 +87,7 @@ async function sendResendEmail(input: {
     })
     const detail = await res.text().catch(() => '')
     if (!res.ok) {
-      console.error('Resend send failed', res.status, detail)
+      console.error('Resend send failed', input.to, res.status, detail)
       let message = `resend_${res.status}`
       try {
         const parsed = JSON.parse(detail) as { message?: string }
@@ -79,7 +95,7 @@ async function sendResendEmail(input: {
       } catch {
         if (detail) message = detail.slice(0, 300)
       }
-      return { ok: false, error: message, to: input.to }
+      return { email: input.to, ok: false, error: message }
     }
 
     let id: string | undefined
@@ -90,14 +106,70 @@ async function sendResendEmail(input: {
       // ignore
     }
     console.info('Resend send ok', { id, to: input.to })
-    return { ok: true, id, to: input.to }
+    return { email: input.to, ok: true, id }
   } catch (err) {
-    console.error('Resend send error', err)
+    console.error('Resend send error', input.to, err)
     return {
+      email: input.to,
       ok: false,
       error: err instanceof Error ? err.message : 'network_error',
-      to: input.to,
     }
+  }
+}
+
+/** Send the same message once per recipient so one Resend rejection cannot block the others. */
+async function sendResendEmail(input: {
+  to: string[]
+  subject: string
+  text: string
+  html: string
+  replyTo?: string
+}): Promise<MailSendResult> {
+  if (!getResendApiKey()) {
+    return { ok: false, error: 'missing_api_key', to: input.to }
+  }
+  if (!input.to.length) {
+    return { ok: false, error: 'no_recipients' }
+  }
+
+  const results: MailRecipientResult[] = []
+  for (const email of input.to) {
+    results.push(
+      await sendResendEmailToOne({
+        to: email,
+        subject: input.subject,
+        text: input.text,
+        html: input.html,
+        replyTo: input.replyTo,
+      }),
+    )
+  }
+
+  const succeeded = results.filter((r) => r.ok)
+  const failed = results.filter((r) => !r.ok)
+
+  if (succeeded.length && !failed.length) {
+    return { ok: true, allOk: true, to: succeeded.map((r) => r.email), results }
+  }
+
+  if (succeeded.length && failed.length) {
+    const failSummary = failed
+      .map((r) => `${r.email}: ${r.error || 'failed'}`)
+      .join(' · ')
+    return {
+      ok: false,
+      partial: true,
+      error: failSummary,
+      to: succeeded.map((r) => r.email),
+      results,
+    }
+  }
+
+  return {
+    ok: false,
+    error: failed[0]?.error || 'send_failed',
+    to: input.to,
+    results,
   }
 }
 
@@ -112,7 +184,6 @@ export async function sendContactNotification(
     ``,
     `Name: ${payload.fullName}`,
     `Reply to: ${payload.replyTo}`,
-    `Language: ${payload.language}`,
     ``,
     `Message:`,
     payload.message,
@@ -125,8 +196,7 @@ export async function sendContactNotification(
     <p><strong>New message from the wedding contact form.</strong></p>
     <p>
       <strong>Name:</strong> ${escapeHtml(payload.fullName)}<br />
-      <strong>Reply to:</strong> ${escapeHtml(payload.replyTo)}<br />
-      <strong>Language:</strong> ${escapeHtml(payload.language)}
+      <strong>Reply to:</strong> ${escapeHtml(payload.replyTo)}
     </p>
     <p><strong>Message:</strong></p>
     <p style="white-space:pre-wrap">${escapeHtml(payload.message)}</p>

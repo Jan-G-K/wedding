@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import { GuestbookForm } from '@/components/react/GuestbookForm'
 import { getDictionary, isLang } from '@/lib/i18n'
+import { pathFor } from '@/lib/site'
 import { createServerSupabase } from '@/lib/supabase-server'
 
 export const prerender = false
@@ -41,28 +42,37 @@ if (supabase) {
 
     <div class="relative container-page grid gap-14 pb-24 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16 lg:items-start">
       <section class="guestbook-write" aria-labelledby="guestbook-write-heading">
-        <h2 id="guestbook-write-heading" class="font-display text-2xl text-ink md:text-3xl">
-          {gb.commentsTitle}
-        </h2>
-        <div class="mt-6">
-          <GuestbookForm
-            client:load
-            labels={{
-              name: labels.name,
-              message: labels.message,
-              submit: labels.submit,
-              success: labels.success,
-              error: labels.error,
-              unavailable: labels.unavailable,
-            }}
-          />
-        </div>
+        <GuestbookForm
+          client:load
+          labels={{
+            badge: labels.badge,
+            title: gb.commentsTitle,
+            intro: labels.intro,
+            name: labels.name,
+            message: labels.message,
+            submit: labels.submit,
+            success: labels.success,
+            error: labels.error,
+            unavailable: labels.unavailable,
+          }}
+        />
+        <p class="mt-6 border-t border-line pt-5 text-base leading-relaxed text-ink-muted">
+          {gb.contactHint}{' '}
+          <a
+            href={pathFor(lang, 'contact')}
+            class="font-medium text-sage-dark underline decoration-line underline-offset-4 hover:decoration-sage-dark"
+          >
+            {gb.contactLink}
+          </a>
+        </p>
       </section>
 
       <section id="guestbook-entries" class="guestbook-read min-w-0" aria-labelledby="guestbook-read-heading">
-        <h2 id="guestbook-read-heading" class="font-display text-2xl text-ink md:text-3xl">
+        <p class="text-kicker text-sage-dark">{gb.messagesListEyebrow}</p>
+        <h2 id="guestbook-read-heading" class="mt-2 font-display text-2xl text-ink md:text-3xl">
           {gb.messagesListTitle}
         </h2>
+        <p class="mt-2 max-w-prose text-base text-ink-muted">{gb.messagesListIntro}</p>
         {
           comments.length ? (
             <ul class="guestbook-stream mt-8">
@@ -104,8 +114,10 @@ if (supabase) {
   .guestbook-page .guestbook-write {
     padding: 1.5rem 1.35rem 1.65rem;
     border-radius: 1.25rem;
-    border: 1px solid color-mix(in srgb, var(--color-line) 85%, white);
-    background: color-mix(in srgb, white 78%, var(--color-paper-warm));
+    border: 1px solid color-mix(in srgb, var(--color-sage) 22%, var(--color-line));
+    background:
+      linear-gradient(165deg, color-mix(in srgb, var(--color-sage) 8%, white) 0%, transparent 45%),
+      color-mix(in srgb, white 78%, var(--color-paper-warm));
     box-shadow: 0 18px 40px -32px rgb(28 25 23 / 0.35);
   }
 

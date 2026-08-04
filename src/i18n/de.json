@@ -25,7 +25,7 @@
       },
       "guestbook": {
         "title": "Gästebuch · Jan & Mafe",
-        "description": "Hinterlasst eine herzliche Nachricht für Jan und Mafe."
+        "description": "Schreibt einen öffentlichen Eintrag ins Gästebuch — sichtbar für alle Gäste nach unserer Freigabe."
       },
       "gallery": {
         "title": "Galerie · Jan & Mafe",
@@ -45,7 +45,7 @@
       },
       "contact": {
         "title": "Kontakt · Jan & Mafe",
-        "description": "Erreicht Mafe oder Jan telefonisch oder per E-Mail bei Fragen zur Hochzeit."
+        "description": "Private Nachricht direkt an Mafe und Jan — erscheint nicht auf der Website."
       }
     }
   },
@@ -106,7 +106,7 @@
       "rsvp": { "title": "Zusage", "body": "Sagt uns, ob ihr dabei seid." },
       "location": { "title": "Ort & Ablauf", "body": "Trauung, Feier und Anfahrt." },
       "story": { "title": "Unsere Geschichte", "body": "Wie wir uns gefunden haben." },
-      "guestbook": { "title": "Gästebuch", "body": "Hinterlasst uns eine herzliche Nachricht." },
+      "guestbook": { "title": "Gästebuch", "body": "Öffentlicher Eintrag für alle Gäste." },
       "party": { "title": "Trauzeugen", "body": "Lernt Brautjungfer und Trauzeugen kennen." },
       "gallery": { "title": "Galerie", "body": "Fotos vom Tag — und eure danach." }
     },
@@ -249,11 +249,15 @@
   },
   "guestbook": {
     "title": "Gästebuch",
-    "eyebrow": "Für Jan & Mafe",
-    "subtitle": "Hinterlasst uns ein paar Worte — einen Wunsch, eine Erinnerung oder einfach Hallo.",
-    "moderationNote": "Nachrichten erscheinen nach unserer Freigabe.",
-    "commentsTitle": "Nachricht schreiben",
+    "eyebrow": "Öffentliche Grüße",
+    "subtitle": "Schreibt einen Eintrag für unser Gästebuch — einen Wunsch, eine Erinnerung oder einfach Hallo. Alle Gäste können ihn hier lesen.",
+    "moderationNote": "Einträge erscheinen auf dieser Seite, sobald wir sie freigegeben haben.",
+    "commentsTitle": "Ins Gästebuch schreiben",
+    "messagesListEyebrow": "Sichtbar für alle",
     "messagesListTitle": "Von unseren Gästen",
+    "messagesListIntro": "Freigegebene Einträge erscheinen hier auf der Seite.",
+    "contactHint": "Nur eine private Frage an uns — ohne Veröffentlichung?",
+    "contactLink": "Schreibt uns unter Kontakt",
     "songsTitle": "Songwünsche",
     "spotifyTitle": "Unsere Wedding-Playlist",
     "spotifyBody": "Sucht auf Spotify und fügt einen Song zu „{playlist}“ hinzu. Songs können nur hinzugefügt, nicht gelöscht werden.",
@@ -269,15 +273,17 @@
     "spotifyAddedCount": "{count} Songs hinzugefügt",
     "spotifyUnavailable": "Playlist-Hinzufügen ist noch nicht verbunden. Bitte später erneut schauen.",
     "spotifyOpen": "In Spotify öffnen",
-    "empty": "Noch keine Nachrichten. Seid die Ersten!",
+    "empty": "Noch keine Einträge. Seid die Ersten!",
     "form": {
+      "badge": "Öffentlich · auf dieser Seite",
+      "intro": "Euer Text wird hier im Gästebuch angezeigt — nach unserer Freigabe. Das ist kein privater Chat an uns.",
       "name": "Euer Name",
-      "message": "Eure Nachricht",
+      "message": "Euer Eintrag fürs Gästebuch",
       "song": "Songtitel & Künstler",
       "typeComment": "Nachricht hinterlassen",
       "typeSong": "Song vorschlagen",
-      "submit": "Senden",
-      "success": "Danke! Eure Nachricht wurde gesendet und wird geprüft.",
+      "submit": "Fürs Gästebuch einreichen",
+      "success": "Danke! Euer Eintrag ist bei uns und erscheint hier, sobald wir ihn freigeben.",
       "error": "Etwas ist schiefgelaufen. Bitte später erneut versuchen.",
       "unavailable": "Das Gästebuch ist noch nicht verbunden. Schaut bald wieder vorbei.",
       "songSearch": "Auf Spotify suchen",
@@ -406,22 +412,25 @@
   },
   "contact": {
     "title": "Kontakt",
-    "subtitle": "Fragen zum Tag? Meldet euch gerne.",
+    "subtitle": "Fragen zum Tag? Meldet euch gerne direkt bei uns.",
     "roles": {
       "mafe": "Braut",
       "jan": "Bräutigam"
     },
     "form": {
-      "title": "Nachricht schreiben",
-      "intro": "Schreibt uns gerne — wir melden uns so bald wie möglich.",
+      "badge": "Privat · nur an Mafe & Jan",
+      "title": "Direkt an uns schreiben",
+      "intro": "Diese Nachricht geht nur an uns beide — sie erscheint nicht auf der Website. Wir lesen sie persönlich und melden uns bei euch.",
       "name": "Vor- und Nachname",
-      "message": "Eure Nachricht",
-      "replyTo": "Rückmeldung an",
+      "message": "Eure Nachricht an Mafe & Jan",
+      "replyTo": "Wie erreichen wir euch?",
       "replyToHint": "Telefon, E-Mail oder etwas anderes",
-      "submit": "Nachricht senden",
-      "success": "Danke! Eure Nachricht ist angekommen — wir melden uns bei euch.",
+      "submit": "An Mafe & Jan senden",
+      "success": "Danke! Eure private Nachricht ist bei uns angekommen — wir melden uns.",
       "error": "Das hat leider nicht geklappt. Bitte versucht es erneut.",
-      "unavailable": "Das Kontaktformular ist noch nicht verbunden. Schreibt uns bitte direkt an."
+      "unavailable": "Das Kontaktformular ist noch nicht verbunden. Schreibt uns bitte direkt an.",
+      "guestbookHint": "Möchtet ihr einen öffentlichen Gruß für alle Gäste hinterlassen?",
+      "guestbookLink": "Ins Gästebuch schreiben"
     }
   },
   "admin": {
@@ -512,6 +521,7 @@
       "mailRemove": "Entfernen",
       "mailEmpty": "Noch keine Empfänger. Mindestens eine Adresse hinzufügen.",
       "mailFallbackNote": "Ist die Liste leer, wird CONTACT_NOTIFY_TO / die Standard-Site-E-Mail als Fallback genutzt.",
+      "mailTestingNote": "Mit Absender onboarding@resend.dev liefert Resend nur an die Resend-Konto-E-Mail. Andere Empfänger brauchen eine verifizierte Domain und CONTACT_FROM_EMAIL auf dieser Domain. Jede Adresse wird einzeln angeschrieben.",
       "mailConfigured": "Resend-API-Key ist gesetzt — E-Mails können gesendet werden.",
       "mailNotConfigured": "RESEND_API_KEY in .env / Vercel (Production) setzen und neu deployen, um Versand zu aktivieren.",
       "mailTest": "Test-E-Mail senden",
@@ -524,6 +534,7 @@
       "errMailDuplicate": "Diese E-Mail ist schon in der Liste.",
       "errMailMissingKey": "RESEND_API_KEY fehlt in dieser Umgebung.",
       "errMailNoRecipients": "Zuerst mindestens einen aktiven Empfänger hinzufügen.",
+      "errMailPartial": "Teilweise gesendet an {delivered}. Fehlgeschlagen: {error}",
       "errMailSend": "Resend-Fehler: {error}"
     },
     "guestbook": {

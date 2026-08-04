@@ -25,7 +25,7 @@
       },
       "guestbook": {
         "title": "Guestbook · Jan & Mafe",
-        "description": "Leave a warm note for Jan and Mafe."
+        "description": "Leave a public guestbook entry — visible to all guests after we approve it."
       },
       "gallery": {
         "title": "Gallery · Jan & Mafe",
@@ -45,7 +45,7 @@
       },
       "contact": {
         "title": "Contact · Jan & Mafe",
-        "description": "Reach Mafe or Jan by phone or email with any wedding questions."
+        "description": "A private message directly to Mafe and Jan — it won’t appear on the website."
       }
     }
   },
@@ -106,7 +106,7 @@
       "rsvp": { "title": "RSVP", "body": "Let us know if you can join." },
       "location": { "title": "Location & schedule", "body": "Ceremony, reception, and how to get there." },
       "story": { "title": "Our story", "body": "How we met and the road to forever." },
-      "guestbook": { "title": "Guestbook", "body": "Leave a warm note for us." },
+      "guestbook": { "title": "Guestbook", "body": "A public note for all guests." },
       "party": { "title": "Witnesses", "body": "Meet our best man and maid of honor." },
       "gallery": { "title": "Gallery", "body": "Photos from the day — and yours later." }
     },
@@ -249,11 +249,15 @@
   },
   "guestbook": {
     "title": "Guestbook",
-    "eyebrow": "For Jan & Mafe",
-    "subtitle": "Leave a few words for us — a wish, a memory, or simply hello.",
-    "moderationNote": "Messages appear after we approve them.",
-    "commentsTitle": "Write a note",
+    "eyebrow": "Public notes",
+    "subtitle": "Leave an entry in our guestbook — a wish, a memory, or simply hello. Other guests can read it here.",
+    "moderationNote": "Entries appear on this page once we approve them.",
+    "commentsTitle": "Sign the guestbook",
+    "messagesListEyebrow": "Visible to everyone",
     "messagesListTitle": "From our guests",
+    "messagesListIntro": "Approved entries are shown here on the page.",
+    "contactHint": "Just a private question for us — not for the page?",
+    "contactLink": "Message us on Contact",
     "songsTitle": "Song wishes",
     "spotifyTitle": "Our Wedding playlist",
     "spotifyBody": "Search Spotify and add a song to “{playlist}”. Songs can only be added, not removed.",
@@ -269,15 +273,17 @@
     "spotifyAddedCount": "Added {count} songs",
     "spotifyUnavailable": "Playlist adding isn’t connected yet. Please check back soon.",
     "spotifyOpen": "Open in Spotify",
-    "empty": "No messages yet. Be the first!",
+    "empty": "No entries yet. Be the first!",
     "form": {
+      "badge": "Public · on this page",
+      "intro": "Your text will appear here in the guestbook — after we approve it. This is not a private message to us.",
       "name": "Your name",
-      "message": "Your message",
+      "message": "Your guestbook entry",
       "song": "Song title & artist",
       "typeComment": "Leave a message",
       "typeSong": "Suggest a song",
-      "submit": "Send",
-      "success": "Thank you! Your message was sent and will be reviewed.",
+      "submit": "Submit to guestbook",
+      "success": "Thank you! Your entry is with us and will appear here once we approve it.",
       "error": "Something went wrong. Please try again later.",
       "unavailable": "The guestbook isn't connected yet. Check back soon.",
       "songSearch": "Search Spotify",
@@ -406,22 +412,25 @@
   },
   "contact": {
     "title": "Contact",
-    "subtitle": "Questions about the day? Reach out anytime.",
+    "subtitle": "Questions about the day? Reach out to us directly.",
     "roles": {
       "mafe": "Bride",
       "jan": "Groom"
     },
     "form": {
-      "title": "Send a message",
-      "intro": "Write to us anytime — we’ll get back to you as soon as we can.",
+      "badge": "Private · only to Mafe & Jan",
+      "title": "Message us directly",
+      "intro": "This goes only to the two of us — it won’t appear on the website. We’ll read it personally and get back to you.",
       "name": "First and last name",
-      "message": "Your message",
+      "message": "Your message to Mafe & Jan",
       "replyTo": "How can we reach you?",
       "replyToHint": "Phone, email, or anything else",
-      "submit": "Send message",
-      "success": "Thank you! Your message arrived — we’ll be in touch.",
+      "submit": "Send to Mafe & Jan",
+      "success": "Thank you! Your private message arrived — we’ll be in touch.",
       "error": "Something went wrong. Please try again.",
-      "unavailable": "The contact form isn’t connected yet. Please reach us directly instead."
+      "unavailable": "The contact form isn’t connected yet. Please reach us directly instead.",
+      "guestbookHint": "Want to leave a public note for all guests?",
+      "guestbookLink": "Write in the guestbook"
     }
   },
   "admin": {
@@ -512,6 +521,7 @@
       "mailRemove": "Remove",
       "mailEmpty": "No recipients yet. Add at least one address.",
       "mailFallbackNote": "If this list is empty, the CONTACT_NOTIFY_TO / default site email is used as a fallback.",
+      "mailTestingNote": "With from address onboarding@resend.dev, Resend only delivers to your Resend account email. Other recipients need a verified domain and CONTACT_FROM_EMAIL on that domain. Each address is sent separately.",
       "mailConfigured": "Resend API key is set — emails can be sent.",
       "mailNotConfigured": "Set RESEND_API_KEY in .env / Vercel (Production) and redeploy to enable sending.",
       "mailTest": "Send test email",
@@ -524,6 +534,7 @@
       "errMailDuplicate": "That email is already on the list.",
       "errMailMissingKey": "RESEND_API_KEY is missing in this environment.",
       "errMailNoRecipients": "Add at least one active recipient first.",
+      "errMailPartial": "Partially sent to {delivered}. Failed: {error}",
       "errMailSend": "Resend error: {error}"
     },
     "guestbook": {

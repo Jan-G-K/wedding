@@ -44,10 +44,16 @@ export const POST: APIRoute = async ({ request }) => {
     fullName,
     message,
     replyTo,
-    language,
   })
   if (!mailResult.ok) {
-    console.error('Contact notification not sent', mailResult.error, mailResult.to)
+    if (mailResult.partial) {
+      console.warn(
+        'Contact notification partial',
+        { delivered: mailResult.to, error: mailResult.error, results: mailResult.results },
+      )
+    } else {
+      console.error('Contact notification not sent', mailResult.error, mailResult.to, mailResult.results)
+    }
   }
 
   return new Response(JSON.stringify({ ok: true }), { status: 201 })

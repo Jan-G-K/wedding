@@ -198,12 +198,21 @@ if (Astro.request.method === 'POST') {
 
     if (intent === 'mail_test') {
       const result = await sendMailTest()
-      if (!result.ok) {
-        if (result.error === 'missing_api_key') actionError = iq.errMailMissingKey
-        else if (result.error === 'no_recipients') actionError = iq.errMailNoRecipients
-        else actionError = t(dict, 'admin.inquiries.errMailSend', { error: result.error })
-      } else {
+      if (result.ok) {
         return Astro.redirect(adminHref({ tab: 'mail', ok: 'mail_test_sent' }))
+      }
+      if (result.partial) {
+        const delivered = (result.to || []).join(', ') || '—'
+        actionError = t(dict, 'admin.inquiries.errMailPartial', {
+          delivered,
+          error: result.error,
+        })
+      } else if (result.error === 'missing_api_key') {
+        actionError = iq.errMailMissingKey
+      } else if (result.error === 'no_recipients') {
+        actionError = iq.errMailNoRecipients
+      } else {
+        actionError = t(dict, 'admin.inquiries.errMailSend', { error: result.error })
       }
     } else if (intent === 'mail_add') {
       const result = await addMailRecipient({
@@ -875,7 +884,7 @@ const pageTokens: PageToken[] = (() => {
         --md-shape-corner-large: 16px;
         --md-shape-corner-extra-large: 28px;
         --md-shape-corner-full: 999px;
-        --rail-width: 92px;
+        --rail-width: 120px;
         --app-bar-height: 64px;
         color-scheme: dark;
       }
@@ -1324,8 +1333,9 @@ const pageTokens: PageToken[] = (() => {
       .nav-rail a .label {
         text-align: center;
         max-width: 100%;
-        overflow: hidden;
-        text-overflow: ellipsis;
+        padding-inline: 0.15rem;
+        line-height: 1.2;
+        white-space: normal;
       }
       .nav-rail .soon-dot {
         position: absolute;
@@ -3893,6 +3903,9 @@ const pageTokens: PageToken[] = (() => {
                           <p>{mailConfigured ? iq.mailConfigured : iq.mailNotConfigured}</p>
                           <p class="body-small" style="margin-top:0.35rem; opacity:0.9">
                             {iq.mailFallbackNote}
+                          </p>
+                          <p class="body-small" style="margin-top:0.35rem; opacity:0.9">
+                            {iq.mailTestingNote}
                           </p>
                         </div>
                       </div>
