@@ -210,7 +210,7 @@ export function SpotifyPlaylistSection({
       <div className="grid gap-10 lg:grid-cols-2 lg:items-start">
         <div className="space-y-4">
           {embedUrl ? (
-            <SpotifyEmbed ref={embedRef} url={embedUrl} title={playlistName} autoplay />
+            <SpotifyEmbed ref={embedRef} url={embedUrl} title={playlistName} />
           ) : (
             <div className="rounded-xl border border-line bg-paper-warm px-4 py-10 text-center text-ink-muted">
               {labels.unavailable}

@@ -35,15 +35,21 @@ const mobileItems = navKeys.map((key) => ({
           : 'border-b border-line bg-paper/95',
   ]}
 >
-  <div class="container-page flex h-16 items-center justify-between gap-4">
+  <div class="container-page flex h-16 items-center justify-between gap-3 xl:gap-5">
     <a
       href={pathFor(lang)}
-      class:list={['font-display text-lg tracking-wide', isLanding && 'text-[#f7f1e8]']}
+      class:list={[
+        'shrink-0 font-display text-lg tracking-wide',
+        isLanding && 'text-[#f7f1e8]',
+      ]}
     >
       {site.monogram}
     </a>
 
-    <nav class="hidden items-center gap-1 xl:flex" aria-label="Main">
+    <nav
+      class="hidden min-w-0 flex-1 items-center justify-center gap-0.5 xl:flex"
+      aria-label="Main"
+    >
       {
         navKeys.map((key) => {
           const href = pathFor(lang, navRoutes[key])
@@ -52,7 +58,7 @@ const mobileItems = navKeys.map((key) => ({
             <a
               href={href}
               class:list={[
-                'inline-flex min-h-11 items-center px-2.5 text-base transition-colors',
+                'inline-flex shrink-0 whitespace-nowrap items-center px-2 text-[0.9375rem] leading-none transition-colors min-h-11',
                 isLanding
                   ? active
                     ? 'font-semibold text-[#f7f1e8] underline decoration-[#c4a484] underline-offset-8'
@@ -70,7 +76,12 @@ const mobileItems = navKeys.map((key) => ({
       }
     </nav>
 
-    <div class="flex items-center gap-2">
+    <div
+      class:list={[
+        'flex shrink-0 items-center gap-1 xl:pl-4',
+        isLanding ? 'xl:border-l xl:border-white/15' : 'xl:border-l xl:border-line',
+      ]}
+    >
       <LanguageSwitcher
         client:load
         lang={lang}

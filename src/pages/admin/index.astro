@@ -38,24 +38,52 @@ type Entry = {
   created_at: string
 }
 
+type Inquiry = {
+  id: string
+  full_name: string
+  message: string
+  reply_to: string
+  language: string
+  done: boolean
+  created_at: string
+}
+
+type GuestPhoto = {
+  id: string
+  uploader_name: string
+  storage_path: string
+  caption: string | null
+  created_at: string
+  url: string
+}
+
 const langRaw = Astro.url.searchParams.get('lang') || 'es'
 const lang: Lang = isLang(langRaw) ? langRaw : 'es'
 const dict = getDictionary(lang)
 const a = dict.admin
 const g = a.guestbook
 const p = a.pictures
+const iq = a.inquiries
+const gp = a.guestPhotos
 
-const TABS = ['guestbook', 'pictures', 'spotify'] as const
+const TABS = ['inquiries', 'guestbook', 'guestPhotos', 'pictures', 'spotify'] as const
 type Tab = (typeof TABS)[number]
 
-const tabRaw = Astro.url.searchParams.get('tab') || 'guestbook'
-const tab: Tab = (TABS as readonly string[]).includes(tabRaw) ? (tabRaw as Tab) : 'guestbook'
+const tabRaw = Astro.url.searchParams.get('tab') || 'inquiries'
+const tab: Tab = (TABS as readonly string[]).includes(tabRaw) ? (tabRaw as Tab) : 'inquiries'
 
 const PAGE_SIZES = ['5', '10', '20', '50', 'all'] as const
 type PageSize = (typeof PAGE_SIZES)[number]
 
-const filter = Astro.url.searchParams.get('filter') || 'pending'
-const filterKey = ['pending', 'approved', 'all'].includes(filter) ? filter : 'pending'
+const filter = Astro.url.searchParams.get('filter') || (tab === 'inquiries' ? 'open' : 'pending')
+const filterKey =
+  tab === 'inquiries'
+    ? ['open', 'done', 'all'].includes(filter)
+      ? filter
+      : 'open'
+    : ['pending', 'approved', 'all'].includes(filter)
+      ? filter
+      : 'pending'
 
 const nameQuery = String(Astro.url.searchParams.get('q') || '').trim()
 
@@ -104,7 +132,7 @@ function adminHref(opts: {
   const params = new URLSearchParams()
   params.set('lang', opts.lang ?? lang)
   params.set('tab', opts.tab ?? tab)
-  if ((opts.tab ?? tab) === 'guestbook') {
+  if ((opts.tab ?? tab) === 'guestbook' || (opts.tab ?? tab) === 'inquiries') {
     params.set('filter', opts.filter ?? filterKey)
     params.set('per', opts.per ?? perKey)
     const q = opts.q !== undefined ? opts.q.trim() : nameQuery
@@ -144,7 +172,7 @@ if (Astro.request.method === 'POST') {
       return new Response(null, {
         status: 303,
         headers: {
-          Location: adminHref({ tab: 'guestbook', filter: 'pending', per: '10', page: 1 }),
+          Location: adminHref({ tab: 'inquiries', filter: 'open', per: '10', page: 1 }),
           'Set-Cookie': adminSessionCookie(token),
         },
       })
@@ -153,10 +181,54 @@ if (Astro.request.method === 'POST') {
     return new Response(null, {
       status: 303,
       headers: {
-        Location: adminHref({ tab: 'guestbook' }),
+        Location: adminHref({ tab: 'inquiries' }),
         'Set-Cookie': clearAdminSessionCookie(),
       },
     })
+  } else if (authed && tab === 'inquiries') {
+    const supabase = createServerSupabase()
+    const id = String(form.get('id') || '')
+
+    if (!supabase) {
+      actionError = iq.errSupabase
+    } else if (!id) {
+      actionError = iq.errMissingId
+    } else if (intent === 'mark_done') {
+      const { error } = await supabase.from('contact_messages').update({ done: true }).eq('id', id)
+      if (error) actionError = error.message
+      else return Astro.redirect(adminHref({ tab: 'inquiries', ok: 'inquiry_done' }))
+    } else if (intent === 'mark_open') {
+      const { error } = await supabase.from('contact_messages').update({ done: false }).eq('id', id)
+      if (error) actionError = error.message
+      else return Astro.redirect(adminHref({ tab: 'inquiries', ok: 'inquiry_open' }))
+    } else if (intent === 'delete') {
+      const { error } = await supabase.from('contact_messages').delete().eq('id', id)
+      if (error) actionError = error.message
+      else return Astro.redirect(adminHref({ tab: 'inquiries', ok: 'inquiry_deleted' }))
+    }
+  } else if (authed && tab === 'guestPhotos') {
+    const supabase = createServerSupabase()
+    const id = String(form.get('id') || '')
+
+    if (!supabase) {
+      actionError = gp.errSupabase
+    } else if (!id) {
+      actionError = gp.errMissingId
+    } else if (intent === 'delete_guest_photo') {
+      const { data: row } = await supabase
+        .from('photos')
+        .select('storage_path')
+        .eq('id', id)
+        .maybeSingle()
+      const { error } = await supabase.from('photos').delete().eq('id', id)
+      if (error) actionError = error.message
+      else {
+        if (row?.storage_path) {
+          await supabase.storage.from('wedding-photos').remove([row.storage_path])
+        }
+        return Astro.redirect(adminHref({ tab: 'guestPhotos', ok: 'guest_photo_deleted' }))
+      }
+    }
   } else if (authed && tab === 'guestbook') {
     const supabase = createServerSupabase()
     const id = String(form.get('id') || '')
@@ -402,6 +474,10 @@ if (Astro.request.method === 'POST') {
 }
 
 const ok = Astro.url.searchParams.get('ok')
+if (ok === 'inquiry_done') actionOk = iq.okDone
+if (ok === 'inquiry_open') actionOk = iq.okOpen
+if (ok === 'inquiry_deleted') actionOk = iq.okDeleted
+if (ok === 'guest_photo_deleted') actionOk = gp.okDeleted
 if (ok === 'approved') actionOk = g.okApproved
 if (ok === 'unapproved') actionOk = g.okUnapproved
 if (ok === 'deleted') actionOk = g.okDeleted
@@ -418,6 +494,8 @@ if (ok === 'photo_renamed') actionOk = p.okRenamed
 if (ok === 'tag_added') actionOk = p.okTagAdded
 
 let entries: Entry[] = []
+let inquiries: Inquiry[] = []
+let guestPhotos: GuestPhoto[] = []
 let loadError = ''
 let totalCount = 0
 let totalPages = 1
@@ -425,6 +503,92 @@ let currentPage = page
 let countPending = 0
 let countApproved = 0
 let countAll = 0
+let countOpen = 0
+let countDone = 0
+let countInquiriesAll = 0
+
+if (authed && tab === 'inquiries') {
+  const supabase = createServerSupabase()
+  if (!supabase) {
+    loadError = iq.errSupabaseKeys
+  } else {
+    const [openRes, doneRes, allRes] = await Promise.all([
+      supabase
+        .from('contact_messages')
+        .select('id', { count: 'exact', head: true })
+        .eq('done', false),
+      supabase
+        .from('contact_messages')
+        .select('id', { count: 'exact', head: true })
+        .eq('done', true),
+      supabase.from('contact_messages').select('id', { count: 'exact', head: true }),
+    ])
+    countOpen = openRes.count ?? 0
+    countDone = doneRes.count ?? 0
+    countInquiriesAll = allRes.count ?? 0
+
+    let query = supabase
+      .from('contact_messages')
+      .select('id, full_name, message, reply_to, language, done, created_at', { count: 'exact' })
+      .order('created_at', { ascending: false })
+
+    if (filterKey === 'open') query = query.eq('done', false)
+    if (filterKey === 'done') query = query.eq('done', true)
+    if (nameQuery) {
+      query = query.or(
+        `full_name.ilike.%${escapeIlike(nameQuery)}%,reply_to.ilike.%${escapeIlike(nameQuery)}%`,
+      )
+    }
+
+    if (perKey !== 'all') {
+      const size = Number(perKey)
+      const from = (page - 1) * size
+      const to = from + size - 1
+      query = query.range(from, to)
+    }
+
+    const { data, error, count } = await query
+    if (error) {
+      loadError = error.message
+    } else {
+      inquiries = (data || []) as Inquiry[]
+      totalCount = count ?? inquiries.length
+      if (perKey === 'all') {
+        totalPages = 1
+        currentPage = 1
+      } else {
+        const size = Number(perKey)
+        totalPages = Math.max(1, Math.ceil(totalCount / size))
+        currentPage = Math.min(page, totalPages)
+        if (page > totalPages && totalCount > 0) {
+          return Astro.redirect(adminHref({ tab: 'inquiries', page: totalPages }))
+        }
+      }
+    }
+  }
+}
+
+if (authed && tab === 'guestPhotos') {
+  const supabase = createServerSupabase()
+  if (!supabase) {
+    loadError = gp.errSupabaseKeys
+  } else {
+    const { data, error } = await supabase
+      .from('photos')
+      .select('id, uploader_name, storage_path, caption, created_at')
+      .order('created_at', { ascending: false })
+    if (error) {
+      loadError = error.message
+    } else {
+      guestPhotos = (data || []).map((photo) => {
+        const { data: urlData } = supabase.storage
+          .from('wedding-photos')
+          .getPublicUrl(photo.storage_path)
+        return { ...photo, url: urlData.publicUrl }
+      })
+    }
+  }
+}
 
 if (authed && tab === 'guestbook') {
   const supabase = createServerSupabase()
@@ -503,22 +667,30 @@ const showingTo =
   perKey === 'all' ? totalCount : Math.min(currentPage * Number(perKey), totalCount)
 
 const countLabel =
-  totalCount === 0
-    ? nameQuery
-      ? t(dict, 'admin.guestbook.zeroMatch', { q: nameQuery })
-      : g.zero
-    : nameQuery
-      ? t(dict, 'admin.guestbook.showingMatch', {
-          from: showingFrom,
-          to: showingTo,
-          total: totalCount,
-          q: nameQuery,
-        })
-      : t(dict, 'admin.guestbook.showing', {
+  tab === 'inquiries'
+    ? totalCount === 0
+      ? iq.zero
+      : t(dict, 'admin.inquiries.showing', {
           from: showingFrom,
           to: showingTo,
           total: totalCount,
         })
+    : totalCount === 0
+      ? nameQuery
+        ? t(dict, 'admin.guestbook.zeroMatch', { q: nameQuery })
+        : g.zero
+      : nameQuery
+        ? t(dict, 'admin.guestbook.showingMatch', {
+            from: showingFrom,
+            to: showingTo,
+            total: totalCount,
+            q: nameQuery,
+          })
+        : t(dict, 'admin.guestbook.showing', {
+            from: showingFrom,
+            to: showingTo,
+            total: totalCount,
+          })
 
 function mediaDisplayName(photo: AlbumPhoto) {
   const caption = photo.caption?.trim()
@@ -526,18 +698,27 @@ function mediaDisplayName(photo: AlbumPhoto) {
   return photo.storage_path.split('/').pop() || photo.id
 }
 
-const pageLabel = t(dict, 'admin.guestbook.pageOf', {
-  page: currentPage,
-  total: totalPages,
-})
+const pageLabel =
+  tab === 'inquiries'
+    ? t(dict, 'admin.inquiries.pageOf', {
+        page: currentPage,
+        total: totalPages,
+      })
+    : t(dict, 'admin.guestbook.pageOf', {
+        page: currentPage,
+        total: totalPages,
+      })
 
 const navItems = [
+  { id: 'inquiries' as const, label: a.tabs.inquiries, icon: 'mark_email_unread', soon: false },
   { id: 'guestbook' as const, label: a.tabs.guestbook, icon: 'menu_book', soon: false },
+  { id: 'guestPhotos' as const, label: a.tabs.guestPhotos, icon: 'photo_camera', soon: false },
   { id: 'pictures' as const, label: a.tabs.pictures, icon: 'photo_library', soon: false },
   { id: 'spotify' as const, label: a.tabs.spotify, icon: 'music_note', soon: false },
 ]
 const siteHref = `/${lang}/`
 const albumPublicHref = `/${lang}/gallery`
+const guestPhotosPublicHref = `/${lang}/wedding-photos`
 const spotifyConfigured = isSpotifyConfigured()
 const spotifyPlaylist = await getWeddingPlaylistEmbed()
 const spotifyWriteReady = await isPlaylistWriteReady()
@@ -567,7 +748,7 @@ const pageTokens: PageToken[] = (() => {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="dark" />
     <title>{a.pageTitle}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -577,44 +758,45 @@ const pageTokens: PageToken[] = (() => {
     />
     <style>
       :root {
-        --md-sys-color-primary: #2559a9;
-        --md-sys-color-on-primary: #ffffff;
-        --md-sys-color-primary-container: #d7e3ff;
-        --md-sys-color-on-primary-container: #001b3f;
-        --md-sys-color-secondary: #545f71;
-        --md-sys-color-on-secondary: #ffffff;
-        --md-sys-color-secondary-container: #d8e3f8;
-        --md-sys-color-on-secondary-container: #111c2b;
-        --md-sys-color-tertiary: #6d5677;
-        --md-sys-color-on-tertiary: #ffffff;
-        --md-sys-color-tertiary-container: #f5d9ff;
-        --md-sys-color-on-tertiary-container: #271430;
-        --md-sys-color-error: #ba1a1a;
-        --md-sys-color-on-error: #ffffff;
-        --md-sys-color-error-container: #ffdad6;
-        --md-sys-color-on-error-container: #410002;
-        --md-sys-color-surface: #f7f9fc;
-        --md-sys-color-on-surface: #181c22;
-        --md-sys-color-surface-variant: #e0e2ec;
-        --md-sys-color-on-surface-variant: #43474e;
-        --md-sys-color-surface-container-lowest: #ffffff;
-        --md-sys-color-surface-container-low: #f1f4f9;
-        --md-sys-color-surface-container: #ebefi5;
-        --md-sys-color-surface-container-high: #e5e9f0;
-        --md-sys-color-surface-container-highest: #dfe3ea;
-        --md-sys-color-outline: #73777f;
-        --md-sys-color-outline-variant: #c3c6cf;
-        --md-sys-color-inverse-surface: #2d3137;
-        --md-sys-color-inverse-on-surface: #eef1f6;
-        --md-sys-color-inverse-primary: #abc7ff;
-        --md-sys-color-success: #2e6b3a;
-        --md-sys-color-success-container: #b8f1b9;
-        --md-sys-color-on-success-container: #002107;
-        --md-sys-color-warning-container: #ffddb5;
-        --md-sys-color-on-warning-container: #2a1700;
-        --md-elevation-1: 0 1px 2px rgba(24, 28, 34, 0.08), 0 1px 3px 1px rgba(24, 28, 34, 0.05);
-        --md-elevation-2: 0 1px 2px rgba(24, 28, 34, 0.1), 0 2px 6px 2px rgba(24, 28, 34, 0.06);
-        --md-elevation-3: 0 4px 8px 3px rgba(24, 28, 34, 0.08), 0 1px 3px rgba(24, 28, 34, 0.1);
+        /* Material 3 dark — admin only */
+        --md-sys-color-primary: #abc7ff;
+        --md-sys-color-on-primary: #002f67;
+        --md-sys-color-primary-container: #004091;
+        --md-sys-color-on-primary-container: #d7e3ff;
+        --md-sys-color-secondary: #bcc7db;
+        --md-sys-color-on-secondary: #263141;
+        --md-sys-color-secondary-container: #3c4758;
+        --md-sys-color-on-secondary-container: #d8e3f8;
+        --md-sys-color-tertiary: #e0b6e8;
+        --md-sys-color-on-tertiary: #3e2847;
+        --md-sys-color-tertiary-container: #563e5e;
+        --md-sys-color-on-tertiary-container: #f5d9ff;
+        --md-sys-color-error: #ffb4ab;
+        --md-sys-color-on-error: #690005;
+        --md-sys-color-error-container: #93000a;
+        --md-sys-color-on-error-container: #ffdad6;
+        --md-sys-color-surface: #111418;
+        --md-sys-color-on-surface: #e1e2e8;
+        --md-sys-color-surface-variant: #43474e;
+        --md-sys-color-on-surface-variant: #c3c6cf;
+        --md-sys-color-surface-container-lowest: #0c0e12;
+        --md-sys-color-surface-container-low: #191c20;
+        --md-sys-color-surface-container: #1d2024;
+        --md-sys-color-surface-container-high: #272a2f;
+        --md-sys-color-surface-container-highest: #32353a;
+        --md-sys-color-outline: #8d9199;
+        --md-sys-color-outline-variant: #43474e;
+        --md-sys-color-inverse-surface: #e1e2e8;
+        --md-sys-color-inverse-on-surface: #2e3136;
+        --md-sys-color-inverse-primary: #2559a9;
+        --md-sys-color-success: #8fd997;
+        --md-sys-color-success-container: #0f5223;
+        --md-sys-color-on-success-container: #b8f1b9;
+        --md-sys-color-warning-container: #5c3d00;
+        --md-sys-color-on-warning-container: #ffddb5;
+        --md-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.45), 0 1px 3px 1px rgba(0, 0, 0, 0.3);
+        --md-elevation-2: 0 1px 2px rgba(0, 0, 0, 0.5), 0 2px 6px 2px rgba(0, 0, 0, 0.35);
+        --md-elevation-3: 0 4px 8px 3px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.45);
         --md-shape-corner-extra-small: 4px;
         --md-shape-corner-small: 8px;
         --md-shape-corner-medium: 12px;
@@ -623,7 +805,7 @@ const pageTokens: PageToken[] = (() => {
         --md-shape-corner-full: 999px;
         --rail-width: 92px;
         --app-bar-height: 64px;
-        color-scheme: light;
+        color-scheme: dark;
       }
 
       *,
@@ -1277,6 +1459,15 @@ const pageTokens: PageToken[] = (() => {
         border-bottom: 1px solid var(--md-sys-color-outline-variant);
         align-items: start;
       }
+      .inquiry-entry {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+      }
+      .inquiry-entry.is-done {
+        opacity: 0.82;
+      }
+      .inquiry-entry .entry-body {
+        white-space: pre-wrap;
+      }
       .entry:last-child {
         border-bottom: none;
       }
@@ -1464,7 +1655,7 @@ const pageTokens: PageToken[] = (() => {
         place-items: center;
         flex-shrink: 0;
         background: color-mix(in srgb, #1db954 18%, var(--md-sys-color-surface-container-high));
-        color: #1a7a3c;
+        color: #1ed760;
       }
       .spotify-brand .icon-bubble .material-symbols-outlined {
         font-size: 26px;
@@ -1834,6 +2025,9 @@ const pageTokens: PageToken[] = (() => {
         padding: 0.65rem 1.25rem;
         border-bottom: 1px solid var(--md-sys-color-outline-variant);
       }
+      .media-row.guest-photo-row {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+      }
       .media-row:last-child {
         border-bottom: none;
       }
@@ -2133,8 +2327,23 @@ const pageTokens: PageToken[] = (() => {
                 </div>
               )
             }
-            <form method="POST">
+            <form method="POST" autocomplete="on">
               <input type="hidden" name="intent" value="login" />
+              <div class="field">
+                <label class="label-large" for="username">
+                  {a.username}
+                </label>
+                <input
+                  id="username"
+                  name="username"
+                  type="text"
+                  value="admin"
+                  required
+                  autocomplete="username"
+                  autocapitalize="none"
+                  spellcheck="false"
+                />
+              </div>
               <div class="field">
                 <label class="label-large" for="password">
                   {a.password}
@@ -2148,6 +2357,9 @@ const pageTokens: PageToken[] = (() => {
                   autofocus
                 />
               </div>
+              <p class="body-small" style="margin: -0.35rem 0 0.85rem; color: var(--md-sys-color-on-surface-variant)">
+                {a.savePasswordHint}
+              </p>
               <button class="md-btn md-btn-filled label-large" type="submit">
                 {a.signIn}
               </button>
@@ -2222,7 +2434,271 @@ const pageTokens: PageToken[] = (() => {
 
             <main class="main">
               {
-                tab === 'guestbook' ? (
+                tab === 'inquiries' ? (
+                  <>
+                    <div class="page-header">
+                      <div>
+                        <h2 class="title-large">{iq.title}</h2>
+                        <p class="body-medium">{iq.subtitle}</p>
+                      </div>
+                    </div>
+
+                    {
+                      (actionError || loadError) && (
+                        <div class="banner error" role="alert">
+                          <span class="material-symbols-outlined" aria-hidden="true">
+                            error
+                          </span>
+                          <p class="body-medium">{actionError || loadError}</p>
+                        </div>
+                      )
+                    }
+
+                    <section class="panel" aria-label={iq.title}>
+                      <div class="toolbar">
+                        <div class="chips" role="tablist" aria-label={iq.title}>
+                          <a
+                            class:list={['chip', 'label-large', filterKey === 'open' && 'active']}
+                            href={adminHref({ tab: 'inquiries', filter: 'open', page: 1 })}
+                            role="tab"
+                            aria-selected={filterKey === 'open'}
+                          >
+                            {iq.open}
+                            <span class="count label-small">{countOpen}</span>
+                          </a>
+                          <a
+                            class:list={['chip', 'label-large', filterKey === 'done' && 'active']}
+                            href={adminHref({ tab: 'inquiries', filter: 'done', page: 1 })}
+                            role="tab"
+                            aria-selected={filterKey === 'done'}
+                          >
+                            {iq.done}
+                            <span class="count label-small">{countDone}</span>
+                          </a>
+                          <a
+                            class:list={['chip', 'label-large', filterKey === 'all' && 'active']}
+                            href={adminHref({ tab: 'inquiries', filter: 'all', page: 1 })}
+                            role="tab"
+                            aria-selected={filterKey === 'all'}
+                          >
+                            {iq.all}
+                            <span class="count label-small">{countInquiriesAll}</span>
+                          </a>
+                        </div>
+
+                        <form class="search-form" method="GET" action="/admin">
+                          <input type="hidden" name="lang" value={lang} />
+                          <input type="hidden" name="tab" value="inquiries" />
+                          <input type="hidden" name="filter" value={filterKey} />
+                          <input type="hidden" name="per" value={perKey} />
+                          <div class="search-field">
+                            <span class="material-symbols-outlined" aria-hidden="true">
+                              search
+                            </span>
+                            <label class="visually-hidden" for="iq-q">
+                              {iq.replyTo}
+                            </label>
+                            <input
+                              id="iq-q"
+                              name="q"
+                              type="search"
+                              value={nameQuery}
+                              placeholder={iq.replyTo}
+                              autocomplete="off"
+                            />
+                          </div>
+                          <button class="md-btn md-btn-tonal label-large" type="submit">
+                            {g.search}
+                          </button>
+                          {
+                            nameQuery && (
+                              <a
+                                class="md-btn md-btn-text label-large"
+                                href={adminHref({ tab: 'inquiries', q: '', page: 1 })}
+                              >
+                                {g.clear}
+                              </a>
+                            )
+                          }
+                        </form>
+                      </div>
+
+                      <div class="meta-bar body-small">
+                        <span>{countLabel}</span>
+                        <form class="per-page" method="GET" action="/admin">
+                          <input type="hidden" name="lang" value={lang} />
+                          <input type="hidden" name="tab" value="inquiries" />
+                          <input type="hidden" name="filter" value={filterKey} />
+                          {nameQuery && <input type="hidden" name="q" value={nameQuery} />}
+                          <label for="iq-per">{iq.perPage}</label>
+                          <select id="iq-per" name="per" onchange="this.form.submit()">
+                            {PAGE_SIZES.map((size) => (
+                              <option value={size} selected={size === perKey}>
+                                {size === 'all' ? iq.perAll : size}
+                              </option>
+                            ))}
+                          </select>
+                        </form>
+                      </div>
+
+                      {
+                        !loadError && inquiries.length === 0 ? (
+                          <div class="empty-state">
+                            <div class="icon-wrap" aria-hidden="true">
+                              <span class="material-symbols-outlined">mark_email_unread</span>
+                            </div>
+                            <h3 class="title-medium">{iq.emptyTitle}</h3>
+                            <p class="body-medium">{iq.emptyFilter}</p>
+                          </div>
+                        ) : (
+                          <ul class="entry-list inquiry-list">
+                            {inquiries.map((inquiry) => {
+                              const initial = (inquiry.full_name.trim()[0] || '?').toUpperCase()
+                              const when = formatAdminDate(inquiry.created_at, lang)
+                              return (
+                                <li class:list={['entry', 'inquiry-entry', inquiry.done && 'is-done']}>
+                                  <div class="avatar" aria-hidden="true">
+                                    {initial}
+                                  </div>
+                                  <div class="entry-main">
+                                    <div class="entry-head">
+                                      <strong class="title-small">{inquiry.full_name}</strong>
+                                      <span
+                                        class:list={[
+                                          'status',
+                                          'label-small',
+                                          inquiry.done ? 'approved' : 'pending',
+                                        ]}
+                                      >
+                                        <span class="material-symbols-outlined" aria-hidden="true">
+                                          {inquiry.done ? 'task_alt' : 'mark_email_unread'}
+                                        </span>
+                                        {inquiry.done ? iq.badgeDone : iq.badgeOpen}
+                                      </span>
+                                    </div>
+                                    <div class="entry-meta body-small">
+                                      <span>
+                                        {iq.replyTo}: {inquiry.reply_to}
+                                      </span>
+                                      <span class="dot" aria-hidden="true">
+                                        ·
+                                      </span>
+                                      <time datetime={inquiry.created_at}>{when}</time>
+                                      <span class="dot" aria-hidden="true">
+                                        ·
+                                      </span>
+                                      <span>{inquiry.language.toUpperCase()}</span>
+                                    </div>
+                                    <p class="entry-body body-medium">{inquiry.message}</p>
+                                  </div>
+                                  <div class="entry-actions" aria-label={iq.actionsLabel}>
+                                    {!inquiry.done ? (
+                                      <form method="POST">
+                                        <input type="hidden" name="intent" value="mark_done" />
+                                        <input type="hidden" name="id" value={inquiry.id} />
+                                        <button class="md-btn md-btn-filled label-large" type="submit">
+                                          <span class="material-symbols-outlined" aria-hidden="true">
+                                            task_alt
+                                          </span>
+                                          {iq.markDone}
+                                        </button>
+                                      </form>
+                                    ) : (
+                                      <form method="POST">
+                                        <input type="hidden" name="intent" value="mark_open" />
+                                        <input type="hidden" name="id" value={inquiry.id} />
+                                        <button class="md-btn md-btn-tonal label-large" type="submit">
+                                          <span class="material-symbols-outlined" aria-hidden="true">
+                                            undo
+                                          </span>
+                                          {iq.markOpen}
+                                        </button>
+                                      </form>
+                                    )}
+                                    <button
+                                      class="md-btn md-btn-text danger label-large"
+                                      type="button"
+                                      data-inquiry-delete-open
+                                      data-inquiry-id={inquiry.id}
+                                      data-inquiry-name={inquiry.full_name}
+                                    >
+                                      <span class="material-symbols-outlined" aria-hidden="true">
+                                        delete
+                                      </span>
+                                      {iq.delete}
+                                    </button>
+                                  </div>
+                                </li>
+                              )
+                            })}
+                          </ul>
+                        )
+                      }
+
+                      {
+                        totalPages > 1 && (
+                          <nav class="pager" aria-label={pageLabel}>
+                            <a
+                              class:list={['md-btn md-btn-text label-large', currentPage <= 1 && 'disabled']}
+                              href={
+                                currentPage <= 1
+                                  ? undefined
+                                  : adminHref({ tab: 'inquiries', page: currentPage - 1 })
+                              }
+                              aria-disabled={currentPage <= 1}
+                            >
+                              {iq.previous}
+                            </a>
+                            <span class="body-small">{pageLabel}</span>
+                            <a
+                              class:list={[
+                                'md-btn md-btn-text label-large',
+                                currentPage >= totalPages && 'disabled',
+                              ]}
+                              href={
+                                currentPage >= totalPages
+                                  ? undefined
+                                  : adminHref({ tab: 'inquiries', page: currentPage + 1 })
+                              }
+                              aria-disabled={currentPage >= totalPages}
+                            >
+                              {iq.next}
+                            </a>
+                          </nav>
+                        )
+                      }
+                    </section>
+
+                    <dialog
+                      class="delete-dialog"
+                      id="inquiry-delete-dialog"
+                      aria-labelledby="inquiry-delete-title"
+                    >
+                      <form method="POST" class="dialog-card">
+                        <input type="hidden" name="intent" value="delete" />
+                        <input type="hidden" name="id" id="inquiry-delete-id" value="" />
+                        <h3 class="title-large" id="inquiry-delete-title">
+                          {iq.deleteTitle}
+                        </h3>
+                        <p class="body-medium" id="inquiry-delete-body">
+                          {iq.deleteConfirm}
+                        </p>
+                        <div class="dialog-actions">
+                          <button
+                            class="md-btn md-btn-text label-large"
+                            type="button"
+                            data-dialog-cancel="inquiry-delete-dialog"
+                          >
+                            {iq.cancel}
+                          </button>
+                          <button class="md-btn md-btn-filled danger label-large" type="submit">
+                            {iq.delete}
+                          </button>
+                        </div>
+                      </form>
+                    </dialog>
+                  </>
+                ) : tab === 'guestbook' ? (
                   <>
                     <div class="page-header">
                       <div>
@@ -2554,6 +3030,108 @@ const pageTokens: PageToken[] = (() => {
                         )
                       }
                     </section>
+                  </>
+                ) : tab === 'guestPhotos' ? (
+                  <>
+                    <div class="page-header">
+                      <div>
+                        <h2 class="title-large">{gp.title}</h2>
+                        <p class="body-medium">{gp.subtitle}</p>
+                      </div>
+                      <a class="md-btn md-btn-tonal label-large" href={guestPhotosPublicHref} target="_blank" rel="noreferrer">
+                        <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+                        {gp.openPage}
+                      </a>
+                    </div>
+
+                    {
+                      (actionError || loadError) && (
+                        <div class="banner error" role="alert">
+                          <span class="material-symbols-outlined" aria-hidden="true">
+                            error
+                          </span>
+                          <p class="body-medium">{actionError || loadError}</p>
+                        </div>
+                      )
+                    }
+
+                    <section class="panel" aria-label={gp.title}>
+                      {
+                        !loadError && guestPhotos.length === 0 ? (
+                          <div class="empty-state">
+                            <div class="icon-wrap" aria-hidden="true">
+                              <span class="material-symbols-outlined">photo_camera</span>
+                            </div>
+                            <h3 class="title-medium">{gp.emptyTitle}</h3>
+                            <p class="body-medium">{gp.emptyBody}</p>
+                          </div>
+                        ) : (
+                          <ul class="media-list">
+                            {guestPhotos.map((photo) => {
+                              const when = formatAdminDate(photo.created_at, lang)
+                              const label = photo.caption || photo.uploader_name
+                              return (
+                                <li class="media-row guest-photo-row">
+                                  <div class="media-thumb" aria-hidden="true">
+                                    <img src={photo.url} alt="" loading="lazy" />
+                                  </div>
+                                  <div class="media-main">
+                                    <strong class="title-small">{label}</strong>
+                                    <div class="media-meta body-small">
+                                      <span>
+                                        {gp.uploader}: {photo.uploader_name}
+                                      </span>
+                                      <span aria-hidden="true">·</span>
+                                      <time datetime={photo.created_at}>{when}</time>
+                                    </div>
+                                  </div>
+                                  <div class="entry-actions">
+                                    <button
+                                      class="md-btn md-btn-text danger label-large"
+                                      type="button"
+                                      data-guest-photo-delete-open
+                                      data-guest-photo-id={photo.id}
+                                    >
+                                      <span class="material-symbols-outlined" aria-hidden="true">
+                                        delete
+                                      </span>
+                                      {gp.delete}
+                                    </button>
+                                  </div>
+                                </li>
+                              )
+                            })}
+                          </ul>
+                        )
+                      }
+                    </section>
+
+                    <dialog
+                      class="delete-dialog"
+                      id="guest-photo-delete-dialog"
+                      aria-labelledby="guest-photo-delete-title"
+                    >
+                      <form method="POST" class="dialog-card">
+                        <input type="hidden" name="intent" value="delete_guest_photo" />
+                        <input type="hidden" name="id" id="guest-photo-delete-id" value="" />
+                        <h3 class="title-large" id="guest-photo-delete-title">
+                          {gp.deleteTitle}
+                        </h3>
+                        <p class="body-medium">{gp.deleteConfirm}</p>
+                        <div class="dialog-actions">
+                          <button
+                            class="md-btn md-btn-text label-large"
+                            type="button"
+                            data-dialog-cancel="guest-photo-delete-dialog"
+                          >
+                            {gp.cancel}
+                          </button>
+                          <button class="md-btn md-btn-filled danger label-large" type="submit">
+                            {gp.delete}
+                          </button>
+                        </div>
+                      </form>
+                    </dialog>
                   </>
                 ) : tab === 'pictures' ? (
                   <>
@@ -3431,10 +4009,28 @@ const pageTokens: PageToken[] = (() => {
           'media-delete-dialog',
           'media-bulk-delete-dialog',
           'media-bulk-tags-dialog',
+          'inquiry-delete-dialog',
+          'guest-photo-delete-dialog',
         ].forEach((id) => {
           const dialog = document.getElementById(id)
           dialog?.addEventListener('click', (event) => {
             if (event.target === dialog) dialog.close()
+          })
+        })
+
+        document.querySelectorAll('[data-guest-photo-delete-open]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idInput = document.getElementById('guest-photo-delete-id')
+            if (idInput) idInput.value = btn.getAttribute('data-guest-photo-id') || ''
+            openDialog('guest-photo-delete-dialog')
+          })
+        })
+
+        document.querySelectorAll('[data-inquiry-delete-open]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idInput = document.getElementById('inquiry-delete-id')
+            if (idInput) idInput.value = btn.getAttribute('data-inquiry-id') || ''
+            openDialog('inquiry-delete-dialog')
           })
         })
 

@@ -31,6 +31,10 @@
         "title": "Galerie · Jan & Mafe",
         "description": "Fotos unserer Reise — und vom Fest, das noch kommt."
       },
+      "weddingPhotos": {
+        "title": "Hochzeitsfotos · Jan & Mafe",
+        "description": "Gästefotos von unserem Hochzeitstag — zum Hochladen und Anschauen nach der Feier."
+      },
       "party": {
         "title": "Trauzeugen · Jan & Mafe",
         "description": "Lernt die Menschen kennen, die an unserem großen Tag an unserer Seite stehen."
@@ -52,6 +56,7 @@
     "party": "Trauzeugen",
     "guestbook": "Gästebuch",
     "gallery": "Galerie",
+    "weddingPhotos": "Hochzeitsfotos",
     "rsvp": "Zusage",
     "faq": "FAQ",
     "contact": "Kontakt",
@@ -293,7 +298,7 @@
       "caption": "Bildunterschrift (optional)",
       "file": "Fotos auswählen",
       "submit": "Hochladen",
-      "success": "Hochgeladen! Fotos erscheinen nach Freigabe.",
+      "success": "Hochgeladen! Eure Fotos sind sofort in der Galerie sichtbar.",
       "error": "Upload fehlgeschlagen. Bitte erneut versuchen.",
       "unavailable": "Uploads sind noch nicht verbunden."
     }
@@ -318,34 +323,83 @@
   },
   "faq": {
     "title": "FAQ",
-    "subtitle": "Praktische Infos für Gäste von nah und fern",
+    "subtitle": "Alles Wichtige — mit Liebe zusammengefasst",
+    "links": {
+      "contact": "hier",
+      "photos": "hier",
+      "guestbook": "Gästebuch",
+      "rsvp": "Zusage",
+      "location": "Ort & Ablauf"
+    },
     "items": [
       {
         "q": "Was ist der Dresscode?",
-        "a": "Cocktail / elegant. Feiertags-tauglich — ohne strenge Farbregeln."
+        "a": "Cocktail / elegant — kommt gerne feierlich und so, wie ihr euch wohlfühlt. Es gibt keine strengen Farbregeln."
+      },
+      {
+        "q": "Wann und wo ist was?",
+        "a": "Am 26. Dezember 2026 in Barranquilla: Die Trauung beginnt um 19:00 Uhr in der Iglesia de Fé y Adoración. Im Anschluss feiern wir ab ca. 20:00 Uhr im Salón de Eventos Las Trinitarias — bis 02:00 Uhr. Mehr Details und Karten findet ihr unter {location}."
+      },
+      {
+        "q": "Bis wann muss ich zusagen?",
+        "a": "Bitte antwortet uns bis zum 15. November 2026 über das Formular unter {rsvp} — so können wir alles in Ruhe planen. Danke euch!"
+      },
+      {
+        "q": "Muss ich zur Trauung und zur Feier kommen?",
+        "a": "Nein — jeder darf kommen, wie und wohin er möchte. Gebt bitte nur im Anmeldeformular unter {rsvp} korrekt an, wo wir euch erwarten dürfen."
       },
       {
         "q": "Wo soll ich übernachten?",
-        "a": "Hotels und Apartments im Norte Centro Histórico oder nahe El Prado sind praktisch für Kirche und Las Trinitarias."
+        "a": "Wir gehen davon aus, dass die meisten von euch aus Barranquilla und der Umgebung kommen oder Familie in der Nähe haben. Falls das bei euch anders ist, kümmert euch bitte soweit möglich selbst um eine Unterkunft. Und wenn ihr Hilfe braucht oder Fragen habt: meldet euch jederzeit bei uns — wir freuen uns, euch zu unterstützen."
       },
       {
-        "q": "Wie komme ich vor Ort herum?",
-        "a": "Taxis und Ride-Hailing sind in Barranquilla am einfachsten. Die Locations liegen nah beieinander — nur eine kurze Fahrt."
+        "q": "Wie komme ich zu den Orten und nach Hause?",
+        "a": "Für An- und Abreise seid ihr bitte selbst verantwortlich. Vor Ort sind Taxis und Ride-Hailing eine einfache und zuverlässige Option."
       },
       {
         "q": "Sind Kinder willkommen?",
-        "a": "Ja — bitte Alter in der Zusage angeben, damit wir planen können."
+        "a": "Kinder sind uns herzlich willkommen. In eurer Einladung steht eine Personenanzahl, damit wir gut planen können. Solltet ihr mit den Kindern darüber hinausgehen, schreibt uns bitte kurz {contact} — dann finden wir gemeinsam eine Lösung."
+      },
+      {
+        "q": "Darf ich jemanden mitbringen?",
+        "a": "Zusätzliche Gäste sind uns herzlich willkommen — in eurer Einladung steht eine Personenanzahl, damit wir gut planen können. Solltet ihr darüber hinausgehen, schreibt uns bitte kurz {contact} — dann finden wir gemeinsam eine Lösung."
+      },
+      {
+        "q": "Darf ich Fotos machen und teilen?",
+        "a": "Gerne dürft ihr Fotos machen und sie nach der Hochzeit {photos} hochladen — dort könnt ihr teilen und alle Bilder anschauen."
+      },
+      {
+        "q": "Kann ich einen Song für die Playlist vorschlagen?",
+        "a": "Ja, sehr gerne! Im {guestbook} könnt ihr Songs zu unserer Wedding-Playlist hinzufügen."
       },
       {
         "q": "Wen kontaktiere ich bei Fragen?",
-        "a": "Telefonnummern und E-Mail findet ihr auf der Kontaktseite — wir helfen gerne. Ein Kontaktformular im FAQ folgt später."
+        "a": "Am liebsten direkt {contact} — wir helfen euch gerne weiter."
       }
     ],
     "giftsTitle": "Geschenke",
-    "giftsBody": "Eure Anwesenheit bedeutet uns am meisten. Wenn ihr uns beschenken möchtet, freuen wir uns über einen Beitrag für unsere gemeinsame Zukunft.",
-    "iban": "IBAN",
-    "bic": "BIC",
-    "accountName": "Kontoinhaber"
+    "giftsBody": "Eure Anwesenheit ist für uns das größte Geschenk. Wenn ihr uns zusätzlich etwas schenken möchtet, freuen wir uns sehr über einen Beitrag für unsere gemeinsame Zukunft. Bitte verzichtet wenn möglich auf materielle Geschenke — wir leben in Deutschland, und der Transport wäre sonst oft schwierig oder kostspielig.",
+    "accountName": "Kontoinhaber",
+    "ibanBic": "IBAN + BIC",
+    "qrCode": "QR-Code",
+    "comingSoon": "Coming soon"
+  },
+  "weddingPhotos": {
+    "title": "Hochzeitsfotos",
+    "subtitle": "Eure Momente von unserem Tag",
+    "intro": "Ladet eure Fotos hoch und seht, was alle anderen geteilt haben — sie erscheinen sofort.",
+    "locked": "Foto-Uploads öffnen nach der Hochzeit. Ab dem 26. Dezember 2026 könnt ihr hier eure Bilder teilen und alle Fotos ansehen.",
+    "uploadTitle": "Fotos teilen",
+    "empty": "Noch keine Gästefotos. Seid die Ersten!",
+    "form": {
+      "name": "Euer Name",
+      "caption": "Bildunterschrift (optional)",
+      "file": "Fotos auswählen",
+      "submit": "Hochladen",
+      "success": "Hochgeladen! Eure Fotos sind unten sichtbar.",
+      "error": "Upload fehlgeschlagen. Bitte erneut versuchen.",
+      "unavailable": "Uploads sind noch nicht verbunden."
+    }
   },
   "contact": {
     "title": "Kontakt",
@@ -354,9 +408,18 @@
       "mafe": "Braut",
       "jan": "Bräutigam"
     },
-    "formNote": "Oder per Kontaktformular im",
-    "formLink": "FAQ",
-    "formSoon": " (wird später noch implementiert)."
+    "form": {
+      "title": "Nachricht schreiben",
+      "intro": "Schreibt uns gerne — wir melden uns so bald wie möglich.",
+      "name": "Vor- und Nachname",
+      "message": "Eure Nachricht",
+      "replyTo": "Rückmeldung an",
+      "replyToHint": "Telefon, E-Mail oder etwas anderes",
+      "submit": "Nachricht senden",
+      "success": "Danke! Eure Nachricht ist angekommen — wir melden uns bei euch.",
+      "error": "Das hat leider nicht geklappt. Bitte versucht es erneut.",
+      "unavailable": "Das Kontaktformular ist noch nicht verbunden. Schreibt uns bitte direkt an."
+    }
   },
   "admin": {
     "pageTitle": "Admin",
@@ -366,6 +429,8 @@
     "loginTitle": "Anmelden",
     "loginBody": "Admin-Passwort eingeben, um Gästebeiträge freizugeben.",
     "password": "Passwort",
+    "username": "Benutzername",
+    "savePasswordHint": "Nach dem Anmelden kann der Browser anbieten, dieses Passwort zu speichern.",
     "signIn": "Anmelden",
     "wrongPassword": "Falsches Passwort.",
     "logout": "Abmelden",
@@ -378,9 +443,59 @@
     "cancel": "Abbrechen",
     "close": "Schließen",
     "tabs": {
+      "inquiries": "Anfragen",
       "guestbook": "Gästebuch",
+      "guestPhotos": "Gästefotos",
       "pictures": "Fotos",
       "spotify": "Spotify"
+    },
+    "guestPhotos": {
+      "title": "Gästefotos",
+      "subtitle": "Fotos, die auf der Hochzeitsfotos-Seite hochgeladen wurden.",
+      "openPage": "Seite öffnen",
+      "emptyTitle": "Keine Gästefotos",
+      "emptyBody": "Sobald Gäste Fotos hochladen, erscheinen sie hier.",
+      "uploader": "Hochgeladen von",
+      "delete": "Löschen",
+      "deleteTitle": "Foto löschen?",
+      "deleteConfirm": "Das Foto wird dauerhaft aus der Galerie und dem Speicher entfernt.",
+      "cancel": "Abbrechen",
+      "okDeleted": "Foto gelöscht.",
+      "errSupabase": "Supabase ist nicht konfiguriert.",
+      "errSupabaseKeys": "Supabase ist nicht konfiguriert. Prüft die .env-Keys.",
+      "errMissingId": "Foto-ID fehlt."
+    },
+    "inquiries": {
+      "title": "Anfragen",
+      "subtitle": "Nachrichten vom Kontaktformular bearbeiten.",
+      "open": "Offen",
+      "done": "Erledigt",
+      "all": "Alle",
+      "badgeOpen": "Offen",
+      "badgeDone": "Erledigt",
+      "markDone": "Erledigt",
+      "markOpen": "Wieder öffnen",
+      "delete": "Löschen",
+      "replyTo": "Rückmeldung an",
+      "emptyTitle": "Keine Anfragen",
+      "emptyFilter": "Keine Anfragen in diesem Filter.",
+      "showing": "{from}–{to} von {total}",
+      "zero": "0 Anfragen",
+      "perPage": "Zeilen",
+      "perAll": "Alle",
+      "previous": "Zurück",
+      "next": "Weiter",
+      "pageOf": "{page} / {total}",
+      "actionsLabel": "Aktionen",
+      "deleteTitle": "Anfrage löschen?",
+      "deleteConfirm": "Die Anfrage wird endgültig entfernt. Das kann nicht rückgängig gemacht werden.",
+      "cancel": "Abbrechen",
+      "okDone": "Als erledigt markiert.",
+      "okOpen": "Wieder als offen markiert.",
+      "okDeleted": "Anfrage gelöscht.",
+      "errSupabase": "Supabase ist nicht konfiguriert.",
+      "errSupabaseKeys": "Supabase ist nicht konfiguriert. Prüft die .env-Schlüssel.",
+      "errMissingId": "Anfrage-ID fehlt."
     },
     "guestbook": {
       "title": "Gästebuch",

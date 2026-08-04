@@ -55,6 +55,31 @@ export type Database = {
           spotify_url?: string | null
         }
       }
+      contact_messages: {
+        Row: {
+          id: string
+          full_name: string
+          message: string
+          reply_to: string
+          language: string
+          done: boolean
+          created_at: string
+        }
+        Insert: {
+          full_name: string
+          message: string
+          reply_to: string
+          language?: string
+          done?: boolean
+        }
+        Update: {
+          full_name?: string
+          message?: string
+          reply_to?: string
+          language?: string
+          done?: boolean
+        }
+      }
       photos: {
         Row: {
           id: string
@@ -68,6 +93,7 @@ export type Database = {
           uploader_name: string
           storage_path: string
           caption?: string | null
+          approved?: boolean
         }
       }
       album_tags: {

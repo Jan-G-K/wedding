@@ -31,6 +31,10 @@
         "title": "Gallery · Jan & Mafe",
         "description": "Photos from our journey — and from the celebration to come."
       },
+      "weddingPhotos": {
+        "title": "Wedding photos · Jan & Mafe",
+        "description": "Guest photos from our wedding day — available to upload and browse after the celebration."
+      },
       "party": {
         "title": "Witnesses · Jan & Mafe",
         "description": "Meet the people standing with us on our wedding day."
@@ -52,6 +56,7 @@
     "party": "Witnesses",
     "guestbook": "Guestbook",
     "gallery": "Gallery",
+    "weddingPhotos": "Wedding photos",
     "rsvp": "RSVP",
     "faq": "FAQ",
     "contact": "Contact",
@@ -293,7 +298,7 @@
       "caption": "Caption (optional)",
       "file": "Choose photos",
       "submit": "Upload",
-      "success": "Uploaded! Photos appear after approval.",
+      "success": "Uploaded! Your photos are live in the gallery.",
       "error": "Upload failed. Please try again.",
       "unavailable": "Photo uploads aren't connected yet."
     }
@@ -318,34 +323,83 @@
   },
   "faq": {
     "title": "FAQ",
-    "subtitle": "Practical details for guests near and far",
+    "subtitle": "A few warm details to help you feel at home",
+    "links": {
+      "contact": "here",
+      "photos": "here",
+      "guestbook": "Guestbook",
+      "rsvp": "RSVP",
+      "location": "Location"
+    },
     "items": [
       {
         "q": "What is the dress code?",
-        "a": "Cocktail / elegant. Think celebration-ready — no strict color rules."
+        "a": "Cocktail / elegant — come celebration-ready and comfortable. There are no strict color rules."
+      },
+      {
+        "q": "When and where is everything?",
+        "a": "On 26 December 2026 in Barranquilla: the ceremony begins at 7:00 PM at Iglesia de Fé y Adoración. Afterwards we celebrate from about 8:00 PM at Salón de Eventos Las Trinitarias — until 2:00 AM. You’ll find more details and maps under {location}."
+      },
+      {
+        "q": "By when do I need to RSVP?",
+        "a": "Please reply by 15 November 2026 using the form under {rsvp} — that helps us plan everything calmly. Thank you!"
+      },
+      {
+        "q": "Do I have to come to both the ceremony and the party?",
+        "a": "No — everyone is welcome to come however and wherever they like. Just mark correctly in the RSVP form under {rsvp} where we should expect you."
       },
       {
         "q": "Where should I stay?",
-        "a": "Hotels and apartments in Norte Centro Histórico or nearby El Prado are convenient for both the church and Las Trinitarias."
+        "a": "We expect most of you to be from Barranquilla and the surrounding area, or to have family nearby. If that isn’t your situation, please arrange accommodation yourselves as far as you can. And if you need a hand or have any questions, just reach out — we’re happy to help."
       },
       {
-        "q": "How do I get around?",
-        "a": "Taxis and ride-hailing apps are the easiest option in Barranquilla. The venues are close to each other — about a short drive apart."
+        "q": "How do I get to the venues and home again?",
+        "a": "Please plan your own travel to and from the venues. On the ground, taxis and ride-hailing apps are a simple, reliable option."
       },
       {
         "q": "Are children welcome?",
-        "a": "Yes — please note ages in your RSVP so we can plan accordingly."
+        "a": "Children are very welcome. Your invitation includes a guest count so we can plan with care. If bringing little ones would take you over that number, please write to us {contact} — we’ll find a solution together."
+      },
+      {
+        "q": "May I bring someone with me?",
+        "a": "Extra guests are very welcome — your invitation includes a guest count so we can plan with care. If you’d go beyond that number, please write to us {contact} — we’ll find a solution together."
+      },
+      {
+        "q": "May I take and share photos?",
+        "a": "You’re very welcome to take photos and upload them {photos} after the wedding — that’s where everyone can share and browse the pictures."
+      },
+      {
+        "q": "Can I suggest a song for the playlist?",
+        "a": "Yes, please do! In the {guestbook} you can add songs to our wedding playlist."
       },
       {
         "q": "Who do I contact with questions?",
-        "a": "Find our phone numbers and email on the Contact page — we're happy to help. A contact form in the FAQ will follow later."
+        "a": "Just reach out {contact} — we’d love to hear from you."
       }
     ],
     "giftsTitle": "Gifts",
-    "giftsBody": "Your presence means everything. If you wish to give a gift, a contribution toward our future together would warm our hearts.",
-    "iban": "IBAN",
-    "bic": "BIC",
-    "accountName": "Account name"
+    "giftsBody": "Your presence is the greatest gift of all. If you’d also like to give something, we’d be so grateful for a contribution toward our future together. Please avoid material gifts if you can — we live in Germany, and shipping or transporting packages can quickly become difficult or expensive.",
+    "accountName": "Account holder",
+    "ibanBic": "IBAN + BIC",
+    "qrCode": "QR code",
+    "comingSoon": "Coming soon"
+  },
+  "weddingPhotos": {
+    "title": "Wedding photos",
+    "subtitle": "Your moments from our day",
+    "intro": "Upload your photos and browse what everyone else has shared — they appear right away.",
+    "locked": "Photo uploads open after the wedding. From 26 December 2026 you can share your pictures here and see everyone’s photos.",
+    "uploadTitle": "Share your photos",
+    "empty": "No guest photos yet. Be the first to upload!",
+    "form": {
+      "name": "Your name",
+      "caption": "Caption (optional)",
+      "file": "Choose photos",
+      "submit": "Upload",
+      "success": "Uploaded! Your photos are live below.",
+      "error": "Upload failed. Please try again.",
+      "unavailable": "Photo uploads aren't connected yet."
+    }
   },
   "contact": {
     "title": "Contact",
@@ -354,9 +408,18 @@
       "mafe": "Bride",
       "jan": "Groom"
     },
-    "formNote": "Or use the contact form in the",
-    "formLink": "FAQ",
-    "formSoon": " (coming soon)."
+    "form": {
+      "title": "Send a message",
+      "intro": "Write to us anytime — we’ll get back to you as soon as we can.",
+      "name": "First and last name",
+      "message": "Your message",
+      "replyTo": "How can we reach you?",
+      "replyToHint": "Phone, email, or anything else",
+      "submit": "Send message",
+      "success": "Thank you! Your message arrived — we’ll be in touch.",
+      "error": "Something went wrong. Please try again.",
+      "unavailable": "The contact form isn’t connected yet. Please reach us directly instead."
+    }
   },
   "admin": {
     "pageTitle": "Admin",
@@ -366,6 +429,8 @@
     "loginTitle": "Sign in",
     "loginBody": "Enter the admin password to moderate guest submissions.",
     "password": "Password",
+    "username": "Username",
+    "savePasswordHint": "After signing in, your browser can offer to save this password for next time.",
     "signIn": "Sign in",
     "wrongPassword": "Wrong password.",
     "logout": "Log out",
@@ -378,9 +443,59 @@
     "cancel": "Cancel",
     "close": "Close",
     "tabs": {
+      "inquiries": "Inquiries",
       "guestbook": "Guestbook",
+      "guestPhotos": "Guest photos",
       "pictures": "Pictures",
       "spotify": "Spotify"
+    },
+    "guestPhotos": {
+      "title": "Guest photos",
+      "subtitle": "Photos uploaded on the wedding photos page.",
+      "openPage": "Open page",
+      "emptyTitle": "No guest photos",
+      "emptyBody": "When guests upload photos, they will show up here.",
+      "uploader": "Uploaded by",
+      "delete": "Delete",
+      "deleteTitle": "Delete photo?",
+      "deleteConfirm": "This permanently removes the photo from the gallery and storage.",
+      "cancel": "Cancel",
+      "okDeleted": "Photo deleted.",
+      "errSupabase": "Supabase is not configured.",
+      "errSupabaseKeys": "Supabase is not configured. Check your .env keys.",
+      "errMissingId": "Missing photo id."
+    },
+    "inquiries": {
+      "title": "Inquiries",
+      "subtitle": "Review messages from the contact form.",
+      "open": "Open",
+      "done": "Done",
+      "all": "All",
+      "badgeOpen": "Open",
+      "badgeDone": "Done",
+      "markDone": "Mark done",
+      "markOpen": "Reopen",
+      "delete": "Delete",
+      "replyTo": "Reply to",
+      "emptyTitle": "No inquiries",
+      "emptyFilter": "No inquiries match this filter.",
+      "showing": "{from}–{to} of {total}",
+      "zero": "0 inquiries",
+      "perPage": "Rows",
+      "perAll": "All",
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "{page} / {total}",
+      "actionsLabel": "Actions",
+      "deleteTitle": "Delete inquiry?",
+      "deleteConfirm": "This permanently removes the inquiry. This cannot be undone.",
+      "cancel": "Cancel",
+      "okDone": "Marked as done.",
+      "okOpen": "Marked as open again.",
+      "okDeleted": "Inquiry deleted.",
+      "errSupabase": "Supabase is not configured.",
+      "errSupabaseKeys": "Supabase is not configured. Check your .env keys.",
+      "errMissingId": "Missing inquiry id."
     },
     "guestbook": {
       "title": "Guestbook",

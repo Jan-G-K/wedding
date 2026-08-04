@@ -1,8 +1,9 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import PageHeader from '@/components/astro/PageHeader.astro'
+import { ContactForm } from '@/components/react/ContactForm'
 import { getDictionary, isLang } from '@/lib/i18n'
-import { pathFor, site } from '@/lib/site'
+import { site } from '@/lib/site'
 
 const { lang: langParam } = Astro.params
 if (!langParam || !isLang(langParam)) return Astro.redirect('/en/contact')
@@ -17,7 +18,7 @@ const c = dict.contact
 
     <PageHeader title={c.title} subtitle={c.subtitle} bare />
 
-    <div class="container-page relative pb-24 pt-4">
+    <div class="container-page relative space-y-16 pb-24 pt-4">
       <div class="mx-auto max-w-3xl">
         <ul class="contact-list divide-y divide-line border-y border-line">
           {
@@ -56,15 +57,29 @@ const c = dict.contact
             ))
           }
         </ul>
-
-        <p class="mt-12 max-w-xl text-base leading-relaxed text-ink-muted md:text-lg">
-          {c.formNote}{' '}
-          <a class="font-medium text-sage-dark underline decoration-line underline-offset-4 hover:decoration-sage-dark" href={pathFor(lang, 'faq')}>
-            {c.formLink}
-          </a>
-          {c.formSoon}
-        </p>
       </div>
+
+      <section class="mx-auto max-w-xl border-t border-line pt-14" aria-labelledby="contact-form-heading">
+        <div class="rounded-2xl border border-line bg-white/80 p-6 shadow-sm md:p-8">
+          <h2 id="contact-form-heading" class="sr-only">{c.form.title}</h2>
+          <ContactForm
+            client:load
+            lang={lang}
+            labels={{
+              title: c.form.title,
+              intro: c.form.intro,
+              name: c.form.name,
+              message: c.form.message,
+              replyTo: c.form.replyTo,
+              replyToHint: c.form.replyToHint,
+              submit: c.form.submit,
+              success: c.form.success,
+              error: c.form.error,
+              unavailable: c.form.unavailable,
+            }}
+          />
+        </div>
+      </section>
     </div>
   </div>
 </BaseLayout>

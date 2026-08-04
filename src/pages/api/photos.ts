@@ -4,6 +4,13 @@ import { prepareImageUpload } from '@/lib/image-upload'
 import { isGalleryUnlocked } from '@/lib/site'
 
 export const GET: APIRoute = async () => {
+  if (!isGalleryUnlocked()) {
+    return new Response(JSON.stringify({ photos: [] }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    })
+  }
+
   const supabase = createServerSupabase()
   if (!supabase) {
     return new Response(JSON.stringify({ photos: [] }), { status: 200 })
@@ -54,7 +61,8 @@ export const POST: APIRoute = async ({ request }) => {
   try {
     for (const file of files) {
       const prepared = await prepareImageUpload(file)
-      const path = `${Date.now()}-${prepared.filename.replace(/[^a-zA-Z0-9._-]/g, '_')}`
+      const safeName = prepared.filename.replace(/[^a-zA-Z0-9._-]/g, '_')
+      const path = `guest/${Date.now()}-${safeName}`
       const { error: uploadError } = await supabase.storage
         .from('wedding-photos')
         .upload(path, prepared.bytes, { contentType: prepared.contentType })
@@ -64,8 +72,12 @@ export const POST: APIRoute = async ({ request }) => {
         uploader_name: uploader,
         storage_path: path,
         caption,
+        approved: true,
       })
-      if (insertError) throw insertError
+      if (insertError) {
+        await supabase.storage.from('wedding-photos').remove([path])
+        throw insertError
+      }
     }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'upload failed'

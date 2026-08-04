@@ -2,12 +2,40 @@
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import PageHeader from '@/components/astro/PageHeader.astro'
 import { getDictionary, isLang } from '@/lib/i18n'
-import { site } from '@/lib/site'
+import { pathFor, site } from '@/lib/site'
 
 const { lang: langParam } = Astro.params
 if (!langParam || !isLang(langParam)) return Astro.redirect('/en/faq')
 const lang = langParam
 const dict = getDictionary(lang)
+
+type FaqLinkKey = 'contact' | 'photos' | 'guestbook' | 'rsvp' | 'location'
+
+const faqLinks: Record<FaqLinkKey, { href: string; label: string; blank?: boolean }> = {
+  contact: { href: pathFor(lang, 'contact'), label: dict.faq.links.contact },
+  photos: {
+    href: pathFor(lang, 'wedding-photos'),
+    label: dict.faq.links.photos,
+    blank: true,
+  },
+  guestbook: { href: pathFor(lang, 'guestbook'), label: dict.faq.links.guestbook },
+  rsvp: { href: pathFor(lang, 'rsvp'), label: dict.faq.links.rsvp },
+  location: { href: pathFor(lang, 'location'), label: dict.faq.links.location },
+}
+
+function renderAnswer(answer: string) {
+  const tokenPattern = /\{(contact|photos|guestbook|rsvp|location)\}/g
+  const nodes: Array<string | { key: FaqLinkKey; id: string }> = []
+  let lastIndex = 0
+  let match: RegExpExecArray | null
+  while ((match = tokenPattern.exec(answer)) !== null) {
+    if (match.index > lastIndex) nodes.push(answer.slice(lastIndex, match.index))
+    nodes.push({ key: match[1] as FaqLinkKey, id: `${match.index}-${match[1]}` })
+    lastIndex = match.index + match[0].length
+  }
+  if (lastIndex < answer.length) nodes.push(answer.slice(lastIndex))
+  return nodes
+}
 ---
 
 <BaseLayout lang={lang} dict={dict} pathWithoutLang="faq" sharePage="faq">
@@ -29,7 +57,20 @@ const dict = getDictionary(lang)
               </span>
             </summary>
             <p class="mt-4 text-base leading-relaxed text-ink-muted">
-              {item.a.replace('{email}', site.contactEmail)}
+              {renderAnswer(item.a).map((node) =>
+                typeof node === 'string' ? (
+                  node
+                ) : (
+                  <a
+                    href={faqLinks[node.key].href}
+                    class="font-medium text-sage-dark underline decoration-line underline-offset-4 hover:decoration-sage-dark"
+                    target={faqLinks[node.key].blank ? '_blank' : undefined}
+                    rel={faqLinks[node.key].blank ? 'noreferrer' : undefined}
+                  >
+                    {faqLinks[node.key].label}
+                  </a>
+                ),
+              )}
             </p>
           </details>
         ))
@@ -37,19 +78,19 @@ const dict = getDictionary(lang)
     </div>
     <aside class="h-fit rounded-2xl border border-line bg-paper-warm p-6">
       <h2 class="font-display text-2xl">{dict.faq.giftsTitle}</h2>
-      <p class="mt-3 text-base text-ink-muted">{dict.faq.giftsBody}</p>
-      <dl class="mt-6 space-y-4 text-base">
+      <p class="mt-3 text-base leading-relaxed text-ink-muted">{dict.faq.giftsBody}</p>
+      <dl class="mt-8 space-y-5 text-base">
         <div>
           <dt class="text-ink-muted">{dict.faq.accountName}</dt>
-          <dd class="font-medium">{site.gifts.accountName}</dd>
+          <dd class="mt-1 font-medium text-ink">{site.gifts.accountName}</dd>
         </div>
         <div>
-          <dt class="text-ink-muted">{dict.faq.iban}</dt>
-          <dd class="break-all font-mono text-base tracking-wide md:text-lg">{site.gifts.iban}</dd>
+          <dt class="text-ink-muted">{dict.faq.ibanBic}</dt>
+          <dd class="mt-1 text-ink-muted">{dict.faq.comingSoon}</dd>
         </div>
         <div>
-          <dt class="text-ink-muted">{dict.faq.bic}</dt>
-          <dd class="font-mono text-base">{site.gifts.bic}</dd>
+          <dt class="text-ink-muted">{dict.faq.qrCode}</dt>
+          <dd class="mt-1 text-ink-muted">{dict.faq.comingSoon}</dd>
         </div>
       </dl>
     </aside>

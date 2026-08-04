@@ -48,9 +48,7 @@ export const site = {
     },
   },
   gifts: {
-    iban: 'CO00 0000 0000 0000 0000 0000',
-    bic: 'XXXXXX00',
-    accountName: 'Jan & Mafe',
+    accountName: 'Maria Fernanda Carbono Orellano',
   },
   cultures: ['German', 'Colombian'] as const,
 }
@@ -65,12 +63,14 @@ export const navKeys = [
   'rsvp',
   'faq',
   'contact',
+  'weddingPhotos',
 ] as const
 
 export const navRoutes: Record<(typeof navKeys)[number], string> = {
   home: '',
   story: 'story',
   gallery: 'gallery',
+  weddingPhotos: 'wedding-photos',
   party: 'party',
   location: 'location',
   guestbook: 'guestbook',
@@ -103,12 +103,22 @@ export type SharePage =
   | 'rsvp'
   | 'guestbook'
   | 'gallery'
+  | 'weddingPhotos'
   | 'party'
   | 'faq'
   | 'contact'
 
+/** Guest wedding-photo uploads unlock on the wedding calendar day (Colombia time). */
 export function isGalleryUnlocked() {
-  const unlock =
+  const unlockIso =
     import.meta.env.PUBLIC_GALLERY_UNLOCK_DATE || site.weddingDateIso
-  return Date.now() >= new Date(unlock).getTime()
+  const dayFormat = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Bogota',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  })
+  const today = dayFormat.format(new Date())
+  const unlockDay = dayFormat.format(new Date(unlockIso))
+  return today >= unlockDay
 }
