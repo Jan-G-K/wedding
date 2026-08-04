@@ -85,13 +85,19 @@
     "dress": "Código de vestimenta: cóctel / elegante",
     "message": "Celebren con nosotros un amor que une culturas — raíces alemanas y alma colombiana — con familia y amigos de cerca y de lejos.",
     "cta": "Abrir la web de la boda",
-    "rsvpHint": "Por favor, confirmen cuando puedan."
+    "rsvpHint": "Abran el sello para confirmar — solo con este enlace personal.",
+    "addressedTo": "Para {names}",
+    "partySize": "Invitación para hasta {count} personas",
+    "rsvpOpen": "Abrir confirmación",
+    "rsvpOpenUpdate": "Cambiar confirmación",
+    "rsvpClose": "Cerrar",
+    "rsvpStatusDone": "Su confirmación ya está con nosotros"
   },
   "landing": {
     "heroTitle": "Jan & Mafe",
     "heroSubtitle": "Dos culturas. Una celebración.",
     "heroDate": "26 de diciembre de 2026 · Barranquilla",
-    "heroCtaPrimary": "Confirmar",
+    "heroCtaPrimary": "Contacto",
     "heroCtaSecondary": "Nuestra historia",
     "countdownLabel": "Hasta el sí acepto",
     "days": "Días",
@@ -105,7 +111,7 @@
     "cards": {
       "rsvp": {
         "title": "Confirmación",
-        "body": "Cuéntenos si pueden venir."
+        "body": "Con su enlace personal de invitación."
       },
       "location": {
         "title": "Lugar y horario",
@@ -132,8 +138,8 @@
     "locationPreviewBody": "Ceremonia en la Iglesia de Fé y Adoración y después la fiesta en el Salón de Eventos Las Trinitarias.",
     "locationPreviewCta": "Ver todos los detalles",
     "rsvpBannerTitle": "¿Vienen?",
-    "rsvpBannerBody": "Confirmen su asistencia para que podamos organizar el día perfecto.",
-    "rsvpBannerCta": "Confirmar ahora"
+    "rsvpBannerBody": "Confirmen con el enlace personal de su invitación. ¿Dudas? Escríbannos en Contacto.",
+    "rsvpBannerCta": "Ir a Contacto"
   },
   "story": {
     "title": "Nuestra historia",
@@ -335,17 +341,26 @@
     "subtitle": "Esperamos celebrarlo con ustedes",
     "deadline": "Por favor, respondan antes del 15 de noviembre de 2026.",
     "form": {
+      "title": "Su confirmación",
+      "intro": "Indíquennos a dónde vienen. Pueden cambiar la respuesta más tarde con el mismo enlace.",
+      "attendanceLegend": "¿A dónde vienen?",
       "name": "Nombre completo",
       "email": "Correo",
       "ceremony": "Asistiré a la ceremonia",
-      "reception": "Asistiré a la recepción y fiesta",
-      "guests": "Número de invitados (incluidos ustedes)",
+      "party": "Asistiré a la fiesta",
+      "both": "Asistiré a ambas",
+      "reception": "Asistiré a la fiesta",
+      "guests": "Número de personas (incluidos ustedes)",
+      "guestsHint": "Hasta {max} personas para esta invitación.",
       "dietary": "Requisitos alimentarios",
       "message": "Mensaje (opcional)",
       "submit": "Enviar confirmación",
+      "update": "Actualizar confirmación",
       "success": "¡Gracias! Hemos recibido su confirmación.",
+      "successUpdate": "¡Gracias! Su confirmación fue actualizada.",
       "error": "No pudimos guardar la confirmación. Inténtelo de nuevo.",
-      "unavailable": "La confirmación aún no está conectada. Escríbanos por correo."
+      "unavailable": "La confirmación aún no está conectada. Escríbannos en Contacto.",
+      "tooManyGuests": "Esta invitación permite hasta {max} personas."
     }
   },
   "faq": {
@@ -369,11 +384,11 @@
       },
       {
         "q": "¿Hasta cuándo debo confirmar?",
-        "a": "Por favor confirmen antes del 15 de noviembre de 2026 con el formulario en {rsvp} — así podemos planificar con calma. ¡Gracias!"
+        "a": "Por favor confirmen antes del 15 de noviembre de 2026 con el enlace personal de su invitación — así podemos planificar con calma. ¿Dudas? Escríbannos {contact}."
       },
       {
         "q": "¿Tengo que ir a la ceremonia y a la fiesta?",
-        "a": "No — cada quien puede venir como y a donde quiera. Solo indiquen correctamente en el formulario de {rsvp} dónde debemos esperarles."
+        "a": "No — cada quien puede venir como y a donde quiera. Solo indiquen correctamente en la confirmación de su enlace de invitación dónde debemos esperarles."
       },
       {
         "q": "¿Dónde me alojaré?",
@@ -474,11 +489,49 @@
     "close": "Cerrar",
     "tabs": {
       "inquiries": "Consultas",
+      "invitations": "Invitaciones",
       "guestbook": "Libro",
       "guestPhotos": "Fotos invitados",
       "pictures": "Fotos",
       "spotify": "Spotify",
       "mail": "Correo"
+    },
+    "invitations": {
+      "title": "Invitaciones",
+      "subtitle": "Gestionen enlaces personales de invitación y confirmaciones.",
+      "addTitle": "Nueva invitación",
+      "names": "Nombres",
+      "namesHint": "Un nombre por línea (o separados por coma).",
+      "maxGuests": "Máx. personas",
+      "add": "Crear invitación",
+      "empty": "Aún no hay invitaciones.",
+      "copyLink": "Copiar enlace",
+      "copied": "Enlace copiado",
+      "openLink": "Abrir",
+      "qr": "Código QR",
+      "delete": "Eliminar",
+      "deleteTitle": "¿Eliminar invitación?",
+      "deleteConfirm": "La invitación y su confirmación se eliminarán de forma permanente.",
+      "statusPending": "Pendiente",
+      "statusSubmitted": "Enviada",
+      "attendance": "Asistencia",
+      "ceremony": "Ceremonia",
+      "reception": "Fiesta",
+      "party": "Fiesta",
+      "both": "Ambas",
+      "guestCount": "Personas",
+      "dietary": "Comida",
+      "message": "Mensaje",
+      "yes": "Sí",
+      "no": "No",
+      "created": "Creada",
+      "submittedAt": "Confirmación el",
+      "okCreated": "Invitación creada.",
+      "okDeleted": "Invitación eliminada.",
+      "errNames": "Indiquen al menos un nombre.",
+      "errMaxGuests": "El máximo de personas debe ser al menos 1.",
+      "errSupabase": "Supabase no está configurado.",
+      "errMissingId": "Falta el id de la invitación."
     },
     "guestPhotos": {
       "title": "Fotos de invitados",

@@ -3,28 +3,61 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 export type Database = {
   public: {
     Tables: {
-      rsvps: {
+      invitations: {
         Row: {
           id: string
-          name: string
-          email: string | null
+          names: string[]
+          max_guests: number
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          names: string[]
+          max_guests: number
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          names?: string[]
+          max_guests?: number
+          updated_at?: string
+        }
+      }
+      zusagen: {
+        Row: {
+          id: string
+          invitation_id: string
           attending_ceremony: boolean
           attending_reception: boolean
           guest_count: number
           dietary_notes: string | null
           message: string | null
           language: string
-          created_at: string
+          submitted_at: string | null
+          updated_at: string
         }
         Insert: {
-          name: string
-          email?: string | null
-          attending_ceremony: boolean
-          attending_reception: boolean
-          guest_count: number
+          id?: string
+          invitation_id: string
+          attending_ceremony?: boolean
+          attending_reception?: boolean
+          guest_count?: number
           dietary_notes?: string | null
           message?: string | null
-          language: string
+          language?: string
+          submitted_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          attending_ceremony?: boolean
+          attending_reception?: boolean
+          guest_count?: number
+          dietary_notes?: string | null
+          message?: string | null
+          language?: string
+          submitted_at?: string | null
+          updated_at?: string
         }
       }
       guestbook_entries: {

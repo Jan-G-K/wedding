@@ -14,11 +14,13 @@ export function LanguageSwitcher({
   pathWithoutLang,
   ariaLabel,
   light = false,
+  tone = 'default',
 }: {
   lang: Lang
   pathWithoutLang: string
   ariaLabel: string
   light?: boolean
+  tone?: 'default' | 'invitation'
 }) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -47,24 +49,34 @@ export function LanguageSwitcher({
     }
   }, [open])
 
+  const invitation = tone === 'invitation' && !light
+
   const triggerClass = light
     ? 'inline-flex min-h-11 items-center gap-1.5 rounded-md px-2.5 text-base font-semibold text-[#e8d5b5] hover:bg-white/10'
-    : 'inline-flex min-h-11 items-center gap-1.5 rounded-md px-2.5 text-base font-semibold text-sage-dark hover:bg-sage/10'
+    : invitation
+      ? 'inline-flex min-h-11 items-center gap-1.5 rounded-md px-2.5 text-base font-semibold text-[#a85d6c] hover:bg-[#f3e4d6]/70'
+      : 'inline-flex min-h-11 items-center gap-1.5 rounded-md px-2.5 text-base font-semibold text-sage-dark hover:bg-sage/10'
 
   const menuClass = light
-    ? 'absolute right-0 z-50 mt-1 min-w-[9.5rem] overflow-hidden rounded-lg border border-white/15 bg-[#1c2620] py-1 shadow-lg'
-    : 'absolute right-0 z-50 mt-1 min-w-[9.5rem] overflow-hidden rounded-lg border border-line bg-paper py-1 shadow-lg'
+    ? 'absolute right-0 z-[100] mt-1 min-w-[9.5rem] overflow-hidden rounded-lg border border-white/15 bg-[#1c2620] py-1 shadow-lg'
+    : invitation
+      ? 'absolute right-0 z-[100] mt-1 min-w-[9.5rem] overflow-hidden rounded-lg border border-[#e8d5c8] bg-[#fffaf6] py-1 shadow-[0_16px_40px_-18px_rgba(61,44,46,0.45)]'
+      : 'absolute right-0 z-[100] mt-1 min-w-[9.5rem] overflow-hidden rounded-lg border border-line bg-paper py-1 shadow-lg'
 
   const optionBase = light
     ? 'flex min-h-11 items-center gap-2 px-3 text-base text-[#f7f1e8]/90 hover:bg-white/10 hover:text-[#f7f1e8]'
-    : 'flex min-h-11 items-center gap-2 px-3 text-base text-ink-muted hover:bg-sage/10 hover:text-ink'
+    : invitation
+      ? 'flex min-h-11 items-center gap-2 px-3 text-base text-[#6d5659] hover:bg-[#f3e4d6]/80 hover:text-[#3d2c2e]'
+      : 'flex min-h-11 items-center gap-2 px-3 text-base text-ink-muted hover:bg-sage/10 hover:text-ink'
 
   const optionActive = light
     ? 'flex min-h-11 items-center gap-2 bg-white/10 px-3 text-base font-semibold text-[#e8d5b5]'
-    : 'flex min-h-11 items-center gap-2 bg-sage/10 px-3 text-base font-semibold text-sage-dark'
+    : invitation
+      ? 'flex min-h-11 items-center gap-2 bg-[#f3e4d6] px-3 text-base font-semibold text-[#a85d6c]'
+      : 'flex min-h-11 items-center gap-2 bg-sage/10 px-3 text-base font-semibold text-sage-dark'
 
   return (
-    <div ref={rootRef} className="relative" lang={lang}>
+    <div ref={rootRef} className="relative z-[100]" lang={lang}>
       <button
         type="button"
         className={triggerClass}

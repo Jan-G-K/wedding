@@ -85,13 +85,19 @@
     "dress": "Dresscode: Cocktail / elegant",
     "message": "Feiert mit uns unsere Liebe über Länder und Kulturen hinweg — deutsche Wurzeln und kolumbianisches Herz — mit Familie und Freunden von nah und fern.",
     "cta": "Zur Hochzeitswebsite",
-    "rsvpHint": "Bitte gebt uns Bescheid, ob ihr kommen könnt."
+    "rsvpHint": "Mit dem Siegel öffnet ihr eure Zusage — nur über diesen persönlichen Link.",
+    "addressedTo": "Für {names}",
+    "partySize": "Einladung für bis zu {count} Personen",
+    "rsvpOpen": "Zusage öffnen",
+    "rsvpOpenUpdate": "Zusage ändern",
+    "rsvpClose": "Schließen",
+    "rsvpStatusDone": "Eure Zusage ist bei uns angekommen"
   },
   "landing": {
     "heroTitle": "Jan & Mafe",
     "heroSubtitle": "Zwei Kulturen. Eine Feier.",
     "heroDate": "26. Dezember 2026 · Barranquilla",
-    "heroCtaPrimary": "Zusage",
+    "heroCtaPrimary": "Kontakt",
     "heroCtaSecondary": "Unsere Geschichte",
     "countdownLabel": "Bis zum Ja-Wort",
     "days": "Tage",
@@ -103,7 +109,7 @@
     "welcomeBody": "Wir freuen uns riesig, mit euch zu feiern. Unsere Hochzeit verbindet deutsche und kolumbianische Traditionen — und die Menschen, die wir in beiden Welten lieben.",
     "quickTitle": "Entdecken",
     "cards": {
-      "rsvp": { "title": "Zusage", "body": "Sagt uns, ob ihr dabei seid." },
+      "rsvp": { "title": "Zusage", "body": "Über euren persönlichen Einladungslink." },
       "location": { "title": "Ort & Ablauf", "body": "Trauung, Feier und Anfahrt." },
       "story": { "title": "Unsere Geschichte", "body": "Wie wir uns gefunden haben." },
       "guestbook": { "title": "Gästebuch", "body": "Öffentlicher Eintrag für alle Gäste." },
@@ -114,8 +120,8 @@
     "locationPreviewBody": "Trauung in der Iglesia de Fé y Adoración, danach Party im Salón de Eventos Las Trinitarias.",
     "locationPreviewCta": "Alle Details ansehen",
     "rsvpBannerTitle": "Seid ihr dabei?",
-    "rsvpBannerBody": "Bitte bestätigt eure Teilnahme, damit wir den Tag gut planen können.",
-    "rsvpBannerCta": "Jetzt zusagen"
+    "rsvpBannerBody": "Bitte bestätigt über den persönlichen Link in eurer Einladung. Fragen? Schreibt uns unter Kontakt.",
+    "rsvpBannerCta": "Zum Kontakt"
   },
   "story": {
     "title": "Unsere Geschichte",
@@ -317,17 +323,26 @@
     "subtitle": "Wir hoffen, ihr feiert mit uns",
     "deadline": "Bitte bis zum 15. November 2026 antworten.",
     "form": {
+      "title": "Eure Zusage",
+      "intro": "Sagt uns, wohin ihr kommt. Ihr könnt die Antwort später über denselben Link ändern.",
+      "attendanceLegend": "Wohin kommt ihr?",
       "name": "Vollständiger Name",
       "email": "E-Mail",
       "ceremony": "Ich komme zur Trauung",
-      "reception": "Ich komme zum Empfang & zur Party",
-      "guests": "Anzahl Gäste (inkl. euch)",
+      "party": "Ich komme zur Party",
+      "both": "Ich komme zu beidem",
+      "reception": "Ich komme zur Party",
+      "guests": "Anzahl Personen (inkl. euch)",
+      "guestsHint": "Maximal {max} Personen für diese Einladung.",
       "dietary": "Essenswünsche / Allergien",
       "message": "Nachricht (optional)",
       "submit": "Zusage senden",
+      "update": "Zusage aktualisieren",
       "success": "Danke! Eure Zusage ist angekommen.",
+      "successUpdate": "Danke! Eure Zusage wurde aktualisiert.",
       "error": "Die Zusage konnte nicht gespeichert werden. Bitte erneut versuchen.",
-      "unavailable": "Die Zusage ist noch nicht verbunden. Schreibt uns per E-Mail."
+      "unavailable": "Die Zusage ist noch nicht verbunden. Schreibt uns bitte unter Kontakt.",
+      "tooManyGuests": "Maximal {max} Personen sind für diese Einladung möglich."
     }
   },
   "faq": {
@@ -351,11 +366,11 @@
       },
       {
         "q": "Bis wann muss ich zusagen?",
-        "a": "Bitte antwortet uns bis zum 15. November 2026 über das Formular unter {rsvp} — so können wir alles in Ruhe planen. Danke euch!"
+        "a": "Bitte antwortet uns bis zum 15. November 2026 über den persönlichen Link in eurer Einladung — so können wir alles in Ruhe planen. Fragen? Schreibt uns {contact}."
       },
       {
         "q": "Muss ich zur Trauung und zur Feier kommen?",
-        "a": "Nein — jeder darf kommen, wie und wohin er möchte. Gebt bitte nur im Anmeldeformular unter {rsvp} korrekt an, wo wir euch erwarten dürfen."
+        "a": "Nein — jeder darf kommen, wie und wohin er möchte. Gebt bitte nur in der Zusage über euren Einladungslink korrekt an, wo wir euch erwarten dürfen."
       },
       {
         "q": "Wo soll ich übernachten?",
@@ -456,11 +471,49 @@
     "close": "Schließen",
     "tabs": {
       "inquiries": "Anfragen",
+      "invitations": "Einladungen",
       "guestbook": "Gästebuch",
       "guestPhotos": "Gästefotos",
       "pictures": "Fotos",
       "spotify": "Spotify",
       "mail": "E-Mail"
+    },
+    "invitations": {
+      "title": "Einladungen",
+      "subtitle": "Persönliche Einladungslinks und Zusagen verwalten.",
+      "addTitle": "Neue Einladung",
+      "names": "Namen",
+      "namesHint": "Ein Name pro Zeile (oder mit Komma getrennt).",
+      "maxGuests": "Max. Personen",
+      "add": "Einladung erstellen",
+      "empty": "Noch keine Einladungen.",
+      "copyLink": "Link kopieren",
+      "copied": "Link kopiert",
+      "openLink": "Öffnen",
+      "qr": "QR-Code",
+      "delete": "Löschen",
+      "deleteTitle": "Einladung löschen?",
+      "deleteConfirm": "Einladung und zugehörige Zusage werden dauerhaft entfernt.",
+      "statusPending": "Offen",
+      "statusSubmitted": "Zugesagt",
+      "attendance": "Teilnahme",
+      "ceremony": "Trauung",
+      "reception": "Party",
+      "party": "Party",
+      "both": "Beides",
+      "guestCount": "Personen",
+      "dietary": "Essen",
+      "message": "Nachricht",
+      "yes": "Ja",
+      "no": "Nein",
+      "created": "Erstellt",
+      "submittedAt": "Zusage am",
+      "okCreated": "Einladung erstellt.",
+      "okDeleted": "Einladung gelöscht.",
+      "errNames": "Mindestens einen Namen angeben.",
+      "errMaxGuests": "Max. Personen muss mindestens 1 sein.",
+      "errSupabase": "Supabase ist nicht konfiguriert.",
+      "errMissingId": "Einladungs-ID fehlt."
     },
     "guestPhotos": {
       "title": "Gästefotos",

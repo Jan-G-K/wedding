@@ -1,0 +1,10 @@
+---
+import { isLang } from '@/lib/i18n'
+import { pathFor } from '@/lib/site'
+
+export const prerender = false
+
+const { lang: langParam } = Astro.params
+const lang = langParam && isLang(langParam) ? langParam : 'en'
+return Astro.redirect(pathFor(lang))
+---

@@ -19,6 +19,8 @@ interface Props {
   /** Lookup key in dict.meta.share — sets title/description when those props are omitted. */
   sharePage?: SharePage
   navTone?: 'default' | 'story' | 'location' | 'landing'
+  /** Compact header when hideNav (e.g. invitation page). */
+  headerTone?: 'default' | 'invitation'
 }
 
 const {
@@ -29,6 +31,7 @@ const {
   ogImage = defaultOgImage,
   sharePage,
   navTone = 'default',
+  headerTone = 'default',
 } = Astro.props
 
 const share = sharePage ? dict.meta.share[sharePage] : undefined
@@ -75,9 +78,23 @@ const ogLocale =
     <a class="skip-link" href="#main">{dict.nav.skipToContent}</a>
     {
       hideNav ? (
-        <header class="no-print border-b border-line bg-paper/95 backdrop-blur">
+        <header
+          class:list={[
+            'no-print relative z-50 overflow-visible',
+            headerTone === 'invitation'
+              ? 'border-b border-[#e8d5c8]/80 bg-[#f7ebe3]/90 text-[#3d2c2e] backdrop-blur-md'
+              : 'border-b border-line bg-paper/95 backdrop-blur',
+          ]}
+        >
           <div class="container-page flex h-16 items-center justify-between">
-            <span class="font-display text-lg tracking-wide">{site.monogram}</span>
+            <span
+              class:list={[
+                'font-display text-lg tracking-wide',
+                headerTone === 'invitation' && 'text-[#a85d6c]',
+              ]}
+            >
+              {site.monogram}
+            </span>
             <slot name="header-actions" />
           </div>
         </header>

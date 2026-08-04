@@ -1,21 +1,10 @@
 ---
-import BaseLayout from '@/layouts/BaseLayout.astro'
-import PageHeader from '@/components/astro/PageHeader.astro'
-import { RSVPForm } from '@/components/react/RSVPForm'
-import { getDictionary, isLang } from '@/lib/i18n'
+import { isLang } from '@/lib/i18n'
+import { pathFor } from '@/lib/site'
+
+export const prerender = false
 
 const { lang: langParam } = Astro.params
-if (!langParam || !isLang(langParam)) return Astro.redirect('/en/rsvp')
-const lang = langParam
-const dict = getDictionary(lang)
+const lang = langParam && isLang(langParam) ? langParam : 'en'
+return Astro.redirect(pathFor(lang, 'contact'))
 ---
-
-<BaseLayout lang={lang} dict={dict} pathWithoutLang="rsvp" sharePage="rsvp">
-  <PageHeader title={dict.rsvp.title} subtitle={dict.rsvp.subtitle} />
-  <div class="container-page max-w-xl py-16">
-    <p class="mb-8 text-ink-muted">{dict.rsvp.deadline}</p>
-    <div class="rounded-2xl border border-line bg-white p-6 md:p-8">
-      <RSVPForm client:load lang={lang} labels={dict.rsvp.form} />
-    </div>
-  </div>
-</BaseLayout>
