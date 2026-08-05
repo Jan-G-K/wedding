@@ -94,15 +94,48 @@ const alreadySubmitted = Boolean(zusage?.submitted_at)
                 )
               }
 
+              <p class="invitation-welcome">{dict.invitation.welcome}</p>
+
               <div class="invitation-when">
                 <p class="invitation-date">{dict.invitation.date}</p>
-                <p>{dict.invitation.time}</p>
-                <p>{dict.invitation.place}</p>
+                <p class="invitation-place">{dict.invitation.place}</p>
+                <p class="invitation-tagline">{dict.invitation.tagline}</p>
               </div>
 
-              <p class="invitation-dress">{dict.invitation.dress}</p>
+              <div class="invitation-itinerary">
+                <p class="invitation-section-label">{dict.invitation.itineraryTitle}</p>
+                <div class="invitation-stop">
+                  <p class="invitation-stop__type">{dict.invitation.ceremony}</p>
+                  <p class="invitation-stop__venue">{site.maps.ceremony.name}</p>
+                  <p class="invitation-stop__address">{site.maps.ceremony.address}</p>
+                  <p class="invitation-stop__time">{dict.invitation.ceremonyTime}</p>
+                </div>
+                <div class="invitation-stop">
+                  <p class="invitation-stop__type">{dict.invitation.reception}</p>
+                  <p class="invitation-stop__venue">{site.maps.reception.name}</p>
+                  <p class="invitation-stop__address">{site.maps.reception.address}</p>
+                  <p class="invitation-stop__time">{dict.invitation.receptionTime}</p>
+                </div>
+              </div>
+
+              <div class="invitation-dress-block">
+                <p class="invitation-section-label">{dict.invitation.dressTitle}</p>
+                <p class="invitation-dress">{dict.invitation.dress}</p>
+              </div>
 
               <p class="invitation-message">{dict.invitation.message}</p>
+
+              <div class="invitation-note">
+                <p class="invitation-section-label">{dict.invitation.giftsTitle}</p>
+                <p class="invitation-note__body">{dict.invitation.giftsBody}</p>
+              </div>
+
+              <p class="invitation-website-hint">{dict.invitation.moreOnWebsite}</p>
+
+              <blockquote class="invitation-verse">
+                <p>“{dict.invitation.verseText}”</p>
+                <cite>{dict.invitation.verseRef}</cite>
+              </blockquote>
 
               <div class="invitation-flourish invitation-flourish--bottom" aria-hidden="true">
                 <span></span>
@@ -334,6 +367,14 @@ const alreadySubmitted = Boolean(zusage?.submitted_at)
     color: var(--inv-blush-deep);
   }
 
+  .invitation-page .invitation-welcome {
+    margin: 1.35rem auto 0;
+    max-width: 30rem;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: var(--inv-muted);
+  }
+
   .invitation-page .invitation-when {
     margin: 1.6rem 0 0;
     display: grid;
@@ -347,17 +388,83 @@ const alreadySubmitted = Boolean(zusage?.submitted_at)
     font-size: 1.35rem;
   }
 
-  .invitation-page .invitation-when p {
+  .invitation-page .invitation-place {
     margin: 0;
     font-size: 1.05rem;
     color: var(--inv-muted);
   }
 
-  .invitation-page .invitation-dress {
-    margin: 1.15rem 0 0;
-    font-size: 0.92rem;
-    letter-spacing: 0.06em;
+  .invitation-page .invitation-tagline {
+    margin: 0.55rem 0 0;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.02rem;
+    color: var(--inv-blush-deep);
+  }
+
+  .invitation-page .invitation-section-label {
+    margin: 0;
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
     text-transform: uppercase;
+    color: var(--inv-gold);
+  }
+
+  .invitation-page .invitation-itinerary {
+    margin: 1.75rem auto 0;
+    max-width: 28rem;
+    display: grid;
+    gap: 1.15rem;
+  }
+
+  .invitation-page .invitation-stop {
+    display: grid;
+    gap: 0.2rem;
+    padding-top: 1rem;
+    border-top: 1px solid color-mix(in srgb, var(--inv-gold) 35%, transparent);
+  }
+
+  .invitation-page .invitation-itinerary > .invitation-section-label {
+    margin-bottom: -0.35rem;
+  }
+
+  .invitation-page .invitation-stop__type {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    color: var(--inv-ink);
+  }
+
+  .invitation-page .invitation-stop__venue {
+    margin: 0.15rem 0 0;
+    font-size: 1rem;
+    color: var(--inv-ink);
+  }
+
+  .invitation-page .invitation-stop__address {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--inv-muted);
+  }
+
+  .invitation-page .invitation-stop__time {
+    margin: 0.35rem 0 0;
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+    color: var(--inv-leaf);
+  }
+
+  .invitation-page .invitation-dress-block {
+    margin: 1.5rem 0 0;
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .invitation-page .invitation-dress {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
     color: var(--inv-leaf);
   }
 
@@ -366,6 +473,55 @@ const alreadySubmitted = Boolean(zusage?.submitted_at)
     max-width: 28rem;
     font-size: 1.05rem;
     line-height: 1.75;
+    color: var(--inv-muted);
+  }
+
+  .invitation-page .invitation-note {
+    margin: 1.5rem auto 0;
+    max-width: 28rem;
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .invitation-page .invitation-note__body {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--inv-muted);
+  }
+
+  .invitation-page .invitation-website-hint {
+    margin: 1.15rem auto 0;
+    max-width: 28rem;
+    font-size: 0.98rem;
+    line-height: 1.65;
+    font-style: italic;
+    color: var(--inv-blush-deep);
+  }
+
+  .invitation-page .invitation-verse {
+    margin: 1.5rem auto 0;
+    max-width: 26rem;
+    padding: 0;
+    border: 0;
+  }
+
+  .invitation-page .invitation-verse p {
+    margin: 0;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.08rem;
+    line-height: 1.65;
+    color: var(--inv-ink);
+  }
+
+  .invitation-page .invitation-verse cite {
+    display: block;
+    margin-top: 0.55rem;
+    font-style: normal;
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--inv-muted);
   }
 

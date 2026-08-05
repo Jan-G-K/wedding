@@ -292,6 +292,14 @@ export function invitation2PublicUrl(lang: Lang, id: string, origin?: string) {
   return absoluteUrl(invitation2PublicPath(lang, id), origin)
 }
 
+export function invitation2PdfPublicPath(lang: Lang, id: string) {
+  return pathFor(lang, `invitation2/${id}/pdf`)
+}
+
+export function invitation2PdfPublicUrl(lang: Lang, id: string, origin?: string) {
+  return absoluteUrl(invitation2PdfPublicPath(lang, id), origin)
+}
+
 export function invitationQrImageUrl(invitationUrl: string, size = 160) {
   return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=12&data=${encodeURIComponent(invitationUrl)}`
 }

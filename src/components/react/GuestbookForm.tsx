@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Textarea } from './ui/textarea'
@@ -14,14 +14,14 @@ type Labels = {
   success: string
   error: string
   unavailable: string
+  expand: string
+  collapse: string
 }
 
-export function GuestbookForm({
-  labels,
-}: {
-  labels: Labels
-}) {
+export function GuestbookForm({ labels }: { labels: Labels }) {
+  const [open, setOpen] = useState(false)
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error' | 'unavailable'>('idle')
+  const panelId = useId()
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -58,7 +58,6 @@ export function GuestbookForm({
       }
       setStatus('success')
       formEl.reset()
-      // Gentle refresh so the new entry appears without an abrupt flash
       window.setTimeout(() => {
         window.location.assign(window.location.pathname + window.location.search + '#guestbook-entries')
       }, 1600)
@@ -68,44 +67,67 @@ export function GuestbookForm({
   }
 
   return (
-    <form className="space-y-6" onSubmit={onSubmit}>
-      <header className="space-y-3 border-b border-line pb-5">
-        <p className="text-kicker text-sage-dark">{labels.badge}</p>
-        <h2 id="guestbook-write-heading" className="font-display text-2xl leading-tight text-ink md:text-3xl">
-          {labels.title}
-        </h2>
-        <p className="text-base leading-relaxed text-ink-muted">{labels.intro}</p>
-      </header>
-
-      <div className="space-y-2">
-        <Label htmlFor="gb-name">{labels.name}</Label>
-        <Input id="gb-name" name="name" required autoComplete="name" className="min-h-12 text-base" />
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="gb-message">{labels.message}</Label>
-        <Textarea id="gb-message" name="message" required rows={5} className="text-base" />
-      </div>
-      {status === 'success' && (
-        <p
-          className="rounded-lg border border-sage/30 bg-sage/10 p-4 text-base text-sage-dark"
-          role="status"
-          aria-live="polite"
-        >
-          {labels.success}
-        </p>
-      )}
-      {(status === 'error' || status === 'unavailable') && (
-        <p className="text-base text-red-700" role="alert" aria-live="assertive">
-          {status === 'unavailable' ? labels.unavailable : labels.error}
-        </p>
-      )}
-      <Button
-        type="submit"
-        disabled={status === 'loading' || status === 'success'}
-        className="min-h-12 w-full sm:w-auto"
+    <div className="guestbook-compose">
+      <button
+        type="button"
+        className="guestbook-compose__toggle"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((value) => !value)}
       >
-        {labels.submit}
-      </Button>
-    </form>
+        <span className="guestbook-compose__toggle-text">
+          <span className="text-kicker text-sage-dark">{labels.badge}</span>
+          <span id="guestbook-write-heading" className="font-display text-2xl leading-tight text-ink md:text-3xl">
+            {labels.title}
+          </span>
+        </span>
+        <span className="guestbook-compose__chevron" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.75">
+            <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+        <span className="sr-only">{open ? labels.collapse : labels.expand}</span>
+      </button>
+
+      <div
+        id={panelId}
+        className="guestbook-compose__panel"
+        hidden={!open}
+      >
+        <form className="space-y-6 pt-5" onSubmit={onSubmit}>
+          <p className="text-base leading-relaxed text-ink-muted">{labels.intro}</p>
+
+          <div className="space-y-2">
+            <Label htmlFor="gb-name">{labels.name}</Label>
+            <Input id="gb-name" name="name" required autoComplete="name" className="min-h-12 text-base" />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="gb-message">{labels.message}</Label>
+            <Textarea id="gb-message" name="message" required rows={5} className="text-base" />
+          </div>
+          {status === 'success' && (
+            <p
+              className="rounded-lg border border-sage/30 bg-sage/10 p-4 text-base text-sage-dark"
+              role="status"
+              aria-live="polite"
+            >
+              {labels.success}
+            </p>
+          )}
+          {(status === 'error' || status === 'unavailable') && (
+            <p className="text-base text-red-700" role="alert" aria-live="assertive">
+              {status === 'unavailable' ? labels.unavailable : labels.error}
+            </p>
+          )}
+          <Button
+            type="submit"
+            disabled={status === 'loading' || status === 'success'}
+            className="min-h-12 w-full sm:w-auto"
+          >
+            {labels.submit}
+          </Button>
+        </form>
+      </div>
+    </div>
   )
 }

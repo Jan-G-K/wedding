@@ -34,7 +34,6 @@ const pathWithoutLang = `invitation2/${invitation.id}`
 const zusage = invitation.zusage
 const alreadySubmitted = Boolean(zusage?.submitted_at)
 const passportNo = invitation.id.slice(0, 8).toUpperCase()
-const pdfHref = pathFor(lang, `invitation2/${invitation.id}/pdf`)
 const openZusage = Astro.url.searchParams.get('zusage') === '1'
 
 const zusageLabels = {
@@ -97,29 +96,7 @@ const zusageLabels = {
 
     <div class="inv2-stage" data-inv2-stage tabindex="0">
     <div class="inv2-track" data-inv2-track>
-    <!-- 01 Photo cover -->
-    <section class="inv2-scene inv2-scene--hero" data-inv2-scene>
-      <div class="inv2-hero-media">
-        <img
-          class="inv2-hero-img"
-          src="/images/og-default.jpg"
-          alt=""
-          width="1200"
-          height="630"
-        />
-        <div class="inv2-hero-veil inv2-hero-veil--soft" aria-hidden="true"></div>
-      </div>
-      <svg class="inv2-wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
-        <path
-          d="M0,72 C240,120 480,24 720,56 C960,88 1200,16 1440,48 L1440,120 L0,120 Z"
-          fill="currentColor"></path>
-      </svg>
-      <p class="inv2-scroll-hint" aria-hidden="true">
-        <span></span>
-      </p>
-    </section>
-
-    <!-- 02 Title -->
+    <!-- 01 Title -->
     <section class="inv2-scene inv2-scene--title" data-inv2-scene>
       <div class="inv2-bloom inv2-bloom--center" aria-hidden="true"></div>
       <div class="inv2-inner inv2-inner--center inv2-reveal">
@@ -133,9 +110,12 @@ const zusageLabels = {
         <p class="inv2-meta-line inv2-meta-line--ink">{inv2.countries}</p>
         <p class="inv2-meta-line inv2-meta-line--ink inv2-meta-line--soft">{inv2.destinationDate}</p>
       </div>
+      <p class="inv2-scroll-hint" aria-hidden="true">
+        <span></span>
+      </p>
     </section>
 
-    <!-- 03 Welcome -->
+    <!-- 02 Welcome -->
     <section class="inv2-scene inv2-scene--soft" data-inv2-scene>
       <div class="inv2-bloom inv2-bloom--tl" aria-hidden="true"></div>
       <div class="inv2-inner inv2-reveal">
@@ -320,7 +300,6 @@ const zusageLabels = {
           }}
         />
         <div class="inv2-actions">
-          <a class="inv2-link" href={`${pdfHref}?print=1`}>{inv2.exportPdf}</a>
           <a class="inv2-link inv2-link--primary" href={pathFor(lang)}>{inv2.cta}</a>
         </div>
       </div>
@@ -587,45 +566,6 @@ const zusageLabels = {
     overflow: hidden;
   }
 
-  .inv2 .inv2-scene--hero {
-    color: #f7f2ea;
-  }
-
-  .inv2 .inv2-hero-media {
-    position: absolute;
-    inset: 0;
-  }
-
-  .inv2 .inv2-hero-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 40%;
-    transform: scale(1.04);
-    animation: inv2-ken 18s ease-in-out infinite alternate;
-  }
-
-  @keyframes inv2-ken {
-    from {
-      transform: scale(1.04) translate3d(0, 0, 0);
-    }
-    to {
-      transform: scale(1.1) translate3d(0, -1.5%, 0);
-    }
-  }
-
-  .inv2 .inv2-hero-veil {
-    position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(180deg, rgb(42 36 48 / 0.12) 0%, rgb(42 36 48 / 0.08) 55%, rgb(42 36 48 / 0.35) 100%),
-      radial-gradient(ellipse 70% 50% at 50% 0%, color-mix(in srgb, var(--lav) 18%, transparent), transparent 60%);
-  }
-
-  .inv2 .inv2-hero-veil--soft {
-    background: linear-gradient(180deg, transparent 55%, rgb(42 36 48 / 0.22) 100%);
-  }
-
   .inv2 .inv2-scene--title {
     background:
       radial-gradient(ellipse 55% 45% at 50% 40%, color-mix(in srgb, var(--lav) 20%, white), transparent 65%),
@@ -648,18 +588,6 @@ const zusageLabels = {
     color: var(--ink);
   }
 
-  .inv2 .inv2-wave {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -1px;
-    z-index: 3;
-    width: 100%;
-    height: clamp(3.5rem, 9vw, 5.5rem);
-    color: var(--lav-soft);
-    display: block;
-  }
-
   .inv2 .inv2-scroll-hint {
     position: absolute;
     left: 50%;
@@ -675,7 +603,7 @@ const zusageLabels = {
     width: 1px;
     height: 2.2rem;
     margin: 0 auto;
-    background: linear-gradient(180deg, transparent, #f7f2ea);
+    background: linear-gradient(180deg, transparent, var(--lav-deep));
     animation: inv2-pulse 1.8s ease-in-out infinite;
   }
 
@@ -1129,11 +1057,6 @@ const zusageLabels = {
   @media (prefers-reduced-motion: reduce) {
     .inv2 .inv2-track {
       transition: none;
-    }
-
-    .inv2 .inv2-hero-img {
-      animation: none;
-      transform: none;
     }
 
     .inv2 .inv2-scroll-hint span {

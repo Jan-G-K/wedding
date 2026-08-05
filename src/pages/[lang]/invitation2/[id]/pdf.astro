@@ -59,15 +59,7 @@ const autoPrint = Astro.url.searchParams.get('print') === '1'
   </div>
 
   <main class="pdf-book" data-auto-print={autoPrint ? '1' : '0'}>
-    <!-- 01 Photo cover -->
-    <section class="pdf-page pdf-page--cover">
-      <div class="pdf-cover-media" aria-hidden="true">
-        <img src="/images/og-default.jpg" alt="" width="1200" height="630" />
-        <div class="pdf-cover-veil pdf-cover-veil--soft"></div>
-      </div>
-    </section>
-
-    <!-- 02 Title -->
+    <!-- 01 Title -->
     <section class="pdf-page pdf-page--title pdf-page--center">
       <div class="pdf-page__inner">
         <p class="pdf-eyebrow pdf-eyebrow--ink">{inv2.passportTitleEs}</p>
@@ -83,7 +75,7 @@ const autoPrint = Astro.url.searchParams.get('print') === '1'
       </div>
     </section>
 
-    <!-- 03 Welcome -->
+    <!-- 02 Welcome -->
     <section class="pdf-page pdf-page--soft pdf-page--center">
       <div class="pdf-page__inner">
         <p class="pdf-kicker">
@@ -318,7 +310,7 @@ const autoPrint = Astro.url.searchParams.get('print') === '1'
     } catch {
       /* ignore */
     }
-    // Ensure cover image has loaded so height measurement is stable
+    // Wait for any images (e.g. gifts QR) so height measurement is stable
     const imgs = [...document.querySelectorAll('.pdf-page img')]
     await Promise.all(
       imgs.map(
@@ -423,28 +415,6 @@ const autoPrint = Astro.url.searchParams.get('print') === '1'
       radial-gradient(ellipse 50% 40% at 10% 20%, color-mix(in srgb, var(--lav) 10%, transparent), transparent 55%);
   }
 
-  .pdf-page--cover {
-    color: #f7f2ea;
-    background-color: #2a2430;
-    background-image: none;
-    /* Same width as other pages; landscape ratio so og-default text isn’t cropped */
-    width: min(100%, 24rem);
-    min-height: 0;
-    aspect-ratio: 1200 / 630;
-  }
-
-  .pdf-cover-media {
-    position: absolute;
-    inset: 0;
-  }
-
-  .pdf-cover-media img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    object-position: center;
-  }
-
   .pdf-page--soft {
     background-color: var(--lav-soft);
     background-image:
@@ -473,34 +443,6 @@ const autoPrint = Astro.url.searchParams.get('print') === '1'
       linear-gradient(180deg, var(--lav-mist), #e8dfef);
   }
 
-  .pdf-cover-media {
-    position: absolute;
-    inset: 0;
-  }
-
-  .pdf-cover-media img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    object-position: center;
-    display: block;
-  }
-
-  .pdf-cover-veil {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      180deg,
-      rgb(42 36 48 / 0.1) 0%,
-      rgb(42 36 48 / 0.08) 55%,
-      rgb(42 36 48 / 0.28) 100%
-    );
-  }
-
-  .pdf-cover-veil--soft {
-    background: linear-gradient(180deg, transparent 60%, rgb(42 36 48 / 0.18) 100%);
-  }
-
   .pdf-page__inner {
     position: relative;
     z-index: 1;
@@ -520,10 +462,6 @@ const autoPrint = Astro.url.searchParams.get('print') === '1'
     justify-items: center;
     text-align: center;
     min-height: 100%;
-  }
-
-  .pdf-page--cover .pdf-page__inner {
-    display: none;
   }
 
   .pdf-eyebrow {

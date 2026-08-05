@@ -47,6 +47,7 @@ import {
   formatInvitationNames,
   invitationDownloadFilename,
   invitation2PublicUrl,
+  invitation2PdfPublicUrl,
   invitationPublicUrl,
   invitationQrImageUrl,
   invitationShareLinks,
@@ -4220,6 +4221,7 @@ const pageTokens: PageToken[] = (() => {
                                 {filteredInvitations.map((item) => {
                                   const link = invitationPublicUrl(lang, item.id, siteOrigin)
                                   const link2 = invitation2PublicUrl(lang, item.id, siteOrigin)
+                                  const pdfHref = `${invitation2PdfPublicUrl(lang, item.id, siteOrigin)}?print=1`
                                   const qrDownloadHref = `/api/admin/invitation/${item.id}/qr?lang=${lang}`
                                   const qrFilename = invitationDownloadFilename(item.names, item.id)
                                   const qrImageUrl = invitationQrImageUrl(link, 144)
@@ -4494,7 +4496,7 @@ const pageTokens: PageToken[] = (() => {
                                               </span>
                                               <code>{link2}</code>
                                             </div>
-                                            <div class="invitation-card__action-row invitation-card__action-row--pair">
+                                            <div class="invitation-card__action-row">
                                               <button
                                                 class="md-btn md-btn-tonal label-large"
                                                 type="button"
@@ -4516,6 +4518,18 @@ const pageTokens: PageToken[] = (() => {
                                                   open_in_new
                                                 </span>
                                                 {inv.openLink}
+                                              </a>
+                                              <a
+                                                class="md-btn md-btn-tonal label-large"
+                                                href={pdfHref}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                title={inv.exportPdfHint}
+                                              >
+                                                <span class="material-symbols-outlined" aria-hidden="true">
+                                                  picture_as_pdf
+                                                </span>
+                                                {inv.exportPdf}
                                               </a>
                                             </div>
                                           </div>

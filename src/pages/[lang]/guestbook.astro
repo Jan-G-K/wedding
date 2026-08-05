@@ -40,7 +40,7 @@ if (supabase) {
       <p class="mt-3 text-base text-ink-muted/90">{gb.moderationNote}</p>
     </header>
 
-    <div class="relative container-page grid gap-14 pb-24 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16 lg:items-start">
+    <div class="relative container-page max-w-3xl space-y-12 pb-24">
       <section class="guestbook-write" aria-labelledby="guestbook-write-heading">
         <GuestbookForm
           client:load
@@ -54,9 +54,11 @@ if (supabase) {
             success: labels.success,
             error: labels.error,
             unavailable: labels.unavailable,
+            expand: labels.expand,
+            collapse: labels.collapse,
           }}
         />
-        <p class="mt-6 border-t border-line pt-5 text-base leading-relaxed text-ink-muted">
+        <p class="mt-5 border-t border-line pt-4 text-base leading-relaxed text-ink-muted">
           {gb.contactHint}{' '}
           <a
             href={pathFor(lang, 'contact')}
@@ -112,13 +114,63 @@ if (supabase) {
   }
 
   .guestbook-page .guestbook-write {
-    padding: 1.5rem 1.35rem 1.65rem;
+    width: 100%;
+    padding: 1.15rem 1.35rem 1.35rem;
     border-radius: 1.25rem;
     border: 1px solid color-mix(in srgb, var(--color-sage) 22%, var(--color-line));
     background:
       linear-gradient(165deg, color-mix(in srgb, var(--color-sage) 8%, white) 0%, transparent 45%),
       color-mix(in srgb, white 78%, var(--color-paper-warm));
     box-shadow: 0 18px 40px -32px rgb(28 25 23 / 0.35);
+  }
+
+  .guestbook-page .guestbook-compose__toggle {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0;
+    padding: 0.15rem 0;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .guestbook-page .guestbook-compose__toggle:focus-visible {
+    outline: 2px solid var(--color-sage-dark);
+    outline-offset: 4px;
+    border-radius: 0.5rem;
+  }
+
+  .guestbook-page .guestbook-compose__toggle-text {
+    display: grid;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+
+  .guestbook-page .guestbook-compose__chevron {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--color-sage) 28%, var(--color-line));
+    background: color-mix(in srgb, white 70%, var(--color-paper-warm));
+    color: var(--color-sage-dark);
+    transition: transform 180ms ease, background-color 120ms ease;
+  }
+
+  .guestbook-page .guestbook-compose__toggle[aria-expanded='true'] .guestbook-compose__chevron {
+    background: color-mix(in srgb, var(--color-sage) 14%, white);
+    transform: rotate(180deg);
+  }
+
+  .guestbook-page .guestbook-compose__panel[hidden] {
+    display: none;
   }
 
   .guestbook-page .guestbook-stream {
@@ -170,6 +222,10 @@ if (supabase) {
   @media (prefers-reduced-motion: reduce) {
     .guestbook-page .guestbook-entry {
       animation: none;
+    }
+
+    .guestbook-page .guestbook-compose__chevron {
+      transition: none;
     }
   }
 </style>
