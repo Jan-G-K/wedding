@@ -1,10 +1,8 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import AgendaFlow from '@/components/astro/AgendaFlow.astro'
-import { SpotifyPlaylistSection } from '@/components/react/SpotifyPlaylistSection'
 import { getDictionary, isLang } from '@/lib/i18n'
 import { site } from '@/lib/site'
-import { getPreferredPlaylistName, getWeddingPlaylistEmbed, isPlaylistWriteReady } from '@/lib/spotify'
 
 export const prerender = false
 
@@ -13,10 +11,6 @@ if (!langParam || !isLang(langParam)) return Astro.redirect('/en/location')
 const lang = langParam
 const dict = getDictionary(lang)
 const loc = dict.location
-
-const playlist = await getWeddingPlaylistEmbed()
-const canAdd = await isPlaylistWriteReady()
-const playlistName = playlist?.name || getPreferredPlaylistName()
 
 const agendaStops = [
   {
@@ -137,41 +131,6 @@ const venues = [
           }
         </div>
       </section>
-
-      <section
-        id="playlist"
-        class="location-reveal location-playlist"
-        aria-labelledby="location-playlist-heading"
-      >
-        <SpotifyPlaylistSection
-          client:load
-          headingId="location-playlist-heading"
-          playlistName={playlistName}
-          embedUrl={playlist?.embedUrl || null}
-          openUrl={playlist?.openUrl || null}
-          canAdd={canAdd}
-          labels={{
-            title: loc.playlistTitle,
-            body: loc.playlistBody,
-            search: dict.guestbook.form.songSearch,
-            searchPlaceholder: dict.guestbook.form.songSearchPlaceholder,
-            searching: dict.guestbook.form.songSearching,
-            noResults: dict.guestbook.form.songNoResults,
-            add: dict.guestbook.spotifyAdd,
-            adding: dict.guestbook.spotifyAdding,
-            added: dict.guestbook.spotifyAdded,
-            addError: dict.guestbook.spotifyAddError,
-            addForbidden: dict.guestbook.spotifyAddForbidden,
-            addMissingScope: dict.guestbook.spotifyAddMissingScope,
-            addDuplicate: dict.guestbook.spotifyAddDuplicate,
-            choose: dict.guestbook.spotifyChoose,
-            selectedCount: dict.guestbook.spotifySelectedCount,
-            addedCount: dict.guestbook.spotifyAddedCount,
-            unavailable: dict.guestbook.spotifyUnavailable,
-            openPlaylist: dict.guestbook.spotifyOpen,
-          }}
-        />
-      </section>
     </div>
   </div>
 </BaseLayout>
@@ -252,13 +211,6 @@ const venues = [
     margin: 0;
     font-size: clamp(1.55rem, 3vw, 2.25rem);
     color: var(--color-ink);
-  }
-
-  .location-page .location-playlist {
-    width: 100%;
-    max-width: 48rem;
-    margin-inline: auto;
-    padding: 0.5rem 0 0.25rem;
   }
 
   .location-page .location-card {

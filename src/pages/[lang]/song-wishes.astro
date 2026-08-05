@@ -1,0 +1,78 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import { SpotifyPlaylistSection } from '@/components/react/SpotifyPlaylistSection'
+import { getDictionary, isLang } from '@/lib/i18n'
+import { getPreferredPlaylistName, getWeddingPlaylistEmbed, isPlaylistWriteReady } from '@/lib/spotify'
+
+export const prerender = false
+
+const { lang: langParam } = Astro.params
+if (!langParam || !isLang(langParam)) return Astro.redirect('/en/song-wishes')
+const lang = langParam
+const dict = getDictionary(lang)
+const sw = dict.songWishes
+
+const playlist = await getWeddingPlaylistEmbed()
+const canAdd = await isPlaylistWriteReady()
+const playlistName = playlist?.name || getPreferredPlaylistName()
+---
+
+<BaseLayout lang={lang} dict={dict} pathWithoutLang="song-wishes" sharePage="songWishes">
+  <div class="song-wishes-page relative overflow-hidden pb-24">
+    <div class="song-wishes-atmosphere pointer-events-none absolute inset-0" aria-hidden="true"></div>
+
+    <header class="relative container-page max-w-4xl pb-8 pt-16 text-center md:pb-10 md:pt-20">
+      <p class="text-kicker text-sage-dark">{sw.eyebrow}</p>
+      <h1 class="mt-4 font-display text-4xl leading-tight text-ink md:text-5xl">{sw.title}</h1>
+      <div class="song-wishes-rule mx-auto mt-5" aria-hidden="true"></div>
+      <p class="mt-5 text-lg leading-relaxed text-ink-muted md:text-xl">{sw.subtitle}</p>
+    </header>
+
+    <div class="relative container-page max-w-5xl">
+      <SpotifyPlaylistSection
+        client:load
+        headingId="song-wishes-playlist-heading"
+        playlistName={playlistName}
+        embedUrl={playlist?.embedUrl || null}
+        openUrl={playlist?.openUrl || null}
+        canAdd={canAdd}
+        labels={{
+          title: sw.playlistTitle,
+          body: sw.playlistBody,
+          search: dict.guestbook.form.songSearch,
+          searchPlaceholder: dict.guestbook.form.songSearchPlaceholder,
+          searching: dict.guestbook.form.songSearching,
+          noResults: dict.guestbook.form.songNoResults,
+          add: dict.guestbook.spotifyAdd,
+          adding: dict.guestbook.spotifyAdding,
+          added: dict.guestbook.spotifyAdded,
+          addError: dict.guestbook.spotifyAddError,
+          addForbidden: dict.guestbook.spotifyAddForbidden,
+          addMissingScope: dict.guestbook.spotifyAddMissingScope,
+          addDuplicate: dict.guestbook.spotifyAddDuplicate,
+          choose: dict.guestbook.spotifyChoose,
+          selectedCount: dict.guestbook.spotifySelectedCount,
+          addedCount: dict.guestbook.spotifyAddedCount,
+          unavailable: dict.guestbook.spotifyUnavailable,
+          openPlaylist: dict.guestbook.spotifyOpen,
+        }}
+      />
+    </div>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  .song-wishes-page .song-wishes-atmosphere {
+    background:
+      radial-gradient(ellipse 70% 45% at 10% 0%, rgba(95, 111, 82, 0.14), transparent 58%),
+      radial-gradient(ellipse 55% 40% at 100% 20%, rgba(176, 138, 79, 0.1), transparent 55%),
+      linear-gradient(180deg, #f6f3ed 0%, #faf8f5 45%, #f4f0e9 100%);
+  }
+
+  .song-wishes-page .song-wishes-rule {
+    width: 4.5rem;
+    height: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, var(--color-gold), var(--color-sage), transparent);
+  }
+</style>

@@ -1,0 +1,908 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import { getDictionary, isLang, t } from '@/lib/i18n'
+import {
+  getInvitationWithZusage,
+  isInvitationId,
+} from '@/lib/invitations'
+import { absoluteUrl, pathFor, site } from '@/lib/site'
+
+export const prerender = false
+
+const { lang: langParam, id: idParam } = Astro.params
+if (!langParam || !isLang(langParam)) {
+  return Astro.redirect(`/en/invitation2/${idParam || ''}/pdf`)
+}
+const lang = langParam
+const id = String(idParam || '')
+const dict = getDictionary(lang)
+const inv2 = dict.invitation2
+
+if (!isInvitationId(id)) {
+  return Astro.redirect(pathFor(lang))
+}
+
+const invitation = await getInvitationWithZusage(id)
+if (!invitation) {
+  return new Response(null, { status: 404, statusText: 'Not Found' })
+}
+
+const pathWithoutLang = `invitation2/${invitation.id}/pdf`
+const invitationHref = pathFor(lang, `invitation2/${invitation.id}`)
+const invitationUrl = absoluteUrl(invitationHref, Astro.url.origin)
+const zusageUrl = absoluteUrl(`${invitationHref}?zusage=1`, Astro.url.origin)
+const websiteUrl = absoluteUrl(pathFor(lang), Astro.url.origin)
+const giftsPageUrl = absoluteUrl(pathFor(lang, 'contact'), Astro.url.origin)
+const giftsQrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=6&data=${encodeURIComponent(giftsPageUrl)}`
+const passportNo = invitation.id.slice(0, 8).toUpperCase()
+const autoPrint = Astro.url.searchParams.get('print') === '1'
+---
+
+<BaseLayout
+  lang={lang}
+  dict={dict}
+  pathWithoutLang={pathWithoutLang}
+  hideNav
+  headerTone="invitation"
+  title={`${inv2.passportTitleEs} · PDF`}
+  description={inv2.tagline}
+>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&display=swap"
+    rel="stylesheet"
+  />
+
+  <div class="pdf-toolbar no-print">
+    <a class="pdf-toolbar__link" href={invitationHref}>{inv2.backToInvitation}</a>
+    <p class="pdf-toolbar__hint">{inv2.exportPdfHint}</p>
+    <button class="pdf-toolbar__btn" type="button" id="pdf-print-btn">{inv2.printPdf}</button>
+  </div>
+
+  <main class="pdf-book" data-auto-print={autoPrint ? '1' : '0'}>
+    <!-- 01 Photo cover -->
+    <section class="pdf-page pdf-page--cover">
+      <div class="pdf-cover-media" aria-hidden="true">
+        <img src="/images/og-default.jpg" alt="" width="1200" height="630" />
+        <div class="pdf-cover-veil pdf-cover-veil--soft"></div>
+      </div>
+    </section>
+
+    <!-- 02 Title -->
+    <section class="pdf-page pdf-page--title pdf-page--center">
+      <div class="pdf-page__inner">
+        <p class="pdf-eyebrow pdf-eyebrow--ink">{inv2.passportTitleEs}</p>
+        <p class="pdf-eyebrow pdf-eyebrow--ink pdf-eyebrow--soft">{inv2.passportTitleDe}</p>
+        <h1 class="pdf-script pdf-script--ink">
+          <span>{site.partner1}</span>
+          <span class="pdf-script__amp">&</span>
+          <span>{site.partner2}</span>
+        </h1>
+        <p class="pdf-meta pdf-meta--ink">{inv2.countries}</p>
+        <p class="pdf-meta pdf-meta--ink pdf-meta--soft">{inv2.destinationDate}</p>
+        <p class="pdf-no pdf-no--dark">No. {passportNo}</p>
+      </div>
+    </section>
+
+    <!-- 03 Welcome -->
+    <section class="pdf-page pdf-page--soft pdf-page--center">
+      <div class="pdf-page__inner">
+        <p class="pdf-kicker">
+          <span>{inv2.welcomeTitleEs}</span>
+          <span class="pdf-sep">·</span>
+          <span>{inv2.welcomeTitleDe}</span>
+        </p>
+        <p class="pdf-body">{inv2.welcomeBody}</p>
+        <div class="pdf-rule" aria-hidden="true"></div>
+        <p class="pdf-label">{inv2.passengerLabel}</p>
+        <ul class="pdf-guest-cards">
+          {
+            invitation.names.map((name) => (
+              <li>{name}</li>
+            ))
+          }
+        </ul>
+        <p class="pdf-muted">{t(dict, 'invitation2.partySize', { count: invitation.max_guests })}</p>
+        {
+          invitation.comes_from_other_continent && (
+            <aside class="pdf-aside">
+              <p class="pdf-label">{inv2.farAwayTitle}</p>
+              <p class="pdf-body pdf-body--sm">{inv2.farAwayMessage}</p>
+            </aside>
+          )
+        }
+      </div>
+    </section>
+
+    <!-- 03 Verse -->
+    <section class="pdf-page pdf-page--mist pdf-page--center">
+      <div class="pdf-page__inner">
+        <p class="pdf-scripture-label">{inv2.verseScriptureLabel}</p>
+        <p class="pdf-kicker">
+          <span>{inv2.verseTitleEs}</span>
+          <span class="pdf-sep">·</span>
+          <span>{inv2.verseTitleDe}</span>
+        </p>
+        <blockquote class="pdf-quote">
+          <p>“{inv2.verseText}”</p>
+          <cite>{inv2.verseRef}</cite>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- 04 Destination -->
+    <section class="pdf-page pdf-page--destination pdf-page--center">
+      <div class="pdf-page__inner">
+        <p class="pdf-kicker">
+          <span>{inv2.destinationTitleEs}</span>
+          <span class="pdf-sep">·</span>
+          <span>{inv2.destinationTitleDe}</span>
+        </p>
+        <p class="pdf-display">{inv2.destinationCity}</p>
+        <p class="pdf-display-sub">{inv2.destinationDate}</p>
+        <p class="pdf-tagline">{inv2.taglineEs}</p>
+        <p class="pdf-tagline pdf-tagline--alt">{inv2.taglineDe}</p>
+      </div>
+    </section>
+
+    <!-- 05 Ceremony -->
+    <section class="pdf-page pdf-page--soft pdf-page--center">
+      <div class="pdf-page__inner">
+        <p class="pdf-kicker">
+          <span>{inv2.itineraryTitleEs}</span>
+          <span class="pdf-sep">·</span>
+          <span>{inv2.itineraryTitleDe}</span>
+        </p>
+        <p class="pdf-label">
+          {inv2.stop1LabelEs}
+          <span aria-hidden="true"> / </span>
+          {inv2.stop1LabelDe}
+        </p>
+        <h2 class="pdf-event">
+          {inv2.stop1TypeEs}
+          <span class="pdf-event__sep">·</span>
+          {inv2.stop1TypeDe}
+        </h2>
+        <p class="pdf-place">{site.maps.ceremony.name}</p>
+        <p class="pdf-muted">{site.maps.ceremony.address}</p>
+        <p class="pdf-time">{inv2.stop1Time}</p>
+      </div>
+    </section>
+
+    <!-- 06 Reception -->
+    <section class="pdf-page pdf-page--mist pdf-page--center">
+      <div class="pdf-page__inner">
+        <p class="pdf-kicker">
+          <span>{inv2.stop2LabelEs}</span>
+          <span class="pdf-sep">·</span>
+          <span>{inv2.stop2LabelDe}</span>
+        </p>
+        <h2 class="pdf-event">
+          {inv2.stop2TypeEs}
+          <span class="pdf-event__sep">·</span>
+          {inv2.stop2TypeDe}
+        </h2>
+        <p class="pdf-place">{site.maps.reception.name}</p>
+        <p class="pdf-muted">{site.maps.reception.address}</p>
+        <p class="pdf-time">{inv2.stop2Time}</p>
+      </div>
+    </section>
+
+    <!-- 07 Dresscode -->
+    <section class="pdf-page pdf-page--soft pdf-page--center">
+      <div class="pdf-page__inner">
+        <p class="pdf-kicker">
+          <span>{inv2.dressTitleEs}</span>
+          <span class="pdf-sep">·</span>
+          <span>{inv2.dressTitleDe}</span>
+        </p>
+        <p class="pdf-dress">{inv2.dressValue}</p>
+      </div>
+    </section>
+
+    <!-- 08 Luggage -->
+    <section class="pdf-page pdf-page--mist pdf-page--center">
+      <div class="pdf-page__inner">
+        <p class="pdf-kicker">
+          <span>{inv2.luggageTitleEs}</span>
+          <span class="pdf-sep">·</span>
+          <span>{inv2.luggageTitleDe}</span>
+        </p>
+        <p class="pdf-body pdf-body--lg">{inv2.luggageBody}</p>
+      </div>
+    </section>
+
+    <!-- 09 Gifts -->
+    <section class="pdf-page pdf-page--soft pdf-page--center">
+      <div class="pdf-page__inner">
+        <p class="pdf-kicker">
+          <span>{inv2.giftsTitleEs}</span>
+          <span class="pdf-sep">·</span>
+          <span>{inv2.giftsTitleDe}</span>
+        </p>
+        <p class="pdf-body">{inv2.giftsBody}</p>
+        <div class="pdf-qr">
+          <img src={giftsQrUrl} alt="" width="140" height="140" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 Closing -->
+    <section class="pdf-page pdf-page--closing pdf-page--center">
+      <div class="pdf-page__inner">
+        <p class="pdf-kicker">
+          <span>{inv2.closingTitleEs}</span>
+          <span class="pdf-sep">·</span>
+          <span>{inv2.closingTitleDe}</span>
+        </p>
+        <blockquote class="pdf-quote">
+          <p>“{inv2.closingText}”</p>
+          <cite>{inv2.closingRef}</cite>
+        </blockquote>
+        <p class="pdf-signoff">{site.partner1} & {site.partner2}</p>
+        <p class="pdf-no pdf-no--dark">No. {passportNo}</p>
+      </div>
+    </section>
+
+    <!-- 11 Links -->
+    <section class="pdf-page pdf-page--soft pdf-page--center pdf-page--last">
+      <div class="pdf-page__inner">
+        <p class="pdf-kicker">
+          <span>{inv2.linksTitleEs}</span>
+          <span class="pdf-sep">·</span>
+          <span>{inv2.linksTitleDe}</span>
+        </p>
+        <div class="pdf-links" role="navigation" aria-label={inv2.linksTitleDe}>
+          <a class="pdf-link" href={invitationUrl}>{inv2.linkInvitation}</a>
+          <a class="pdf-link" href={zusageUrl}>{inv2.linkZusage}</a>
+          <a class="pdf-link" href={websiteUrl}>{inv2.linkWebsite}</a>
+        </div>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+
+<script>
+  const btn = document.getElementById('pdf-print-btn')
+  const book = document.querySelector('.pdf-book')
+  const pages = [...document.querySelectorAll('.pdf-page')]
+
+  const pxToMm = (px) => (px * 25.4) / 96
+
+  function preparePrintSize() {
+    let style = document.getElementById('pdf-page-size')
+    if (!style) {
+      style = document.createElement('style')
+      style.id = 'pdf-page-size'
+      document.head.appendChild(style)
+    }
+
+    let maxW = 0
+    let maxH = 0
+    for (const page of pages) {
+      if (!(page instanceof HTMLElement)) continue
+      const rect = page.getBoundingClientRect()
+      maxW = Math.max(maxW, rect.width)
+      maxH = Math.max(maxH, rect.height)
+    }
+
+    if (maxW < 40 || maxH < 40) return
+
+    const wMm = Math.ceil(pxToMm(maxW) * 10 + 1) / 10
+    const hMm = Math.ceil(pxToMm(maxH) * 10 + 1) / 10
+
+    // Custom sheet size = largest page; every page fills that sheet (lavender, not white)
+    style.textContent = `
+      @page {
+        size: ${wMm}mm ${hMm}mm;
+        margin: 0;
+      }
+      @media print {
+        html, body, #main, .pdf-book {
+          width: ${wMm}mm !important;
+          max-width: ${wMm}mm !important;
+          background: transparent !important;
+        }
+        .pdf-page {
+          width: ${wMm}mm !important;
+          min-height: ${hMm}mm !important;
+          height: ${hMm}mm !important;
+          max-width: ${wMm}mm !important;
+        }
+      }
+    `
+  }
+
+  async function printPdf() {
+    try {
+      await document.fonts.ready
+    } catch {
+      /* ignore */
+    }
+    // Ensure cover image has loaded so height measurement is stable
+    const imgs = [...document.querySelectorAll('.pdf-page img')]
+    await Promise.all(
+      imgs.map(
+        (img) =>
+          img.complete
+            ? Promise.resolve()
+            : new Promise((resolve) => {
+                img.addEventListener('load', () => resolve(), { once: true })
+                img.addEventListener('error', () => resolve(), { once: true })
+              }),
+      ),
+    )
+    preparePrintSize()
+    requestAnimationFrame(() => window.print())
+  }
+
+  btn?.addEventListener('click', () => {
+    void printPdf()
+  })
+  window.addEventListener('beforeprint', preparePrintSize)
+
+  if (book?.getAttribute('data-auto-print') === '1') {
+    window.setTimeout(() => {
+      void printPdf()
+    }, 600)
+  }
+</script>
+
+<style is:global>
+  :root {
+    --lav: #8b7a9e;
+    --lav-deep: #5c4a6e;
+    --lav-mist: #ebe4f0;
+    --lav-soft: #f6f2f8;
+    --ivory: #faf7f4;
+    --ink: #2a2430;
+    --muted: #6e6578;
+    --line: color-mix(in srgb, var(--lav) 28%, transparent);
+    --font-invite: 'Cormorant Garamond', var(--font-display), Georgia, serif;
+    --font-script: 'Great Vibes', cursive;
+  }
+
+  .pdf-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    padding: 0.85rem 1.25rem;
+    background: color-mix(in srgb, var(--lav-soft) 92%, white);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .pdf-toolbar__link {
+    color: var(--lav-deep);
+    text-decoration: underline;
+    text-underline-offset: 0.2rem;
+  }
+
+  .pdf-toolbar__hint {
+    margin: 0;
+    flex: 1;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .pdf-toolbar__btn {
+    min-height: 2.5rem;
+    padding: 0.45rem 1rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--lav-deep);
+    color: #faf7f4;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+
+  .pdf-toolbar__btn:hover {
+    background: color-mix(in srgb, var(--lav-deep) 88%, black);
+  }
+
+  .pdf-book {
+    display: grid;
+    justify-items: center;
+    gap: 1.25rem;
+    padding: 1.5rem 1rem 2.5rem;
+    background: linear-gradient(180deg, #e8e0ef, #f3efe8);
+  }
+
+  .pdf-page {
+    position: relative;
+    width: min(100%, 24rem);
+    height: auto;
+    overflow: hidden;
+    border-radius: 0.65rem;
+    box-shadow: 0 18px 40px -28px rgb(42 36 48 / 0.55);
+    color: var(--ink);
+    background-color: var(--lav-soft);
+    background-image:
+      radial-gradient(ellipse 50% 40% at 10% 20%, color-mix(in srgb, var(--lav) 10%, transparent), transparent 55%);
+  }
+
+  .pdf-page--cover {
+    color: #f7f2ea;
+    background-color: #2a2430;
+    background-image: none;
+    /* Same width as other pages; landscape ratio so og-default text isn’t cropped */
+    width: min(100%, 24rem);
+    min-height: 0;
+    aspect-ratio: 1200 / 630;
+  }
+
+  .pdf-cover-media {
+    position: absolute;
+    inset: 0;
+  }
+
+  .pdf-cover-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+  }
+
+  .pdf-page--soft {
+    background-color: var(--lav-soft);
+    background-image:
+      radial-gradient(ellipse 50% 40% at 10% 20%, color-mix(in srgb, var(--lav) 14%, transparent), transparent 55%);
+  }
+
+  .pdf-page--mist {
+    background-color: var(--lav-mist);
+    background-image:
+      radial-gradient(ellipse 55% 45% at 90% 80%, color-mix(in srgb, var(--lav) 16%, transparent), transparent 55%),
+      linear-gradient(165deg, var(--ivory), var(--lav-mist));
+  }
+
+  .pdf-page--destination {
+    background-color: var(--lav-soft);
+    background-image:
+      radial-gradient(ellipse 60% 50% at 50% 30%, color-mix(in srgb, var(--lav) 22%, transparent), transparent 60%),
+      linear-gradient(180deg, #f3ecf6, var(--lav-soft));
+  }
+
+  .pdf-page--title,
+  .pdf-page--closing {
+    background-color: var(--lav-mist);
+    background-image:
+      radial-gradient(ellipse 50% 45% at 50% 40%, color-mix(in srgb, var(--lav) 20%, white), transparent 65%),
+      linear-gradient(180deg, var(--lav-mist), #e8dfef);
+  }
+
+  .pdf-cover-media {
+    position: absolute;
+    inset: 0;
+  }
+
+  .pdf-cover-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    display: block;
+  }
+
+  .pdf-cover-veil {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgb(42 36 48 / 0.1) 0%,
+      rgb(42 36 48 / 0.08) 55%,
+      rgb(42 36 48 / 0.28) 100%
+    );
+  }
+
+  .pdf-cover-veil--soft {
+    background: linear-gradient(180deg, transparent 60%, rgb(42 36 48 / 0.18) 100%);
+  }
+
+  .pdf-page__inner {
+    position: relative;
+    z-index: 1;
+    box-sizing: border-box;
+    padding: 1.35rem 1.25rem 1.5rem;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    text-align: center;
+    gap: 0.45rem;
+    width: 100%;
+    min-height: 100%;
+  }
+
+  .pdf-page--center .pdf-page__inner {
+    align-content: center;
+    justify-items: center;
+    text-align: center;
+    min-height: 100%;
+  }
+
+  .pdf-page--cover .pdf-page__inner {
+    display: none;
+  }
+
+  .pdf-eyebrow {
+    margin: 0;
+    font-family: var(--font-invite);
+    font-size: 8.5pt;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  .pdf-eyebrow--ink {
+    color: var(--lav-deep);
+  }
+
+  .pdf-eyebrow--soft {
+    margin-top: 0.15rem;
+    opacity: 0.75;
+  }
+
+  .pdf-script {
+    margin: 0.55rem 0 0.4rem;
+    font-family: var(--font-script);
+    font-size: 28pt;
+    font-weight: 400;
+    line-height: 1.05;
+  }
+
+  .pdf-script--ink {
+    color: var(--lav-deep);
+  }
+
+  .pdf-script__amp {
+    margin: 0 0.12em;
+    font-size: 0.72em;
+    opacity: 0.85;
+  }
+
+  .pdf-meta {
+    margin: 0.1rem 0 0;
+    font-family: var(--font-invite);
+    font-size: 9pt;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .pdf-meta--ink {
+    color: var(--ink);
+  }
+
+  .pdf-meta--soft {
+    opacity: 0.75;
+  }
+
+  .pdf-no {
+    margin: 0.85rem 0 0;
+    font-size: 8pt;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+
+  .pdf-no--dark {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  .pdf-kicker {
+    margin: 0 0 0.55rem;
+    font-family: var(--font-invite);
+    font-size: 8pt;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--lav-deep);
+    line-height: 1.45;
+  }
+
+  .pdf-sep {
+    margin: 0 0.3rem;
+    opacity: 0.45;
+  }
+
+  .pdf-body {
+    margin: 0;
+    font-family: var(--font-invite);
+    font-size: 11pt;
+    line-height: 1.55;
+  }
+
+  .pdf-body--sm {
+    font-size: 9.5pt;
+  }
+
+  .pdf-body--lg {
+    font-size: 12pt;
+    line-height: 1.5;
+  }
+
+  .pdf-rule {
+    width: 2rem;
+    height: 1px;
+    margin: 0.45rem auto;
+    background: linear-gradient(90deg, var(--lav), transparent);
+  }
+
+  .pdf-page--center .pdf-rule {
+    margin-inline: auto;
+  }
+
+  .pdf-label {
+    margin: 0.15rem 0 0;
+    font-size: 7.5pt;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .pdf-guest-cards {
+    list-style: none;
+    margin: 0.35rem auto 0;
+    padding: 0;
+    display: grid;
+    gap: 0.4rem;
+    width: max-content;
+    max-width: 100%;
+    justify-self: center;
+  }
+
+  .pdf-guest-cards li {
+    margin: 0;
+    padding: 0.4rem 0.75rem;
+    border-radius: 0.65rem;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, white 72%, var(--lav-mist));
+    font-family: var(--font-invite);
+    font-size: 11.5pt;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--lav-deep);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .pdf-muted {
+    margin: 0.35rem 0 0;
+    font-size: 9pt;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .pdf-aside {
+    margin-top: 0.65rem;
+    padding: 0.55rem 0.65rem;
+    border-radius: 0.7rem;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, white 65%, var(--lav-mist));
+    text-align: left;
+    width: min(100%, 22rem);
+  }
+
+  .pdf-muted,
+  .pdf-place {
+    max-width: 22rem;
+  }
+
+  .pdf-scripture-label {
+    margin: 0 0 0.35rem;
+    font-size: 7.5pt;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .pdf-quote {
+    margin: 0;
+    padding: 0.75rem 0.7rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, white 70%, var(--lav-mist));
+  }
+
+  .pdf-quote p {
+    margin: 0;
+    font-family: var(--font-invite);
+    font-size: 12pt;
+    font-style: italic;
+    line-height: 1.4;
+    color: var(--lav-deep);
+  }
+
+  .pdf-quote cite {
+    display: block;
+    margin-top: 0.55rem;
+    font-family: var(--font-sans);
+    font-size: 7.5pt;
+    font-style: normal;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .pdf-quote cite::before {
+    content: '— ';
+  }
+
+  .pdf-display {
+    margin: 0;
+    font-family: var(--font-invite);
+    font-size: 18pt;
+    font-weight: 500;
+    line-height: 1.15;
+    color: var(--lav-deep);
+  }
+
+  .pdf-display-sub {
+    margin: 0.35rem 0 0;
+    font-family: var(--font-invite);
+    font-size: 10pt;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .pdf-tagline {
+    margin: 0.7rem 0 0;
+    font-family: var(--font-invite);
+    font-size: 10pt;
+    font-style: italic;
+  }
+
+  .pdf-tagline--alt {
+    margin-top: 0.15rem;
+    opacity: 0.75;
+  }
+
+  .pdf-event {
+    margin: 0.15rem 0 0.4rem;
+    font-family: var(--font-invite);
+    font-size: 16pt;
+    font-weight: 500;
+    line-height: 1.15;
+    color: var(--lav-deep);
+  }
+
+  .pdf-event__sep {
+    margin: 0 0.25rem;
+    opacity: 0.4;
+  }
+
+  .pdf-place {
+    margin: 0;
+    font-family: var(--font-invite);
+    font-size: 12pt;
+    line-height: 1.3;
+  }
+
+  .pdf-time {
+    margin: 0.55rem 0 0;
+    font-family: var(--font-invite);
+    font-size: 13pt;
+    letter-spacing: 0.06em;
+    color: var(--lav-deep);
+  }
+
+  .pdf-dress {
+    margin: 0.35rem 0 0;
+    font-family: var(--font-script);
+    font-size: 28pt;
+    color: var(--lav-deep);
+    line-height: 1;
+  }
+
+  .pdf-qr {
+    margin-top: 0.75rem;
+    display: grid;
+    justify-items: center;
+    gap: 0.25rem;
+  }
+
+  .pdf-qr img {
+    width: 28mm;
+    height: 28mm;
+    background: white;
+    border-radius: 0.4rem;
+    border: 1px solid var(--line);
+  }
+
+  .pdf-signoff {
+    margin: 0.85rem 0 0;
+    font-family: var(--font-script);
+    font-size: 20pt;
+    color: var(--lav-deep);
+  }
+
+  .pdf-links {
+    margin-top: 0.75rem;
+    display: grid;
+    gap: 0.55rem;
+    width: min(100%, 20rem);
+    justify-items: stretch;
+  }
+
+  .pdf-link {
+    display: block;
+    padding: 0.7rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, white 75%, var(--lav-mist));
+    color: var(--lav-deep);
+    font-family: var(--font-invite);
+    font-size: 11pt;
+    text-align: center;
+    text-decoration: underline;
+    text-underline-offset: 0.2rem;
+  }
+
+  .pdf-link:hover {
+    background: white;
+  }
+
+  @media print {
+    @page {
+      margin: 0;
+    }
+
+    html,
+    body {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: fit-content !important;
+      background: transparent !important;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    body > header,
+    .no-print,
+    .skip-link {
+      display: none !important;
+    }
+
+    #main {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: fit-content !important;
+    }
+
+    .pdf-book {
+      display: block;
+      padding: 0 !important;
+      margin: 0 !important;
+      gap: 0;
+      background: transparent !important;
+      width: fit-content !important;
+    }
+
+    .pdf-page {
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      margin: 0 !important;
+      page-break-after: always;
+      break-after: page;
+      break-inside: avoid;
+      overflow: hidden;
+    }
+
+    .pdf-page--last {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    .pdf-links {
+      display: grid !important;
+    }
+
+    .pdf-link {
+      display: block !important;
+      color: var(--lav-deep) !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+</style>

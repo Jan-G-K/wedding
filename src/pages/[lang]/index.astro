@@ -20,15 +20,14 @@ const dict = getDictionary(lang)
   sharePage="home"
   navTone="landing"
 >
-  <LandingHero client:load imageSrc="/images/landing-dusk.svg" imageAlt={`${site.partner1} & ${site.partner2}`}>
+  <LandingHero
+    client:load
+    imageSrc="/images/og-default.jpg"
+    imageAlt={`${site.partner1} & ${site.partner2}`}
+    imageFit="contain"
+  >
     <p class="text-kicker text-[#e8d5b5]">
       {dict.landing.heroSubtitle}
-    </p>
-    <h1 class="mt-5 font-display text-[clamp(3.25rem,10vw,5.75rem)] leading-[0.95] tracking-[-0.03em] text-[#faf6ef]">
-      {dict.landing.heroTitle}
-    </h1>
-    <p class="mx-auto mt-6 max-w-md text-base text-[#f7f1e8]/90 md:text-lg">
-      {dict.landing.heroDate}
     </p>
     <div class="mt-10 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
       <a
@@ -84,33 +83,6 @@ const dict = getDictionary(lang)
       <p class="mt-6 text-lg leading-relaxed text-ink-muted md:text-xl">
         {dict.landing.welcomeBody}
       </p>
-    </div>
-  </section>
-
-  <section class="relative overflow-hidden">
-    <div
-      class="absolute inset-0"
-      style="background: linear-gradient(135deg, #3d4f3a 0%, #5f6f52 45%, #6d7d5e 100%);"
-      aria-hidden="true"
-    >
-    </div>
-    <div
-      class="pointer-events-none absolute -right-16 top-0 h-full w-1/2 opacity-30"
-      style="background: radial-gradient(ellipse at 70% 40%, rgba(232, 213, 181, 0.45), transparent 60%);"
-      aria-hidden="true"
-    >
-    </div>
-    <div class="container-page relative flex flex-col items-start justify-between gap-8 py-16 md:flex-row md:items-center md:py-20">
-      <div class="max-w-xl text-white">
-        <h2 class="font-display text-3xl md:text-4xl">{dict.landing.rsvpBannerTitle}</h2>
-        <p class="mt-3 text-base text-white/85 md:text-lg">{dict.landing.rsvpBannerBody}</p>
-      </div>
-      <a
-        href={pathFor(lang, 'contact')}
-        class="inline-flex min-h-12 shrink-0 items-center rounded-sm bg-[#f7f1e8] px-7 py-3.5 text-base font-medium tracking-wide text-[#3d4f3a] transition hover:bg-white"
-      >
-        {dict.landing.rsvpBannerCta}
-      </a>
     </div>
   </section>
 </BaseLayout>

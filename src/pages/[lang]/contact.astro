@@ -12,7 +12,7 @@ const dict = getDictionary(lang)
 const c = dict.contact
 const faq = dict.faq
 
-type FaqLinkKey = 'contact' | 'photos' | 'guestbook' | 'rsvp' | 'location'
+type FaqLinkKey = 'contact' | 'photos' | 'guestbook' | 'rsvp' | 'location' | 'songWishes'
 
 const faqLinks: Record<FaqLinkKey, { href: string; label: string; blank?: boolean }> = {
   contact: { href: pathFor(lang, 'contact'), label: faq.links.contact },
@@ -23,11 +23,12 @@ const faqLinks: Record<FaqLinkKey, { href: string; label: string; blank?: boolea
   },
   guestbook: { href: pathFor(lang, 'guestbook'), label: faq.links.guestbook },
   rsvp: { href: pathFor(lang, 'rsvp'), label: faq.links.rsvp },
-  location: { href: `${pathFor(lang, 'location')}#playlist`, label: faq.links.location },
+  location: { href: pathFor(lang, 'location'), label: faq.links.location },
+  songWishes: { href: pathFor(lang, 'song-wishes'), label: faq.links.songWishes },
 }
 
 function renderAnswer(answer: string) {
-  const tokenPattern = /\{(contact|photos|guestbook|rsvp|location)\}/g
+  const tokenPattern = /\{(contact|photos|guestbook|rsvp|location|songWishes)\}/g
   const nodes: Array<string | { key: FaqLinkKey; id: string }> = []
   let lastIndex = 0
   let match: RegExpExecArray | null

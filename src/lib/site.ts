@@ -60,6 +60,7 @@ export const navKeys = [
   'party',
   'location',
   'guestbook',
+  'songWishes',
   'contact',
 ] as const
 
@@ -73,6 +74,7 @@ export const navRoutes: Record<NavKey | 'rsvp' | 'faq', string> = {
   party: 'party',
   location: 'location',
   guestbook: 'guestbook',
+  songWishes: 'song-wishes',
   rsvp: 'rsvp',
   faq: 'faq',
   contact: 'contact',
@@ -106,6 +108,7 @@ export type SharePage =
   | 'location'
   | 'rsvp'
   | 'guestbook'
+  | 'songWishes'
   | 'gallery'
   | 'weddingPhotos'
   | 'party'

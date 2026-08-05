@@ -195,7 +195,7 @@ export const GET: APIRoute = async ({ url }) => {
       <p>${escapeHtml(detail)}</p>
       ${playlistLabel ? `<p><strong>Playlist:</strong> ${escapeHtml(playlistLabel)}</p>` : ''}
       <div class="actions">
-        <a class="primary" href="/de/guestbook">Zum Gästebuch</a>
+        <a class="primary" href="/de/song-wishes">Zu den Songwünschen</a>
         <a class="secondary" href="/admin?tab=spotify">Admin</a>
       </div>
     </main>

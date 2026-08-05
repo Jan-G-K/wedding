@@ -5,7 +5,7 @@ import { Textarea } from './ui/textarea'
 import { Label } from './ui/label'
 import type { Lang } from '@/lib/site'
 
-export type AttendanceChoice = 'ceremony' | 'party' | 'both'
+export type AttendanceChoice = 'ceremony' | 'party' | 'both' | 'none'
 
 type Labels = {
   open: string
@@ -18,6 +18,7 @@ type Labels = {
   ceremony: string
   party: string
   both: string
+  notAttending: string
   guests: string
   guestsHint: string
   dietary: string
@@ -29,9 +30,12 @@ type Labels = {
   error: string
   unavailable: string
   tooManyGuests: string
+  tooManyGuestsContact: string
+  contactLink: string
 }
 
 type InitialValues = {
+  notAttending: boolean
   attendingCeremony: boolean
   attendingReception: boolean
   guestCount: number
@@ -40,44 +44,72 @@ type InitialValues = {
   alreadySubmitted: boolean
 }
 
-function attendanceFromFlags(
-  ceremony: boolean,
-  party: boolean,
-): AttendanceChoice {
-  if (ceremony && party) return 'both'
-  if (party && !ceremony) return 'party'
+function attendanceFromInitial(initial: InitialValues): AttendanceChoice {
+  if (initial.notAttending) return 'none'
+  if (initial.attendingCeremony && initial.attendingReception) return 'both'
+  if (initial.attendingReception && !initial.attendingCeremony) return 'party'
   return 'ceremony'
 }
 
 function flagsFromAttendance(choice: AttendanceChoice) {
-  if (choice === 'both') return { attending_ceremony: true, attending_reception: true }
-  if (choice === 'party') return { attending_ceremony: false, attending_reception: true }
-  return { attending_ceremony: true, attending_reception: false }
+  if (choice === 'none') {
+    return { attending_ceremony: false, attending_reception: false, not_attending: true }
+  }
+  if (choice === 'both') {
+    return { attending_ceremony: true, attending_reception: true, not_attending: false }
+  }
+  if (choice === 'party') {
+    return { attending_ceremony: false, attending_reception: true, not_attending: false }
+  }
+  return { attending_ceremony: true, attending_reception: false, not_attending: false }
+}
+
+function parseGuestCount(value: string) {
+  const n = Number(value)
+  return Number.isFinite(n) ? Math.floor(n) : NaN
+}
+
+function isGuestCountTooHigh(count: number, maxGuests: number) {
+  return Number.isFinite(count) && count > maxGuests
 }
 
 export function InvitationZusageDialog({
   invitationId,
   maxGuests,
   lang,
+  contactHref,
   labels,
   initial,
+  hideStatusDone = false,
+  alwaysOpenLabel = false,
+  openOnMount = false,
 }: {
   invitationId: string
   maxGuests: number
   lang: Lang
+  contactHref: string
   labels: Labels
   initial: InitialValues
+  /** Hide the “RSVP received” status line above the seal. */
+  hideStatusDone?: boolean
+  /** Always show the open label (never “Change RSVP”). */
+  alwaysOpenLabel?: boolean
+  /** Open the dialog immediately (e.g. from ?zusage=1). */
+  openOnMount?: boolean
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(openOnMount)
   const [status, setStatus] = useState<
     'idle' | 'loading' | 'success' | 'error' | 'unavailable' | 'too_many'
   >('idle')
   const [submitted, setSubmitted] = useState(initial.alreadySubmitted)
   const [wasUpdate, setWasUpdate] = useState(false)
   const [attendance, setAttendance] = useState<AttendanceChoice>(() =>
-    attendanceFromFlags(initial.attendingCeremony, initial.attendingReception),
+    attendanceFromInitial(initial),
+  )
+  const [guestCountInput, setGuestCountInput] = useState(
+    String(Math.min(Math.max(initial.guestCount, 1), maxGuests)),
   )
 
   useEffect(() => {
@@ -92,18 +124,36 @@ export function InvitationZusageDialog({
     if (status !== 'success') setStatus('idle')
   }
 
+  const attending = attendance !== 'none'
+  const guestCount = parseGuestCount(guestCountInput)
+  const guestCountTooHigh = attending && isGuestCountTooHigh(guestCount, maxGuests)
+
+  function validateGuestCount(count: number) {
+    if (!Number.isFinite(count) || count < 1) {
+      setStatus('too_many')
+      return false
+    }
+    if (count > maxGuests) {
+      setStatus('too_many')
+      return false
+    }
+    return true
+  }
+
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
-    const guestCount = Number(form.get('guests') || 1)
+    const attendanceFlags = flagsFromAttendance(attendance)
+    let guestCountValue = 1
 
-    if (!Number.isFinite(guestCount) || guestCount < 1 || guestCount > maxGuests) {
-      setStatus('too_many')
-      return
+    if (attending) {
+      guestCountValue = parseGuestCount(String(form.get('guests') || guestCountInput))
+      if (!validateGuestCount(guestCountValue)) return
+    } else {
+      setStatus('idle')
     }
 
     setStatus('loading')
-    const attendanceFlags = flagsFromAttendance(attendance)
 
     try {
       const res = await fetch(`/api/invitation/${invitationId}/zusage`, {
@@ -111,8 +161,8 @@ export function InvitationZusageDialog({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...attendanceFlags,
-          guest_count: guestCount,
-          dietary_notes: String(form.get('dietary') || ''),
+          guest_count: guestCountValue,
+          dietary_notes: attending ? String(form.get('dietary') || '') : '',
           message: String(form.get('message') || ''),
           language: lang,
         }),
@@ -140,15 +190,15 @@ export function InvitationZusageDialog({
 
   return (
     <div className="invitation-rsvp no-print">
-      {submitted && (
+      {submitted && !hideStatusDone && labels.statusDone ? (
         <p className="invitation-rsvp__done" role="status">
           {labels.statusDone}
         </p>
-      )}
+      ) : null}
       <button type="button" className="invitation-seal" onClick={() => setOpen(true)}>
         <span className="invitation-seal__ring" aria-hidden="true" />
         <span className="invitation-seal__label">
-          {submitted ? labels.openUpdate : labels.open}
+          {submitted && !alwaysOpenLabel ? labels.openUpdate : labels.open}
         </span>
       </button>
 
@@ -157,9 +207,7 @@ export function InvitationZusageDialog({
         className="invitation-dialog"
         aria-labelledby={titleId}
         onClose={close}
-        onClick={(event) => {
-          if (event.target === dialogRef.current) close()
-        }}
+        onCancel={(event) => event.preventDefault()}
       >
         <div className="invitation-dialog__panel">
           <div className="invitation-dialog__ornament" aria-hidden="true" />
@@ -180,6 +228,7 @@ export function InvitationZusageDialog({
                   ['ceremony', labels.ceremony],
                   ['party', labels.party],
                   ['both', labels.both],
+                  ['none', labels.notAttending],
                 ] as const
               ).map(([value, label]) => (
                 <label key={value} className="invitation-check">
@@ -189,7 +238,10 @@ export function InvitationZusageDialog({
                     value={value}
                     className="size-5 accent-[var(--inv-blush-deep)]"
                     checked={attendance === value}
-                    onChange={() => setAttendance(value)}
+                    onChange={() => {
+                      setAttendance(value)
+                      if (value === 'none') setStatus('idle')
+                    }}
                     required
                   />
                   {label}
@@ -197,30 +249,57 @@ export function InvitationZusageDialog({
               ))}
             </fieldset>
 
-            <div className="space-y-2">
-              <Label htmlFor="inv-guests">{labels.guests}</Label>
-              <Input
-                id="inv-guests"
-                name="guests"
-                type="number"
-                min={1}
-                max={maxGuests}
-                defaultValue={Math.min(Math.max(initial.guestCount, 1), maxGuests)}
-                required
-                className="min-h-12 text-base"
-              />
-              <p className="text-sm text-ink-muted">{labels.guestsHint}</p>
-            </div>
+            {attending && (
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="inv-guests">{labels.guests}</Label>
+                  <Input
+                    id="inv-guests"
+                    name="guests"
+                    type="number"
+                    min={1}
+                    value={guestCountInput}
+                    onChange={(event) => {
+                      const value = event.target.value
+                      setGuestCountInput(value)
+                      const count = parseGuestCount(value)
+                      if (isGuestCountTooHigh(count, maxGuests)) {
+                        setStatus('too_many')
+                      } else if (status === 'too_many') {
+                        setStatus('idle')
+                      }
+                    }}
+                    required
+                    className="min-h-12 text-base"
+                    aria-invalid={guestCountTooHigh}
+                  />
+                  {!guestCountTooHigh && (
+                    <p className="text-sm text-ink-muted">{labels.guestsHint}</p>
+                  )}
+                  {guestCountTooHigh && (
+                    <div className="text-base text-red-700" role="alert" aria-live="polite">
+                      <p>{labels.tooManyGuests}</p>
+                      <p>
+                        {labels.tooManyGuestsContact}{' '}
+                        <a href={contactHref} className="font-medium underline hover:opacity-90">
+                          {labels.contactLink}
+                        </a>
+                      </p>
+                    </div>
+                  )}
+                </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="inv-dietary">{labels.dietary}</Label>
-              <Input
-                id="inv-dietary"
-                name="dietary"
-                defaultValue={initial.dietaryNotes}
-                className="min-h-12 text-base"
-              />
-            </div>
+                <div className="space-y-2">
+                  <Label htmlFor="inv-dietary">{labels.dietary}</Label>
+                  <Input
+                    id="inv-dietary"
+                    name="dietary"
+                    defaultValue={initial.dietaryNotes}
+                    className="min-h-12 text-base"
+                  />
+                </div>
+              </>
+            )}
 
             <div className="space-y-2">
               <Label htmlFor="inv-message">{labels.message}</Label>
@@ -239,21 +318,39 @@ export function InvitationZusageDialog({
               </p>
             )}
 
-            {(status === 'error' || status === 'unavailable' || status === 'too_many') && (
+            {status === 'error' && (
               <p className="text-base text-red-700" role="alert" aria-live="assertive">
-                {status === 'unavailable'
-                  ? labels.unavailable
-                  : status === 'too_many'
-                    ? labels.tooManyGuests
-                    : labels.error}
+                {labels.error}
               </p>
+            )}
+
+            {status === 'unavailable' && (
+              <p className="text-base text-red-700" role="alert" aria-live="assertive">
+                {labels.unavailable}
+              </p>
+            )}
+
+            {status === 'too_many' && !guestCountTooHigh && (
+              <div className="text-base text-red-700" role="alert" aria-live="assertive">
+                <p>{labels.tooManyGuests}</p>
+                <p>
+                  {labels.tooManyGuestsContact}{' '}
+                  <a href={contactHref} className="font-medium underline hover:opacity-90">
+                    {labels.contactLink}
+                  </a>
+                </p>
+              </div>
             )}
 
             <div className="invitation-dialog__actions">
               <Button type="button" variant="ghost" className="min-h-12" onClick={close}>
                 {labels.close}
               </Button>
-              <Button type="submit" disabled={status === 'loading'} className="min-h-12">
+              <Button
+                type="submit"
+                disabled={status === 'loading' || guestCountTooHigh}
+                className="min-h-12"
+              >
                 {submitted ? labels.update : labels.submit}
               </Button>
             </div>

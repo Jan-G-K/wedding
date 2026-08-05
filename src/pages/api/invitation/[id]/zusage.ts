@@ -13,6 +13,7 @@ export const POST: APIRoute = async ({ params, request }) => {
 
   const result = await upsertZusage({
     invitationId,
+    notAttending: Boolean(body.not_attending),
     attendingCeremony: Boolean(body.attending_ceremony),
     attendingReception: Boolean(body.attending_reception),
     guestCount: Number(body.guest_count || 1),
@@ -23,7 +24,11 @@ export const POST: APIRoute = async ({ params, request }) => {
 
   if (!result.ok) {
     const status = result.status || 500
-    return new Response(JSON.stringify({ error: result.error }), { status })
+    const code =
+      result.error === 'guest_count_exceeds_max' || result.error === 'guest_count_invalid'
+        ? 'guest_count_exceeds_max'
+        : result.error
+    return new Response(JSON.stringify({ error: code }), { status })
   }
 
   return new Response(JSON.stringify({ ok: true, zusage: result.zusage }), { status: 200 })

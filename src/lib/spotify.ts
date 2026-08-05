@@ -287,6 +287,108 @@ export async function getCurrentSpotifyUser(accessToken: string) {
   return (await res.json()) as { id: string; display_name?: string }
 }
 
+export type SpotifyPlaylistSummary = {
+  id: string
+  name: string
+  uri: string
+  url: string
+  ownerId: string | null
+  trackCount: number
+}
+
+export async function listUserPlaylists(
+  accessToken: string,
+  ownerId?: string | null,
+): Promise<SpotifyPlaylistSummary[]> {
+  const playlists: SpotifyPlaylistSummary[] = []
+  let offset = 0
+
+  while (offset < 200) {
+    const url = new URL('https://api.spotify.com/v1/me/playlists')
+    url.searchParams.set('limit', '50')
+    url.searchParams.set('offset', String(offset))
+    const res = await fetch(url, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    })
+    if (!res.ok) break
+
+    const data = (await res.json()) as {
+      items?: Array<{
+        id: string
+        name: string
+        uri: string
+        owner?: { id?: string }
+        external_urls?: { spotify?: string }
+        tracks?: { total?: number }
+      }>
+      next?: string | null
+    }
+
+    for (const item of data.items || []) {
+      if (ownerId && item.owner?.id !== ownerId) continue
+      playlists.push({
+        id: item.id,
+        name: item.name,
+        uri: item.uri,
+        url: item.external_urls?.spotify || `https://open.spotify.com/playlist/${item.id}`,
+        ownerId: item.owner?.id || null,
+        trackCount: item.tracks?.total ?? 0,
+      })
+    }
+
+    if (!data.next) break
+    offset += 50
+  }
+
+  return playlists
+}
+
+export async function setConnectionPlaylist(playlistId: string) {
+  const connection = await loadSpotifyConnection()
+  if (!connection?.refresh_token) return { ok: false as const, error: 'not_connected' }
+
+  const token = await getUserAccessToken()
+  if (!token) return { ok: false as const, error: 'not_connected' }
+
+  const res = await fetch(`https://api.spotify.com/v1/playlists/${playlistId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  if (!res.ok) return { ok: false as const, error: 'playlist_not_found' }
+
+  const playlist = (await res.json()) as {
+    id: string
+    name: string
+    uri: string
+    owner?: { id?: string }
+  }
+
+  if (
+    connection.spotify_user_id &&
+    playlist.owner?.id &&
+    playlist.owner.id !== connection.spotify_user_id
+  ) {
+    return { ok: false as const, error: 'not_owner' }
+  }
+
+  const saved = await saveSpotifyConnection({
+    refresh_token: connection.refresh_token,
+    playlist_id: playlist.id,
+    playlist_name: playlist.name,
+    playlist_uri: playlist.uri,
+    spotify_user_id: connection.spotify_user_id,
+  })
+
+  if (!saved.ok) return { ok: false as const, error: saved.error }
+  return {
+    ok: true as const,
+    playlist: {
+      id: playlist.id,
+      name: playlist.name,
+      uri: playlist.uri,
+    },
+  }
+}
+
 export async function findPlaylistByName(
   accessToken: string,
   name: string,

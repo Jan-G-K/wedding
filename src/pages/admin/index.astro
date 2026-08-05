@@ -22,9 +22,14 @@ import { prepareImageUpload } from '@/lib/image-upload'
 import {
   getPreferredPlaylistName,
   getSpotifyRedirectUri,
+  getUserAccessToken,
   getWeddingPlaylistEmbed,
   isPlaylistWriteReady,
   isSpotifyConfigured,
+  listUserPlaylists,
+  loadSpotifyConnection,
+  setConnectionPlaylist,
+  type SpotifyPlaylistSummary,
 } from '@/lib/spotify'
 import { isContactMailConfigured, sendMailTest } from '@/lib/mail'
 import {
@@ -35,12 +40,25 @@ import {
   type MailRecipient,
 } from '@/lib/mail-recipients'
 import {
+  buildInvitationNameLookupList,
+  computeInvitationStats,
   createInvitation,
   deleteInvitation,
   formatInvitationNames,
+  invitationDownloadFilename,
+  invitation2PublicUrl,
   invitationPublicUrl,
+  invitationQrImageUrl,
+  invitationShareLinks,
+  isZusageConfirmed,
+  isZusageDeclined,
+  isZusagePending,
   listInvitationsWithZusage,
-  parseInvitationNames,
+  parseInvitationNamesList,
+  parseReservedSeats,
+  parseVenueMaxGuests,
+  updateInvitation,
+  type InvitationNameLookup,
   type InvitationWithZusage,
 } from '@/lib/invitations'
 
@@ -93,15 +111,19 @@ let tab: Tab = (TABS as readonly string[]).includes(tabRaw) ? (tabRaw as Tab) : 
 const PAGE_SIZES = ['5', '10', '20', '50', 'all'] as const
 type PageSize = (typeof PAGE_SIZES)[number]
 
-const filter = Astro.url.searchParams.get('filter') || (tab === 'inquiries' ? 'open' : 'pending')
+const filter = Astro.url.searchParams.get('filter') || (tab === 'inquiries' ? 'open' : tab === 'invitations' ? 'all' : 'pending')
 const filterKey =
   tab === 'inquiries'
     ? ['open', 'done', 'all'].includes(filter)
       ? filter
       : 'open'
-    : ['pending', 'approved', 'all'].includes(filter)
-      ? filter
-      : 'pending'
+    : tab === 'invitations'
+      ? ['pending', 'submitted', 'cancelled', 'all'].includes(filter)
+        ? filter
+        : 'all'
+      : ['pending', 'approved', 'all'].includes(filter)
+        ? filter
+        : 'pending'
 
 const nameQuery = String(Astro.url.searchParams.get('q') || '').trim()
 
@@ -110,12 +132,20 @@ const albumTagFilter = albumTagRaw || 'all'
 
 const PICTURE_VIEWS = ['upload', 'tags', 'library'] as const
 type PictureView = (typeof PICTURE_VIEWS)[number]
+const INVITATION_VIEWS = ['create', 'list', 'stats'] as const
+type InvitationView = (typeof INVITATION_VIEWS)[number]
 const pictureViewRaw = Astro.url.searchParams.get('view') || 'library'
 const pictureView: PictureView = (PICTURE_VIEWS as readonly string[]).includes(pictureViewRaw)
   ? (pictureViewRaw as PictureView)
   : 'library'
+const invViewRaw = Astro.url.searchParams.get('inv') || 'create'
+const invitationView: InvitationView = (INVITATION_VIEWS as readonly string[]).includes(invViewRaw)
+  ? (invViewRaw as InvitationView)
+  : 'create'
+const venueMaxGuests = parseVenueMaxGuests(Astro.url.searchParams.get('venue_max'))
+const reservedSeats = parseReservedSeats(Astro.url.searchParams.get('reserved_seats'))
 
-const perRaw = Astro.url.searchParams.get('per') || '10'
+const perRaw = Astro.url.searchParams.get('per') || (tab === 'invitations' ? '20' : '10')
 const perKey: PageSize = (PAGE_SIZES as readonly string[]).includes(perRaw)
   ? (perRaw as PageSize)
   : '10'
@@ -145,12 +175,15 @@ function adminHref(opts: {
   q?: string
   tag?: string
   view?: PictureView
+  inv?: InvitationView
+  venueMax?: number
+  reservedSeats?: number
   ok?: string
 } = {}) {
   const params = new URLSearchParams()
   params.set('lang', opts.lang ?? lang)
   params.set('tab', opts.tab ?? tab)
-  if ((opts.tab ?? tab) === 'guestbook' || (opts.tab ?? tab) === 'inquiries') {
+  if ((opts.tab ?? tab) === 'guestbook' || (opts.tab ?? tab) === 'inquiries' || (opts.tab ?? tab) === 'invitations') {
     params.set('filter', opts.filter ?? filterKey)
     params.set('per', opts.per ?? perKey)
     const q = opts.q !== undefined ? opts.q.trim() : nameQuery
@@ -158,6 +191,16 @@ function adminHref(opts: {
     const nextPage = opts.page ?? page
     if ((opts.per ?? perKey) !== 'all' && nextPage > 1) {
       params.set('page', String(nextPage))
+    }
+  }
+  if ((opts.tab ?? tab) === 'invitations') {
+    const inv = opts.inv ?? invitationView
+    if (inv !== 'create') params.set('inv', inv)
+    const nextVenueMax = opts.venueMax ?? venueMaxGuests
+    const nextReserved = opts.reservedSeats ?? reservedSeats
+    if (inv === 'stats') {
+      params.set('venue_max', String(nextVenueMax))
+      params.set('reserved_seats', String(nextReserved))
     }
   }
   if ((opts.tab ?? tab) === 'pictures') {
@@ -209,9 +252,10 @@ if (Astro.request.method === 'POST') {
     })
   } else if (authed && tab === 'invitations') {
     if (intent === 'invitation_create') {
-      const names = parseInvitationNames(String(form.get('names') || ''))
+      const names = parseInvitationNamesList(form.getAll('names').map(String))
       const maxGuests = Number(form.get('max_guests') || 1)
-      const result = await createInvitation({ names, maxGuests })
+      const comesFromOtherContinent = form.get('comes_from_other_continent') === '1'
+      const result = await createInvitation({ names, maxGuests, comesFromOtherContinent })
       if (!result.ok) {
         if (result.error === 'names_required') actionError = inv.errNames
         else if (result.error === 'max_guests_invalid') actionError = inv.errMaxGuests
@@ -219,6 +263,29 @@ if (Astro.request.method === 'POST') {
         else actionError = result.error
       } else {
         return Astro.redirect(adminHref({ tab: 'invitations', ok: 'invitation_created' }))
+      }
+    } else if (intent === 'invitation_update') {
+      const id = String(form.get('id') || '')
+      const names = parseInvitationNamesList(form.getAll('names').map(String))
+      const maxGuests = Number(form.get('max_guests') || 1)
+      const comesFromOtherContinent = form.get('comes_from_other_continent') === '1'
+      if (!id) actionError = inv.errMissingId
+      else {
+        const result = await updateInvitation({
+          id,
+          names,
+          maxGuests,
+          comesFromOtherContinent,
+        })
+        if (!result.ok) {
+          if (result.error === 'names_required') actionError = inv.errNames
+          else if (result.error === 'max_guests_invalid') actionError = inv.errMaxGuests
+          else if (result.error === 'unavailable') actionError = inv.errSupabase
+          else if (result.error === 'missing_id') actionError = inv.errMissingId
+          else actionError = result.error
+        } else {
+          return Astro.redirect(adminHref({ tab: 'invitations', inv: 'list', ok: 'invitation_updated' }))
+        }
       }
     } else if (intent === 'invitation_delete') {
       const id = String(form.get('id') || '')
@@ -228,7 +295,22 @@ if (Astro.request.method === 'POST') {
         if (!result.ok) {
           actionError = result.error === 'unavailable' ? inv.errSupabase : result.error
         } else {
-          return Astro.redirect(adminHref({ tab: 'invitations', ok: 'invitation_deleted' }))
+          return Astro.redirect(adminHref({ tab: 'invitations', inv: 'list', ok: 'invitation_deleted' }))
+        }
+      }
+    }
+  } else if (authed && tab === 'spotify') {
+    if (intent === 'spotify_set_playlist') {
+      const playlistId = String(form.get('playlist_id') || '')
+      if (!playlistId) actionError = a.spotify.errMissingPlaylist
+      else {
+        const result = await setConnectionPlaylist(playlistId)
+        if (!result.ok) {
+          if (result.error === 'not_connected') actionError = a.spotify.errNotConnected
+          else if (result.error === 'not_owner') actionError = a.spotify.errNotOwner
+          else actionError = result.error
+        } else {
+          return Astro.redirect(adminHref({ tab: 'spotify', ok: 'spotify_playlist_set' }))
         }
       }
     }
@@ -590,6 +672,7 @@ if (ok === 'mail_enabled') actionOk = iq.okMailEnabled
 if (ok === 'mail_disabled') actionOk = iq.okMailDisabled
 if (ok === 'mail_test_sent') actionOk = iq.okMailTestSent
 if (ok === 'invitation_created') actionOk = inv.okCreated
+if (ok === 'invitation_updated') actionOk = inv.okUpdated
 if (ok === 'invitation_deleted') actionOk = inv.okDeleted
 if (ok === 'guest_photo_deleted') actionOk = gp.okDeleted
 if (ok === 'approved') actionOk = g.okApproved
@@ -606,12 +689,47 @@ if (ok === 'photo_tags') actionOk = p.okTagsSaved
 if (ok === 'photos_bulk_tags') actionOk = p.okBulkTagsSaved
 if (ok === 'photo_renamed') actionOk = p.okRenamed
 if (ok === 'tag_added') actionOk = p.okTagAdded
+if (ok === 'spotify_playlist_set') actionOk = a.spotify.okPlaylistSet
 
 let entries: Entry[] = []
 let inquiries: Inquiry[] = []
 let guestPhotos: GuestPhoto[] = []
 let mailRecipients: MailRecipient[] = []
 let invitations: InvitationWithZusage[] = []
+let invitationNameLookup: InvitationNameLookup[] = []
+let filteredInvitations: InvitationWithZusage[] = []
+let countInvPending = 0
+let countInvSubmitted = 0
+let countInvCancelled = 0
+let countInvAll = 0
+let invitationStats = {
+  invitationCount: 0,
+  totalMaxGuests: 0,
+  colombiaMaxGuests: 0,
+  otherContinentMaxGuests: 0,
+  totalNamedGuests: 0,
+  colombiaNamedGuests: 0,
+  otherContinentNamedGuests: 0,
+  venueMaxGuests: 50,
+  reservedSeats: 2,
+  guestCapacity: 48,
+  farAwayCount: 0,
+  pendingCount: 0,
+  confirmedCount: 0,
+  declinedCount: 0,
+  respondedCount: 0,
+  confirmedGuestCount: 0,
+  responseRatePercent: 0,
+  confirmationRatePercent: 0,
+  capacityUsedPercent: 0,
+  capacityOpenGuests: 48,
+  ceremonyOnlyGuests: 0,
+  partyOnlyGuests: 0,
+  bothGuests: 0,
+  recentResponsesCount: 0,
+  avgMaxGuestsPerInvitation: 0,
+  avgConfirmedGuests: 0,
+}
 let mailConfigured = false
 let loadError = ''
 let totalCount = 0
@@ -628,6 +746,43 @@ const siteOrigin = Astro.url.origin
 
 if (authed && tab === 'invitations') {
   invitations = await listInvitationsWithZusage()
+  countInvPending = invitations.filter((item) => isZusagePending(item.zusage)).length
+  countInvSubmitted = invitations.filter((item) => isZusageConfirmed(item.zusage)).length
+  countInvCancelled = invitations.filter((item) => isZusageDeclined(item.zusage)).length
+  countInvAll = invitations.length
+  invitationStats = computeInvitationStats(invitations, { venueMaxGuests, reservedSeats })
+  invitationNameLookup = buildInvitationNameLookupList(invitations, lang, siteOrigin)
+
+  let filtered = invitations
+  if (filterKey === 'pending') {
+    filtered = filtered.filter((item) => isZusagePending(item.zusage))
+  } else if (filterKey === 'submitted') {
+    filtered = filtered.filter((item) => isZusageConfirmed(item.zusage))
+  } else if (filterKey === 'cancelled') {
+    filtered = filtered.filter((item) => isZusageDeclined(item.zusage))
+  }
+  if (nameQuery) {
+    const q = nameQuery.toLowerCase()
+    filtered = filtered.filter((item) =>
+      item.names.some((name) => name.toLowerCase().includes(q)),
+    )
+  }
+
+  totalCount = filtered.length
+  if (perKey === 'all') {
+    filteredInvitations = filtered
+    totalPages = 1
+    currentPage = 1
+  } else {
+    const per = Number(perKey)
+    totalPages = Math.max(1, Math.ceil(totalCount / per))
+    if (page > totalPages) {
+      return Astro.redirect(adminHref({ tab: 'invitations', inv: 'list', page: totalPages }))
+    }
+    currentPage = page
+    const start = (currentPage - 1) * per
+    filteredInvitations = filtered.slice(start, start + per)
+  }
 }
 
 if (authed && tab === 'mail') {
@@ -803,7 +958,24 @@ const countLabel =
           to: showingTo,
           total: totalCount,
         })
-    : totalCount === 0
+    : tab === 'invitations'
+      ? totalCount === 0
+        ? nameQuery
+          ? t(dict, 'admin.invitations.zeroMatch', { q: nameQuery })
+          : inv.zero
+        : nameQuery
+          ? t(dict, 'admin.invitations.showingMatch', {
+              from: showingFrom,
+              to: showingTo,
+              total: totalCount,
+              q: nameQuery,
+            })
+          : t(dict, 'admin.invitations.showing', {
+              from: showingFrom,
+              to: showingTo,
+              total: totalCount,
+            })
+      : totalCount === 0
       ? nameQuery
         ? t(dict, 'admin.guestbook.zeroMatch', { q: nameQuery })
         : g.zero
@@ -832,10 +1004,15 @@ const pageLabel =
         page: currentPage,
         total: totalPages,
       })
-    : t(dict, 'admin.guestbook.pageOf', {
-        page: currentPage,
-        total: totalPages,
-      })
+    : tab === 'invitations'
+      ? t(dict, 'admin.invitations.pageOf', {
+          page: currentPage,
+          total: totalPages,
+        })
+      : t(dict, 'admin.guestbook.pageOf', {
+          page: currentPage,
+          total: totalPages,
+        })
 
 const navItems = [
   { id: 'inquiries' as const, label: a.tabs.inquiries, icon: 'mark_email_unread', soon: false },
@@ -855,6 +1032,17 @@ const spotifyWriteReady = await isPlaylistWriteReady()
 const spotifyPlaylistName = spotifyPlaylist?.name || getPreferredPlaylistName()
 const spotifyConnectHref = '/api/spotify/login'
 const spotifyRedirectUri = getSpotifyRedirectUri(Astro.url)
+
+let spotifyUserPlaylists: SpotifyPlaylistSummary[] = []
+let activeSpotifyPlaylistId = spotifyPlaylist?.id || ''
+if (authed && tab === 'spotify' && spotifyWriteReady) {
+  const connection = await loadSpotifyConnection()
+  activeSpotifyPlaylistId = connection?.playlist_id || activeSpotifyPlaylistId
+  const token = await getUserAccessToken()
+  if (token) {
+    spotifyUserPlaylists = await listUserPlaylists(token, connection?.spotify_user_id)
+  }
+}
 
 type PageToken = number | 'ellipsis'
 const pageTokens: PageToken[] = (() => {
@@ -1918,6 +2106,56 @@ const pageTokens: PageToken[] = (() => {
       .spotify-alert p {
         margin: 0;
       }
+      .spotify-playlist-picker {
+        margin-top: 1.25rem;
+        padding-top: 1.15rem;
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+      }
+      .spotify-playlist-picker h4 {
+        margin: 0;
+      }
+      .spotify-playlist-picker p {
+        margin: 0.35rem 0 0.85rem;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .spotify-playlist-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 0.45rem;
+        max-height: 16rem;
+        overflow: auto;
+      }
+      .spotify-playlist-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.65rem 0.75rem;
+        border-radius: var(--md-shape-corner-medium);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container-highest);
+      }
+      .spotify-playlist-item.is-active {
+        border-color: color-mix(in srgb, var(--md-sys-color-primary) 45%, transparent);
+        background: color-mix(in srgb, var(--md-sys-color-primary) 10%, transparent);
+      }
+      .spotify-playlist-item__meta {
+        min-width: 0;
+      }
+      .spotify-playlist-item__meta strong {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .spotify-playlist-item__meta span {
+        display: block;
+        margin-top: 0.15rem;
+        opacity: 0.75;
+        font-size: 0.82rem;
+      }
 
       .empty-state {
         display: grid;
@@ -2096,6 +2334,58 @@ const pageTokens: PageToken[] = (() => {
         background: var(--md-sys-color-surface-container-high);
         color: var(--md-sys-color-on-surface);
         box-shadow: var(--md-elevation-3);
+      }
+      dialog.edit-dialog.invitation-edit-dialog {
+        max-width: min(720px, calc(100vw - 2rem));
+      }
+      .inv-field-names {
+        display: grid;
+        gap: 0.35rem;
+        width: 100%;
+        min-width: 0;
+      }
+      /* :global — name rows are added client-side and miss Astro scoped attrs */
+      :global(.inv-guest-name-fields) {
+        display: grid;
+        gap: 0.65rem;
+        width: 100%;
+        min-width: 0;
+      }
+      :global(.inv-guest-name-row) {
+        display: grid;
+        gap: 0.35rem;
+        width: 100%;
+        min-width: 0;
+      }
+      :global(.inv-guest-name-row label) {
+        opacity: 0.85;
+      }
+      :global(.inv-guest-name-input) {
+        box-sizing: border-box;
+        display: block;
+        width: 100%;
+        min-width: 0;
+        min-height: 3.25rem;
+        height: auto;
+        padding: 0.9rem 1rem;
+        font-size: 1rem;
+        line-height: 1.35;
+        border-radius: var(--md-shape-corner-medium);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container-highest);
+        color: var(--md-sys-color-on-surface);
+        font-family: inherit;
+      }
+      :global(.inv-guest-name-input:focus) {
+        outline: none;
+        border-color: var(--md-sys-color-primary);
+        box-shadow: inset 0 0 0 1px var(--md-sys-color-primary);
+      }
+      .invitation-edit-dialog .field :global(.inv-guest-name-input) {
+        height: auto;
+        min-height: 3.25rem;
+        padding: 0.9rem 1rem;
+        font-size: 1rem;
       }
       dialog.delete-dialog::backdrop,
       dialog.edit-dialog::backdrop {
@@ -2286,69 +2576,541 @@ const pageTokens: PageToken[] = (() => {
           min-height: 2.75rem;
         }
       }
+      .invitations-layout {
+        display: grid;
+        gap: 1.25rem;
+        max-width: none;
+      }
+      .invitations-subtabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        margin-bottom: 0.25rem;
+      }
+      .inv-stats-panel {
+        padding: 0;
+        overflow: hidden;
+      }
+      .inv-stats-panel__head {
+        padding: 1.15rem 1.25rem 0.85rem;
+        border-bottom: 1px solid var(--md-sys-color-outline-variant);
+      }
+      .inv-stats-panel__head h3 {
+        margin: 0;
+      }
+      .inv-stats-panel__head p {
+        margin: 0.35rem 0 0;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .inv-stats-grid {
+        display: grid;
+        gap: 0.85rem;
+        padding: 1rem 1.15rem 1.2rem;
+      }
+      .inv-stats-section-title {
+        margin: 0 0 0.55rem;
+        opacity: 0.85;
+      }
+      .inv-stats-capacity-setting {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        gap: 0.65rem 1rem;
+        margin-bottom: 0.85rem;
+        padding: 0.85rem 1rem;
+        border-radius: var(--md-shape-corner-medium);
+        background: var(--md-sys-color-surface-container-high);
+      }
+      .inv-stats-capacity-setting label {
+        display: grid;
+        gap: 0.35rem;
+        min-width: 10rem;
+      }
+      .inv-stats-capacity-setting input[type='number'] {
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 2.75rem;
+        border-radius: var(--md-shape-corner-medium);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container-highest);
+        color: var(--md-sys-color-on-surface);
+        padding: 0.65rem 0.85rem;
+        font: inherit;
+      }
+      .inv-stats-capacity-setting input:focus {
+        outline: none;
+        border-color: var(--md-sys-color-primary);
+        box-shadow: inset 0 0 0 1px var(--md-sys-color-primary);
+      }
+      .inv-stats-capacity-setting .body-small {
+        color: var(--md-sys-color-on-surface-variant);
+        margin: 0;
+        flex: 1;
+        min-width: 12rem;
+      }
+      .inv-stats-cards {
+        display: grid;
+        gap: 0.65rem;
+        grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+      }
+      .inv-stats-card {
+        display: grid;
+        gap: 0.2rem;
+        padding: 0.85rem 0.95rem;
+        border-radius: var(--md-shape-corner-medium);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container-highest);
+        min-width: 0;
+      }
+      .inv-stats-card__value {
+        font-size: 1.65rem;
+        line-height: 1.15;
+        font-weight: 600;
+      }
+      .inv-stats-card__label {
+        font-size: 0.82rem;
+        line-height: 1.35;
+      }
+      .inv-stats-card__hint {
+        font-size: 0.74rem;
+        opacity: 0.72;
+        line-height: 1.35;
+      }
+      .inv-stats-card__breakdown {
+        list-style: none;
+        margin: 0.35rem 0 0;
+        padding: 0;
+        border-top: none;
+        display: grid;
+        gap: 0.3rem;
+      }
+      .inv-stats-card__breakdown li {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.65rem;
+        font-size: 0.78rem;
+        opacity: 0.88;
+      }
+      .inv-stats-card__breakdown strong {
+        font-size: 1.05rem;
+        font-weight: 600;
+        opacity: 1;
+      }
+      .inv-stats-card__breakdown + .inv-stats-card__hint {
+        margin-top: 0.55rem;
+        padding-top: 0.55rem;
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+      }
+      .inv-stats-card.is-positive {
+        border-color: color-mix(in srgb, var(--md-sys-color-primary) 35%, transparent);
+        background: color-mix(in srgb, var(--md-sys-color-primary) 6%, var(--md-sys-color-surface-container-highest));
+      }
+      .inv-stats-card.is-warn {
+        border-color: color-mix(in srgb, var(--md-sys-color-error) 30%, transparent);
+        background: color-mix(in srgb, var(--md-sys-color-error) 5%, var(--md-sys-color-surface-container-highest));
+      }
+      .inv-stats-bar {
+        display: grid;
+        gap: 0.35rem;
+      }
+      .inv-stats-bar__track {
+        height: 0.55rem;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--md-sys-color-outline-variant) 55%, transparent);
+        overflow: hidden;
+      }
+      .inv-stats-bar__fill {
+        height: 100%;
+        border-radius: inherit;
+        background: var(--md-sys-color-primary);
+      }
+      .inv-stats-bar__fill.is-warn {
+        background: var(--md-sys-color-error);
+      }
       .invitation-create-form {
         display: grid;
-        gap: 0.45rem;
+        gap: 0.75rem;
         padding: 1.15rem 1.25rem 1.35rem;
+      }
+      .invitation-create-form__row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: end;
+      }
+      .invitation-create-form__row > div {
+        display: grid;
+        gap: 0.35rem;
+        min-width: 0;
+      }
+      .invitation-create-form__row .inv-field-max {
+        width: 8rem;
       }
       .invitation-create-form textarea,
       .invitation-create-form input[type='number'] {
+        box-sizing: border-box;
         width: 100%;
+        min-height: 2.75rem;
         border-radius: var(--md-shape-corner-medium);
         border: 1px solid var(--md-sys-color-outline-variant);
         background: var(--md-sys-color-surface-container-highest);
         color: var(--md-sys-color-on-surface);
         padding: 0.7rem 0.85rem;
       }
-      .invitation-list {
-        list-style: none;
-        margin: 0;
-        padding: 0;
+      dialog.edit-dialog.invitation-edit-dialog {
+        max-width: min(720px, calc(100vw - 2rem));
       }
-      .invitation-item {
-        display: grid;
-        gap: 1rem;
-        padding: 1.15rem 1.25rem;
-        border-top: 1px solid var(--md-sys-color-outline-variant);
+      dialog.edit-dialog.invitation-create-confirm-dialog {
+        max-width: min(640px, calc(100vw - 2rem));
       }
-      .invitation-item:first-child {
-        border-top: none;
-      }
-      @media (min-width: 900px) {
-        .invitation-item {
-          grid-template-columns: minmax(0, 1fr) auto;
-          align-items: start;
-        }
-      }
-      .invitation-item__side {
+      .invitation-create-confirm-dialog .dialog-body {
         display: grid;
         gap: 0.75rem;
-        justify-items: start;
       }
-      .invitation-item__side img {
-        border-radius: 8px;
-        background: #fff;
-        padding: 0.35rem;
+      .invitation-create-confirm-dialog .inv-create-confirm-dialog-head {
+        display: flex;
+        gap: 0.85rem;
+        align-items: flex-start;
       }
-      .invitation-item__actions {
+      .invitation-create-confirm-dialog .inv-create-confirm-dialog-head .material-symbols-outlined {
+        font-size: 28px;
+        color: var(--md-sys-color-primary);
+        flex-shrink: 0;
+        margin-top: 0.1rem;
+      }
+      .invitation-create-confirm-dialog .inv-create-confirm-dialog-head h3 {
+        margin: 0 0 0.35rem;
+      }
+      .invitation-create-confirm-dialog .inv-create-confirm-dialog-head p {
+        margin: 0;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .invitation-far-away-check {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        margin-top: 0.15rem;
+        cursor: pointer;
+      }
+      .invitation-far-away-check input {
+        width: 1rem;
+        height: 1rem;
+        accent-color: var(--md-sys-color-primary);
+      }
+      .invitation-card-list {
+        list-style: none;
+        margin: 0;
+        padding: 0.65rem 1rem 1.15rem;
+        display: grid;
+        gap: 1rem;
+      }
+      .invitation-card {
+        display: grid;
+        gap: 0.75rem;
+        padding: 1rem 1.1rem 0.9rem;
+        border-radius: var(--md-shape-corner-large);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container-low);
+      }
+      .invitation-card.is-answered {
+        border-color: color-mix(in srgb, var(--md-sys-color-primary) 30%, transparent);
+        background: color-mix(in srgb, var(--md-sys-color-primary) 4%, var(--md-sys-color-surface-container-low));
+      }
+      .invitation-card.is-declined {
+        border-color: color-mix(in srgb, var(--md-sys-color-error) 28%, transparent);
+        background: color-mix(in srgb, var(--md-sys-color-error) 4%, var(--md-sys-color-surface-container-low));
+      }
+      .invitation-card__header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 0.65rem 1rem;
+      }
+      .invitation-card__names {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        flex: 1 1 14rem;
+        min-width: 0;
+      }
+      .invitation-name-chip {
+        display: inline-flex;
+        align-items: center;
+        max-width: 100%;
+        padding: 0.38rem 0.75rem;
+        border-radius: 999px;
+        border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 85%, transparent);
+        background: var(--md-sys-color-surface-container-highest);
+        font-size: 0.88rem;
+        line-height: 1.25;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .invitation-card__header-actions {
         display: flex;
         flex-wrap: wrap;
         gap: 0.35rem;
+        align-items: center;
+        flex-shrink: 0;
       }
-      .invitation-zusage {
+      .invitation-card__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        align-items: center;
+      }
+      .invitation-card__meta-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.45rem 0.75rem;
+      }
+      .invitation-card__rsvp {
         display: grid;
-        gap: 0.35rem 1rem;
-        margin: 0.75rem 0 0;
-        grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+        gap: 0.3rem 1rem;
+        grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+        padding: 0.6rem 0.75rem;
+        border-radius: var(--md-shape-corner-medium);
+        background: color-mix(in srgb, var(--md-sys-color-surface-container-highest) 75%, transparent);
+        font-size: 0.82rem;
       }
-      .invitation-zusage div {
-        margin: 0;
+      .invitation-card__rsvp div {
+        min-width: 0;
       }
-      .invitation-zusage dt {
+      .invitation-card__rsvp dt {
         opacity: 0.75;
       }
-      .invitation-zusage dd {
+      .invitation-card__rsvp dd {
         margin: 0.1rem 0 0;
+        overflow-wrap: anywhere;
+      }
+      .invitation-card__delivery {
+        padding: 0.85rem;
+        border-radius: var(--md-shape-corner-medium);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container-highest);
+      }
+      .invitation-card__delivery-grid {
+        display: grid;
+        grid-template-columns: 6.75rem minmax(0, 1fr);
+        gap: 0.85rem 1rem;
+        align-items: start;
+      }
+      @media (max-width: 560px) {
+        .invitation-card__delivery-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .invitation-card__qr-block {
+        display: grid;
+        gap: 0.45rem;
+        justify-items: center;
+      }
+      .invitation-card__qr-block img {
+        display: block;
+        width: 5.75rem;
+        height: 5.75rem;
+        border-radius: var(--md-shape-corner-small);
+        background: #fff;
+      }
+      .invitation-card__qr-preview {
+        appearance: none;
+        border: none;
+        padding: 0;
+        margin: 0;
+        background: transparent;
+        cursor: zoom-in;
+        border-radius: var(--md-shape-corner-small);
+        line-height: 0;
+      }
+      .invitation-card__qr-preview:hover {
+        outline: 2px solid color-mix(in srgb, var(--md-sys-color-primary) 55%, transparent);
+        outline-offset: 2px;
+      }
+      .invitation-card__qr-preview:focus-visible {
+        outline: 2px solid var(--md-sys-color-primary);
+        outline-offset: 2px;
+      }
+      dialog.invitation-qr-dialog {
+        max-width: min(28rem, calc(100vw - 2rem));
+      }
+      .invitation-qr-dialog .dialog-body {
+        display: grid;
+        gap: 0.85rem;
+        justify-items: center;
+        text-align: center;
+      }
+      .invitation-qr-dialog__frame {
+        padding: 0.85rem;
+        border-radius: var(--md-shape-corner-large);
+        background: #fff;
+        box-shadow: var(--md-elevation-1);
+      }
+      .invitation-qr-dialog__frame img {
+        display: block;
+        width: min(20rem, calc(100vw - 5rem));
+        height: auto;
+        aspect-ratio: 1;
+      }
+      .invitation-qr-dialog__caption {
+        margin: 0;
+        color: var(--md-sys-color-on-surface-variant);
+        max-width: 22rem;
+      }
+      .invitation-card__qr-download {
+        width: 2.35rem;
+        min-height: 2.35rem;
+        padding-inline: 0;
+        justify-content: center;
+      }
+      .invitation-card__qr-download .material-symbols-outlined {
+        font-size: 1.15rem;
+      }
+      .invitation-card__link-block {
+        display: grid;
+        gap: 0.55rem;
+        min-width: 0;
+      }
+      .invitation-card__field-label {
+        opacity: 0.78;
+        font-size: 0.78rem;
+        letter-spacing: 0.02em;
+      }
+      .invitation-card__link-block .invitation-item__link {
+        width: 100%;
+        min-height: 2.75rem;
+      }
+      .invitation-card__action-row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.45rem;
+      }
+      .invitation-card__action-row--pair {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .invitation-card__action-row .md-btn {
+        justify-content: center;
+        min-height: 2.4rem;
+        padding-inline: 0.5rem;
+        font-size: 0.82rem;
+      }
+      .invitation-card__action-row .md-btn .material-symbols-outlined {
+        font-size: 1.05rem;
+      }
+      .invitation-card__action-row .invitation-share-wrap {
+        min-width: 0;
+      }
+      .invitation-card__action-row .invitation-share-wrap > .md-btn {
+        width: 100%;
+      }
+      .invitation-card__footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.35rem 0.75rem;
+        padding-top: 0.15rem;
+      }
+      .invitation-card__created {
+        margin: 0;
+        opacity: 0.7;
+        font-size: 0.78rem;
+      }
+      .invitation-card__delete {
+        min-height: 2rem;
+        padding-inline: 0.55rem;
+        font-size: 0.78rem;
+      }
+      .inv-status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.28rem 0.55rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        line-height: 1.2;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container-highest);
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .inv-status-badge .material-symbols-outlined {
+        font-size: 1rem;
+      }
+      .inv-status-badge.is-answered {
+        border-color: color-mix(in srgb, var(--md-sys-color-primary) 35%, transparent);
+        background: color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent);
+        color: var(--md-sys-color-primary);
+      }
+      .inv-status-badge.is-pending {
+        border-color: color-mix(in srgb, var(--md-sys-color-outline) 45%, transparent);
+      }
+      .inv-status-badge.is-declined {
+        border-color: color-mix(in srgb, var(--md-sys-color-error) 35%, transparent);
+        background: color-mix(in srgb, var(--md-sys-color-error) 12%, transparent);
+        color: var(--md-sys-color-error);
+      }
+      .invitation-item__link {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        min-width: 0;
+        padding: 0.35rem 0.55rem;
+        border-radius: var(--md-shape-corner-small);
+        background: var(--md-sys-color-surface-container-highest);
+        border: 1px solid var(--md-sys-color-outline-variant);
+      }
+      .invitation-item__link code {
+        flex: 1 1 auto;
+        min-width: 0;
+        margin: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 0.75rem;
+        opacity: 0.9;
+      }
+      .invitation-share-wrap {
+        position: relative;
+      }
+      .invitation-share-menu {
+        position: absolute;
+        top: calc(100% + 0.35rem);
+        right: 0;
+        z-index: 20;
+        display: grid;
+        gap: 0.15rem;
+        min-width: 11rem;
+        padding: 0.35rem;
+        border-radius: var(--md-shape-corner-medium);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container-high);
+        box-shadow: var(--md-sys-elevation-2);
+      }
+      .invitation-share-menu[hidden] {
+        display: none !important;
+      }
+      .invitation-share-menu a,
+      .invitation-share-menu button {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        width: 100%;
+        border: 0;
+        border-radius: var(--md-shape-corner-small);
+        background: transparent;
+        color: var(--md-sys-color-on-surface);
+        padding: 0.45rem 0.55rem;
+        text-decoration: none;
+        cursor: pointer;
+        font: inherit;
+      }
+      .invitation-share-menu a:hover,
+      .invitation-share-menu button:hover {
+        background: var(--md-sys-color-surface-container-highest);
       }
       .media-row:last-child {
         border-bottom: none;
@@ -2594,6 +3356,182 @@ const pageTokens: PageToken[] = (() => {
         }
         .top-actions .site-link .site-link-label {
           display: none;
+        }
+      }
+    </style>
+    <style is:global>
+      /* JS-injected markup in invitation create confirm dialog */
+      .invitation-create-confirm-dialog .inv-create-confirm-warnings {
+        display: grid;
+        gap: 0.75rem;
+      }
+      .invitation-create-confirm-dialog .inv-create-confirm-warnings-heading p {
+        font-size: 1rem;
+        font-weight: 500;
+      }
+      .invitation-create-confirm-dialog .inv-create-confirm-warnings-list {
+        display: grid;
+        gap: 0.85rem;
+      }
+      .invitation-create-confirm-dialog .inv-create-confirm-content {
+        display: grid;
+        gap: 1.15rem;
+        margin-top: 0.15rem;
+      }
+      .invitation-create-confirm-dialog .inv-create-confirm-section-title {
+        margin: 0;
+        font-size: 0.875rem;
+        line-height: 1.43;
+        font-weight: 500;
+        letter-spacing: 0.007em;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .invitation-create-confirm-dialog .inv-create-confirm-surface-card {
+        border-radius: var(--md-shape-corner-large);
+        background: var(--md-sys-color-surface-container);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        overflow: hidden;
+        box-shadow: var(--md-elevation-2);
+      }
+      .invitation-create-confirm-dialog .inv-create-confirm-card-head {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        padding: 0.9rem 1.1rem;
+        border-bottom: 1px solid var(--md-sys-color-outline-variant);
+        background: color-mix(in srgb, var(--md-sys-color-primary) 10%, var(--md-sys-color-surface-container-low));
+      }
+      .invitation-create-confirm-dialog .inv-create-confirm-card-head .material-symbols-outlined {
+        font-size: 22px;
+        color: var(--md-sys-color-primary);
+        flex-shrink: 0;
+      }
+      .invitation-create-confirm-dialog .inv-create-confirm-card-head h4,
+      .invitation-create-confirm-dialog .inv-create-confirm-card-head h5 {
+        margin: 0;
+        font-size: 1rem;
+        line-height: 1.5;
+        font-weight: 500;
+      }
+      .invitation-create-confirm-dialog .inv-create-confirm-detail-grid {
+        display: grid;
+        gap: 0.75rem;
+        padding: 1rem 1.1rem 1.15rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .invitation-create-confirm-dialog .inv-create-confirm-detail-card {
+        display: grid;
+        gap: 0.45rem;
+        padding: 0.85rem 0.95rem;
+        border-radius: var(--md-shape-corner-medium);
+        background: var(--md-sys-color-surface-container-highest);
+        border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 80%, transparent);
+        min-width: 0;
+      }
+      .invitation-create-confirm-dialog .inv-create-confirm-detail-card.is-wide {
+        grid-column: 1 / -1;
+      }
+      .invitation-create-confirm-dialog .inv-create-confirm-detail-card .label-medium {
+        font-size: 0.75rem;
+        line-height: 1.33;
+        font-weight: 500;
+        letter-spacing: 0.042em;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .invitation-create-confirm-dialog .inv-create-confirm-detail-value {
+        color: var(--md-sys-color-on-surface);
+        font-size: 1rem;
+        line-height: 1.5;
+        font-weight: 500;
+      }
+      .invitation-create-confirm-dialog .inv-create-confirm-names {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+      }
+      .invitation-create-confirm-dialog .invitation-name-chip {
+        display: inline-flex;
+        align-items: center;
+        max-width: 100%;
+        padding: 0.38rem 0.75rem;
+        border-radius: 999px;
+        border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 85%, transparent);
+        background: var(--md-sys-color-surface-container-high);
+        font-size: 0.88rem;
+        line-height: 1.25;
+        font-weight: 500;
+      }
+      .invitation-create-confirm-dialog .inv-create-confirm-link-box {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        padding: 0.65rem 0.75rem;
+        border-radius: var(--md-shape-corner-small);
+        background: var(--md-sys-color-surface-container-low);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.8125rem;
+        line-height: 1.45;
+        word-break: break-all;
+        color: var(--md-sys-color-on-surface);
+      }
+      .invitation-create-confirm-dialog .inv-create-confirm-link-box .material-symbols-outlined {
+        font-size: 1rem;
+        opacity: 0.75;
+        flex-shrink: 0;
+      }
+      .invitation-create-confirm-dialog .inv-create-confirm-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.28rem 0.65rem;
+        border-radius: var(--md-shape-corner-full);
+        background: var(--md-sys-color-surface-container-high);
+        color: var(--md-sys-color-on-surface-variant);
+        font-size: 0.6875rem;
+        font-weight: 500;
+      }
+      .invitation-create-confirm-dialog .inv-create-confirm-status.is-confirmed {
+        background: var(--md-sys-color-success-container);
+        color: var(--md-sys-color-on-success-container);
+      }
+      .invitation-create-confirm-dialog .inv-create-confirm-status.is-declined {
+        background: var(--md-sys-color-error-container);
+        color: var(--md-sys-color-on-error-container);
+      }
+      .invitation-create-confirm-dialog .md-warning-banner {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 0.9rem 1rem;
+        border-radius: var(--md-shape-corner-medium);
+        background: color-mix(in srgb, #ffb74d 28%, #5c3d00);
+        color: #ffddb5;
+        border: 1px solid color-mix(in srgb, #ffddb5 55%, transparent);
+        box-shadow: var(--md-elevation-1);
+      }
+      .invitation-create-confirm-dialog .md-warning-banner .material-symbols-outlined {
+        font-size: 24px;
+        flex-shrink: 0;
+        color: #ffcc80;
+      }
+      .invitation-create-confirm-dialog .md-warning-banner p {
+        margin: 0;
+        font-size: 0.875rem;
+        line-height: 1.45;
+        font-weight: 500;
+      }
+      .invitation-create-confirm-dialog .inv-create-confirm-duplicates {
+        display: grid;
+        gap: 1rem;
+      }
+      .invitation-create-confirm-dialog .inv-create-confirm-duplicate-block {
+        display: grid;
+        gap: 0.75rem;
+      }
+      @media (max-width: 520px) {
+        .invitation-create-confirm-dialog .inv-create-confirm-detail-grid {
+          grid-template-columns: 1fr;
         }
       }
     </style>
@@ -3050,49 +3988,125 @@ const pageTokens: PageToken[] = (() => {
                       )
                     }
 
-                    <div class="mail-layout">
-                      <section class="panel mail-panel" aria-label={inv.addTitle}>
+                    <div class="invitations-subtabs chips" role="tablist" aria-label={inv.title}>
+                      <a
+                        class:list={['chip', 'label-large', invitationView === 'create' && 'active']}
+                        href={adminHref({ tab: 'invitations', inv: 'create', page: 1 })}
+                        role="tab"
+                        aria-selected={invitationView === 'create'}
+                      >
+                        {inv.viewCreate}
+                      </a>
+                      <a
+                        class:list={['chip', 'label-large', invitationView === 'list' && 'active']}
+                        href={adminHref({ tab: 'invitations', inv: 'list', page: 1 })}
+                        role="tab"
+                        aria-selected={invitationView === 'list'}
+                      >
+                        {inv.viewList}
+                      </a>
+                      <a
+                        class:list={['chip', 'label-large', invitationView === 'stats' && 'active']}
+                        href={adminHref({
+                          tab: 'invitations',
+                          inv: 'stats',
+                          page: 1,
+                          venueMax: venueMaxGuests,
+                          reservedSeats,
+                        })}
+                        role="tab"
+                        aria-selected={invitationView === 'stats'}
+                      >
+                        {inv.viewStats}
+                      </a>
+                    </div>
+
+                    <div class="invitations-layout">
+                      {
+                        invitationView === 'create' && (
+                          <section class="panel mail-panel" aria-label={inv.addTitle}>
                         <div class="mail-panel__head">
                           <h3 class="title-medium">{inv.addTitle}</h3>
                         </div>
-                        <form method="POST" class="invitation-create-form">
+                        <form
+                          method="POST"
+                          class="invitation-create-form"
+                          id="invitation-create-form"
+                          data-label-names={inv.names}
+                          data-label-max-guests={inv.maxGuests}
+                          data-label-far-away={inv.farAwayContinent}
+                          data-label-yes={inv.yes}
+                          data-label-no={inv.no}
+                        >
                           <input type="hidden" name="intent" value="invitation_create" />
                           <input type="hidden" name="tab" value="invitations" />
-                          <label class="label-large" for="inv-names">
-                            {inv.names}
-                          </label>
-                          <textarea
-                            id="inv-names"
-                            name="names"
-                            required
-                            rows="4"
-                            class="body-medium"
-                            placeholder="Anna&#10;Ben"
-                          ></textarea>
-                          <p class="body-small" style="opacity:0.85;margin:0.35rem 0 0.75rem">
-                            {inv.namesHint}
-                          </p>
-                          <label class="label-large" for="inv-max-guests">
-                            {inv.maxGuests}
-                          </label>
-                          <input
-                            id="inv-max-guests"
-                            name="max_guests"
-                            type="number"
-                            min="1"
-                            step="1"
-                            value="1"
-                            required
-                            class="body-medium"
-                          />
-                          <button class="md-btn md-btn-filled label-large" type="submit" style="margin-top:1rem">
-                            <span class="material-symbols-outlined" aria-hidden="true">add</span>
-                            {inv.add}
-                          </button>
+                          <div class="inv-field-names">
+                            <span class="label-large">{inv.names}</span>
+                            <div
+                              class="inv-guest-name-fields"
+                              id="inv-name-fields"
+                              data-field-label={inv.nameField}
+                              data-placeholder={inv.namePlaceholder}
+                            >
+                              <div class="inv-guest-name-row">
+                                <label class="body-small" for="inv-name-0">{inv.nameField} 1</label>
+                                <input
+                                  id="inv-name-0"
+                                  name="names"
+                                  type="text"
+                                  class="inv-guest-name-input"
+                                  placeholder={inv.namePlaceholder}
+                                  autocomplete="name"
+                                />
+                              </div>
+                            </div>
+                            <p class="body-small" style="opacity:0.85;margin:0.25rem 0 0">
+                              {inv.namesHint}
+                            </p>
+                          </div>
+                          <div class="invitation-create-form__row">
+                            <div class="inv-field-max">
+                              <label class="label-large" for="inv-max-guests">
+                                {inv.maxGuests}
+                              </label>
+                              <input
+                                id="inv-max-guests"
+                                name="max_guests"
+                                type="number"
+                                min="1"
+                                step="1"
+                                value="1"
+                                required
+                                class="body-medium"
+                              />
+                            </div>
+                            <button class="md-btn md-btn-filled label-large" type="submit">
+                              <span class="material-symbols-outlined" aria-hidden="true">add</span>
+                              {inv.add}
+                            </button>
+                          </div>
+                          <div class="inv-field-far">
+                            <label class="invitation-far-away-check label-large" for="inv-far-away">
+                              <input
+                                id="inv-far-away"
+                                name="comes_from_other_continent"
+                                type="checkbox"
+                                value="1"
+                              />
+                              {inv.farAwayContinent}
+                            </label>
+                            <p class="body-small" style="opacity:0.85;margin:0.35rem 0 0">
+                              {inv.farAwayContinentHint}
+                            </p>
+                          </div>
                         </form>
-                      </section>
+                          </section>
+                        )
+                      }
 
-                      <section class="panel mail-panel" aria-label={inv.title}>
+                      {
+                        invitationView === 'list' && (
+                          <section class="panel mail-panel" aria-label={inv.title}>
                         <div class="mail-panel__head">
                           <h3 class="title-medium">
                             {inv.title}
@@ -3100,50 +4114,229 @@ const pageTokens: PageToken[] = (() => {
                           </h3>
                         </div>
 
+                        <div class="toolbar">
+                          <div class="chips" role="tablist" aria-label={inv.title}>
+                            <a
+                              class:list={['chip', 'label-large', filterKey === 'pending' && 'active']}
+                              href={adminHref({ tab: 'invitations', inv: 'list', filter: 'pending', page: 1 })}
+                              role="tab"
+                              aria-selected={filterKey === 'pending'}
+                            >
+                              {inv.statusPending}
+                              <span class="count label-small">{countInvPending}</span>
+                            </a>
+                            <a
+                              class:list={['chip', 'label-large', filterKey === 'submitted' && 'active']}
+                              href={adminHref({ tab: 'invitations', inv: 'list', filter: 'submitted', page: 1 })}
+                              role="tab"
+                              aria-selected={filterKey === 'submitted'}
+                            >
+                              {inv.statusSubmitted}
+                              <span class="count label-small">{countInvSubmitted}</span>
+                            </a>
+                            <a
+                              class:list={['chip', 'label-large', filterKey === 'cancelled' && 'active']}
+                              href={adminHref({ tab: 'invitations', inv: 'list', filter: 'cancelled', page: 1 })}
+                              role="tab"
+                              aria-selected={filterKey === 'cancelled'}
+                            >
+                              {inv.statusCancelled}
+                              <span class="count label-small">{countInvCancelled}</span>
+                            </a>
+                            <a
+                              class:list={['chip', 'label-large', filterKey === 'all' && 'active']}
+                              href={adminHref({ tab: 'invitations', inv: 'list', filter: 'all', page: 1 })}
+                              role="tab"
+                              aria-selected={filterKey === 'all'}
+                            >
+                              {inv.all}
+                              <span class="count label-small">{countInvAll}</span>
+                            </a>
+                          </div>
+
+                          <form class="search-form" method="GET" action="/admin">
+                            <input type="hidden" name="lang" value={lang} />
+                            <input type="hidden" name="tab" value="invitations" />
+                            <input type="hidden" name="inv" value="list" />
+                            <input type="hidden" name="filter" value={filterKey} />
+                            <input type="hidden" name="per" value={perKey} />
+                            <div class="search-field">
+                              <span class="material-symbols-outlined" aria-hidden="true">search</span>
+                              <label class="visually-hidden" for="inv-q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">
+                                {inv.searchLabel}
+                              </label>
+                              <input
+                                id="inv-q"
+                                name="q"
+                                type="search"
+                                value={nameQuery}
+                                placeholder={inv.searchPlaceholder}
+                                autocomplete="off"
+                              />
+                            </div>
+                            <button class="md-btn md-btn-tonal label-large" type="submit">
+                              {inv.search}
+                            </button>
+                            {
+                              nameQuery && (
+                                <a
+                                  class="md-btn md-btn-text label-large"
+                                  href={adminHref({ tab: 'invitations', inv: 'list', q: '', page: 1 })}
+                                >
+                                  {inv.clear}
+                                </a>
+                              )
+                            }
+                          </form>
+                        </div>
+
+                        <div class="meta-bar body-small">
+                          <span>{countLabel}</span>
+                          <form class="per-page" method="GET" action="/admin">
+                            <input type="hidden" name="lang" value={lang} />
+                            <input type="hidden" name="tab" value="invitations" />
+                            <input type="hidden" name="inv" value="list" />
+                            <input type="hidden" name="filter" value={filterKey} />
+                            {nameQuery && <input type="hidden" name="q" value={nameQuery} />}
+                            <label for="inv-per">{inv.perPage}</label>
+                            <select id="inv-per" name="per" onchange="this.form.submit()">
+                              {PAGE_SIZES.map((size) => (
+                                <option value={size} selected={size === perKey}>
+                                  {size === 'all' ? inv.perAll : size}
+                                </option>
+                              ))}
+                            </select>
+                          </form>
+                        </div>
+
                         {
-                          invitations.length === 0 ? (
-                            <p class="mail-empty body-medium">{inv.empty}</p>
+                          filteredInvitations.length === 0 ? (
+                            <p class="mail-empty body-medium">
+                              {countInvAll === 0 ? inv.empty : inv.zero}
+                            </p>
                           ) : (
-                            <ul class="invitation-list">
-                              {invitations.map((item) => {
-                                const link = invitationPublicUrl(lang, item.id, siteOrigin)
-                                const submitted = Boolean(item.zusage?.submitted_at)
-                                const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(link)}`
-                                return (
-                                  <li class="invitation-item">
-                                    <div class="invitation-item__main">
-                                      <p class="title-medium" style="margin:0">
-                                        {formatInvitationNames(item.names, lang)}
-                                      </p>
-                                      <p class="body-small" style="opacity:0.85;margin:0.35rem 0 0">
-                                        {inv.maxGuests}: {item.max_guests} ·{' '}
-                                        <span class:list={['chip', 'label-small', submitted && 'active']}>
-                                          {submitted ? inv.statusSubmitted : inv.statusPending}
-                                        </span>
-                                      </p>
-                                      <p class="body-small" style="word-break:break-all;margin:0.55rem 0 0">
-                                        <code>{link}</code>
-                                      </p>
+                            <>
+                              <ul class="invitation-card-list">
+                                {filteredInvitations.map((item) => {
+                                  const link = invitationPublicUrl(lang, item.id, siteOrigin)
+                                  const link2 = invitation2PublicUrl(lang, item.id, siteOrigin)
+                                  const qrDownloadHref = `/api/admin/invitation/${item.id}/qr?lang=${lang}`
+                                  const qrFilename = invitationDownloadFilename(item.names, item.id)
+                                  const qrImageUrl = invitationQrImageUrl(link, 144)
+                                  const qrLargeUrl = invitationQrImageUrl(link, 640)
+                                  const namesLabel = formatInvitationNames(item.names, lang)
+                                  const shareText = t(dict, 'admin.invitations.shareText', {
+                                    names: namesLabel,
+                                  })
+                                  const share = invitationShareLinks(link, shareText)
+                                  const confirmed = isZusageConfirmed(item.zusage)
+                                  const declined = isZusageDeclined(item.zusage)
+                                  const attendanceLabel = declined
+                                    ? inv.notAttending
+                                    : item.zusage?.attending_ceremony && item.zusage?.attending_reception
+                                      ? inv.both
+                                      : item.zusage?.attending_reception
+                                        ? inv.party
+                                        : inv.ceremony
+                                  return (
+                                    <li
+                                      class:list={[
+                                        'invitation-card',
+                                        confirmed && 'is-answered',
+                                        declined && 'is-declined',
+                                      ]}
+                                    >
+                                      <div class="invitation-card__header">
+                                        <div class="invitation-card__names">
+                                          {item.names.map((name) => (
+                                            <span class="invitation-name-chip title-small">{name}</span>
+                                          ))}
+                                        </div>
+                                        <div class="invitation-card__header-actions">
+                                          <button
+                                            class="md-btn md-btn-tonal label-large"
+                                            type="button"
+                                            data-invitation-edit-open
+                                            data-id={item.id}
+                                            data-names={JSON.stringify(item.names)}
+                                            data-max-guests={String(item.max_guests)}
+                                            data-far-away={item.comes_from_other_continent ? '1' : '0'}
+                                          >
+                                            <span class="material-symbols-outlined" aria-hidden="true">
+                                              edit
+                                            </span>
+                                            {inv.edit}
+                                          </button>
+                                        </div>
+                                      </div>
+
+                                      <div class="invitation-card__meta-row">
+                                        <div class="invitation-card__meta">
+                                          <span
+                                            class:list={[
+                                              'inv-status-badge label-small',
+                                              confirmed && 'is-answered',
+                                              declined && 'is-declined',
+                                              !confirmed && !declined && 'is-pending',
+                                            ]}
+                                          >
+                                            <span class="material-symbols-outlined" aria-hidden="true">
+                                              {
+                                                confirmed
+                                                  ? 'check_circle'
+                                                  : declined
+                                                    ? 'cancel'
+                                                    : 'schedule'
+                                              }
+                                            </span>
+                                            {
+                                              confirmed
+                                                ? inv.statusSubmitted
+                                                : declined
+                                                  ? inv.statusCancelled
+                                                  : inv.statusPending
+                                            }
+                                          </span>
+                                          <span class="chip label-small">
+                                            {inv.maxGuests}: {item.max_guests}
+                                          </span>
+                                          {
+                                            item.comes_from_other_continent && (
+                                              <span class="chip label-small">{inv.farAwayContinent}</span>
+                                            )
+                                          }
+                                        </div>
+                                        <button
+                                          class="md-btn md-btn-text danger label-large invitation-card__delete"
+                                          type="button"
+                                          data-invitation-delete-open
+                                          data-id={item.id}
+                                          data-names={namesLabel}
+                                        >
+                                          <span class="material-symbols-outlined" aria-hidden="true">
+                                            delete
+                                          </span>
+                                          {inv.deleteInvitation}
+                                        </button>
+                                      </div>
+
                                       {
-                                        item.zusage && (
-                                          <dl class="invitation-zusage body-small">
+                                        (confirmed || declined) && item.zusage && (
+                                          <dl class="invitation-card__rsvp">
                                             <div>
                                               <dt>{inv.attendance}</dt>
-                                              <dd>
-                                                {item.zusage.attending_ceremony &&
-                                                item.zusage.attending_reception
-                                                  ? inv.both
-                                                  : item.zusage.attending_reception
-                                                    ? inv.party
-                                                    : inv.ceremony}
-                                              </dd>
-                                            </div>
-                                            <div>
-                                              <dt>{inv.guestCount}</dt>
-                                              <dd>{item.zusage.guest_count}</dd>
+                                              <dd>{attendanceLabel}</dd>
                                             </div>
                                             {
-                                              item.zusage.dietary_notes && (
+                                              confirmed && (
+                                                <div>
+                                                  <dt>{inv.guestCount}</dt>
+                                                  <dd>{item.zusage.guest_count}</dd>
+                                                </div>
+                                              )
+                                            }
+                                            {
+                                              confirmed && item.zusage.dietary_notes && (
                                                 <div>
                                                   <dt>{inv.dietary}</dt>
                                                   <dd>{item.zusage.dietary_notes}</dd>
@@ -3158,79 +4351,672 @@ const pageTokens: PageToken[] = (() => {
                                                 </div>
                                               )
                                             }
-                                            {
-                                              item.zusage.submitted_at && (
-                                                <div>
-                                                  <dt>{inv.submittedAt}</dt>
-                                                  <dd>
-                                                    {formatAdminDate(item.zusage.submitted_at, lang)}
-                                                  </dd>
-                                                </div>
-                                              )
-                                            }
                                           </dl>
                                         )
                                       }
-                                      <p class="body-small" style="opacity:0.75;margin:0.55rem 0 0">
-                                        {inv.created}: {formatAdminDate(item.created_at, lang)}
-                                      </p>
-                                    </div>
-                                    <div class="invitation-item__side">
-                                      <img
-                                        src={qrSrc}
-                                        alt={inv.qr}
-                                        width="120"
-                                        height="120"
-                                        loading="lazy"
-                                      />
-                                      <div class="invitation-item__actions">
-                                        <button
-                                          class="md-btn md-btn-tonal label-large"
-                                          type="button"
-                                          data-copy-link={link}
-                                          data-copied-label={inv.copied}
-                                        >
-                                          <span class="material-symbols-outlined" aria-hidden="true">
-                                            content_copy
-                                          </span>
-                                          {inv.copyLink}
-                                        </button>
-                                        <a
-                                          class="md-btn md-btn-text label-large"
-                                          href={link}
-                                          target="_blank"
-                                          rel="noreferrer"
-                                        >
-                                          <span class="material-symbols-outlined" aria-hidden="true">
-                                            open_in_new
-                                          </span>
-                                          {inv.openLink}
-                                        </a>
-                                        <form method="POST">
-                                          <input type="hidden" name="intent" value="invitation_delete" />
-                                          <input type="hidden" name="tab" value="invitations" />
-                                          <input type="hidden" name="id" value={item.id} />
-                                          <button
-                                            class="md-btn md-btn-text danger label-large"
-                                            type="submit"
-                                            onclick={`return confirm(${JSON.stringify(inv.deleteConfirm)})`}
-                                          >
-                                            <span class="material-symbols-outlined" aria-hidden="true">
-                                              delete
-                                            </span>
-                                            {inv.delete}
-                                          </button>
-                                        </form>
+
+                                      <div class="invitation-card__delivery">
+                                        <div class="invitation-card__delivery-grid">
+                                          <div class="invitation-card__qr-block">
+                                            <span class="invitation-card__field-label label-small">{inv.qr}</span>
+                                            <button
+                                              class="invitation-card__qr-preview"
+                                              type="button"
+                                              data-invitation-qr-open
+                                              data-qr-src={qrLargeUrl}
+                                              data-qr-alt={`${inv.qr}: ${namesLabel}`}
+                                              title={inv.qrEnlarge}
+                                              aria-label={inv.qrEnlarge}
+                                            >
+                                              <img
+                                                src={qrImageUrl}
+                                                alt={inv.qr}
+                                                width="92"
+                                                height="92"
+                                                loading="lazy"
+                                                decoding="async"
+                                              />
+                                            </button>
+                                            <a
+                                              class="md-btn md-btn-tonal icon-only label-large invitation-card__qr-download"
+                                              href={qrDownloadHref}
+                                              download={qrFilename}
+                                              title={inv.downloadQr}
+                                              aria-label={inv.downloadQr}
+                                            >
+                                              <span class="material-symbols-outlined" aria-hidden="true">
+                                                download
+                                              </span>
+                                            </a>
+                                          </div>
+                                          <div class="invitation-card__link-block">
+                                            <span class="invitation-card__field-label label-small">{inv.linkColumn}</span>
+                                            <div class="invitation-item__link" title={link}>
+                                              <span
+                                                class="material-symbols-outlined"
+                                                aria-hidden="true"
+                                                style="font-size:1rem;opacity:0.7"
+                                              >
+                                                link
+                                              </span>
+                                              <code>{link}</code>
+                                            </div>
+                                            <div class="invitation-card__action-row">
+                                              <button
+                                                class="md-btn md-btn-tonal label-large"
+                                                type="button"
+                                                data-copy-link={link}
+                                                data-copied-label={inv.copied}
+                                              >
+                                                <span class="material-symbols-outlined" aria-hidden="true">
+                                                  content_copy
+                                                </span>
+                                                {inv.copyLink}
+                                              </button>
+                                              <div
+                                                class="invitation-share-wrap"
+                                                data-share-url={link}
+                                                data-share-text={shareText}
+                                              >
+                                                <button
+                                                  class="md-btn md-btn-tonal label-large"
+                                                  type="button"
+                                                  data-share-toggle
+                                                  aria-haspopup="true"
+                                                  aria-expanded="false"
+                                                >
+                                                  <span class="material-symbols-outlined" aria-hidden="true">
+                                                    share
+                                                  </span>
+                                                  {inv.share}
+                                                </button>
+                                                <div class="invitation-share-menu" role="menu" hidden>
+                                                  <a
+                                                    class="label-large"
+                                                    role="menuitem"
+                                                    href={share.whatsapp}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                  >
+                                                    <span class="material-symbols-outlined" aria-hidden="true">chat</span>
+                                                    {inv.shareWhatsApp}
+                                                  </a>
+                                                  <a
+                                                    class="label-large"
+                                                    role="menuitem"
+                                                    href={share.telegram}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                  >
+                                                    <span class="material-symbols-outlined" aria-hidden="true">send</span>
+                                                    {inv.shareTelegram}
+                                                  </a>
+                                                  <a
+                                                    class="label-large"
+                                                    role="menuitem"
+                                                    href={share.email}
+                                                  >
+                                                    <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+                                                    {inv.shareEmail}
+                                                  </a>
+                                                  <button
+                                                    class="label-large"
+                                                    type="button"
+                                                    role="menuitem"
+                                                    data-native-share
+                                                    hidden
+                                                  >
+                                                    <span class="material-symbols-outlined" aria-hidden="true">ios_share</span>
+                                                    {inv.shareNative}
+                                                  </button>
+                                                </div>
+                                              </div>
+                                              <a
+                                                class="md-btn md-btn-tonal label-large"
+                                                href={link}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                              >
+                                                <span class="material-symbols-outlined" aria-hidden="true">
+                                                  open_in_new
+                                                </span>
+                                                {inv.openLink}
+                                              </a>
+                                            </div>
+                                            <span class="invitation-card__field-label label-small">{inv.link2Column}</span>
+                                            <div class="invitation-item__link" title={link2}>
+                                              <span
+                                                class="material-symbols-outlined"
+                                                aria-hidden="true"
+                                                style="font-size:1rem;opacity:0.7"
+                                              >
+                                                link
+                                              </span>
+                                              <code>{link2}</code>
+                                            </div>
+                                            <div class="invitation-card__action-row invitation-card__action-row--pair">
+                                              <button
+                                                class="md-btn md-btn-tonal label-large"
+                                                type="button"
+                                                data-copy-link={link2}
+                                                data-copied-label={inv.copied}
+                                              >
+                                                <span class="material-symbols-outlined" aria-hidden="true">
+                                                  content_copy
+                                                </span>
+                                                {inv.copyLink}
+                                              </button>
+                                              <a
+                                                class="md-btn md-btn-tonal label-large"
+                                                href={link2}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                              >
+                                                <span class="material-symbols-outlined" aria-hidden="true">
+                                                  open_in_new
+                                                </span>
+                                                {inv.openLink}
+                                              </a>
+                                            </div>
+                                          </div>
+                                        </div>
                                       </div>
+
+                                      <div class="invitation-card__footer">
+                                        <p class="invitation-card__created body-small">
+                                          {inv.created}:{' '}
+                                          <time datetime={item.created_at}>
+                                            {formatAdminDate(item.created_at, lang)}
+                                          </time>
+                                          {
+                                            (confirmed || declined) && item.zusage?.submitted_at && (
+                                              <>
+                                                {' · '}
+                                                {inv.submittedAt}:{' '}
+                                                <time datetime={item.zusage.submitted_at}>
+                                                  {formatAdminDate(item.zusage.submitted_at, lang)}
+                                                </time>
+                                              </>
+                                            )
+                                          }
+                                        </p>
+                                      </div>
+                                    </li>
+                                  )
+                                })}
+                              </ul>
+
+                              {
+                                perKey !== 'all' && totalPages > 1 && (
+                                  <div class="pager">
+                                    <a
+                                      class:list={['md-btn', 'md-btn-text', 'label-large', currentPage <= 1 && 'disabled']}
+                                      href={adminHref({
+                                        tab: 'invitations',
+                                        inv: 'list',
+                                        page: Math.max(1, currentPage - 1),
+                                      })}
+                                    >
+                                      <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+                                      {inv.previous}
+                                    </a>
+                                    <div class="pager-pages">
+                                      <span class="body-small" style="margin-inline:0.5rem">{pageLabel}</span>
+                                      {
+                                        pageTokens.map((n) =>
+                                          n === 'ellipsis' ? (
+                                            <span class="body-small" style="padding:0 0.25rem">…</span>
+                                          ) : n === currentPage ? (
+                                            <span class="current label-large">{n}</span>
+                                          ) : (
+                                            <a class="label-large" href={adminHref({ tab: 'invitations', inv: 'list', page: n })}>
+                                              {n}
+                                            </a>
+                                          ),
+                                        )
+                                      }
                                     </div>
-                                  </li>
+                                    <a
+                                      class:list={[
+                                        'md-btn',
+                                        'md-btn-text',
+                                        'label-large',
+                                        currentPage >= totalPages && 'disabled',
+                                      ]}
+                                      href={adminHref({
+                                        tab: 'invitations',
+                                        inv: 'list',
+                                        page: Math.min(totalPages, currentPage + 1),
+                                      })}
+                                    >
+                                      {inv.next}
+                                      <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+                                    </a>
+                                  </div>
                                 )
-                              })}
-                            </ul>
+                              }
+                            </>
                           )
                         }
                       </section>
+                        )
+                      }
+
+                      {
+                        invitationView === 'stats' && (
+                          <section class="panel inv-stats-panel" aria-label={inv.statsTitle}>
+                            <div class="inv-stats-panel__head">
+                              <h3 class="title-medium">{inv.statsTitle}</h3>
+                              <p class="body-medium">{inv.statsSubtitle}</p>
+                            </div>
+                            <div class="inv-stats-grid">
+                              <div>
+                                <h4 class="inv-stats-section-title label-large">{inv.statsOverview}</h4>
+                                <div class="inv-stats-cards">
+                                  <div class="inv-stats-card">
+                                    <span class="inv-stats-card__value">{invitationStats.invitationCount}</span>
+                                    <span class="inv-stats-card__label label-large">{inv.statsInvitations}</span>
+                                    <span class="inv-stats-card__hint body-small">{inv.statsInvitationsHint}</span>
+                                  </div>
+                                  <div class="inv-stats-card">
+                                    <span class="inv-stats-card__label label-large">{inv.statsMaxGuests}</span>
+                                    <ul class="inv-stats-card__breakdown">
+                                      <li>
+                                        <span>{inv.statsBreakdownTotal}</span>
+                                        <strong>{invitationStats.totalMaxGuests}</strong>
+                                      </li>
+                                      <li>
+                                        <span>{inv.statsBreakdownColombia}</span>
+                                        <strong>{invitationStats.colombiaMaxGuests}</strong>
+                                      </li>
+                                      <li>
+                                        <span>{inv.statsBreakdownOtherContinents}</span>
+                                        <strong>{invitationStats.otherContinentMaxGuests}</strong>
+                                      </li>
+                                    </ul>
+                                    <span class="inv-stats-card__hint body-small">{inv.statsMaxGuestsHint}</span>
+                                  </div>
+                                  <div class="inv-stats-card">
+                                    <span class="inv-stats-card__label label-large">{inv.statsNamedGuests}</span>
+                                    <ul class="inv-stats-card__breakdown">
+                                      <li>
+                                        <span>{inv.statsBreakdownTotal}</span>
+                                        <strong>{invitationStats.totalNamedGuests}</strong>
+                                      </li>
+                                      <li>
+                                        <span>{inv.statsBreakdownColombia}</span>
+                                        <strong>{invitationStats.colombiaNamedGuests}</strong>
+                                      </li>
+                                      <li>
+                                        <span>{inv.statsBreakdownOtherContinents}</span>
+                                        <strong>{invitationStats.otherContinentNamedGuests}</strong>
+                                      </li>
+                                    </ul>
+                                    <span class="inv-stats-card__hint body-small">{inv.statsNamedGuestsHint}</span>
+                                  </div>
+                                  <div class="inv-stats-card is-positive">
+                                    <span class="inv-stats-card__value">{invitationStats.confirmedGuestCount}</span>
+                                    <span class="inv-stats-card__label label-large">{inv.statsConfirmedGuests}</span>
+                                    <span class="inv-stats-card__hint body-small">{inv.statsConfirmedGuestsHint}</span>
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div>
+                                <h4 class="inv-stats-section-title label-large">{inv.statsResponses}</h4>
+                                <div class="inv-stats-cards">
+                                  <div class="inv-stats-card">
+                                    <span class="inv-stats-card__value">{invitationStats.pendingCount}</span>
+                                    <span class="inv-stats-card__label label-large">{inv.statsPending}</span>
+                                  </div>
+                                  <div class="inv-stats-card is-positive">
+                                    <span class="inv-stats-card__value">{invitationStats.confirmedCount}</span>
+                                    <span class="inv-stats-card__label label-large">{inv.statsConfirmed}</span>
+                                  </div>
+                                  <div class="inv-stats-card is-warn">
+                                    <span class="inv-stats-card__value">{invitationStats.declinedCount}</span>
+                                    <span class="inv-stats-card__label label-large">{inv.statsDeclined}</span>
+                                  </div>
+                                  <div class="inv-stats-card">
+                                    <span class="inv-stats-card__value">{invitationStats.responseRatePercent}%</span>
+                                    <span class="inv-stats-card__label label-large">{inv.statsResponseRate}</span>
+                                  </div>
+                                  <div class="inv-stats-card is-positive">
+                                    <span class="inv-stats-card__value">{invitationStats.confirmationRatePercent}%</span>
+                                    <span class="inv-stats-card__label label-large">{inv.statsConfirmationRate}</span>
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div>
+                                <h4 class="inv-stats-section-title label-large">{inv.statsCapacity}</h4>
+                                <form method="GET" class="inv-stats-capacity-setting">
+                                  <input type="hidden" name="lang" value={lang} />
+                                  <input type="hidden" name="tab" value="invitations" />
+                                  <input type="hidden" name="inv" value="stats" />
+                                  <label class="label-large" for="inv-stats-venue-max">
+                                    {inv.statsVenueMax}
+                                    <input
+                                      id="inv-stats-venue-max"
+                                      name="venue_max"
+                                      type="number"
+                                      min="1"
+                                      step="1"
+                                      value={venueMaxGuests}
+                                      required
+                                    />
+                                  </label>
+                                  <label class="label-large" for="inv-stats-reserved-seats">
+                                    {inv.statsReservedSeats}
+                                    <input
+                                      id="inv-stats-reserved-seats"
+                                      name="reserved_seats"
+                                      type="number"
+                                      min="0"
+                                      step="1"
+                                      value={reservedSeats}
+                                      required
+                                    />
+                                  </label>
+                                  <p class="body-small">{inv.statsVenueCapacityHint}</p>
+                                  <button class="md-btn md-btn-tonal label-large" type="submit">
+                                    {inv.statsVenueMaxApply}
+                                  </button>
+                                </form>
+                                <div class="inv-stats-cards">
+                                  <div class="inv-stats-card">
+                                    <span class="inv-stats-card__value">{invitationStats.venueMaxGuests}</span>
+                                    <span class="inv-stats-card__label label-large">{inv.statsVenueMax}</span>
+                                  </div>
+                                  <div class="inv-stats-card">
+                                    <span class="inv-stats-card__value">{invitationStats.reservedSeats}</span>
+                                    <span class="inv-stats-card__label label-large">{inv.statsReservedSeats}</span>
+                                    <span class="inv-stats-card__hint body-small">{inv.statsReservedSeatsHint}</span>
+                                  </div>
+                                  <div class="inv-stats-card">
+                                    <span class="inv-stats-card__value">{invitationStats.confirmedGuestCount}</span>
+                                    <span class="inv-stats-card__label label-large">{inv.statsCapacityUsed}</span>
+                                    <span class="inv-stats-card__hint body-small">{inv.statsCapacityUsedHint}</span>
+                                  </div>
+                                  <div class="inv-stats-card">
+                                    <span class="inv-stats-card__value">{invitationStats.capacityOpenGuests}</span>
+                                    <span class="inv-stats-card__label label-large">{inv.statsCapacityOpen}</span>
+                                  </div>
+                                  <div class="inv-stats-card">
+                                    <span class="inv-stats-card__value">{invitationStats.capacityUsedPercent}%</span>
+                                    <span class="inv-stats-card__label label-large">{inv.statsCapacityPercent}</span>
+                                    <div class="inv-stats-bar">
+                                      <div class="inv-stats-bar__track">
+                                        <div
+                                          class:list={[
+                                            'inv-stats-bar__fill',
+                                            invitationStats.capacityUsedPercent > 100 && 'is-warn',
+                                          ]}
+                                          style={`width: ${Math.min(100, invitationStats.capacityUsedPercent)}%`}
+                                        ></div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div>
+                                <h4 class="inv-stats-section-title label-large">{inv.statsAttendance}</h4>
+                                <div class="inv-stats-cards">
+                                  <div class="inv-stats-card">
+                                    <span class="inv-stats-card__value">{invitationStats.ceremonyOnlyGuests}</span>
+                                    <span class="inv-stats-card__label label-large">{inv.statsCeremonyOnly}</span>
+                                  </div>
+                                  <div class="inv-stats-card">
+                                    <span class="inv-stats-card__value">{invitationStats.partyOnlyGuests}</span>
+                                    <span class="inv-stats-card__label label-large">{inv.statsPartyOnly}</span>
+                                  </div>
+                                  <div class="inv-stats-card">
+                                    <span class="inv-stats-card__value">{invitationStats.bothGuests}</span>
+                                    <span class="inv-stats-card__label label-large">{inv.statsBoth}</span>
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div>
+                                <h4 class="inv-stats-section-title label-large">{inv.statsExtras}</h4>
+                                <div class="inv-stats-cards">
+                                  <div class="inv-stats-card">
+                                    <span class="inv-stats-card__value">{invitationStats.farAwayCount}</span>
+                                    <span class="inv-stats-card__label label-large">{inv.statsFarAway}</span>
+                                  </div>
+                                  <div class="inv-stats-card">
+                                    <span class="inv-stats-card__value">{invitationStats.recentResponsesCount}</span>
+                                    <span class="inv-stats-card__label label-large">{inv.statsRecent}</span>
+                                  </div>
+                                  <div class="inv-stats-card">
+                                    <span class="inv-stats-card__value">
+                                      {invitationStats.avgMaxGuestsPerInvitation.toFixed(1)}
+                                    </span>
+                                    <span class="inv-stats-card__label label-large">{inv.statsAvgMax}</span>
+                                  </div>
+                                  <div class="inv-stats-card">
+                                    <span class="inv-stats-card__value">
+                                      {invitationStats.avgConfirmedGuests.toFixed(1)}
+                                    </span>
+                                    <span class="inv-stats-card__label label-large">{inv.statsAvgConfirmed}</span>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </section>
+                        )
+                      }
                     </div>
+
+                    <script
+                      id="invitation-name-lookup-data"
+                      type="application/json"
+                      set:html={JSON.stringify(invitationNameLookup)}
+                    />
+
+                    <dialog
+                      class="edit-dialog invitation-create-confirm-dialog"
+                      id="invitation-confirm-dialog"
+                      aria-labelledby="invitation-confirm-title"
+                      data-label-names={inv.names}
+                      data-label-max-guests={inv.maxGuests}
+                      data-label-far-away={inv.farAwayContinent}
+                      data-label-yes={inv.yes}
+                      data-label-no={inv.no}
+                      data-label-create-title={inv.createConfirmTitle}
+                      data-label-create-body={inv.createConfirmBody}
+                      data-label-create-submit={inv.createConfirmCreate}
+                      data-label-create-summary={inv.createConfirmNew}
+                      data-label-edit-title={inv.editConfirmTitle}
+                      data-label-edit-body={inv.editConfirmBody}
+                      data-label-edit-submit={inv.editConfirmSave}
+                      data-label-edit-summary={inv.editConfirmSummary}
+                      data-label-warnings-title={inv.confirmWarningsTitle}
+                      data-label-existing-invitation={inv.duplicateExistingInvitation}
+                      data-label-duplicate={inv.duplicateNameWarning}
+                      data-warning-max-less-than-names={inv.maxLessThanNamesWarning}
+                      data-label-existing-names={inv.duplicateExistingNames}
+                      data-label-existing-link={inv.duplicateExistingLink}
+                      data-label-existing-max={inv.duplicateExistingMaxGuests}
+                      data-label-existing-status={inv.duplicateExistingStatus}
+                      data-status-pending={inv.statusPending}
+                      data-status-confirmed={inv.statusSubmitted}
+                      data-status-declined={inv.statusCancelled}
+                    >
+                      <div class="dialog-card">
+                        <div class="dialog-body">
+                          <div class="inv-create-confirm-dialog-head">
+                            <span
+                              class="material-symbols-outlined"
+                              id="invitation-confirm-icon"
+                              aria-hidden="true"
+                            >
+                              mail
+                            </span>
+                            <div>
+                              <h3 class="title-large" id="invitation-confirm-title">
+                                {inv.createConfirmTitle}
+                              </h3>
+                              <p class="body-medium" id="invitation-confirm-body">
+                                {inv.createConfirmBody}
+                              </p>
+                            </div>
+                          </div>
+                          <div class="inv-create-confirm-content">
+                            <div id="invitation-confirm-summary"></div>
+                            <div class="inv-create-confirm-warnings" id="invitation-confirm-warnings" hidden></div>
+                          </div>
+                        </div>
+                        <div class="dialog-actions">
+                          <button
+                            class="md-btn md-btn-text label-large"
+                            type="button"
+                            data-dialog-cancel="invitation-confirm-dialog"
+                          >
+                            {inv.cancel}
+                          </button>
+                          <button
+                            class="md-btn md-btn-filled label-large"
+                            type="button"
+                            id="invitation-confirm-submit"
+                          >
+                            {inv.createConfirmCreate}
+                          </button>
+                        </div>
+                      </div>
+                    </dialog>
+
+                    <dialog
+                      class="edit-dialog invitation-qr-dialog"
+                      id="invitation-qr-dialog"
+                      aria-labelledby="invitation-qr-title"
+                    >
+                      <div class="dialog-card">
+                        <div class="dialog-body">
+                          <h3 class="title-large" id="invitation-qr-title">{inv.qr}</h3>
+                          <div class="invitation-qr-dialog__frame">
+                            <img id="invitation-qr-large" src="" alt={inv.qr} width="320" height="320" />
+                          </div>
+                          <p class="body-medium invitation-qr-dialog__caption" id="invitation-qr-caption"></p>
+                        </div>
+                        <div class="dialog-actions">
+                          <button
+                            class="md-btn md-btn-text label-large"
+                            type="button"
+                            data-dialog-cancel="invitation-qr-dialog"
+                          >
+                            {inv.qrClose}
+                          </button>
+                        </div>
+                      </div>
+                    </dialog>
+
+                    <dialog
+                      class="delete-dialog"
+                      id="invitation-delete-dialog"
+                      aria-labelledby="invitation-delete-title"
+                    >
+                      <form method="POST" class="dialog-card">
+                        <input type="hidden" name="intent" value="invitation_delete" />
+                        <input type="hidden" name="tab" value="invitations" />
+                        <input type="hidden" name="id" id="invitation-delete-id" value="" />
+                        <div class="dialog-body">
+                          <h3 class="title-large" id="invitation-delete-title">
+                            {inv.deleteTitle}
+                          </h3>
+                          <p
+                            class="body-medium"
+                            id="invitation-delete-body"
+                            data-base={inv.deleteConfirm}
+                          >
+                            {inv.deleteConfirm}
+                          </p>
+                        </div>
+                        <div class="dialog-actions">
+                          <button
+                            class="md-btn md-btn-text label-large"
+                            type="button"
+                            data-dialog-cancel="invitation-delete-dialog"
+                          >
+                            {inv.cancel}
+                          </button>
+                          <button class="md-btn md-btn-filled danger label-large" type="submit">
+                            {inv.deleteInvitation}
+                          </button>
+                        </div>
+                      </form>
+                    </dialog>
+
+                    <dialog
+                      class="edit-dialog invitation-edit-dialog"
+                      id="invitation-edit-dialog"
+                      aria-labelledby="invitation-edit-title"
+                    >
+                      <form method="POST" class="dialog-card" id="invitation-edit-form">
+                        <input type="hidden" name="intent" value="invitation_update" />
+                        <input type="hidden" name="tab" value="invitations" />
+                        <input type="hidden" name="id" id="invitation-edit-id" value="" />
+                        <div class="dialog-body">
+                          <h3 class="title-large" id="invitation-edit-title">
+                            {inv.editTitle}
+                          </h3>
+                          <div class="field inv-field-names">
+                            <span class="label-large">{inv.names}</span>
+                            <div
+                              class="inv-guest-name-fields"
+                              id="invitation-edit-name-fields"
+                              data-field-label={inv.nameField}
+                              data-placeholder={inv.namePlaceholder}
+                            ></div>
+                            <p class="body-small" style="opacity:0.85;margin:0.25rem 0 0">
+                              {inv.namesHint}
+                            </p>
+                          </div>
+                          <div class="field">
+                            <label class="label-large" for="invitation-edit-max-guests">
+                              {inv.maxGuests}
+                            </label>
+                            <input
+                              id="invitation-edit-max-guests"
+                              name="max_guests"
+                              type="number"
+                              min="1"
+                              step="1"
+                              value="1"
+                              required
+                              class="body-medium"
+                            />
+                          </div>
+                          <div class="field inv-field-far">
+                            <label class="invitation-far-away-check label-large" for="invitation-edit-far-away">
+                              <input
+                                id="invitation-edit-far-away"
+                                name="comes_from_other_continent"
+                                type="checkbox"
+                                value="1"
+                              />
+                              {inv.farAwayContinent}
+                            </label>
+                            <p class="body-small" style="opacity:0.85;margin:0.35rem 0 0">
+                              {inv.farAwayContinentHint}
+                            </p>
+                          </div>
+                        </div>
+                        <div class="dialog-actions">
+                          <button
+                            class="md-btn md-btn-text label-large"
+                            type="button"
+                            data-dialog-cancel="invitation-edit-dialog"
+                          >
+                            {inv.cancel}
+                          </button>
+                          <button class="md-btn md-btn-filled label-large" type="submit">
+                            {inv.save}
+                          </button>
+                        </div>
+                      </form>
+                    </dialog>
                   </>
                 ) : tab === 'guestbook' ? (
                   <>
@@ -4031,6 +5817,23 @@ const pageTokens: PageToken[] = (() => {
                     </div>
 
                     {
+                      actionError && (
+                        <div class="banner error" role="alert">
+                          <span class="material-symbols-outlined" aria-hidden="true">error</span>
+                          <p class="body-medium">{actionError}</p>
+                        </div>
+                      )
+                    }
+                    {
+                      actionOk && (
+                        <div class="banner success" role="status">
+                          <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+                          <p class="body-medium">{actionOk}</p>
+                        </div>
+                      )
+                    }
+
+                    {
                       !spotifyConfigured && (
                         <div class="spotify-alert" role="alert" style="margin-bottom:1.25rem">
                           <span class="material-symbols-outlined" aria-hidden="true">warning</span>
@@ -4097,14 +5900,59 @@ const pageTokens: PageToken[] = (() => {
                           }
                           <a
                             class="md-btn md-btn-text label-large"
-                            href={`/${lang}/location#playlist`}
+                            href={`/${lang}/song-wishes`}
                             target="_blank"
                             rel="noreferrer"
                           >
                             <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
-                            {a.spotify.viewGuestbook}
+                            {a.spotify.viewOnSite}
                           </a>
                         </div>
+
+                        {
+                          spotifyWriteReady && spotifyUserPlaylists.length > 0 && (
+                            <div class="spotify-playlist-picker">
+                              <h4 class="title-small">{a.spotify.websitePlaylistTitle}</h4>
+                              <p class="body-small">{a.spotify.websitePlaylistBody}</p>
+                              <ul class="spotify-playlist-list">
+                                {spotifyUserPlaylists.map((playlist) => {
+                                  const isActive = playlist.id === activeSpotifyPlaylistId
+                                  return (
+                                    <li
+                                      class:list={['spotify-playlist-item', isActive && 'is-active']}
+                                    >
+                                      <div class="spotify-playlist-item__meta">
+                                        <strong class="label-large">{playlist.name}</strong>
+                                        <span>
+                                          {a.spotify.trackCount.replace(
+                                            '{count}',
+                                            String(playlist.trackCount),
+                                          )}
+                                        </span>
+                                      </div>
+                                      {
+                                        isActive ? (
+                                          <span class="chip label-small active">
+                                            {a.spotify.websitePlaylistActive}
+                                          </span>
+                                        ) : (
+                                          <form method="POST">
+                                            <input type="hidden" name="intent" value="spotify_set_playlist" />
+                                            <input type="hidden" name="tab" value="spotify" />
+                                            <input type="hidden" name="playlist_id" value={playlist.id} />
+                                            <button class="md-btn md-btn-tonal label-large" type="submit">
+                                              {a.spotify.websitePlaylistUse}
+                                            </button>
+                                          </form>
+                                        )
+                                      }
+                                    </li>
+                                  )
+                                })}
+                              </ul>
+                            </div>
+                          )
+                        }
 
                         {
                           spotifyPlaylist?.embedUrl ? (
@@ -4701,6 +6549,10 @@ const pageTokens: PageToken[] = (() => {
           'media-bulk-tags-dialog',
           'inquiry-delete-dialog',
           'guest-photo-delete-dialog',
+          'invitation-delete-dialog',
+          'invitation-edit-dialog',
+          'invitation-confirm-dialog',
+          'invitation-qr-dialog',
         ].forEach((id) => {
           const dialog = document.getElementById(id)
           dialog?.addEventListener('click', (event) => {
@@ -4723,6 +6575,178 @@ const pageTokens: PageToken[] = (() => {
             openDialog('inquiry-delete-dialog')
           })
         })
+
+        document.querySelectorAll('[data-invitation-delete-open]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idInput = document.getElementById('invitation-delete-id')
+            const body = document.getElementById('invitation-delete-body')
+            if (idInput) idInput.value = btn.getAttribute('data-id') || ''
+            if (body) {
+              const names = btn.getAttribute('data-names') || ''
+              const base = body.getAttribute('data-base') || ''
+              body.textContent = names ? `${base} (${names})` : base
+            }
+            openDialog('invitation-delete-dialog')
+          })
+        })
+
+        document.querySelectorAll('[data-invitation-qr-open]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const img = document.getElementById('invitation-qr-large')
+            const caption = document.getElementById('invitation-qr-caption')
+            const src = btn.getAttribute('data-qr-src') || ''
+            const alt = btn.getAttribute('data-qr-alt') || ''
+            if (img instanceof HTMLImageElement) {
+              img.src = src
+              img.alt = alt
+            }
+            if (caption) caption.textContent = alt
+            openDialog('invitation-qr-dialog')
+          })
+        })
+
+        ;(() => {
+          const fields = document.getElementById('invitation-edit-name-fields')
+          const form = document.getElementById('invitation-edit-form')
+          if (!fields || !form) return
+
+          const fieldLabel = fields.getAttribute('data-field-label') || 'Name'
+          const placeholder = fields.getAttribute('data-placeholder') || ''
+
+          function clearFields() {
+            fields.innerHTML = ''
+          }
+
+          function addNameField(value = '') {
+            const index = fields.querySelectorAll('.inv-guest-name-input').length
+            const row = document.createElement('div')
+            row.className = 'inv-guest-name-row'
+            const label = document.createElement('label')
+            label.className = 'body-small'
+            const input = document.createElement('input')
+            input.type = 'text'
+            input.name = 'names'
+            input.className = 'inv-guest-name-input'
+            input.id = `invitation-edit-name-${index}`
+            input.placeholder = placeholder
+            input.autocomplete = 'name'
+            input.value = value
+            label.htmlFor = input.id
+            label.textContent = `${fieldLabel} ${index + 1}`
+            row.appendChild(label)
+            row.appendChild(input)
+            fields.appendChild(row)
+            return input
+          }
+
+          function ensureTrailingEmpty() {
+            const inputs = Array.from(fields.querySelectorAll('.inv-guest-name-input'))
+            const last = inputs[inputs.length - 1]
+            if (!last || last.value.trim()) addNameField('')
+          }
+
+          function trimTrailingEmpty() {
+            const inputs = Array.from(fields.querySelectorAll('.inv-guest-name-input'))
+            while (
+              inputs.length > 1 &&
+              !inputs[inputs.length - 1].value.trim() &&
+              !inputs[inputs.length - 2].value.trim()
+            ) {
+              inputs[inputs.length - 1].closest('.inv-guest-name-row')?.remove()
+              inputs.pop()
+            }
+          }
+
+          function relabel() {
+            fields.querySelectorAll('.inv-guest-name-row').forEach((row, index) => {
+              const label = row.querySelector('label')
+              const input = row.querySelector('.inv-guest-name-input')
+              if (label instanceof HTMLLabelElement) {
+                label.textContent = `${fieldLabel} ${index + 1}`
+              }
+              if (input instanceof HTMLInputElement) {
+                input.id = `invitation-edit-name-${index}`
+                if (label instanceof HTMLLabelElement) label.htmlFor = input.id
+              }
+            })
+          }
+
+          function setNames(names) {
+            clearFields()
+            const list = Array.isArray(names) && names.length ? names : ['']
+            list.forEach((name) => addNameField(String(name)))
+            ensureTrailingEmpty()
+          }
+
+          fields.addEventListener('input', (event) => {
+            const target = event.target
+            if (!(target instanceof HTMLInputElement) || !target.classList.contains('inv-guest-name-input')) return
+            const inputs = fields.querySelectorAll('.inv-guest-name-input')
+            const last = inputs[inputs.length - 1]
+            if (target === last && target.value.trim()) {
+              addNameField('')
+            }
+            trimTrailingEmpty()
+            relabel()
+          })
+
+          form.addEventListener('submit', (event) => {
+            trimTrailingEmpty()
+            const names = Array.from(fields.querySelectorAll('.inv-guest-name-input'))
+              .map((input) => input.value.trim())
+              .filter(Boolean)
+            if (!names.length) {
+              event.preventDefault()
+              const first = fields.querySelector('.inv-guest-name-input')
+              if (first instanceof HTMLInputElement) first.focus()
+              return
+            }
+            if (window.__invitationConfirm?.consumeSkip()) return
+            event.preventDefault()
+            const maxInput = document.getElementById('invitation-edit-max-guests')
+            const farInput = document.getElementById('invitation-edit-far-away')
+            const idInput = document.getElementById('invitation-edit-id')
+            const maxGuests =
+              maxInput instanceof HTMLInputElement ? Number(maxInput.value || 1) : 1
+            const farAway = farInput instanceof HTMLInputElement && farInput.checked
+            const excludeId = idInput instanceof HTMLInputElement ? idInput.value : ''
+            if (window.__invitationConfirm) {
+              window.__invitationConfirm.open({
+                mode: 'edit',
+                names,
+                maxGuests,
+                farAway,
+                excludeId,
+                form,
+              })
+            }
+          })
+
+          document.querySelectorAll('[data-invitation-edit-open]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const idInput = document.getElementById('invitation-edit-id')
+              const maxInput = document.getElementById('invitation-edit-max-guests')
+              const farInput = document.getElementById('invitation-edit-far-away')
+              if (idInput) idInput.value = btn.getAttribute('data-id') || ''
+              if (maxInput instanceof HTMLInputElement) {
+                maxInput.value = btn.getAttribute('data-max-guests') || '1'
+              }
+              if (farInput instanceof HTMLInputElement) {
+                farInput.checked = btn.getAttribute('data-far-away') === '1'
+              }
+              let names = []
+              try {
+                names = JSON.parse(btn.getAttribute('data-names') || '[]')
+              } catch {
+                names = []
+              }
+              setNames(names)
+              openDialog('invitation-edit-dialog')
+              const first = fields.querySelector('.inv-guest-name-input')
+              if (first instanceof HTMLInputElement) first.focus()
+            })
+          })
+        })()
 
         document.querySelectorAll('[data-delete-open]').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -5024,19 +7048,446 @@ const pageTokens: PageToken[] = (() => {
           const el = btn
           const link = el.getAttribute('data-copy-link') || ''
           const copiedLabel = el.getAttribute('data-copied-label') || 'Copied'
-          const original = el.innerHTML
+          const originalTitle = el.getAttribute('title') || ''
           el.addEventListener('click', async () => {
             try {
               await navigator.clipboard.writeText(link)
-              el.textContent = copiedLabel
+              el.setAttribute('title', copiedLabel)
               window.setTimeout(() => {
-                el.innerHTML = original
+                el.setAttribute('title', originalTitle)
               }, 1600)
             } catch {
               window.prompt('Copy link', link)
             }
           })
         })
+      })()
+
+      ;(() => {
+        const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
+        document.querySelectorAll('[data-native-share]').forEach((btn) => {
+          if (canNativeShare) btn.removeAttribute('hidden')
+        })
+
+        const closeMenus = (except) => {
+          document.querySelectorAll('.invitation-share-wrap').forEach((wrap) => {
+            if (except && wrap === except) return
+            const menu = wrap.querySelector('.invitation-share-menu')
+            const toggle = wrap.querySelector('[data-share-toggle]')
+            if (menu) menu.hidden = true
+            if (toggle) toggle.setAttribute('aria-expanded', 'false')
+          })
+        }
+
+        document.querySelectorAll('[data-share-toggle]').forEach((btn) => {
+          const wrap = btn.closest('.invitation-share-wrap')
+          if (!wrap) return
+          const menu = wrap.querySelector('.invitation-share-menu')
+          if (!menu) return
+
+          btn.addEventListener('click', () => {
+            const willOpen = menu.hidden
+            closeMenus(wrap)
+            menu.hidden = !willOpen
+            btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false')
+          })
+        })
+
+        document.querySelectorAll('[data-native-share]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const wrap = btn.closest('.invitation-share-wrap')
+            if (!wrap || !canNativeShare) return
+            const url = wrap.getAttribute('data-share-url') || ''
+            const text = wrap.getAttribute('data-share-text') || ''
+            try {
+              await navigator.share({ url, text })
+              closeMenus()
+            } catch (err) {
+              if (err instanceof Error && err.name === 'AbortError') return
+            }
+          })
+        })
+
+        document.addEventListener('click', (event) => {
+          const target = event.target
+          if (target instanceof Element && target.closest('.invitation-share-wrap')) return
+          closeMenus()
+        })
+      })()
+
+      ;(() => {
+        const confirmDialog = document.getElementById('invitation-confirm-dialog')
+        const confirmSummary = document.getElementById('invitation-confirm-summary')
+        const confirmWarnings = document.getElementById('invitation-confirm-warnings')
+        const confirmSubmit = document.getElementById('invitation-confirm-submit')
+        const confirmTitle = document.getElementById('invitation-confirm-title')
+        const confirmBody = document.getElementById('invitation-confirm-body')
+        const confirmIcon = document.getElementById('invitation-confirm-icon')
+        const lookupScript = document.getElementById('invitation-name-lookup-data')
+        if (!confirmDialog) return
+
+        let invitationLookup = []
+        if (lookupScript?.textContent) {
+          try {
+            invitationLookup = JSON.parse(lookupScript.textContent)
+          } catch {
+            invitationLookup = []
+          }
+        }
+
+        let skipConfirm = false
+        let pendingForm = null
+
+        function escapeHtml(value) {
+          return String(value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+        }
+
+        function normalizeNameKey(name) {
+          return name.trim().toLowerCase()
+        }
+
+        function findDuplicates(names, excludeId = '') {
+          const byKey = new Map()
+          for (const invitation of invitationLookup) {
+            if (!invitation?.names) continue
+            if (excludeId && invitation.id === excludeId) continue
+            for (const name of invitation.names) {
+              const key = normalizeNameKey(String(name))
+              if (key && !byKey.has(key)) byKey.set(key, invitation)
+            }
+          }
+          const seen = new Set()
+          const duplicates = []
+          for (const name of names) {
+            const trimmed = name.trim()
+            const key = normalizeNameKey(trimmed)
+            if (!key || seen.has(key)) continue
+            const invitation = byKey.get(key)
+            if (invitation) {
+              seen.add(key)
+              duplicates.push({ name: trimmed, invitation })
+            }
+          }
+          return duplicates
+        }
+
+        function statusLabel(status) {
+          if (status === 'confirmed') return confirmDialog.getAttribute('data-status-confirmed') || ''
+          if (status === 'declined') return confirmDialog.getAttribute('data-status-declined') || ''
+          return confirmDialog.getAttribute('data-status-pending') || ''
+        }
+
+        function statusClass(status) {
+          if (status === 'confirmed') return 'is-confirmed'
+          if (status === 'declined') return 'is-declined'
+          return ''
+        }
+
+        function warningBannerHtml(message, { heading = false } = {}) {
+          return `
+            <div class="md-warning-banner${heading ? ' inv-create-confirm-warnings-heading' : ''}" role="${heading ? 'status' : 'alert'}">
+              <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+              <p class="body-medium">${escapeHtml(message)}</p>
+            </div>
+          `
+        }
+
+        function fillConfirmDialog({ mode, names, maxGuests, farAway, excludeId }) {
+          if (!confirmSummary) return
+
+          const isEdit = mode === 'edit'
+          const labelNames = confirmDialog.getAttribute('data-label-names') || 'Names'
+          const labelMax = confirmDialog.getAttribute('data-label-max-guests') || 'Max'
+          const labelFar = confirmDialog.getAttribute('data-label-far-away') || 'Far away'
+          const labelYes = confirmDialog.getAttribute('data-label-yes') || 'Yes'
+          const labelNo = confirmDialog.getAttribute('data-label-no') || 'No'
+          const labelSummary = isEdit
+            ? confirmDialog.getAttribute('data-label-edit-summary') || 'Updated invitation'
+            : confirmDialog.getAttribute('data-label-create-summary') || 'New invitation'
+          const labelWarningsTitle =
+            confirmDialog.getAttribute('data-label-warnings-title') || 'Warnings'
+          const labelExistingInvitation =
+            confirmDialog.getAttribute('data-label-existing-invitation') || 'Existing invitation'
+          const labelDuplicate = confirmDialog.getAttribute('data-label-duplicate') || ''
+          const labelExistingNames = confirmDialog.getAttribute('data-label-existing-names') || ''
+          const labelExistingLink = confirmDialog.getAttribute('data-label-existing-link') || ''
+          const labelExistingMax = confirmDialog.getAttribute('data-label-existing-max') || ''
+          const labelExistingStatus = confirmDialog.getAttribute('data-label-existing-status') || ''
+          const warningMaxLessTemplate =
+            confirmDialog.getAttribute('data-warning-max-less-than-names') || ''
+
+          if (confirmTitle) {
+            confirmTitle.textContent = isEdit
+              ? confirmDialog.getAttribute('data-label-edit-title') || ''
+              : confirmDialog.getAttribute('data-label-create-title') || ''
+          }
+          if (confirmBody) {
+            confirmBody.textContent = isEdit
+              ? confirmDialog.getAttribute('data-label-edit-body') || ''
+              : confirmDialog.getAttribute('data-label-create-body') || ''
+          }
+          if (confirmSubmit) {
+            confirmSubmit.textContent = isEdit
+              ? confirmDialog.getAttribute('data-label-edit-submit') || ''
+              : confirmDialog.getAttribute('data-label-create-submit') || ''
+          }
+          if (confirmIcon) {
+            confirmIcon.textContent = isEdit ? 'edit' : 'mail'
+          }
+
+          const namesHtml = names
+            .map((name) => `<span class="invitation-name-chip title-small">${escapeHtml(name)}</span>`)
+            .join('')
+          const summaryIcon = isEdit ? 'edit' : 'person_add'
+
+          confirmSummary.innerHTML = `
+            <div class="inv-create-confirm-surface-card">
+              <div class="inv-create-confirm-card-head">
+                <span class="material-symbols-outlined" aria-hidden="true">${summaryIcon}</span>
+                <h4 class="title-medium">${escapeHtml(labelSummary)}</h4>
+              </div>
+              <div class="inv-create-confirm-detail-grid">
+                <div class="inv-create-confirm-detail-card is-wide">
+                  <span class="label-medium">${escapeHtml(labelNames)}</span>
+                  <div class="inv-create-confirm-names">${namesHtml}</div>
+                </div>
+                <div class="inv-create-confirm-detail-card">
+                  <span class="label-medium">${escapeHtml(labelMax)}</span>
+                  <span class="inv-create-confirm-detail-value title-medium">${maxGuests}</span>
+                </div>
+                <div class="inv-create-confirm-detail-card">
+                  <span class="label-medium">${escapeHtml(labelFar)}</span>
+                  <span class="inv-create-confirm-detail-value body-large">${farAway ? escapeHtml(labelYes) : escapeHtml(labelNo)}</span>
+                </div>
+              </div>
+            </div>
+          `
+
+          const duplicates = findDuplicates(names, excludeId)
+          const hasMaxWarning = maxGuests < names.length && Boolean(warningMaxLessTemplate)
+          const hasDuplicates = duplicates.length > 0
+          const hasWarnings = hasMaxWarning || hasDuplicates
+
+          if (!confirmWarnings) return
+          if (!hasWarnings) {
+            confirmWarnings.hidden = true
+            confirmWarnings.innerHTML = ''
+            return
+          }
+
+          confirmWarnings.hidden = false
+          let warningsHtml = warningBannerHtml(labelWarningsTitle, { heading: true })
+          warningsHtml += '<div class="inv-create-confirm-warnings-list">'
+
+          if (hasMaxWarning) {
+            warningsHtml += warningBannerHtml(
+              warningMaxLessTemplate
+                .replace('{max}', String(maxGuests))
+                .replace('{count}', String(names.length)),
+            )
+          }
+
+          if (hasDuplicates) {
+            warningsHtml += duplicates
+              .map(({ name, invitation }) => {
+                const existingNames = (invitation.names || [])
+                  .map(
+                    (n) =>
+                      `<span class="invitation-name-chip title-small">${escapeHtml(String(n))}</span>`,
+                  )
+                  .join('')
+                const warning = labelDuplicate.replace('{name}', name)
+                const status = invitation.status || 'pending'
+                const statusText = statusLabel(status)
+                const statusIcon =
+                  status === 'confirmed'
+                    ? 'check_circle'
+                    : status === 'declined'
+                      ? 'cancel'
+                      : 'schedule'
+                return `
+                  <div class="inv-create-confirm-duplicate-block">
+                    ${warningBannerHtml(warning)}
+                    <div class="inv-create-confirm-surface-card">
+                      <div class="inv-create-confirm-card-head">
+                        <span class="material-symbols-outlined" aria-hidden="true">confirmation_number</span>
+                        <h5 class="title-small">${escapeHtml(labelExistingInvitation)}</h5>
+                      </div>
+                      <div class="inv-create-confirm-detail-grid">
+                        <div class="inv-create-confirm-detail-card is-wide">
+                          <span class="label-medium">${escapeHtml(labelExistingNames)}</span>
+                          <div class="inv-create-confirm-names">${existingNames}</div>
+                        </div>
+                        <div class="inv-create-confirm-detail-card is-wide">
+                          <span class="label-medium">${escapeHtml(labelExistingLink)}</span>
+                          <div class="inv-create-confirm-link-box">
+                            <span class="material-symbols-outlined" aria-hidden="true">link</span>
+                            <span>${escapeHtml(invitation.link || '')}</span>
+                          </div>
+                        </div>
+                        <div class="inv-create-confirm-detail-card">
+                          <span class="label-medium">${escapeHtml(labelExistingMax)}</span>
+                          <span class="inv-create-confirm-detail-value title-medium">${invitation.maxGuests ?? ''}</span>
+                        </div>
+                        <div class="inv-create-confirm-detail-card">
+                          <span class="label-medium">${escapeHtml(labelExistingStatus)}</span>
+                          <span class="inv-create-confirm-status label-small ${statusClass(status)}">
+                            <span class="material-symbols-outlined" aria-hidden="true" style="font-size:1rem">${statusIcon}</span>
+                            ${escapeHtml(statusText)}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                `
+              })
+              .join('')
+          }
+
+          warningsHtml += '</div>'
+          confirmWarnings.innerHTML = warningsHtml
+        }
+
+        window.__invitationConfirm = {
+          consumeSkip() {
+            if (!skipConfirm) return false
+            skipConfirm = false
+            return true
+          },
+          open({ mode, names, maxGuests, farAway, excludeId = '', form }) {
+            pendingForm = form || null
+            fillConfirmDialog({ mode, names, maxGuests, farAway, excludeId })
+            if (typeof confirmDialog.showModal === 'function') {
+              confirmDialog.showModal()
+            } else if (pendingForm) {
+              skipConfirm = true
+              pendingForm.requestSubmit()
+            }
+          },
+        }
+
+        if (confirmSubmit) {
+          confirmSubmit.addEventListener('click', () => {
+            if (typeof confirmDialog.close === 'function') confirmDialog.close()
+            if (!pendingForm) return
+            skipConfirm = true
+            const formToSubmit = pendingForm
+            pendingForm = null
+            formToSubmit.requestSubmit()
+          })
+        }
+      })()
+
+      ;(() => {
+        const container = document.getElementById('inv-name-fields')
+        const form = document.getElementById('invitation-create-form')
+        if (!container || !form) return
+
+        const fieldLabel = container.getAttribute('data-field-label') || 'Name'
+        const placeholder = container.getAttribute('data-placeholder') || ''
+
+        function addNameField(value = '') {
+          const index = container.querySelectorAll('.inv-guest-name-input').length
+          const row = document.createElement('div')
+          row.className = 'inv-guest-name-row'
+          const label = document.createElement('label')
+          label.className = 'body-small'
+          const input = document.createElement('input')
+          input.type = 'text'
+          input.name = 'names'
+          input.className = 'inv-guest-name-input'
+          input.id = `inv-name-${index}`
+          input.placeholder = placeholder
+          input.autocomplete = 'name'
+          input.value = value
+          label.htmlFor = input.id
+          label.textContent = `${fieldLabel} ${index + 1}`
+          row.appendChild(label)
+          row.appendChild(input)
+          container.appendChild(row)
+          return input
+        }
+
+        function trimTrailingEmpty() {
+          const inputs = Array.from(container.querySelectorAll('.inv-guest-name-input'))
+          while (
+            inputs.length > 1 &&
+            !inputs[inputs.length - 1].value.trim() &&
+            !inputs[inputs.length - 2].value.trim()
+          ) {
+            inputs[inputs.length - 1].closest('.inv-guest-name-row')?.remove()
+            inputs.pop()
+          }
+        }
+
+        function relabel() {
+          container.querySelectorAll('.inv-guest-name-row').forEach((row, index) => {
+            const label = row.querySelector('label')
+            const input = row.querySelector('.inv-guest-name-input')
+            if (label instanceof HTMLLabelElement) {
+              label.textContent = `${fieldLabel} ${index + 1}`
+            }
+            if (input instanceof HTMLInputElement) {
+              input.id = `inv-name-${index}`
+              if (label instanceof HTMLLabelElement) label.htmlFor = input.id
+            }
+          })
+        }
+
+        container.addEventListener('input', (event) => {
+          const target = event.target
+          if (!(target instanceof HTMLInputElement) || !target.classList.contains('inv-guest-name-input')) return
+          const inputs = container.querySelectorAll('.inv-guest-name-input')
+          const last = inputs[inputs.length - 1]
+          if (target === last && target.value.trim()) {
+            addNameField('')
+          }
+          trimTrailingEmpty()
+          relabel()
+        })
+
+        form.addEventListener('submit', (event) => {
+          trimTrailingEmpty()
+          const names = Array.from(container.querySelectorAll('.inv-guest-name-input'))
+            .map((input) => input.value.trim())
+            .filter(Boolean)
+          if (!names.length) {
+            event.preventDefault()
+            const first = container.querySelector('.inv-guest-name-input')
+            if (first instanceof HTMLInputElement) first.focus()
+            return
+          }
+          if (window.__invitationConfirm?.consumeSkip()) return
+          event.preventDefault()
+          const maxGuestsInput = document.getElementById('inv-max-guests')
+          const maxGuests =
+            maxGuestsInput instanceof HTMLInputElement ? Number(maxGuestsInput.value || 1) : 1
+          const farAwayInput = document.getElementById('inv-far-away')
+          const farAway = farAwayInput instanceof HTMLInputElement && farAwayInput.checked
+          if (window.__invitationConfirm) {
+            window.__invitationConfirm.open({
+              mode: 'create',
+              names,
+              maxGuests,
+              farAway,
+              form,
+            })
+          }
+        })
+
+        if (!container.querySelector('.inv-guest-name-input')) {
+          addNameField()
+        } else {
+          const inputs = container.querySelectorAll('.inv-guest-name-input')
+          const last = inputs[inputs.length - 1]
+          if (last instanceof HTMLInputElement && last.value.trim()) {
+            addNameField('')
+          }
+        }
       })()
     </script>
   </body>

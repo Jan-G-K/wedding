@@ -8,6 +8,7 @@ export type Database = {
           id: string
           names: string[]
           max_guests: number
+          comes_from_other_continent: boolean
           created_at: string
           updated_at: string
         }
@@ -15,12 +16,14 @@ export type Database = {
           id?: string
           names: string[]
           max_guests: number
+          comes_from_other_continent?: boolean
           created_at?: string
           updated_at?: string
         }
         Update: {
           names?: string[]
           max_guests?: number
+          comes_from_other_continent?: boolean
           updated_at?: string
         }
       }
@@ -30,6 +33,7 @@ export type Database = {
           invitation_id: string
           attending_ceremony: boolean
           attending_reception: boolean
+          not_attending: boolean
           guest_count: number
           dietary_notes: string | null
           message: string | null
@@ -42,6 +46,7 @@ export type Database = {
           invitation_id: string
           attending_ceremony?: boolean
           attending_reception?: boolean
+          not_attending?: boolean
           guest_count?: number
           dietary_notes?: string | null
           message?: string | null
@@ -52,6 +57,7 @@ export type Database = {
         Update: {
           attending_ceremony?: boolean
           attending_reception?: boolean
+          not_attending?: boolean
           guest_count?: number
           dietary_notes?: string | null
           message?: string | null

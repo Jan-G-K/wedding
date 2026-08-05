@@ -1,0 +1,168 @@
+/* Shared seal + RSVP dialog styles for /invitation and /invitation2 */
+
+:root {
+  --inv-blush: #c97b8a;
+  --inv-blush-deep: #a85d6c;
+  --inv-leaf: #6b7f5c;
+  --inv-leaf-soft: #8fa07e;
+  --inv-paper: #fff8f2;
+  --inv-paper-edge: #f3e4d6;
+  --inv-ink: #3d2c2e;
+  --inv-muted: #6d5659;
+  --inv-gold: #b08a4f;
+}
+
+.invitation-rsvp {
+  display: grid;
+  justify-items: center;
+  gap: 0.65rem;
+}
+
+.invitation-rsvp__done {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--inv-leaf);
+}
+
+.invitation-seal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 9.5rem;
+  min-height: 9.5rem;
+  padding: 1rem;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  color: #fff8f2;
+  background:
+    radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--inv-blush) 75%, white), transparent 55%),
+    radial-gradient(circle at 70% 75%, color-mix(in srgb, var(--inv-blush-deep) 80%, black), var(--inv-blush-deep));
+  box-shadow:
+    0 12px 28px -14px rgb(168 93 108 / 0.75),
+    inset 0 1px 0 rgb(255 255 255 / 0.25);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.invitation-seal:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow:
+    0 16px 32px -12px rgb(168 93 108 / 0.8),
+    inset 0 1px 0 rgb(255 255 255 / 0.28);
+}
+
+.invitation-seal:focus-visible {
+  outline: 2px solid var(--inv-gold);
+  outline-offset: 4px;
+}
+
+.invitation-seal__ring {
+  position: absolute;
+  inset: 0.55rem;
+  border-radius: 999px;
+  border: 1px dashed color-mix(in srgb, white 55%, transparent);
+  pointer-events: none;
+}
+
+.invitation-seal__label {
+  position: relative;
+  z-index: 1;
+  max-width: 6.5rem;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.invitation-dialog {
+  margin: auto;
+  max-width: min(28rem, calc(100vw - 1.5rem));
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  pointer-events: none;
+}
+
+.invitation-dialog::backdrop {
+  background: radial-gradient(ellipse at center, rgba(61, 44, 46, 0.35), rgba(61, 44, 46, 0.55));
+  backdrop-filter: blur(3px);
+}
+
+.invitation-dialog__panel {
+  pointer-events: auto;
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--inv-gold) 40%, #e7e2d9);
+  background:
+    radial-gradient(ellipse 80% 40% at 50% 0%, rgba(201, 123, 138, 0.12), transparent 55%),
+    #fffaf6;
+  box-shadow: 0 28px 60px -28px rgb(61 44 46 / 0.55);
+}
+
+.invitation-dialog__ornament {
+  height: 0.45rem;
+  background: linear-gradient(
+    90deg,
+    var(--inv-leaf-soft),
+    var(--inv-blush),
+    var(--inv-gold),
+    var(--inv-blush),
+    var(--inv-leaf-soft)
+  );
+}
+
+.invitation-dialog__form {
+  display: grid;
+  gap: 1.15rem;
+  padding: 1.35rem 1.25rem 1.45rem;
+}
+
+.invitation-dialog .invitation-kicker {
+  letter-spacing: 0.22em;
+  font-size: 0.78rem;
+}
+
+.invitation-check {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  font-size: 1.05rem;
+  color: var(--inv-ink, #3d2c2e);
+}
+
+.invitation-dialog__success {
+  margin: 0;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--inv-leaf) 35%, transparent);
+  background: color-mix(in srgb, var(--inv-leaf) 12%, white);
+  padding: 0.85rem 1rem;
+  color: var(--inv-leaf);
+  font-size: 1rem;
+}
+
+.invitation-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding-top: 0.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invitation-seal {
+    transition: none;
+  }
+
+  .invitation-seal:hover {
+    transform: none;
+  }
+}
