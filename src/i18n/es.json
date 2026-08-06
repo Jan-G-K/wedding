@@ -230,7 +230,7 @@
     "locationPreviewBody": "Ceremonia en la Iglesia de Fé y Adoración y después la fiesta en el Salón de Eventos Las Trinitarias.",
     "locationPreviewCta": "Ver todos los detalles",
     "rsvpBannerTitle": "¿Vienen?",
-    "rsvpBannerBody": "Confirmen con el enlace personal de su invitación. ¿Dudas? Escríbannos en Contacto.",
+    "rsvpBannerBody": "Confirmen con el enlace personal de su invitación. Si no pueden enviar la confirmación digital, contáctennos personalmente — con gusto la registramos por ustedes.",
     "rsvpBannerCta": "Ir a Contacto"
   },
   "songWishes": {
@@ -493,7 +493,11 @@
       },
       {
         "q": "¿Hasta cuándo debo confirmar?",
-        "a": "Por favor confirmen antes del 15 de noviembre de 2026 con el enlace personal de su invitación — así podemos planificar con calma. ¿Dudas? Escríbannos {contact}."
+        "a": "Por favor confirmen antes del 15 de noviembre de 2026 con el enlace personal de su invitación — así podemos planificar con calma. Si no pueden enviar la confirmación digital, contáctennos personalmente {contact} — con gusto la registramos por ustedes."
+      },
+      {
+        "q": "¿Y si no puedo enviar la confirmación digital?",
+        "a": "No hay problema. Escríbannos personalmente {contact} y registramos su confirmación por ustedes."
       },
       {
         "q": "¿Tengo que ir a la ceremonia y a la fiesta?",
@@ -539,7 +543,7 @@
     "title": "Fotos de la boda",
     "subtitle": "Sus momentos de nuestro día",
     "intro": "Suban sus fotos y vean lo que todos han compartido — aparecen de inmediato.",
-    "locked": "Las subidas de fotos se abren después de la boda. Desde el 26 de diciembre de 2026 podrán compartir sus fotos aquí y ver las de todos.",
+    "locked": "Las subidas de fotos se abren después de la boda. Desde el {date} podrán compartir sus fotos aquí y ver las de todos.",
     "uploadTitle": "Compartir fotos",
     "empty": "Aún no hay fotos de invitados. ¡Sean los primeros!",
     "form": {
@@ -603,7 +607,52 @@
       "guestPhotos": "Fotos invitados",
       "pictures": "Fotos",
       "spotify": "Spotify",
-      "mail": "Correo"
+      "mail": "Correo",
+      "timesAndData": "Horarios y datos"
+    },
+    "timesAndData": {
+      "title": "Horarios y datos",
+      "subtitle": "Actualicen el día de la boda y el horario sin programar.",
+      "weddingTitle": "Día de la boda",
+      "tabWedding": "Día de la boda",
+      "tabAgenda": "Lugar y agenda",
+      "weddingHint": "Fecha y hora en hora de Barranquilla (UTC−5). Afecta la cuenta regresiva y la apertura de la galería.",
+      "weddingPreviewLabel": "Fecha actual",
+      "weddingTimezone": "Barranquilla · UTC−5",
+      "weddingAt": "Fecha y hora",
+      "weddingSupporting": "Se usa para la cuenta regresiva y la apertura de la galería.",
+      "saveWedding": "Guardar",
+      "agendaTitle": "Lugar y agenda",
+      "agendaHint": "Las entradas aparecen en la página de Lugar en este orden.",
+      "addEntry": "Añadir entrada",
+      "saveEntry": "Guardar",
+      "deleteEntry": "Eliminar",
+      "entryLabel": "Parada {n}",
+      "expandEntry": "Editar entrada",
+      "collapseEntry": "Cerrar entrada",
+      "languagesLabel": "Textos",
+      "detailsLabel": "Lugar y mapa",
+      "timingLabel": "Horario",
+      "deleteConfirm": "¿Eliminar esta entrada del horario?",
+      "sortOrder": "Orden",
+      "hour": "Hora",
+      "minute": "Minuto",
+      "titleLabel": "Título",
+      "placeLabel": "Lugar / encabezado",
+      "address": "Dirección",
+      "noteLabel": "Nota",
+      "untilLabel": "Extra (p. ej. Hasta …)",
+      "mapsUrl": "Enlace de Google Maps",
+      "langEn": "EN",
+      "langDe": "DE",
+      "langEs": "ES",
+      "empty": "Aún no hay entradas de horario.",
+      "emptyHint": "Añadan la primera parada — aparece de inmediato en la página de Lugar.",
+      "okWeddingSaved": "Día de la boda guardado.",
+      "okAgendaSaved": "Entrada de horario guardada.",
+      "okAgendaCreated": "Entrada de horario creada.",
+      "okAgendaDeleted": "Entrada de horario eliminada.",
+      "errSave": "No se pudo guardar: {error}"
     },
     "invitations": {
       "title": "Invitaciones",

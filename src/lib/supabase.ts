@@ -232,6 +232,64 @@ export type Database = {
           updated_at?: string
         }
       }
+      site_settings: {
+        Row: {
+          id: number
+          wedding_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: number
+          wedding_at: string
+          updated_at?: string
+        }
+        Update: {
+          wedding_at?: string
+          updated_at?: string
+        }
+      }
+      agenda_entries: {
+        Row: {
+          id: string
+          sort_order: number
+          hour: string
+          minute: string
+          title: Record<string, string>
+          place: Record<string, string>
+          address: string | null
+          note: Record<string, string>
+          until_label: Record<string, string>
+          maps_url: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          sort_order?: number
+          hour: string
+          minute: string
+          title?: Record<string, string>
+          place?: Record<string, string>
+          address?: string | null
+          note?: Record<string, string>
+          until_label?: Record<string, string>
+          maps_url?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          sort_order?: number
+          hour?: string
+          minute?: string
+          title?: Record<string, string>
+          place?: Record<string, string>
+          address?: string | null
+          note?: Record<string, string>
+          until_label?: Record<string, string>
+          maps_url?: string | null
+          updated_at?: string
+        }
+      }
     }
   }
 }

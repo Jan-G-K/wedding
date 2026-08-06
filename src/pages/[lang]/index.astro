@@ -4,6 +4,9 @@ import { Countdown } from '@/components/react/Countdown'
 import { LandingHero } from '@/components/react/LandingHero'
 import { getDictionary, isLang } from '@/lib/i18n'
 import { pathFor, site } from '@/lib/site'
+import { formatWeddingHeroDate, getWeddingAtIso } from '@/lib/site-content'
+
+export const prerender = false
 
 const { lang: langParam } = Astro.params
 if (!langParam || !isLang(langParam)) {
@@ -12,6 +15,9 @@ if (!langParam || !isLang(langParam)) {
 const lang = langParam
 const dict = getDictionary(lang)
 const brandAlt = dict.landing.heroTitle
+const L = dict.landing
+const weddingAt = await getWeddingAtIso()
+const heroDate = formatWeddingHeroDate(weddingAt, lang)
 ---
 
 <BaseLayout
@@ -21,81 +27,264 @@ const brandAlt = dict.landing.heroTitle
   sharePage="home"
   navTone="landing"
 >
+  <h1 class="sr-only">{brandAlt}</h1>
   <LandingHero
     client:load
-    imageSrc="/images/og-default.jpg"
+    imageSrc={`/images/landing-hero-${lang}.jpg`}
     imageAlt={`${site.partner1} & ${site.partner2}`}
-    imageFit="cover"
-  >
-    <h1 class="sr-only">{brandAlt}</h1>
-    <img
-      src="/brand/jan-and-mafe-serif.svg"
-      alt={brandAlt}
-      width="1000"
-      height="325"
-      class="landing-brand mx-auto w-[min(92vw,34rem)] drop-shadow-[0_8px_28px_rgba(0,0,0,0.35)]"
-      decoding="async"
-    />
-    <p class="mt-8 text-kicker text-[#e8d5b5]">
-      {dict.landing.heroSubtitle}
-    </p>
-    <p class="mt-3 text-sm tracking-[0.12em] text-[#f7f1e8]/85 sm:text-base">
-      {dict.landing.heroDate}
-    </p>
-    <div class="mt-8 flex flex-wrap items-center justify-center gap-3 sm:mt-10 sm:gap-4">
-      <a
-        href={pathFor(lang, 'contact')}
-        class="inline-flex min-h-12 min-w-[9.5rem] items-center justify-center rounded-sm bg-[#f7f1e8] px-6 py-3 text-base font-medium tracking-wide text-[#1c2620] transition hover:bg-white"
-      >
-        {dict.landing.heroCtaPrimary}
-      </a>
-      <a
-        href={pathFor(lang, 'story')}
-        class="inline-flex min-h-12 min-w-[9.5rem] items-center justify-center rounded-sm border border-[#f7f1e8]/45 px-6 py-3 text-base font-medium tracking-wide text-[#f7f1e8] transition hover:border-[#f7f1e8] hover:bg-[#f7f1e8]/10"
-      >
-        {dict.landing.heroCtaSecondary}
-      </a>
-    </div>
-  </LandingHero>
+    brand={{
+      partner1: site.partner1,
+      partner2: site.partner2,
+      subtitle: L.heroSubtitle,
+      date: heroDate,
+    }}
+  />
 
-  <section class="relative -mt-6 pb-10 md:-mt-8 md:pb-12">
-    <div
-      class="pointer-events-none absolute inset-x-0 -top-16 h-32"
-      style="background: linear-gradient(180deg, transparent, #faf8f5 75%);"
-      aria-hidden="true"
-    >
-    </div>
-    <div class="container-page relative">
-      <Countdown
-        client:load
-        targetIso={site.weddingDateIso}
-        labels={{
-          label: dict.landing.countdownLabel,
-          days: dict.landing.days,
-          hours: dict.landing.hours,
-          minutes: dict.landing.minutes,
-          seconds: dict.landing.seconds,
-        }}
-      />
-    </div>
-  </section>
+  <main class="landing-page">
+    <section class="landing-countdown" aria-label={L.countdownLabel}>
+      <div class="container-page">
+        <Countdown
+          client:load
+          targetIso={weddingAt}
+          labels={{
+            label: L.countdownLabel,
+            days: L.days,
+            hours: L.hours,
+            minutes: L.minutes,
+            seconds: L.seconds,
+          }}
+        />
+      </div>
+    </section>
 
-  <section class="relative overflow-hidden py-16 md:py-24">
-    <div
-      class="pointer-events-none absolute inset-0"
-      style="background:
-        radial-gradient(ellipse 60% 50% at 15% 20%, rgba(95, 111, 82, 0.08), transparent 55%),
-        radial-gradient(ellipse 50% 40% at 90% 80%, rgba(166, 124, 82, 0.08), transparent 50%),
-        linear-gradient(180deg, #faf8f5 0%, #f3efe8 48%, #eef2ea 100%);"
-      aria-hidden="true"
-    >
-    </div>
-    <div class="container-page relative mx-auto max-w-2xl text-center">
-      <p class="text-kicker text-sage-dark">{dict.landing.welcomeEyebrow}</p>
-      <h2 class="mt-4 font-display text-3xl text-ink md:text-5xl">{dict.landing.welcomeTitle}</h2>
-      <p class="mt-5 text-lg leading-relaxed text-ink-muted md:mt-6 md:text-xl">
-        {dict.landing.welcomeBody}
-      </p>
-    </div>
-  </section>
+    <section class="landing-welcome" aria-labelledby="landing-welcome-title">
+      <div class="landing-welcome__frame container-page">
+        <p class="text-kicker text-sage-dark">{L.welcomeEyebrow}</p>
+        <h2 id="landing-welcome-title" class="landing-welcome__title">{L.welcomeTitle}</h2>
+        <p class="landing-welcome__body">{L.welcomeBody}</p>
+
+        <div class="landing-welcome__actions">
+          <a href={pathFor(lang, 'story')} class="landing-btn landing-btn--primary">
+            {L.heroCtaSecondary}
+          </a>
+          <a href={pathFor(lang, 'contact')} class="landing-btn landing-btn--ghost">
+            {L.heroCtaPrimary}
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-place" aria-labelledby="landing-place-title">
+      <div class="landing-place__panel container-page">
+        <h2 id="landing-place-title" class="landing-place__title">{L.locationPreviewTitle}</h2>
+        <p class="landing-place__body">{L.locationPreviewBody}</p>
+        <a href={pathFor(lang, 'location')} class="landing-btn landing-btn--primary landing-btn--compact">
+          {L.locationPreviewCta}
+        </a>
+      </div>
+    </section>
+
+    <section class="landing-note" aria-labelledby="landing-note-title">
+      <div class="container-page landing-note__inner">
+        <h2 id="landing-note-title" class="landing-note__title">{L.rsvpBannerTitle}</h2>
+        <p class="landing-note__body">{L.rsvpBannerBody}</p>
+        <a href={pathFor(lang, 'contact')} class="landing-btn landing-btn--ghost landing-btn--on-dark">
+          {L.rsvpBannerCta}
+        </a>
+      </div>
+    </section>
+  </main>
 </BaseLayout>
+
+<style>
+  .landing-page {
+    position: relative;
+    background:
+      radial-gradient(ellipse 70% 40% at 10% 8%, rgba(95, 111, 82, 0.07), transparent 55%),
+      radial-gradient(ellipse 55% 35% at 92% 30%, rgba(166, 124, 82, 0.07), transparent 50%),
+      linear-gradient(180deg, #faf8f5 0%, #f6f2eb 45%, #f3efe8 100%);
+  }
+
+  .landing-countdown {
+    position: relative;
+    z-index: 1;
+    margin-top: -1.25rem;
+    padding: 0.25rem 0 2.5rem;
+  }
+
+  .landing-welcome {
+    padding: 1rem 0 3.5rem;
+  }
+
+  .landing-welcome__frame {
+    max-width: 40rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .landing-welcome__title {
+    margin: 0.85rem 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.15rem, 6vw, 3.4rem);
+    font-weight: 500;
+    color: var(--color-ink);
+    letter-spacing: -0.03em;
+  }
+
+  .landing-welcome__body {
+    margin: 1.15rem 0 0;
+    font-size: clamp(1.05rem, 2.4vw, 1.2rem);
+    line-height: 1.7;
+    color: var(--color-ink-muted);
+  }
+
+  .landing-welcome__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  .landing-btn {
+    display: inline-flex;
+    min-height: 3rem;
+    min-width: 10rem;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 1.4rem;
+    border-radius: 0.15rem;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease,
+      transform 160ms ease;
+  }
+
+  .landing-btn--primary {
+    background: var(--color-sage-dark);
+    color: #f7f1e8;
+  }
+
+  .landing-btn--primary:hover {
+    background: var(--color-sage);
+  }
+
+  .landing-btn--ghost {
+    border: 1px solid color-mix(in srgb, var(--color-sage-dark) 35%, transparent);
+    color: var(--color-sage-dark);
+    background: transparent;
+  }
+
+  .landing-btn--ghost:hover {
+    border-color: var(--color-sage-dark);
+    background: color-mix(in srgb, var(--color-sage) 8%, white);
+  }
+
+  .landing-btn--compact {
+    min-width: 0;
+    margin-top: 1.5rem;
+  }
+
+  .landing-btn--on-dark {
+    border-color: rgba(247, 241, 232, 0.45);
+    color: #f7f1e8;
+  }
+
+  .landing-btn--on-dark:hover {
+    border-color: #f7f1e8;
+    background: rgba(247, 241, 232, 0.1);
+  }
+
+  .landing-place {
+    padding: 0 0 4rem;
+  }
+
+  .landing-place__panel {
+    max-width: 42rem;
+    margin-inline: auto;
+    text-align: center;
+    padding: 2.25rem 1.25rem;
+    border-top: 1px solid var(--color-line);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .landing-place__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.7rem, 4vw, 2.35rem);
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+
+  .landing-place__body {
+    margin: 1rem 0 0;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--color-ink-muted);
+  }
+
+  .landing-note {
+    padding: 0 0 4.5rem;
+  }
+
+  .landing-note__inner {
+    max-width: 40rem;
+    margin-inline: auto;
+    text-align: center;
+    padding: 2.5rem 1.35rem;
+    background:
+      linear-gradient(160deg, rgba(74, 87, 64, 0.96), rgba(28, 38, 32, 0.98)),
+      #1c2620;
+    color: #f7f1e8;
+  }
+
+  .landing-note__title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.65rem, 4vw, 2.2rem);
+    font-weight: 500;
+  }
+
+  .landing-note__body {
+    margin: 0.9rem 0 0;
+    font-size: 1.02rem;
+    line-height: 1.65;
+    color: rgba(247, 241, 232, 0.82);
+  }
+
+  .landing-note__inner .landing-btn {
+    margin-top: 1.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .landing-countdown {
+      margin-top: -1.75rem;
+      padding-bottom: 3rem;
+    }
+
+    .landing-welcome {
+      padding-bottom: 4rem;
+    }
+
+    .landing-place__panel {
+      padding: 2.75rem 2rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .landing-welcome__actions {
+      gap: 1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .landing-btn {
+      transition: none;
+    }
+  }
+</style>

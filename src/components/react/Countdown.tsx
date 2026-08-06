@@ -42,39 +42,54 @@ export function Countdown({
   ]
 
   return (
-    <div className="text-center">
-      <p className="text-kicker mb-8 text-sage-dark">
-        {labels.label}
-      </p>
-      <div className="mx-auto grid max-w-xl grid-cols-4 gap-2 sm:gap-4">
+    <div className="countdown text-center">
+      <p className="text-kicker mb-6 text-sage-dark sm:mb-8">{labels.label}</p>
+      <div className="countdown__grid mx-auto grid max-w-2xl grid-cols-4 gap-1 sm:gap-3">
         {items.map((item, index) => (
           <motion.div
             key={item.label}
-            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{
-              delay: reduceMotion ? 0 : index * 0.06,
-              duration: reduceMotion ? 0 : 0.45,
+              delay: reduceMotion ? 0 : index * 0.07,
+              duration: reduceMotion ? 0 : 0.5,
             }}
-            className="relative px-1 py-2"
+            className="countdown__cell relative px-1 py-3 sm:px-2 sm:py-4"
           >
-            <div className="font-display text-4xl tracking-tight text-ink sm:text-5xl">
+            <div className="font-display text-[clamp(1.85rem,7vw,3.25rem)] leading-none tracking-tight text-ink">
               {String(item.value).padStart(2, '0')}
             </div>
-            <div className="mt-2 text-[0.8125rem] uppercase tracking-[0.14em] text-ink-muted">
+            <div className="mt-2 text-[0.7rem] uppercase tracking-[0.16em] text-ink-muted sm:mt-2.5 sm:text-[0.78rem]">
               {item.label}
             </div>
             {index < items.length - 1 && (
-              <span
-                className="absolute -right-1 top-3 hidden text-gold-soft/70 sm:block"
-                aria-hidden
-              >
+              <span className="countdown__sep" aria-hidden>
                 ·
               </span>
             )}
           </motion.div>
         ))}
       </div>
+
+      <style>{`
+        .countdown__sep {
+          display: none;
+          position: absolute;
+          right: -0.35rem;
+          top: 0.85rem;
+          color: color-mix(in srgb, var(--color-gold-soft) 70%, transparent);
+          font-size: 1.1rem;
+          line-height: 1;
+        }
+
+        @media (min-width: 640px) {
+          .countdown__sep {
+            display: block;
+            right: -0.2rem;
+            top: 1.15rem;
+          }
+        }
+      `}</style>
     </div>
   )
 }

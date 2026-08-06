@@ -38,7 +38,7 @@ There is no custom admin UI yet. In the Supabase Table Editor:
 2. Set `approved = true` for items that should appear publicly
 3. Leave others as `false` until reviewed
 
-Optional: set `PUBLIC_GALLERY_UNLOCK_DATE` to unlock uploads before/after the wedding date.
+Wedding day (countdown + Hochzeitsfotos unlock) is edited in Admin → Zeiten & Daten and stored in `site_settings.wedding_at`.
 
 ## API routes
 

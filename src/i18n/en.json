@@ -230,7 +230,7 @@
     "locationPreviewBody": "Ceremony at Iglesia de Fé y Adoración, then the party at Salón de Eventos Las Trinitarias.",
     "locationPreviewCta": "See full details",
     "rsvpBannerTitle": "Will you be there?",
-    "rsvpBannerBody": "Please confirm via the personal link in your invitation. Questions? Reach us on Contact.",
+    "rsvpBannerBody": "Please confirm via the personal link in your invitation. If sending the RSVP digitally doesn’t work for you, just contact us personally — we’ll gladly record it for you.",
     "rsvpBannerCta": "Go to Contact"
   },
   "songWishes": {
@@ -493,7 +493,11 @@
       },
       {
         "q": "By when do I need to RSVP?",
-        "a": "Please reply by 15 November 2026 using the personal link in your invitation — that helps us plan everything calmly. Questions? Write to us {contact}."
+        "a": "Please reply by 15 November 2026 using the personal link in your invitation — that helps us plan everything calmly. If sending the RSVP digitally doesn’t work for you, just contact us personally {contact} — we’ll gladly record it for you."
+      },
+      {
+        "q": "What if I can’t send the RSVP digitally?",
+        "a": "No problem. Just reach out to us personally {contact}, and we’ll enter your RSVP for you."
       },
       {
         "q": "Do I have to come to both the ceremony and the party?",
@@ -539,7 +543,7 @@
     "title": "Wedding photos",
     "subtitle": "Your moments from our day",
     "intro": "Upload your photos and browse what everyone else has shared — they appear right away.",
-    "locked": "Photo uploads open after the wedding. From 26 December 2026 you can share your pictures here and see everyone’s photos.",
+    "locked": "Photo uploads open after the wedding. From {date} you can share your pictures here and see everyone’s photos.",
     "uploadTitle": "Share your photos",
     "empty": "No guest photos yet. Be the first to upload!",
     "form": {
@@ -603,7 +607,52 @@
       "guestPhotos": "Guest photos",
       "pictures": "Pictures",
       "spotify": "Spotify",
-      "mail": "Mail"
+      "mail": "Mail",
+      "timesAndData": "Times & data"
+    },
+    "timesAndData": {
+      "title": "Times & data",
+      "subtitle": "Update the wedding day and schedule without code.",
+      "weddingTitle": "Wedding day",
+      "tabWedding": "Wedding day",
+      "tabAgenda": "Place & agenda",
+      "weddingHint": "Date and time in Barranquilla time (UTC−5). Used for the countdown and gallery unlock.",
+      "weddingPreviewLabel": "Current date",
+      "weddingTimezone": "Barranquilla · UTC−5",
+      "weddingAt": "Date & time",
+      "weddingSupporting": "Used for the countdown and gallery unlock.",
+      "saveWedding": "Save",
+      "agendaTitle": "Place & agenda",
+      "agendaHint": "Entries appear on the Location page in this order.",
+      "addEntry": "Add entry",
+      "saveEntry": "Save",
+      "deleteEntry": "Delete",
+      "entryLabel": "Stop {n}",
+      "expandEntry": "Edit entry",
+      "collapseEntry": "Collapse entry",
+      "languagesLabel": "Copy",
+      "detailsLabel": "Place & map",
+      "timingLabel": "Schedule",
+      "deleteConfirm": "Delete this schedule entry?",
+      "sortOrder": "Order",
+      "hour": "Hour",
+      "minute": "Minute",
+      "titleLabel": "Title",
+      "placeLabel": "Place / heading",
+      "address": "Address",
+      "noteLabel": "Note",
+      "untilLabel": "Extra (e.g. Until …)",
+      "mapsUrl": "Google Maps link",
+      "langEn": "EN",
+      "langDe": "DE",
+      "langEs": "ES",
+      "empty": "No schedule entries yet.",
+      "emptyHint": "Add the first stop — it shows up on the Location page right away.",
+      "okWeddingSaved": "Wedding day saved.",
+      "okAgendaSaved": "Schedule entry saved.",
+      "okAgendaCreated": "Schedule entry created.",
+      "okAgendaDeleted": "Schedule entry deleted.",
+      "errSave": "Could not save: {error}"
     },
     "invitations": {
       "title": "Invitations",

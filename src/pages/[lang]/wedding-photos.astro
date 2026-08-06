@@ -2,8 +2,9 @@
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import PageHeader from '@/components/astro/PageHeader.astro'
 import { WeddingPhotosSection } from '@/components/react/Gallery'
-import { getDictionary, isLang } from '@/lib/i18n'
+import { getDictionary, isLang, t } from '@/lib/i18n'
 import { isGalleryUnlocked } from '@/lib/site'
+import { formatWeddingDay, getWeddingAtIso } from '@/lib/site-content'
 
 export const prerender = false
 
@@ -12,7 +13,11 @@ if (!langParam || !isLang(langParam)) return Astro.redirect('/en/wedding-photos'
 const lang = langParam
 const dict = getDictionary(lang)
 const copy = dict.weddingPhotos
-const unlocked = isGalleryUnlocked()
+const weddingAt = await getWeddingAtIso()
+const unlocked = isGalleryUnlocked(weddingAt)
+const lockedMessage = t(dict, 'weddingPhotos.locked', {
+  date: formatWeddingDay(weddingAt, lang),
+})
 ---
 
 <BaseLayout lang={lang} dict={dict} pathWithoutLang="wedding-photos" sharePage="weddingPhotos">
@@ -28,7 +33,7 @@ const unlocked = isGalleryUnlocked()
     <WeddingPhotosSection
       client:load
       unlocked={unlocked}
-      lockedMessage={copy.locked}
+      lockedMessage={lockedMessage}
       uploadTitle={copy.uploadTitle}
       emptyLabel={copy.empty}
       labels={copy.form}

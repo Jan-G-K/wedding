@@ -230,7 +230,7 @@
     "locationPreviewBody": "Trauung in der Iglesia de Fé y Adoración, danach Party im Salón de Eventos Las Trinitarias.",
     "locationPreviewCta": "Alle Details ansehen",
     "rsvpBannerTitle": "Seid ihr dabei?",
-    "rsvpBannerBody": "Bitte bestätigt über den persönlichen Link in eurer Einladung. Fragen? Schreibt uns unter Kontakt.",
+    "rsvpBannerBody": "Bitte bestätigt über den persönlichen Link in eurer Einladung. Falls die digitale Zusage bei euch nicht klappt: meldet euch einfach persönlich bei uns — wir tragen euch gerne ein.",
     "rsvpBannerCta": "Zum Kontakt"
   },
   "songWishes": {
@@ -493,7 +493,11 @@
       },
       {
         "q": "Bis wann muss ich zusagen?",
-        "a": "Bitte antwortet uns bis zum 15. November 2026 über den persönlichen Link in eurer Einladung — so können wir alles in Ruhe planen. Fragen? Schreibt uns {contact}."
+        "a": "Bitte antwortet uns bis zum 15. November 2026 über den persönlichen Link in eurer Einladung — so können wir alles in Ruhe planen. Sollte die digitale Zusage bei euch nicht klappen, kontaktiert uns gerne persönlich {contact} — wir übernehmen das für euch."
+      },
+      {
+        "q": "Was, wenn ich die Zusage nicht digital senden kann?",
+        "a": "Kein Problem. Meldet euch einfach persönlich bei uns {contact}, und wir tragen eure Zusage für euch ein."
       },
       {
         "q": "Muss ich zur Trauung und zur Feier kommen?",
@@ -539,7 +543,7 @@
     "title": "Hochzeitsfotos",
     "subtitle": "Eure Momente von unserem Tag",
     "intro": "Ladet eure Fotos hoch und seht, was alle anderen geteilt haben — sie erscheinen sofort.",
-    "locked": "Foto-Uploads öffnen nach der Hochzeit. Ab dem 26. Dezember 2026 könnt ihr hier eure Bilder teilen und alle Fotos ansehen.",
+    "locked": "Foto-Uploads öffnen nach der Hochzeit. Ab dem {date} könnt ihr hier eure Bilder teilen und alle Fotos ansehen.",
     "uploadTitle": "Fotos teilen",
     "empty": "Noch keine Gästefotos. Seid die Ersten!",
     "form": {
@@ -603,7 +607,52 @@
       "guestPhotos": "Gästefotos",
       "pictures": "Fotos",
       "spotify": "Spotify",
-      "mail": "E-Mail"
+      "mail": "E-Mail",
+      "timesAndData": "Zeiten & Daten"
+    },
+    "timesAndData": {
+      "title": "Zeiten & Daten",
+      "subtitle": "Hochzeitstag und Ablauf ohne Code anpassen.",
+      "weddingTitle": "Hochzeitstag",
+      "tabWedding": "Hochzeitstag",
+      "tabAgenda": "Ort & Ablauf",
+      "weddingHint": "Datum und Uhrzeit in Barranquilla-Zeit (UTC−5). Wirkt auf Countdown und Galerie-Freischaltung.",
+      "weddingPreviewLabel": "Aktueller Termin",
+      "weddingTimezone": "Barranquilla · UTC−5",
+      "weddingAt": "Datum & Uhrzeit",
+      "weddingSupporting": "Wird für Countdown und Galerie-Freischaltung verwendet.",
+      "saveWedding": "Speichern",
+      "agendaTitle": "Ort & Ablauf",
+      "agendaHint": "Einträge erscheinen auf der Location-Seite in dieser Reihenfolge.",
+      "addEntry": "Eintrag hinzufügen",
+      "saveEntry": "Speichern",
+      "deleteEntry": "Löschen",
+      "entryLabel": "Stopp {n}",
+      "expandEntry": "Eintrag bearbeiten",
+      "collapseEntry": "Eintrag einklappen",
+      "languagesLabel": "Texte",
+      "detailsLabel": "Ort & Karte",
+      "timingLabel": "Zeitplanung",
+      "deleteConfirm": "Diesen Ablauf-Eintrag wirklich löschen?",
+      "sortOrder": "Reihenfolge",
+      "hour": "Stunde",
+      "minute": "Minute",
+      "titleLabel": "Titel",
+      "placeLabel": "Ort / Überschrift",
+      "address": "Adresse",
+      "noteLabel": "Hinweis",
+      "untilLabel": "Zusatz (z. B. Bis …)",
+      "mapsUrl": "Google-Maps-Link",
+      "langEn": "EN",
+      "langDe": "DE",
+      "langEs": "ES",
+      "empty": "Noch keine Ablauf-Einträge.",
+      "emptyHint": "Lege den ersten Stopp an — er erscheint sofort auf der Location-Seite.",
+      "okWeddingSaved": "Hochzeitstag gespeichert.",
+      "okAgendaSaved": "Ablauf-Eintrag gespeichert.",
+      "okAgendaCreated": "Ablauf-Eintrag erstellt.",
+      "okAgendaDeleted": "Ablauf-Eintrag gelöscht.",
+      "errSave": "Speichern fehlgeschlagen: {error}"
     },
     "invitations": {
       "title": "Einladungen",

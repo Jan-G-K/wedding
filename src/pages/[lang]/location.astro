@@ -2,7 +2,13 @@
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import AgendaFlow from '@/components/astro/AgendaFlow.astro'
 import { getDictionary, isLang } from '@/lib/i18n'
-import { site } from '@/lib/site'
+import {
+  agendaToStops,
+  agendaToVenues,
+  formatWeddingDayEyebrow,
+  getWeddingAtIso,
+  listAgendaEntries,
+} from '@/lib/site-content'
 
 export const prerender = false
 
@@ -12,52 +18,10 @@ const lang = langParam
 const dict = getDictionary(lang)
 const loc = dict.location
 
-const agendaStops = [
-  {
-    hour: '19',
-    minute: '00',
-    title: loc.events.proposal.title,
-    place: site.maps.ceremony.name,
-    address: site.maps.ceremony.address,
-    note: loc.events.proposal.note,
-    mapsUrl: site.maps.ceremony.directionsUrl,
-  },
-  {
-    hour: '20',
-    minute: '00',
-    title: loc.events.party.title,
-    place: site.maps.reception.name,
-    address: site.maps.reception.address,
-    note: loc.events.party.note,
-    mapsUrl: site.maps.reception.directionsUrl,
-  },
-  {
-    hour: '02',
-    minute: '00',
-    place: loc.events.home.title,
-  },
-]
-
-const venues = [
-  {
-    key: 'ceremony',
-    name: site.maps.ceremony.name,
-    address: site.maps.ceremony.address,
-    embedUrl: site.maps.ceremony.embedUrl,
-    directionsUrl: site.maps.ceremony.directionsUrl,
-    time: '19:00',
-    label: loc.events.proposal.title,
-  },
-  {
-    key: 'reception',
-    name: site.maps.reception.name,
-    address: site.maps.reception.address,
-    embedUrl: site.maps.reception.embedUrl,
-    directionsUrl: site.maps.reception.directionsUrl,
-    time: '20:00',
-    label: loc.events.party.title,
-  },
-] as const
+const [weddingAt, agendaEntries] = await Promise.all([getWeddingAtIso(), listAgendaEntries()])
+const dayEyebrow = formatWeddingDayEyebrow(weddingAt, lang)
+const agendaStops = agendaToStops(agendaEntries, lang)
+const venues = agendaToVenues(agendaEntries, lang)
 ---
 
 <BaseLayout lang={lang} dict={dict} pathWithoutLang="location" navTone="location" sharePage="location">
@@ -67,7 +31,7 @@ const venues = [
 
     <div class="location-shell relative">
       <header class="location-reveal location-hero">
-        <p class="location-kicker">{loc.dayEyebrow}</p>
+        <p class="location-kicker">{dayEyebrow}</p>
         <h1 class="font-display">{loc.title}</h1>
         <div class="location-rule" aria-hidden="true"></div>
         <p class="location-lead">{loc.subtitle}</p>
@@ -75,7 +39,7 @@ const venues = [
 
       <section class="location-reveal location-schedule">
         <div class="location-schedule__head">
-          <p class="location-kicker">{loc.dayEyebrow}</p>
+          <p class="location-kicker">{dayEyebrow}</p>
           <h2 class="font-display">{loc.dayTitle}</h2>
         </div>
         <AgendaFlow stops={agendaStops} mapsLabel={loc.directions} />
@@ -90,47 +54,49 @@ const venues = [
         </div>
       </section>
 
-      <section class="location-reveal location-card">
-        <div class="location-card__accent" aria-hidden="true"></div>
-        <div class="location-card__head location-card__head--maps">
-          <h2 class="font-display">{loc.mapsTitle}</h2>
-          <p>{loc.mapsHint}</p>
-        </div>
-        <div class="location-maps">
-          {
-            venues.map((venue) => (
-              <a
-                href={venue.directionsUrl}
-                target="_blank"
-                rel="noreferrer"
-                class="location-map"
-              >
-                <div class="location-map__frame">
-                  <iframe
-                    title={venue.name}
-                    src={venue.embedUrl}
-                    loading="lazy"
-                    referrerpolicy="no-referrer-when-downgrade"
-                    tabindex="-1"
-                  ></iframe>
-                </div>
-                <div class="location-map__copy">
-                  <div class="location-map__meta">
-                    <span>{venue.label}</span>
-                    <strong class="font-display">{venue.time}</strong>
+      {
+        venues.length > 0 && (
+          <section class="location-reveal location-card">
+            <div class="location-card__accent" aria-hidden="true"></div>
+            <div class="location-card__head location-card__head--maps">
+              <h2 class="font-display">{loc.mapsTitle}</h2>
+              <p>{loc.mapsHint}</p>
+            </div>
+            <div class="location-maps">
+              {venues.map((venue) => (
+                <a
+                  href={venue.directionsUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  class="location-map"
+                >
+                  <div class="location-map__frame">
+                    <iframe
+                      title={venue.name}
+                      src={venue.embedUrl}
+                      loading="lazy"
+                      referrerpolicy="no-referrer-when-downgrade"
+                      tabindex="-1"
+                    ></iframe>
                   </div>
-                  <h3 class="font-display">{venue.name}</h3>
-                  <p>{venue.address}</p>
-                  <span class="location-map__cta">
-                    {loc.directions}
-                    <span aria-hidden="true">↗</span>
-                  </span>
-                </div>
-              </a>
-            ))
-          }
-        </div>
-      </section>
+                  <div class="location-map__copy">
+                    <div class="location-map__meta">
+                      <span>{venue.label}</span>
+                      <strong class="font-display">{venue.time}</strong>
+                    </div>
+                    <h3 class="font-display">{venue.name}</h3>
+                    <p>{venue.address}</p>
+                    <span class="location-map__cta">
+                      {loc.directions}
+                      <span aria-hidden="true">↗</span>
+                    </span>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </section>
+        )
+      }
     </div>
   </div>
 </BaseLayout>

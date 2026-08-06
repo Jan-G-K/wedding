@@ -2,9 +2,11 @@ import type { APIRoute } from 'astro'
 import { createServerSupabase } from '@/lib/supabase-server'
 import { prepareImageUpload } from '@/lib/image-upload'
 import { isGalleryUnlocked } from '@/lib/site'
+import { getWeddingAtIso } from '@/lib/site-content'
 
 export const GET: APIRoute = async () => {
-  if (!isGalleryUnlocked()) {
+  const weddingAt = await getWeddingAtIso()
+  if (!isGalleryUnlocked(weddingAt)) {
     return new Response(JSON.stringify({ photos: [] }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -40,7 +42,8 @@ export const GET: APIRoute = async () => {
 }
 
 export const POST: APIRoute = async ({ request }) => {
-  if (!isGalleryUnlocked()) {
+  const weddingAt = await getWeddingAtIso()
+  if (!isGalleryUnlocked(weddingAt)) {
     return new Response(JSON.stringify({ error: 'locked' }), { status: 403 })
   }
 

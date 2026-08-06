@@ -115,10 +115,11 @@ export type SharePage =
   | 'faq'
   | 'contact'
 
-/** Guest wedding-photo uploads unlock on the wedding calendar day (Colombia time). */
-export function isGalleryUnlocked() {
-  const unlockIso =
-    import.meta.env.PUBLIC_GALLERY_UNLOCK_DATE || site.weddingDateIso
+/**
+ * Guest wedding-photo uploads unlock on the wedding calendar day (Colombia time).
+ * Pass the value from `getWeddingAtIso()` (admin → site_settings.wedding_at).
+ */
+export function isGalleryUnlocked(weddingAtIso: string) {
   const dayFormat = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'America/Bogota',
     year: 'numeric',
@@ -126,6 +127,6 @@ export function isGalleryUnlocked() {
     day: '2-digit',
   })
   const today = dayFormat.format(new Date())
-  const unlockDay = dayFormat.format(new Date(unlockIso))
+  const unlockDay = dayFormat.format(new Date(weddingAtIso))
   return today >= unlockDay
 }
