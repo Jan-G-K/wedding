@@ -4,7 +4,6 @@ import {
   HeartHandshake,
   MapPinned,
   MessageCircleHeart,
-  Users,
   type LucideIcon,
 } from 'lucide-react'
 import { FadeIn } from './FadeIn'
@@ -14,8 +13,8 @@ const icons: Record<string, LucideIcon> = {
   location: MapPinned,
   story: HeartHandshake,
   guestbook: MessageCircleHeart,
-  party: Users,
   gallery: Camera,
+  weddingPhotos: Camera,
 }
 
 type Card = {

@@ -5,11 +5,10 @@ import { FadeIn } from '@/components/react/FadeIn'
 import { InvitationZusageDialog } from '@/components/react/InvitationZusageDialog'
 import { getDictionary, isLang, t } from '@/lib/i18n'
 import {
-  formatInvitationNames,
   getInvitationWithZusage,
   isInvitationId,
 } from '@/lib/invitations'
-import { pathFor, site } from '@/lib/site'
+import { invitationOgImage, pathFor, site } from '@/lib/site'
 import '@/styles/invitation-rsvp.css'
 
 export const prerender = false
@@ -31,10 +30,13 @@ if (!invitation) {
   return new Response(null, { status: 404, statusText: 'Not Found' })
 }
 
-const guestNames = formatInvitationNames(invitation.names, lang)
 const pathWithoutLang = `invitation/${invitation.id}`
 const zusage = invitation.zusage
 const alreadySubmitted = Boolean(zusage?.submitted_at)
+const defaultGuestCount = Math.min(
+  Math.max(invitation.names.length, 1),
+  invitation.max_guests,
+)
 ---
 
 <BaseLayout
@@ -44,6 +46,7 @@ const alreadySubmitted = Boolean(zusage?.submitted_at)
   hideNav
   headerTone="invitation"
   sharePage="invitation"
+  ogImage={invitationOgImage}
 >
   <LanguageSwitcher
     slot="header-actions"
@@ -81,9 +84,16 @@ const alreadySubmitted = Boolean(zusage?.submitted_at)
 
               <div class="invitation-rule" aria-hidden="true"></div>
 
-              <p class="invitation-guest">
-                {t(dict, 'invitation.addressedTo', { names: guestNames })}
-              </p>
+              <div class="invitation-guests">
+                <p class="invitation-guest-label">{dict.invitation.addressedTo}</p>
+                <ul class="invitation-guest-list">
+                  {
+                    invitation.names.map((name) => (
+                      <li>{name}</li>
+                    ))
+                  }
+                </ul>
+              </div>
               <p class="invitation-party">
                 {t(dict, 'invitation.partySize', { count: invitation.max_guests })}
               </p>
@@ -137,6 +147,11 @@ const alreadySubmitted = Boolean(zusage?.submitted_at)
                 <cite>{dict.invitation.verseRef}</cite>
               </blockquote>
 
+              <blockquote class="invitation-verse invitation-verse--closing">
+                <p>“{dict.invitation.closingText}”</p>
+                <cite>{dict.invitation.closingRef}</cite>
+              </blockquote>
+
               <div class="invitation-flourish invitation-flourish--bottom" aria-hidden="true">
                 <span></span>
                 <span></span>
@@ -149,8 +164,10 @@ const alreadySubmitted = Boolean(zusage?.submitted_at)
                 client:load
                 invitationId={invitation.id}
                 maxGuests={invitation.max_guests}
+                invitedGuestCount={invitation.names.length}
                 lang={lang}
                 contactHref={pathFor(lang, 'contact')}
+                homepageHref={pathFor(lang)}
                 labels={{
                   open: dict.invitation.rsvpOpen,
                   openUpdate: dict.invitation.rsvpOpenUpdate,
@@ -165,12 +182,14 @@ const alreadySubmitted = Boolean(zusage?.submitted_at)
                   notAttending: dict.rsvp.form.notAttending,
                   guests: dict.rsvp.form.guests,
                   guestsHint: t(dict, 'rsvp.form.guestsHint', { max: invitation.max_guests }),
-                  dietary: dict.rsvp.form.dietary,
                   message: dict.rsvp.form.message,
                   submit: dict.rsvp.form.submit,
                   update: dict.rsvp.form.update,
                   success: dict.rsvp.form.success,
                   successUpdate: dict.rsvp.form.successUpdate,
+                  successPopupTitle: dict.rsvp.form.successPopupTitle,
+                  successPopupReminder: dict.rsvp.form.successPopupReminder,
+                  successPopupWebsite: dict.rsvp.form.successPopupWebsite,
                   error: dict.rsvp.form.error,
                   unavailable: dict.rsvp.form.unavailable,
                   tooManyGuests: t(dict, 'rsvp.form.tooManyGuests', { max: invitation.max_guests }),
@@ -181,8 +200,7 @@ const alreadySubmitted = Boolean(zusage?.submitted_at)
                   notAttending: zusage?.not_attending ?? false,
                   attendingCeremony: zusage?.attending_ceremony ?? false,
                   attendingReception: zusage?.attending_reception ?? false,
-                  guestCount: zusage?.guest_count ?? 1,
-                  dietaryNotes: zusage?.dietary_notes ?? '',
+                  guestCount: zusage?.guest_count ?? defaultGuestCount,
                   message: zusage?.message ?? '',
                   alreadySubmitted,
                 }}
@@ -338,13 +356,53 @@ const alreadySubmitted = Boolean(zusage?.submitted_at)
     border-radius: 999px;
   }
 
-  .invitation-page .invitation-guest {
-    margin: 1.35rem 0 0;
+  .invitation-page .invitation-guests {
+    margin: 1.5rem auto 0;
+    max-width: 22rem;
+  }
+
+  .invitation-page .invitation-guest-label {
+    margin: 0;
+    font-size: 0.78rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--inv-muted);
+  }
+
+  .invitation-page .invitation-guest-list {
+    list-style: none;
+    margin: 0.7rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .invitation-page .invitation-guest-list li {
+    margin: 0;
     font-family: var(--font-display);
-    font-size: clamp(1.45rem, 4vw, 1.9rem);
+    font-size: clamp(1.45rem, 4.2vw, 1.95rem);
     font-style: italic;
-    line-height: 1.3;
+    font-weight: 500;
+    line-height: 1.25;
     color: var(--inv-blush-deep);
+  }
+
+  .invitation-page .invitation-guest-list li + li {
+    position: relative;
+    padding-top: 0.55rem;
+  }
+
+  .invitation-page .invitation-guest-list li + li::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 1.35rem;
+    height: 1px;
+    transform: translateX(-50%);
+    background: color-mix(in srgb, var(--inv-blush) 70%, transparent);
   }
 
   .invitation-page .invitation-party {
@@ -523,6 +581,10 @@ const alreadySubmitted = Boolean(zusage?.submitted_at)
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--inv-muted);
+  }
+
+  .invitation-page .invitation-verse--closing {
+    margin-top: 1.25rem;
   }
 
   .invitation-page .invitation-hint {

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro'
+import InvitationJourneyMaps from '@/components/astro/InvitationJourneyMaps.astro'
 import { getDictionary, isLang, t } from '@/lib/i18n'
 import {
   getInvitationWithZusage,
@@ -235,7 +236,53 @@ const autoPrint = Astro.url.searchParams.get('print') === '1'
       </div>
     </section>
 
-    <!-- 11 Links -->
+    <!-- 11 Journey -->
+    <section class="pdf-page pdf-page--journey pdf-page--center">
+      <svg class="pdf-heart-bloom" viewBox="0 0 100 90" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="pdf-heart-glow" cx="50%" cy="42%" r="58%">
+            <stop offset="0%" stop-color="#d4c2d8" stop-opacity="0.7" />
+            <stop offset="45%" stop-color="#c9a0b0" stop-opacity="0.36" />
+            <stop offset="100%" stop-color="#8b7a9e" stop-opacity="0" />
+          </radialGradient>
+          <filter id="pdf-heart-blur" x="-25%" y="-25%" width="150%" height="150%">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="2.8" />
+          </filter>
+        </defs>
+        <path
+          fill="url(#pdf-heart-glow)"
+          filter="url(#pdf-heart-blur)"
+          d="M50 82
+             C22 60, 6 42, 6 26
+             C6 14, 16 5, 28 5
+             C36 5, 44 10, 50 18
+             C56 10, 64 5, 72 5
+             C84 5, 94 14, 94 26
+             C94 42, 78 60, 50 82 Z"
+        />
+      </svg>
+      <div class="pdf-page__inner">
+        <p class="pdf-kicker">
+          <span>{inv2.journeyTitleEs}</span>
+          <span class="pdf-sep">·</span>
+          <span>{inv2.journeyTitleDe}</span>
+        </p>
+        <InvitationJourneyMaps
+          colombiaLabel={inv2.journeyColombia}
+          barranquillaLabel={inv2.journeyBarranquilla}
+          germanyLabel={inv2.journeyGermany}
+          saarlandLabel={inv2.journeySaarland}
+        />
+        <p class="pdf-journey-text">{inv2.journeyText}</p>
+        <blockquote class="pdf-quote pdf-quote--journey">
+          <p>“{inv2.journeyVerse}”</p>
+          <cite>{inv2.journeyRef}</cite>
+        </blockquote>
+        <p class="pdf-signoff">{site.partner1} & {site.partner2}</p>
+      </div>
+    </section>
+
+    <!-- 12 Links -->
     <section class="pdf-page pdf-page--soft pdf-page--center pdf-page--last">
       <div class="pdf-page__inner">
         <p class="pdf-kicker">
@@ -441,6 +488,24 @@ const autoPrint = Astro.url.searchParams.get('print') === '1'
     background-image:
       radial-gradient(ellipse 50% 45% at 50% 40%, color-mix(in srgb, var(--lav) 20%, white), transparent 65%),
       linear-gradient(180deg, var(--lav-mist), #e8dfef);
+  }
+
+  .pdf-page--journey {
+    background-color: #f3edf5;
+    background-image: linear-gradient(165deg, #f7f3f8, #ebe3f0 55%, #e4dce8);
+  }
+
+  .pdf-heart-bloom {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    z-index: 0;
+    width: min(170mm, 92%);
+    height: auto;
+    aspect-ratio: 100 / 90;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    overflow: visible;
   }
 
   .pdf-page__inner {
@@ -753,6 +818,22 @@ const autoPrint = Astro.url.searchParams.get('print') === '1'
     font-family: var(--font-script);
     font-size: 20pt;
     color: var(--lav-deep);
+  }
+
+  .pdf-journey-text {
+    margin: 0.35rem 0 0.65rem;
+    max-width: 26rem;
+    font-family: var(--font-invite);
+    font-size: 14pt;
+    font-style: italic;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--lav-deep);
+  }
+
+  .pdf-quote--journey p {
+    font-size: 12pt;
+    color: var(--ink);
   }
 
   .pdf-links {

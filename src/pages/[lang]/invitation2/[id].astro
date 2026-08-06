@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro'
+import InvitationJourneyMaps from '@/components/astro/InvitationJourneyMaps.astro'
 import { LanguageSwitcher } from '@/components/react/LanguageSwitcher'
 import { InvitationZusageDialog } from '@/components/react/InvitationZusageDialog'
 import { getDictionary, isLang, t } from '@/lib/i18n'
@@ -7,7 +8,7 @@ import {
   getInvitationWithZusage,
   isInvitationId,
 } from '@/lib/invitations'
-import { pathFor, site } from '@/lib/site'
+import { invitationOgImage, pathFor, site } from '@/lib/site'
 import '@/styles/invitation-rsvp.css'
 
 export const prerender = false
@@ -35,6 +36,10 @@ const zusage = invitation.zusage
 const alreadySubmitted = Boolean(zusage?.submitted_at)
 const passportNo = invitation.id.slice(0, 8).toUpperCase()
 const openZusage = Astro.url.searchParams.get('zusage') === '1'
+const defaultGuestCount = Math.min(
+  Math.max(invitation.names.length, 1),
+  invitation.max_guests,
+)
 
 const zusageLabels = {
   open: dict.invitation.rsvpOpen,
@@ -50,12 +55,14 @@ const zusageLabels = {
   notAttending: dict.rsvp.form.notAttending,
   guests: dict.rsvp.form.guests,
   guestsHint: t(dict, 'rsvp.form.guestsHint', { max: invitation.max_guests }),
-  dietary: dict.rsvp.form.dietary,
   message: dict.rsvp.form.message,
   submit: dict.rsvp.form.submit,
   update: dict.rsvp.form.update,
   success: dict.rsvp.form.success,
   successUpdate: dict.rsvp.form.successUpdate,
+  successPopupTitle: dict.rsvp.form.successPopupTitle,
+  successPopupReminder: dict.rsvp.form.successPopupReminder,
+  successPopupWebsite: dict.rsvp.form.successPopupWebsite,
   error: dict.rsvp.form.error,
   unavailable: dict.rsvp.form.unavailable,
   tooManyGuests: t(dict, 'rsvp.form.tooManyGuests', { max: invitation.max_guests }),
@@ -71,6 +78,7 @@ const zusageLabels = {
   hideNav
   headerTone="invitation"
   sharePage="invitation"
+  ogImage={invitationOgImage}
   title={`${inv2.passportTitleEs} · ${site.partner1} & ${site.partner2}`}
   description={inv2.tagline}
 >
@@ -275,6 +283,52 @@ const zusageLabels = {
       </div>
     </section>
 
+    <!-- 11 Journey (last page before RSVP) -->
+    <section class="inv2-scene inv2-scene--journey" data-inv2-scene>
+      <svg class="inv2-bloom inv2-bloom--journey" viewBox="0 0 100 90" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="inv2-heart-glow" cx="50%" cy="42%" r="58%">
+            <stop offset="0%" stop-color="#d4c2d8" stop-opacity="0.72" />
+            <stop offset="45%" stop-color="#c9a0b0" stop-opacity="0.38" />
+            <stop offset="100%" stop-color="#8b7a9e" stop-opacity="0" />
+          </radialGradient>
+          <filter id="inv2-heart-blur" x="-25%" y="-25%" width="150%" height="150%">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="3.2" />
+          </filter>
+        </defs>
+        <path
+          fill="url(#inv2-heart-glow)"
+          filter="url(#inv2-heart-blur)"
+          d="M50 82
+             C22 60, 6 42, 6 26
+             C6 14, 16 5, 28 5
+             C36 5, 44 10, 50 18
+             C56 10, 64 5, 72 5
+             C84 5, 94 14, 94 26
+             C94 42, 78 60, 50 82 Z"
+        />
+      </svg>
+      <div class="inv2-inner inv2-inner--center inv2-reveal">
+        <p class="inv2-kicker">
+          <span>{inv2.journeyTitleEs}</span>
+          <span class="inv2-sep">·</span>
+          <span>{inv2.journeyTitleDe}</span>
+        </p>
+        <InvitationJourneyMaps
+          colombiaLabel={inv2.journeyColombia}
+          barranquillaLabel={inv2.journeyBarranquilla}
+          germanyLabel={inv2.journeyGermany}
+          saarlandLabel={inv2.journeySaarland}
+        />
+        <p class="inv2-journey-text">{inv2.journeyText}</p>
+        <blockquote class="inv2-quote inv2-quote--journey">
+          <p>“{inv2.journeyVerse}”</p>
+          <cite>{inv2.journeyRef}</cite>
+        </blockquote>
+        <p class="inv2-signoff">{site.partner1} & {site.partner2}</p>
+      </div>
+    </section>
+
     <!-- RSVP -->
     <section class="inv2-scene inv2-scene--rsvp no-print" data-inv2-scene>
       <div class="inv2-inner inv2-inner--center inv2-reveal">
@@ -283,8 +337,10 @@ const zusageLabels = {
           client:load
           invitationId={invitation.id}
           maxGuests={invitation.max_guests}
+          invitedGuestCount={invitation.names.length}
           lang={lang}
           contactHref={pathFor(lang, 'contact')}
+          homepageHref={pathFor(lang)}
           labels={zusageLabels}
           hideStatusDone
           alwaysOpenLabel
@@ -293,8 +349,7 @@ const zusageLabels = {
             notAttending: zusage?.not_attending ?? false,
             attendingCeremony: zusage?.attending_ceremony ?? false,
             attendingReception: zusage?.attending_reception ?? false,
-            guestCount: zusage?.guest_count ?? 1,
-            dietaryNotes: zusage?.dietary_notes ?? '',
+            guestCount: zusage?.guest_count ?? defaultGuestCount,
             message: zusage?.message ?? '',
             alreadySubmitted,
           }}
@@ -686,6 +741,10 @@ const zusageLabels = {
       linear-gradient(180deg, var(--lav-mist), #e8dfef);
   }
 
+  .inv2 .inv2-scene--journey {
+    background: linear-gradient(165deg, #f7f3f8, #ebe3f0 55%, #e4dce8);
+  }
+
   .inv2 .inv2-scene--rsvp {
     background: linear-gradient(180deg, var(--lav-soft), var(--ivory));
   }
@@ -969,6 +1028,26 @@ const zusageLabels = {
     color: var(--lav-deep);
   }
 
+  .inv2 .inv2-journey-text {
+    margin: 0 auto 1.35rem;
+    max-width: 26rem;
+    font-family: var(--font-invite);
+    font-size: clamp(1.35rem, 4.2vw, 1.7rem);
+    font-style: italic;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--lav-deep);
+  }
+
+  .inv2 .inv2-quote--journey p {
+    font-size: clamp(1.05rem, 3.2vw, 1.25rem);
+    color: var(--ink);
+  }
+
+  .inv2 .inv2-quote--journey cite {
+    margin-top: 0.65rem;
+  }
+
   .inv2 .inv2-passport-no {
     margin: 0.75rem 0 0;
     font-size: 0.72rem;
@@ -1046,6 +1125,40 @@ const zusageLabels = {
     transform: translate(-50%, -50%);
     width: min(28rem, 80vw);
     height: min(28rem, 80vw);
+  }
+
+  .inv2 .inv2-bloom--journey {
+    left: 50%;
+    top: 42%;
+    transform: translate(-50%, -50%);
+    width: min(34rem, 94vw);
+    height: min(30rem, 82vw);
+    border-radius: 0;
+    background: none;
+    filter: none;
+    overflow: visible;
+  }
+
+  .inv2 .inv2-bloom--journey path {
+    transform-origin: 50% 45%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .inv2 .inv2-scene.is-in .inv2-bloom--journey path {
+      animation: inv2-heart-soft 5.5s ease-in-out infinite;
+    }
+  }
+
+  @keyframes inv2-heart-soft {
+    0%,
+    100% {
+      opacity: 0.9;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.03);
+    }
   }
 
   @media (max-width: 720px) {

@@ -57,21 +57,20 @@ export const navKeys = [
   'home',
   'story',
   'gallery',
-  'party',
   'location',
   'guestbook',
   'songWishes',
   'contact',
+  'weddingPhotos',
 ] as const
 
-export type NavKey = (typeof navKeys)[number] | 'weddingPhotos'
+export type NavKey = (typeof navKeys)[number]
 
 export const navRoutes: Record<NavKey | 'rsvp' | 'faq', string> = {
   home: '',
   story: 'story',
   gallery: 'gallery',
   weddingPhotos: 'wedding-photos',
-  party: 'party',
   location: 'location',
   guestbook: 'guestbook',
   songWishes: 'song-wishes',
@@ -80,9 +79,8 @@ export const navRoutes: Record<NavKey | 'rsvp' | 'faq', string> = {
   contact: 'contact',
 }
 
-/** Header/mobile nav keys; wedding photos appear only after unlock day. */
-export function visibleNavKeys(unlocked = isGalleryUnlocked()): NavKey[] {
-  return unlocked ? [...navKeys, 'weddingPhotos'] : [...navKeys]
+export function visibleNavKeys(): NavKey[] {
+  return [...navKeys]
 }
 
 export function pathFor(lang: Lang, route = '') {
@@ -92,6 +90,9 @@ export function pathFor(lang: Lang, route = '') {
 
 /** Default WhatsApp / social share image (1200×630 JPG). Override per route later via BaseLayout `ogImage`. */
 export const defaultOgImage = '/images/og-default.jpg'
+
+/** Shared invite link preview (WhatsApp / iMessage / Telegram). */
+export const invitationOgImage = '/images/og-invitation.jpg'
 
 /** Absolute URL for Open Graph tags (scrapers require full URLs). */
 export function absoluteUrl(path: string, siteOrigin = 'https://mafe-jan.vercel.app') {
@@ -111,7 +112,6 @@ export type SharePage =
   | 'songWishes'
   | 'gallery'
   | 'weddingPhotos'
-  | 'party'
   | 'faq'
   | 'contact'
 

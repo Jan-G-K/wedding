@@ -199,10 +199,8 @@ function adminHref(opts: {
     if (inv !== 'create') params.set('inv', inv)
     const nextVenueMax = opts.venueMax ?? venueMaxGuests
     const nextReserved = opts.reservedSeats ?? reservedSeats
-    if (inv === 'stats') {
-      params.set('venue_max', String(nextVenueMax))
-      params.set('reserved_seats', String(nextReserved))
-    }
+    params.set('venue_max', String(nextVenueMax))
+    params.set('reserved_seats', String(nextReserved))
   }
   if ((opts.tab ?? tab) === 'pictures') {
     const view = opts.view ?? pictureView

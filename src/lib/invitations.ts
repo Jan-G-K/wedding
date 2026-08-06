@@ -63,6 +63,7 @@ export function parseVenueMaxGuests(raw: string | null | undefined) {
 }
 
 export function parseReservedSeats(raw: string | null | undefined) {
+  if (raw == null || String(raw).trim() === '') return DEFAULT_RESERVED_SEATS
   const n = Number(raw)
   if (!Number.isFinite(n) || n < 0) return DEFAULT_RESERVED_SEATS
   return Math.floor(n)

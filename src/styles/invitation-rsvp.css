@@ -149,6 +149,46 @@
   font-size: 1rem;
 }
 
+.invitation-dialog__thank {
+  display: grid;
+  gap: 0.85rem;
+  padding: 1.75rem 1.35rem 1.5rem;
+  text-align: center;
+}
+
+.invitation-dialog__thank-icon {
+  margin: 0 auto;
+  width: 3rem;
+  height: 3rem;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 1.35rem;
+  line-height: 1;
+  color: var(--inv-blush-deep);
+  background: color-mix(in srgb, var(--inv-blush) 14%, white);
+  border: 1px solid color-mix(in srgb, var(--inv-blush) 28%, transparent);
+}
+
+.invitation-dialog__thank-message {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--inv-leaf);
+}
+
+.invitation-dialog__thank-reminder {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--inv-muted);
+}
+
+.invitation-dialog__actions--thank {
+  justify-content: center;
+  padding-top: 0.5rem;
+}
+
 .invitation-dialog__actions {
   display: flex;
   flex-wrap: wrap;

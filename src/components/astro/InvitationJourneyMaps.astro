@@ -1,0 +1,264 @@
+---
+interface Props {
+  colombiaLabel: string
+  barranquillaLabel: string
+  germanyLabel: string
+  saarlandLabel: string
+}
+
+const { colombiaLabel, barranquillaLabel, germanyLabel, saarlandLabel } = Astro.props
+
+/**
+ * Heart positions as % within each map image (Simplemaps geo calibration).
+ * Overlay viewBox is 200×100 (two square maps side by side).
+ */
+const barranquilla = { x: 47.5, y: 18 }
+const saarland = { x: 24.2, y: 71.8 }
+
+const start = { x: barranquilla.x, y: barranquilla.y }
+const end = { x: 100 + saarland.x, y: saarland.y }
+const routePath = `M ${start.x} ${start.y} C 78 2, 108 28, ${end.x} ${end.y}`
+const routeId = 'jm-route'
+const arrowId = 'jm-arrow'
+---
+
+<figure class="journey-maps" aria-label={`${colombiaLabel} · ${germanyLabel}`}>
+  <div class="journey-maps__maps">
+    <div class="journey-maps__country journey-maps__country--co">
+      <img
+        class="journey-maps__img"
+        src="/images/maps/colombia.svg"
+        alt=""
+        width="1000"
+        height="1000"
+        loading="lazy"
+        decoding="async"
+      />
+      <svg
+        class="journey-maps__heart"
+        style={`left:${barranquilla.x}%;top:${barranquilla.y}%`}
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
+        <path
+          d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+        />
+      </svg>
+    </div>
+
+    <div class="journey-maps__country journey-maps__country--de">
+      <img
+        class="journey-maps__img"
+        src="/images/maps/germany.svg"
+        alt=""
+        width="1000"
+        height="1000"
+        loading="lazy"
+        decoding="async"
+      />
+      <svg
+        class="journey-maps__heart"
+        style={`left:${saarland.x}%;top:${saarland.y}%`}
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
+        <path
+          d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+        />
+      </svg>
+    </div>
+
+    <svg
+      class="journey-maps__flight"
+      viewBox="0 0 200 100"
+      preserveAspectRatio="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <defs>
+        <marker
+          id={arrowId}
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="5"
+          markerHeight="5"
+          orient="auto"
+        >
+          <path d="M1 1.2 L9 5 L1 8.8 Z" fill="#8b7a9e" />
+        </marker>
+      </defs>
+      <path
+        class="journey-maps__route"
+        id={routeId}
+        d={routePath}
+        fill="none"
+        stroke="#8b7a9e"
+        stroke-width="0.55"
+        stroke-dasharray="1.8 2.4"
+        stroke-linecap="round"
+        marker-end={`url(#${arrowId})`}
+      />
+      <g class="journey-maps__plane-wrap">
+        <animateMotion dur="8s" repeatCount="indefinite" rotate="auto">
+          <mpath href={`#${routeId}`} />
+        </animateMotion>
+        <path
+          class="journey-maps__plane"
+          d="M0 -2.2 L1.8 0.8 L0.5 0.8 L0.8 2.1 L0 1.6 L-0.8 2.1 L-0.5 0.8 L-1.8 0.8 Z"
+          fill="#5c4a6e"
+        />
+      </g>
+    </svg>
+  </div>
+
+  <div class="journey-maps__labels">
+    <div class="journey-maps__meta">
+      <span class="journey-maps__country-name">{colombiaLabel}</span>
+      <span class="journey-maps__place">{barranquillaLabel}</span>
+    </div>
+    <div class="journey-maps__meta journey-maps__meta--end">
+      <span class="journey-maps__country-name">{germanyLabel}</span>
+      <span class="journey-maps__place">{saarlandLabel}</span>
+    </div>
+  </div>
+</figure>
+
+<style>
+  .journey-maps {
+    margin: 0 auto 1.25rem;
+    width: min(24.5rem, 100%);
+    color: #5c4a6e;
+  }
+
+  .journey-maps__maps {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    align-items: start;
+  }
+
+  .journey-maps__country {
+    position: relative;
+    min-width: 0;
+    aspect-ratio: 1;
+  }
+
+  .journey-maps__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 16px color-mix(in srgb, #5c4a6e 12%, transparent));
+  }
+
+  .journey-maps__heart {
+    position: absolute;
+    z-index: 2;
+    width: 1rem;
+    height: 1rem;
+    transform: translate(-50%, -50%);
+    overflow: visible;
+    filter: drop-shadow(0 0 0.35rem color-mix(in srgb, #a85c78 45%, transparent));
+  }
+
+  .journey-maps__heart path {
+    fill: #a85c78;
+  }
+
+  .journey-maps__flight {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  .journey-maps__route {
+    opacity: 0.8;
+  }
+
+  .journey-maps__labels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    margin-top: 0.4rem;
+  }
+
+  .journey-maps__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.05rem;
+    padding-inline: 0.15rem;
+  }
+
+  .journey-maps__meta--end {
+    text-align: right;
+    align-items: flex-end;
+  }
+
+  .journey-maps__country-name {
+    font-family: var(--font-invite, 'Cormorant Garamond', Georgia, serif);
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #5c4a6e;
+  }
+
+  .journey-maps__place {
+    font-family: var(--font-invite, 'Cormorant Garamond', Georgia, serif);
+    font-size: 0.98rem;
+    font-style: italic;
+    color: #a85c78;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .journey-maps__route {
+      animation: jm-dash 14s linear infinite;
+    }
+
+    .journey-maps__heart {
+      animation: jm-pulse 2.6s ease-in-out infinite;
+    }
+
+    .journey-maps__country--de .journey-maps__heart {
+      animation-delay: 0.85s;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .journey-maps__plane-wrap {
+      display: none;
+    }
+  }
+
+  @keyframes jm-dash {
+    to {
+      stroke-dashoffset: -40;
+    }
+  }
+
+  @keyframes jm-pulse {
+    0%,
+    100% {
+      transform: translate(-50%, -50%) scale(1);
+    }
+    50% {
+      transform: translate(-50%, -50%) scale(1.16);
+    }
+  }
+
+  @media print {
+    .journey-maps__route,
+    .journey-maps__heart {
+      animation: none !important;
+    }
+
+    .journey-maps__plane-wrap {
+      display: none;
+    }
+  }
+</style>

@@ -21,12 +21,14 @@ type Labels = {
   notAttending: string
   guests: string
   guestsHint: string
-  dietary: string
   message: string
   submit: string
   update: string
   success: string
   successUpdate: string
+  successPopupTitle: string
+  successPopupReminder: string
+  successPopupWebsite: string
   error: string
   unavailable: string
   tooManyGuests: string
@@ -39,7 +41,6 @@ type InitialValues = {
   attendingCeremony: boolean
   attendingReception: boolean
   guestCount: number
-  dietaryNotes: string
   message: string
   alreadySubmitted: boolean
 }
@@ -73,11 +74,17 @@ function isGuestCountTooHigh(count: number, maxGuests: number) {
   return Number.isFinite(count) && count > maxGuests
 }
 
+function clampGuestCount(count: number, maxGuests: number) {
+  return Math.min(Math.max(count, 1), maxGuests)
+}
+
 export function InvitationZusageDialog({
   invitationId,
   maxGuests,
+  invitedGuestCount,
   lang,
   contactHref,
+  homepageHref,
   labels,
   initial,
   hideStatusDone = false,
@@ -86,8 +93,11 @@ export function InvitationZusageDialog({
 }: {
   invitationId: string
   maxGuests: number
+  /** Names on the invitation — default person count for a new RSVP. */
+  invitedGuestCount: number
   lang: Lang
   contactHref: string
+  homepageHref: string
   labels: Labels
   initial: InitialValues
   /** Hide the “RSVP received” status line above the seal. */
@@ -99,6 +109,7 @@ export function InvitationZusageDialog({
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
+  const thankTitleId = useId()
   const [open, setOpen] = useState(openOnMount)
   const [status, setStatus] = useState<
     'idle' | 'loading' | 'success' | 'error' | 'unavailable' | 'too_many'
@@ -108,9 +119,16 @@ export function InvitationZusageDialog({
   const [attendance, setAttendance] = useState<AttendanceChoice>(() =>
     attendanceFromInitial(initial),
   )
-  const [guestCountInput, setGuestCountInput] = useState(
-    String(Math.min(Math.max(initial.guestCount, 1), maxGuests)),
-  )
+  const suggestedGuestCount = () =>
+    initial.alreadySubmitted
+      ? clampGuestCount(initial.guestCount, maxGuests)
+      : clampGuestCount(invitedGuestCount, maxGuests)
+  const [guestCountInput, setGuestCountInput] = useState(String(suggestedGuestCount()))
+
+  function openRsvp() {
+    if (!submitted) setGuestCountInput(String(suggestedGuestCount()))
+    setOpen(true)
+  }
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -121,8 +139,10 @@ export function InvitationZusageDialog({
 
   function close() {
     setOpen(false)
-    if (status !== 'success') setStatus('idle')
+    if (status === 'success') setStatus('idle')
   }
+
+  const showThankPopup = status === 'success'
 
   const attending = attendance !== 'none'
   const guestCount = parseGuestCount(guestCountInput)
@@ -162,7 +182,6 @@ export function InvitationZusageDialog({
         body: JSON.stringify({
           ...attendanceFlags,
           guest_count: guestCountValue,
-          dietary_notes: attending ? String(form.get('dietary') || '') : '',
           message: String(form.get('message') || ''),
           language: lang,
         }),
@@ -195,7 +214,7 @@ export function InvitationZusageDialog({
           {labels.statusDone}
         </p>
       ) : null}
-      <button type="button" className="invitation-seal" onClick={() => setOpen(true)}>
+      <button type="button" className="invitation-seal" onClick={openRsvp}>
         <span className="invitation-seal__ring" aria-hidden="true" />
         <span className="invitation-seal__label">
           {submitted && !alwaysOpenLabel ? labels.openUpdate : labels.open}
@@ -205,12 +224,32 @@ export function InvitationZusageDialog({
       <dialog
         ref={dialogRef}
         className="invitation-dialog"
-        aria-labelledby={titleId}
+        aria-labelledby={showThankPopup ? thankTitleId : titleId}
         onClose={close}
         onCancel={(event) => event.preventDefault()}
       >
         <div className="invitation-dialog__panel">
           <div className="invitation-dialog__ornament" aria-hidden="true" />
+          {showThankPopup ? (
+            <div className="invitation-dialog__thank">
+              <p className="invitation-dialog__thank-icon" aria-hidden="true">♥</p>
+              <h2 id={thankTitleId} className="font-display text-3xl text-ink">
+                {labels.successPopupTitle}
+              </h2>
+              <p className="invitation-dialog__thank-message" role="status" aria-live="polite">
+                {wasUpdate ? labels.successUpdate : labels.success}
+              </p>
+              <p className="invitation-dialog__thank-reminder">{labels.successPopupReminder}</p>
+              <div className="invitation-dialog__actions invitation-dialog__actions--thank">
+                <Button type="button" variant="ghost" className="min-h-12" onClick={close}>
+                  {labels.close}
+                </Button>
+                <Button asChild className="min-h-12">
+                  <a href={homepageHref}>{labels.successPopupWebsite}</a>
+                </Button>
+              </div>
+            </div>
+          ) : (
           <form className="invitation-dialog__form" onSubmit={onSubmit} noValidate>
             <header className="space-y-2 text-center">
               <h2 id={titleId} className="font-display text-3xl text-ink">
@@ -241,6 +280,7 @@ export function InvitationZusageDialog({
                     onChange={() => {
                       setAttendance(value)
                       if (value === 'none') setStatus('idle')
+                      else if (!submitted) setGuestCountInput(String(suggestedGuestCount()))
                     }}
                     required
                   />
@@ -288,16 +328,6 @@ export function InvitationZusageDialog({
                     </div>
                   )}
                 </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="inv-dietary">{labels.dietary}</Label>
-                  <Input
-                    id="inv-dietary"
-                    name="dietary"
-                    defaultValue={initial.dietaryNotes}
-                    className="min-h-12 text-base"
-                  />
-                </div>
               </>
             )}
 
@@ -311,12 +341,6 @@ export function InvitationZusageDialog({
                 className="text-base"
               />
             </div>
-
-            {status === 'success' && (
-              <p className="invitation-dialog__success" role="status" aria-live="polite">
-                {wasUpdate ? labels.successUpdate : labels.success}
-              </p>
-            )}
 
             {status === 'error' && (
               <p className="text-base text-red-700" role="alert" aria-live="assertive">
@@ -355,6 +379,7 @@ export function InvitationZusageDialog({
               </Button>
             </div>
           </form>
+          )}
         </div>
       </dialog>
     </div>
