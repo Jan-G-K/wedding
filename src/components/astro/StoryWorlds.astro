@@ -48,6 +48,26 @@ const flightRoundTrip = 'M120 150 C260 40, 540 40, 680 150 C540 40, 260 40, 120 
       <circle cx="680" cy="150" r="11" fill="#c2410c" />
       <circle cx="680" cy="150" r="4.5" fill="#fff" />
 
+      <g transform="translate(400 72)" opacity="0.85">
+        <path
+          fill="#e11d48"
+          d="M0 14
+             C-10 4, -14 -2, -14 -8
+             C-14 -13, -10 -16, -6 -16
+             C-3 -16, -1 -14, 0 -11
+             C1 -14, 3 -16, 6 -16
+             C10 -16, 14 -13, 14 -8
+             C14 -2, 10 4, 0 14 Z"
+        >
+          <animate
+            attributeName="opacity"
+            values="0.55;1;0.55"
+            dur="2.8s"
+            repeatCount="indefinite"
+          ></animate>
+        </path>
+      </g>
+
       <g>
         <animateMotion
           dur="14s"

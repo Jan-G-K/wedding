@@ -11,6 +11,7 @@ if (!langParam || !isLang(langParam)) {
 }
 const lang = langParam
 const dict = getDictionary(lang)
+const brandAlt = dict.landing.heroTitle
 ---
 
 <BaseLayout
@@ -24,12 +25,24 @@ const dict = getDictionary(lang)
     client:load
     imageSrc="/images/og-default.jpg"
     imageAlt={`${site.partner1} & ${site.partner2}`}
-    imageFit="contain"
+    imageFit="cover"
   >
-    <p class="text-kicker text-[#e8d5b5]">
+    <h1 class="sr-only">{brandAlt}</h1>
+    <img
+      src="/brand/jan-and-mafe-serif.svg"
+      alt={brandAlt}
+      width="1000"
+      height="325"
+      class="landing-brand mx-auto w-[min(92vw,34rem)] drop-shadow-[0_8px_28px_rgba(0,0,0,0.35)]"
+      decoding="async"
+    />
+    <p class="mt-8 text-kicker text-[#e8d5b5]">
       {dict.landing.heroSubtitle}
     </p>
-    <div class="mt-10 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+    <p class="mt-3 text-sm tracking-[0.12em] text-[#f7f1e8]/85 sm:text-base">
+      {dict.landing.heroDate}
+    </p>
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-3 sm:mt-10 sm:gap-4">
       <a
         href={pathFor(lang, 'contact')}
         class="inline-flex min-h-12 min-w-[9.5rem] items-center justify-center rounded-sm bg-[#f7f1e8] px-6 py-3 text-base font-medium tracking-wide text-[#1c2620] transition hover:bg-white"
@@ -45,10 +58,10 @@ const dict = getDictionary(lang)
     </div>
   </LandingHero>
 
-  <section class="relative -mt-16 pb-8 md:-mt-20">
+  <section class="relative -mt-6 pb-10 md:-mt-8 md:pb-12">
     <div
-      class="pointer-events-none absolute inset-x-0 -top-24 h-48"
-      style="background: linear-gradient(180deg, transparent, #faf8f5 70%);"
+      class="pointer-events-none absolute inset-x-0 -top-16 h-32"
+      style="background: linear-gradient(180deg, transparent, #faf8f5 75%);"
       aria-hidden="true"
     >
     </div>
@@ -67,7 +80,7 @@ const dict = getDictionary(lang)
     </div>
   </section>
 
-  <section class="relative overflow-hidden py-20 md:py-28">
+  <section class="relative overflow-hidden py-16 md:py-24">
     <div
       class="pointer-events-none absolute inset-0"
       style="background:
@@ -80,7 +93,7 @@ const dict = getDictionary(lang)
     <div class="container-page relative mx-auto max-w-2xl text-center">
       <p class="text-kicker text-sage-dark">{dict.landing.welcomeEyebrow}</p>
       <h2 class="mt-4 font-display text-3xl text-ink md:text-5xl">{dict.landing.welcomeTitle}</h2>
-      <p class="mt-6 text-lg leading-relaxed text-ink-muted md:text-xl">
+      <p class="mt-5 text-lg leading-relaxed text-ink-muted md:mt-6 md:text-xl">
         {dict.landing.welcomeBody}
       </p>
     </div>

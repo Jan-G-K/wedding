@@ -36,11 +36,14 @@ export type InvitationStats = {
   reservedSeats: number
   guestCapacity: number
   farAwayCount: number
+  localCount: number
   pendingCount: number
   confirmedCount: number
   declinedCount: number
   respondedCount: number
   confirmedGuestCount: number
+  declinedGuestEstimate: number
+  pendingSeatEstimate: number
   responseRatePercent: number
   confirmationRatePercent: number
   capacityUsedPercent: number
@@ -48,13 +51,57 @@ export type InvitationStats = {
   ceremonyOnlyGuests: number
   partyOnlyGuests: number
   bothGuests: number
+  ceremonyGuests: number
+  partyGuests: number
   recentResponsesCount: number
   avgMaxGuestsPerInvitation: number
   avgConfirmedGuests: number
+  responseDonut: DonutSegment[]
+  attendanceDonut: DonutSegment[]
+  originDonut: DonutSegment[]
+  capacitySegments: CapacitySegment[]
+  weeklyResponses: WeeklyResponseBucket[]
+}
+
+export type DonutSegment = {
+  id: string
+  value: number
+  percent: number
+  color: string
+  d: string
+}
+
+export type CapacitySegment = {
+  id: string
+  value: number
+  percent: number
+  color: string
+}
+
+export type WeeklyResponseBucket = {
+  key: string
+  label: string
+  confirmed: number
+  declined: number
+  total: number
 }
 
 const DEFAULT_VENUE_MAX_GUESTS = 50
 const DEFAULT_RESERVED_SEATS = 2
+
+const CHART = {
+  confirmed: '#8fd997',
+  declined: '#f2b8b5',
+  pending: '#a8c7fa',
+  ceremony: '#c5b3f0',
+  party: '#f9deac',
+  both: '#8fd997',
+  colombia: '#a8c7fa',
+  abroad: '#f9deac',
+  reserved: '#938f99',
+  filled: '#8fd997',
+  open: '#43474e',
+} as const
 
 export function parseVenueMaxGuests(raw: string | null | undefined) {
   const n = Number(raw)
@@ -69,9 +116,129 @@ export function parseReservedSeats(raw: string | null | undefined) {
   return Math.floor(n)
 }
 
+function roundPercent(part: number, total: number) {
+  if (!total) return 0
+  return Math.round((part / total) * 100)
+}
+
+function polar(cx: number, cy: number, r: number, angle: number) {
+  return {
+    x: cx + r * Math.cos(angle),
+    y: cy + r * Math.sin(angle),
+  }
+}
+
+function donutSegmentPath(
+  cx: number,
+  cy: number,
+  rOuter: number,
+  rInner: number,
+  startAngle: number,
+  endAngle: number,
+) {
+  const sweep = endAngle - startAngle
+  if (sweep <= 0) return ''
+  // Full circle needs two arcs (SVG can't draw a full circle as one arc).
+  if (sweep >= Math.PI * 2 - 1e-6) {
+    const mid = startAngle + Math.PI
+    const o0 = polar(cx, cy, rOuter, startAngle)
+    const o1 = polar(cx, cy, rOuter, mid)
+    const o2 = polar(cx, cy, rOuter, startAngle + Math.PI * 2)
+    const i0 = polar(cx, cy, rInner, startAngle)
+    const i1 = polar(cx, cy, rInner, mid)
+    const i2 = polar(cx, cy, rInner, startAngle + Math.PI * 2)
+    return [
+      `M ${o0.x} ${o0.y}`,
+      `A ${rOuter} ${rOuter} 0 1 1 ${o1.x} ${o1.y}`,
+      `A ${rOuter} ${rOuter} 0 1 1 ${o2.x} ${o2.y}`,
+      `L ${i2.x} ${i2.y}`,
+      `A ${rInner} ${rInner} 0 1 0 ${i1.x} ${i1.y}`,
+      `A ${rInner} ${rInner} 0 1 0 ${i0.x} ${i0.y}`,
+      'Z',
+    ].join(' ')
+  }
+  const large = sweep > Math.PI ? 1 : 0
+  const o0 = polar(cx, cy, rOuter, startAngle)
+  const o1 = polar(cx, cy, rOuter, endAngle)
+  const i1 = polar(cx, cy, rInner, endAngle)
+  const i0 = polar(cx, cy, rInner, startAngle)
+  return [
+    `M ${o0.x} ${o0.y}`,
+    `A ${rOuter} ${rOuter} 0 ${large} 1 ${o1.x} ${o1.y}`,
+    `L ${i1.x} ${i1.y}`,
+    `A ${rInner} ${rInner} 0 ${large} 0 ${i0.x} ${i0.y}`,
+    'Z',
+  ].join(' ')
+}
+
+export function buildDonutSegments(
+  items: { id: string; value: number; color: string }[],
+  opts?: { size?: number; thickness?: number },
+): DonutSegment[] {
+  const size = opts?.size ?? 168
+  const thickness = opts?.thickness ?? 26
+  const cx = size / 2
+  const cy = size / 2
+  const rOuter = size / 2 - 3
+  const rInner = Math.max(8, rOuter - thickness)
+  const total = items.reduce((sum, item) => sum + Math.max(0, item.value), 0)
+  if (!total) {
+    return [
+      {
+        id: 'empty',
+        value: 0,
+        percent: 0,
+        color: CHART.open,
+        d: donutSegmentPath(cx, cy, rOuter, rInner, -Math.PI / 2, Math.PI * 1.5),
+      },
+    ]
+  }
+
+  let angle = -Math.PI / 2
+  const gap = items.filter((item) => item.value > 0).length > 1 ? 0.045 : 0
+  return items
+    .filter((item) => item.value > 0)
+    .map((item) => {
+      const sweep = Math.max(0, (item.value / total) * Math.PI * 2 - gap)
+      const start = angle + gap / 2
+      const end = start + sweep
+      angle += (item.value / total) * Math.PI * 2
+      return {
+        id: item.id,
+        value: item.value,
+        percent: roundPercent(item.value, total),
+        color: item.color,
+        d: donutSegmentPath(cx, cy, rOuter, rInner, start, end),
+      }
+    })
+}
+
+function startOfWeek(date: Date) {
+  const d = new Date(date)
+  d.setHours(0, 0, 0, 0)
+  const day = (d.getDay() + 6) % 7 // Monday = 0
+  d.setDate(d.getDate() - day)
+  return d
+}
+
+function weekKey(date: Date) {
+  return startOfWeek(date).toISOString().slice(0, 10)
+}
+
+const LOCALE_BY_LANG: Record<Lang, string> = {
+  de: 'de-DE',
+  en: 'en-GB',
+  es: 'es-CO',
+}
+
+function formatWeekLabel(isoDate: string, locale: string) {
+  const d = new Date(`${isoDate}T12:00:00`)
+  return d.toLocaleDateString(locale, { day: '2-digit', month: 'short' })
+}
+
 export function computeInvitationStats(
   invitations: InvitationWithZusage[],
-  options?: { venueMaxGuests?: number; reservedSeats?: number },
+  options?: { venueMaxGuests?: number; reservedSeats?: number; lang?: Lang },
 ): InvitationStats {
   const venueMaxGuests = parseVenueMaxGuests(
     options?.venueMaxGuests != null ? String(options.venueMaxGuests) : null,
@@ -81,55 +248,151 @@ export function computeInvitationStats(
     venueMaxGuests,
   )
   const guestCapacity = Math.max(0, venueMaxGuests - reservedSeats)
+
   const invitationCount = invitations.length
-  const localInvitations = invitations.filter((item) => !item.comes_from_other_continent)
-  const farAwayInvitations = invitations.filter((item) => item.comes_from_other_continent)
-  const totalMaxGuests = invitations.reduce((sum, item) => sum + item.max_guests, 0)
-  const colombiaMaxGuests = localInvitations.reduce((sum, item) => sum + item.max_guests, 0)
-  const otherContinentMaxGuests = farAwayInvitations.reduce((sum, item) => sum + item.max_guests, 0)
-  const totalNamedGuests = invitations.reduce((sum, item) => sum + item.names.length, 0)
-  const colombiaNamedGuests = localInvitations.reduce((sum, item) => sum + item.names.length, 0)
-  const otherContinentNamedGuests = farAwayInvitations.reduce((sum, item) => sum + item.names.length, 0)
-  const farAwayCount = farAwayInvitations.length
-
-  const confirmed = invitations.filter((item) => isZusageConfirmed(item.zusage))
-  const declined = invitations.filter((item) => isZusageDeclined(item.zusage))
-  const pendingCount = invitations.filter((item) => isZusagePending(item.zusage)).length
-
-  const confirmedGuestCount = confirmed.reduce(
-    (sum, item) => sum + (item.zusage?.guest_count ?? 0),
-    0,
-  )
-
-  const ceremonyOnlyGuests = confirmed
-    .filter((item) => item.zusage?.attending_ceremony && !item.zusage?.attending_reception)
-    .reduce((sum, item) => sum + (item.zusage?.guest_count ?? 0), 0)
-  const partyOnlyGuests = confirmed
-    .filter((item) => !item.zusage?.attending_ceremony && item.zusage?.attending_reception)
-    .reduce((sum, item) => sum + (item.zusage?.guest_count ?? 0), 0)
-  const bothGuests = confirmed
-    .filter((item) => item.zusage?.attending_ceremony && item.zusage?.attending_reception)
-    .reduce((sum, item) => sum + (item.zusage?.guest_count ?? 0), 0)
+  let totalMaxGuests = 0
+  let colombiaMaxGuests = 0
+  let otherContinentMaxGuests = 0
+  let totalNamedGuests = 0
+  let colombiaNamedGuests = 0
+  let otherContinentNamedGuests = 0
+  let farAwayCount = 0
+  let localCount = 0
+  let pendingCount = 0
+  let confirmedCount = 0
+  let declinedCount = 0
+  let confirmedGuestCount = 0
+  let declinedGuestEstimate = 0
+  let ceremonyOnlyGuests = 0
+  let partyOnlyGuests = 0
+  let bothGuests = 0
+  let recentResponsesCount = 0
 
   const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000
-  const recentResponsesCount = invitations.filter((item) => {
-    const submittedAt = item.zusage?.submitted_at
-    return submittedAt && new Date(submittedAt).getTime() >= sevenDaysAgo
-  }).length
+  const weekBuckets = new Map<string, { confirmed: number; declined: number }>()
+  const now = new Date()
+  const currentWeek = startOfWeek(now)
+  for (let i = 7; i >= 0; i--) {
+    const week = new Date(currentWeek)
+    week.setDate(currentWeek.getDate() - i * 7)
+    weekBuckets.set(weekKey(week), { confirmed: 0, declined: 0 })
+  }
 
-  const respondedCount = confirmed.length + declined.length
-  const responseRatePercent = invitationCount
-    ? Math.round((respondedCount / invitationCount) * 100)
-    : 0
-  const confirmationRatePercent = invitationCount
-    ? Math.round((confirmed.length / invitationCount) * 100)
-    : 0
+  for (const item of invitations) {
+    const maxGuests = item.max_guests
+    const named = item.names.length
+    totalMaxGuests += maxGuests
+    totalNamedGuests += named
+
+    if (item.comes_from_other_continent) {
+      farAwayCount += 1
+      otherContinentMaxGuests += maxGuests
+      otherContinentNamedGuests += named
+    } else {
+      localCount += 1
+      colombiaMaxGuests += maxGuests
+      colombiaNamedGuests += named
+    }
+
+    const zusage = item.zusage
+    if (isZusagePending(zusage)) {
+      pendingCount += 1
+      continue
+    }
+
+    const submittedAt = zusage?.submitted_at
+    if (submittedAt) {
+      const submittedMs = new Date(submittedAt).getTime()
+      if (submittedMs >= sevenDaysAgo) recentResponsesCount += 1
+      const key = weekKey(new Date(submittedAt))
+      const bucket = weekBuckets.get(key)
+      if (bucket) {
+        if (isZusageConfirmed(zusage)) bucket.confirmed += 1
+        else if (isZusageDeclined(zusage)) bucket.declined += 1
+      }
+    }
+
+    if (isZusageDeclined(zusage)) {
+      declinedCount += 1
+      declinedGuestEstimate += named || 1
+      continue
+    }
+
+    if (isZusageConfirmed(zusage)) {
+      confirmedCount += 1
+      const guests = zusage?.guest_count ?? 0
+      confirmedGuestCount += guests
+      const ceremony = Boolean(zusage?.attending_ceremony)
+      const reception = Boolean(zusage?.attending_reception)
+      if (ceremony && !reception) ceremonyOnlyGuests += guests
+      else if (!ceremony && reception) partyOnlyGuests += guests
+      else if (ceremony && reception) bothGuests += guests
+    }
+  }
+
+  const respondedCount = confirmedCount + declinedCount
+  const responseRatePercent = roundPercent(respondedCount, invitationCount)
+  const confirmationRatePercent = roundPercent(confirmedCount, invitationCount)
   const capacityUsedPercent = guestCapacity
-    ? Math.round((confirmedGuestCount / guestCapacity) * 100)
+    ? roundPercent(confirmedGuestCount, guestCapacity)
     : confirmedGuestCount > 0
       ? 100
       : 0
   const capacityOpenGuests = Math.max(0, guestCapacity - confirmedGuestCount)
+  const pendingSeatEstimate = Math.max(
+    0,
+    totalMaxGuests - confirmedGuestCount - declinedGuestEstimate,
+  )
+  const ceremonyGuests = ceremonyOnlyGuests + bothGuests
+  const partyGuests = partyOnlyGuests + bothGuests
+
+  const responseDonut = buildDonutSegments([
+    { id: 'confirmed', value: confirmedCount, color: CHART.confirmed },
+    { id: 'declined', value: declinedCount, color: CHART.declined },
+    { id: 'pending', value: pendingCount, color: CHART.pending },
+  ])
+  const attendanceDonut = buildDonutSegments([
+    { id: 'both', value: bothGuests, color: CHART.both },
+    { id: 'ceremony', value: ceremonyOnlyGuests, color: CHART.ceremony },
+    { id: 'party', value: partyOnlyGuests, color: CHART.party },
+  ])
+  const originDonut = buildDonutSegments([
+    { id: 'colombia', value: localCount, color: CHART.colombia },
+    { id: 'abroad', value: farAwayCount, color: CHART.abroad },
+  ])
+
+  const capacityTotal = Math.max(venueMaxGuests, 1)
+  const capacitySegments: CapacitySegment[] = [
+    {
+      id: 'reserved',
+      value: reservedSeats,
+      percent: roundPercent(reservedSeats, capacityTotal),
+      color: CHART.reserved,
+    },
+    {
+      id: 'filled',
+      value: confirmedGuestCount,
+      percent: roundPercent(confirmedGuestCount, capacityTotal),
+      color: CHART.filled,
+    },
+    {
+      id: 'open',
+      value: capacityOpenGuests,
+      percent: roundPercent(capacityOpenGuests, capacityTotal),
+      color: CHART.open,
+    },
+  ]
+
+  const weekLocale = LOCALE_BY_LANG[options?.lang ?? 'es'] ?? 'es-CO'
+  const weeklyResponses: WeeklyResponseBucket[] = [...weekBuckets.entries()].map(
+    ([key, value]) => ({
+      key,
+      label: formatWeekLabel(key, weekLocale),
+      confirmed: value.confirmed,
+      declined: value.declined,
+      total: value.confirmed + value.declined,
+    }),
+  )
 
   return {
     invitationCount,
@@ -143,11 +406,14 @@ export function computeInvitationStats(
     reservedSeats,
     guestCapacity,
     farAwayCount,
+    localCount,
     pendingCount,
-    confirmedCount: confirmed.length,
-    declinedCount: declined.length,
+    confirmedCount,
+    declinedCount,
     respondedCount,
     confirmedGuestCount,
+    declinedGuestEstimate,
+    pendingSeatEstimate,
     responseRatePercent,
     confirmationRatePercent,
     capacityUsedPercent,
@@ -155,9 +421,16 @@ export function computeInvitationStats(
     ceremonyOnlyGuests,
     partyOnlyGuests,
     bothGuests,
+    ceremonyGuests,
+    partyGuests,
     recentResponsesCount,
     avgMaxGuestsPerInvitation: invitationCount ? totalMaxGuests / invitationCount : 0,
-    avgConfirmedGuests: confirmed.length ? confirmedGuestCount / confirmed.length : 0,
+    avgConfirmedGuests: confirmedCount ? confirmedGuestCount / confirmedCount : 0,
+    responseDonut,
+    attendanceDonut,
+    originDonut,
+    capacitySegments,
+    weeklyResponses,
   }
 }
 

@@ -92,6 +92,8 @@ export const GET: APIRoute = async ({ url }) => {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light only" />
+    <meta name="supported-color-schemes" content="light" />
     <meta name="robots" content="noindex, nofollow" />
     <title>${escapeHtml(title)}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -99,6 +101,7 @@ export const GET: APIRoute = async ({ url }) => {
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
     <style>
       :root {
+        color-scheme: only light;
         --paper: #f7f1e8;
         --ink: #2a241c;
         --muted: #6b6258;

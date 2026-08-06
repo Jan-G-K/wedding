@@ -696,6 +696,7 @@ let guestPhotos: GuestPhoto[] = []
 let mailRecipients: MailRecipient[] = []
 let invitations: InvitationWithZusage[] = []
 let invitationNameLookup: InvitationNameLookup[] = []
+let invStatsWeekMax = 1
 let filteredInvitations: InvitationWithZusage[] = []
 let countInvPending = 0
 let countInvSubmitted = 0
@@ -713,11 +714,14 @@ let invitationStats = {
   reservedSeats: 2,
   guestCapacity: 48,
   farAwayCount: 0,
+  localCount: 0,
   pendingCount: 0,
   confirmedCount: 0,
   declinedCount: 0,
   respondedCount: 0,
   confirmedGuestCount: 0,
+  declinedGuestEstimate: 0,
+  pendingSeatEstimate: 0,
   responseRatePercent: 0,
   confirmationRatePercent: 0,
   capacityUsedPercent: 0,
@@ -725,9 +729,22 @@ let invitationStats = {
   ceremonyOnlyGuests: 0,
   partyOnlyGuests: 0,
   bothGuests: 0,
+  ceremonyGuests: 0,
+  partyGuests: 0,
   recentResponsesCount: 0,
   avgMaxGuestsPerInvitation: 0,
   avgConfirmedGuests: 0,
+  responseDonut: [] as { id: string; value: number; percent: number; color: string; d: string }[],
+  attendanceDonut: [] as { id: string; value: number; percent: number; color: string; d: string }[],
+  originDonut: [] as { id: string; value: number; percent: number; color: string; d: string }[],
+  capacitySegments: [] as { id: string; value: number; percent: number; color: string }[],
+  weeklyResponses: [] as {
+    key: string
+    label: string
+    confirmed: number
+    declined: number
+    total: number
+  }[],
 }
 let mailConfigured = false
 let loadError = ''
@@ -745,12 +762,20 @@ const siteOrigin = Astro.url.origin
 
 if (authed && tab === 'invitations') {
   invitations = await listInvitationsWithZusage()
-  countInvPending = invitations.filter((item) => isZusagePending(item.zusage)).length
-  countInvSubmitted = invitations.filter((item) => isZusageConfirmed(item.zusage)).length
-  countInvCancelled = invitations.filter((item) => isZusageDeclined(item.zusage)).length
-  countInvAll = invitations.length
-  invitationStats = computeInvitationStats(invitations, { venueMaxGuests, reservedSeats })
+  invitationStats = computeInvitationStats(invitations, {
+    venueMaxGuests,
+    reservedSeats,
+    lang,
+  })
   invitationNameLookup = buildInvitationNameLookupList(invitations, lang, siteOrigin)
+  countInvPending = invitationStats.pendingCount
+  countInvSubmitted = invitationStats.confirmedCount
+  countInvCancelled = invitationStats.declinedCount
+  countInvAll = invitationStats.invitationCount
+  invStatsWeekMax = Math.max(
+    1,
+    ...invitationStats.weeklyResponses.map((week) => week.total),
+  )
 
   let filtered = invitations
   if (filterKey === 'pending') {
@@ -2591,6 +2616,10 @@ const pageTokens: PageToken[] = (() => {
         overflow: hidden;
       }
       .inv-stats-panel__head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
         padding: 1.15rem 1.25rem 0.85rem;
         border-bottom: 1px solid var(--md-sys-color-outline-variant);
       }
@@ -2600,6 +2629,312 @@ const pageTokens: PageToken[] = (() => {
       .inv-stats-panel__head p {
         margin: 0.35rem 0 0;
         color: var(--md-sys-color-on-surface-variant);
+      }
+      .inv-stats-pulse {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.4rem 0.7rem;
+        border-radius: var(--md-shape-corner-full);
+        background: color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent);
+        color: var(--md-sys-color-primary);
+        white-space: nowrap;
+      }
+      .inv-stats-pulse .material-symbols-outlined {
+        font-size: 1.1rem;
+      }
+      .inv-stats-kpi-row {
+        display: grid;
+        gap: 0.65rem;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        padding: 1rem 1.15rem 0.35rem;
+      }
+      .inv-stats-kpi {
+        display: grid;
+        gap: 0.2rem;
+        padding: 0.95rem 1rem;
+        border-radius: var(--md-shape-corner-large);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container-highest);
+      }
+      .inv-stats-kpi.is-hero {
+        background:
+          linear-gradient(
+            145deg,
+            color-mix(in srgb, var(--md-sys-color-primary) 22%, #1d2024),
+            var(--md-sys-color-surface-container-highest)
+          );
+        border-color: color-mix(in srgb, var(--md-sys-color-primary) 40%, transparent);
+      }
+      .inv-stats-kpi__value {
+        font-size: 2rem;
+        font-weight: 650;
+        line-height: 1.05;
+        letter-spacing: -0.03em;
+      }
+      .inv-stats-kpi__label {
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+      .inv-stats-kpi__hint {
+        font-size: 0.72rem;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .inv-stats-dashboard {
+        display: grid;
+        gap: 0.75rem;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        padding: 0.75rem 1.15rem 0.35rem;
+      }
+      .inv-stats-chart-card {
+        display: grid;
+        gap: 0.75rem;
+        padding: 1rem;
+        border-radius: var(--md-shape-corner-large);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container);
+        min-width: 0;
+      }
+      .inv-stats-chart-card--wide {
+        grid-column: span 3;
+      }
+      .inv-stats-chart-card__head h4 {
+        margin: 0;
+      }
+      .inv-stats-chart-card__head p {
+        margin: 0.25rem 0 0;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .inv-stats-donut-wrap {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 0.85rem;
+        align-items: center;
+      }
+      .inv-stats-donut {
+        width: 9.5rem;
+        height: 9.5rem;
+      }
+      .inv-stats-donut path {
+        transform-origin: 84px 84px;
+        animation: inv-stats-donut-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .inv-stats-donut path:nth-child(2) {
+        animation-delay: 0.08s;
+      }
+      .inv-stats-donut path:nth-child(3) {
+        animation-delay: 0.16s;
+      }
+      @keyframes inv-stats-donut-in {
+        from {
+          opacity: 0;
+          transform: scale(0.82);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      .inv-stats-donut__value {
+        fill: var(--md-sys-color-on-surface);
+        font-size: 1.35rem;
+        font-weight: 700;
+      }
+      .inv-stats-donut__caption {
+        fill: var(--md-sys-color-on-surface-variant);
+        font-size: 0.58rem;
+      }
+      .inv-stats-legend {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 0.45rem;
+      }
+      .inv-stats-legend li {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 0.45rem;
+        align-items: center;
+        font-size: 0.78rem;
+      }
+      .inv-stats-legend--inline {
+        grid-auto-flow: column;
+        justify-content: start;
+        gap: 1rem;
+      }
+      .inv-stats-legend--inline li {
+        grid-template-columns: auto auto;
+      }
+      .inv-stats-swatch {
+        width: 0.7rem;
+        height: 0.7rem;
+        border-radius: 999px;
+      }
+      .inv-stats-legend__pct {
+        font-weight: 500;
+        opacity: 0.72;
+        font-size: 0.85em;
+      }
+      .inv-stats-mini-metrics {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.55rem;
+      }
+      .inv-stats-mini-metrics > div {
+        display: grid;
+        gap: 0.1rem;
+        padding: 0.55rem 0.65rem;
+        border-radius: var(--md-shape-corner-medium);
+        background: var(--md-sys-color-surface-container-highest);
+      }
+      .inv-stats-mini-metrics strong {
+        font-size: 1.15rem;
+      }
+      .inv-stats-mini-metrics span {
+        font-size: 0.72rem;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .inv-stats-bars {
+        display: grid;
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 0.45rem;
+        align-items: end;
+        min-height: 10rem;
+        padding: 0.35rem 0.15rem 0;
+      }
+      .inv-stats-bars__col {
+        display: grid;
+        gap: 0.3rem;
+        justify-items: center;
+      }
+      .inv-stats-bars__stack {
+        display: flex;
+        flex-direction: column-reverse;
+        width: 100%;
+        max-width: 2.1rem;
+        height: 8rem;
+        border-radius: 0.45rem 0.45rem 0.2rem 0.2rem;
+        overflow: hidden;
+        background: var(--md-sys-color-surface-container-highest);
+      }
+      .inv-stats-bars__confirmed,
+      .inv-stats-bars__declined {
+        width: 100%;
+        min-height: 0;
+        transform-origin: bottom;
+        animation: inv-stats-bar-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .inv-stats-bars__col:nth-child(1) .inv-stats-bars__confirmed,
+      .inv-stats-bars__col:nth-child(1) .inv-stats-bars__declined {
+        animation-delay: 0.02s;
+      }
+      .inv-stats-bars__col:nth-child(2) .inv-stats-bars__confirmed,
+      .inv-stats-bars__col:nth-child(2) .inv-stats-bars__declined {
+        animation-delay: 0.06s;
+      }
+      .inv-stats-bars__col:nth-child(3) .inv-stats-bars__confirmed,
+      .inv-stats-bars__col:nth-child(3) .inv-stats-bars__declined {
+        animation-delay: 0.1s;
+      }
+      .inv-stats-bars__col:nth-child(4) .inv-stats-bars__confirmed,
+      .inv-stats-bars__col:nth-child(4) .inv-stats-bars__declined {
+        animation-delay: 0.14s;
+      }
+      .inv-stats-bars__col:nth-child(5) .inv-stats-bars__confirmed,
+      .inv-stats-bars__col:nth-child(5) .inv-stats-bars__declined {
+        animation-delay: 0.18s;
+      }
+      .inv-stats-bars__col:nth-child(6) .inv-stats-bars__confirmed,
+      .inv-stats-bars__col:nth-child(6) .inv-stats-bars__declined {
+        animation-delay: 0.22s;
+      }
+      .inv-stats-bars__col:nth-child(7) .inv-stats-bars__confirmed,
+      .inv-stats-bars__col:nth-child(7) .inv-stats-bars__declined {
+        animation-delay: 0.26s;
+      }
+      .inv-stats-bars__col:nth-child(8) .inv-stats-bars__confirmed,
+      .inv-stats-bars__col:nth-child(8) .inv-stats-bars__declined {
+        animation-delay: 0.3s;
+      }
+      @keyframes inv-stats-bar-in {
+        from {
+          transform: scaleY(0);
+        }
+        to {
+          transform: scaleY(1);
+        }
+      }
+      .inv-stats-bars__confirmed {
+        background: #8fd997;
+      }
+      .inv-stats-bars__declined {
+        background: #f2b8b5;
+      }
+      .inv-stats-bars__label {
+        font-size: 0.62rem;
+        color: var(--md-sys-color-on-surface-variant);
+        text-align: center;
+        line-height: 1.2;
+      }
+      .inv-stats-bars__count {
+        font-size: 0.72rem;
+        font-weight: 650;
+      }
+      .inv-stats-capacity-visual {
+        display: grid;
+        gap: 0.75rem;
+      }
+      .inv-stats-capacity-track {
+        display: flex;
+        width: 100%;
+        height: 1.35rem;
+        border-radius: 999px;
+        overflow: hidden;
+        background: var(--md-sys-color-surface-container-highest);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-outline-variant) 70%, transparent);
+      }
+      .inv-stats-capacity-track__seg {
+        min-width: 0;
+        transition: flex-grow 0.35s ease;
+      }
+      .inv-stats-kpi,
+      .inv-stats-chart-card {
+        animation: inv-stats-card-in 0.45s ease both;
+      }
+      .inv-stats-kpi:nth-child(2),
+      .inv-stats-chart-card:nth-child(2) {
+        animation-delay: 0.05s;
+      }
+      .inv-stats-kpi:nth-child(3),
+      .inv-stats-chart-card:nth-child(3) {
+        animation-delay: 0.1s;
+      }
+      .inv-stats-kpi:nth-child(4),
+      .inv-stats-chart-card:nth-child(4) {
+        animation-delay: 0.15s;
+      }
+      .inv-stats-chart-card:nth-child(5) {
+        animation-delay: 0.2s;
+      }
+      @keyframes inv-stats-card-in {
+        from {
+          opacity: 0;
+          transform: translateY(0.45rem);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .inv-stats-donut path,
+        .inv-stats-bars__confirmed,
+        .inv-stats-bars__declined,
+        .inv-stats-kpi,
+        .inv-stats-chart-card {
+          animation: none;
+        }
       }
       .inv-stats-grid {
         display: grid;
@@ -2615,7 +2950,7 @@ const pageTokens: PageToken[] = (() => {
         flex-wrap: wrap;
         align-items: end;
         gap: 0.65rem 1rem;
-        margin-bottom: 0.85rem;
+        margin-bottom: 0.15rem;
         padding: 0.85rem 1rem;
         border-radius: var(--md-shape-corner-medium);
         background: var(--md-sys-color-surface-container-high);
@@ -2712,6 +3047,33 @@ const pageTokens: PageToken[] = (() => {
       .inv-stats-bar {
         display: grid;
         gap: 0.35rem;
+      }
+      @media (max-width: 1100px) {
+        .inv-stats-kpi-row {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .inv-stats-dashboard {
+          grid-template-columns: 1fr;
+        }
+        .inv-stats-chart-card--wide {
+          grid-column: auto;
+        }
+      }
+      @media (max-width: 720px) {
+        .inv-stats-kpi-row {
+          grid-template-columns: 1fr;
+        }
+        .inv-stats-donut-wrap {
+          grid-template-columns: 1fr;
+          justify-items: center;
+        }
+        .inv-stats-bars {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          min-height: 14rem;
+        }
+        .inv-stats-panel__head {
+          flex-direction: column;
+        }
       }
       .inv-stats-bar__track {
         height: 0.55rem;
@@ -4618,18 +4980,279 @@ const pageTokens: PageToken[] = (() => {
                         invitationView === 'stats' && (
                           <section class="panel inv-stats-panel" aria-label={inv.statsTitle}>
                             <div class="inv-stats-panel__head">
-                              <h3 class="title-medium">{inv.statsTitle}</h3>
-                              <p class="body-medium">{inv.statsSubtitle}</p>
+                              <div>
+                                <h3 class="title-medium">{inv.statsTitle}</h3>
+                                <p class="body-medium">{inv.statsSubtitle}</p>
+                              </div>
+                              <div class="inv-stats-pulse" aria-hidden="true">
+                                <span class="material-symbols-outlined">monitoring</span>
+                                <span class="label-large">
+                                  {invitationStats.recentResponsesCount} / 7d
+                                </span>
+                              </div>
                             </div>
+
+                            <div class="inv-stats-kpi-row">
+                              <article class="inv-stats-kpi is-hero">
+                                <span class="inv-stats-kpi__value">{invitationStats.confirmedGuestCount}</span>
+                                <span class="inv-stats-kpi__label">{inv.statsConfirmedGuests}</span>
+                                <span class="inv-stats-kpi__hint">{inv.statsConfirmedGuestsHint}</span>
+                              </article>
+                              <article class="inv-stats-kpi">
+                                <span class="inv-stats-kpi__value">{invitationStats.responseRatePercent}%</span>
+                                <span class="inv-stats-kpi__label">{inv.statsResponseRate}</span>
+                                <span class="inv-stats-kpi__hint">
+                                  {invitationStats.respondedCount}/{invitationStats.invitationCount}
+                                </span>
+                              </article>
+                              <article class="inv-stats-kpi">
+                                <span class="inv-stats-kpi__value">{invitationStats.capacityUsedPercent}%</span>
+                                <span class="inv-stats-kpi__label">{inv.statsCapacityPercent}</span>
+                                <span class="inv-stats-kpi__hint">
+                                  {invitationStats.confirmedGuestCount}/{invitationStats.guestCapacity}
+                                </span>
+                              </article>
+                              <article class="inv-stats-kpi">
+                                <span class="inv-stats-kpi__value">{invitationStats.invitationCount}</span>
+                                <span class="inv-stats-kpi__label">{inv.statsInvitations}</span>
+                                <span class="inv-stats-kpi__hint">{inv.statsInvitationsHint}</span>
+                              </article>
+                            </div>
+
+                            <div class="inv-stats-dashboard">
+                              <article class="inv-stats-chart-card">
+                                <header class="inv-stats-chart-card__head">
+                                  <h4 class="label-large">{inv.statsChartResponses}</h4>
+                                  <p class="body-small">{inv.statsResponses}</p>
+                                </header>
+                                <div class="inv-stats-donut-wrap">
+                                  <svg class="inv-stats-donut" viewBox="0 0 168 168" role="img" aria-label={inv.statsChartResponses}>
+                                    {invitationStats.responseDonut.map((slice) => (
+                                      <path d={slice.d} fill={slice.color} />
+                                    ))}
+                                    <text x="84" y="80" text-anchor="middle" class="inv-stats-donut__value">
+                                      {invitationStats.responseRatePercent}%
+                                    </text>
+                                    <text x="84" y="100" text-anchor="middle" class="inv-stats-donut__caption">
+                                      {inv.statsResponseRate}
+                                    </text>
+                                  </svg>
+                                  <ul class="inv-stats-legend">
+                                    <li>
+                                      <span class="inv-stats-swatch" style="background:#8fd997"></span>
+                                      <span>{inv.statsConfirmed}</span>
+                                      <strong>{invitationStats.confirmedCount}</strong>
+                                    </li>
+                                    <li>
+                                      <span class="inv-stats-swatch" style="background:#f2b8b5"></span>
+                                      <span>{inv.statsDeclined}</span>
+                                      <strong>{invitationStats.declinedCount}</strong>
+                                    </li>
+                                    <li>
+                                      <span class="inv-stats-swatch" style="background:#a8c7fa"></span>
+                                      <span>{inv.statsPending}</span>
+                                      <strong>{invitationStats.pendingCount}</strong>
+                                    </li>
+                                  </ul>
+                                </div>
+                              </article>
+
+                              <article class="inv-stats-chart-card">
+                                <header class="inv-stats-chart-card__head">
+                                  <h4 class="label-large">{inv.statsChartAttendance}</h4>
+                                  <p class="body-small">{inv.statsAttendanceHint}</p>
+                                </header>
+                                <div class="inv-stats-donut-wrap">
+                                  <svg class="inv-stats-donut" viewBox="0 0 168 168" role="img" aria-label={inv.statsChartAttendance}>
+                                    {invitationStats.attendanceDonut.map((slice) => (
+                                      <path d={slice.d} fill={slice.color} />
+                                    ))}
+                                    <text x="84" y="80" text-anchor="middle" class="inv-stats-donut__value">
+                                      {invitationStats.confirmedGuestCount}
+                                    </text>
+                                    <text x="84" y="100" text-anchor="middle" class="inv-stats-donut__caption">
+                                      {inv.statsConfirmedGuests}
+                                    </text>
+                                  </svg>
+                                  <ul class="inv-stats-legend">
+                                    <li>
+                                      <span class="inv-stats-swatch" style="background:#8fd997"></span>
+                                      <span>{inv.statsBoth}</span>
+                                      <strong>{invitationStats.bothGuests}</strong>
+                                    </li>
+                                    <li>
+                                      <span class="inv-stats-swatch" style="background:#c5b3f0"></span>
+                                      <span>{inv.statsCeremonyOnly}</span>
+                                      <strong>{invitationStats.ceremonyOnlyGuests}</strong>
+                                    </li>
+                                    <li>
+                                      <span class="inv-stats-swatch" style="background:#f9deac"></span>
+                                      <span>{inv.statsPartyOnly}</span>
+                                      <strong>{invitationStats.partyOnlyGuests}</strong>
+                                    </li>
+                                  </ul>
+                                </div>
+                                <div class="inv-stats-mini-metrics">
+                                  <div>
+                                    <strong>{invitationStats.ceremonyGuests}</strong>
+                                    <span>{inv.statsCeremonyTotal}</span>
+                                  </div>
+                                  <div>
+                                    <strong>{invitationStats.partyGuests}</strong>
+                                    <span>{inv.statsPartyTotal}</span>
+                                  </div>
+                                </div>
+                              </article>
+
+                              <article class="inv-stats-chart-card">
+                                <header class="inv-stats-chart-card__head">
+                                  <h4 class="label-large">{inv.statsChartOrigin}</h4>
+                                  <p class="body-small">{inv.statsExtras}</p>
+                                </header>
+                                <div class="inv-stats-donut-wrap">
+                                  <svg class="inv-stats-donut" viewBox="0 0 168 168" role="img" aria-label={inv.statsChartOrigin}>
+                                    {invitationStats.originDonut.map((slice) => (
+                                      <path d={slice.d} fill={slice.color} />
+                                    ))}
+                                    <text x="84" y="80" text-anchor="middle" class="inv-stats-donut__value">
+                                      {invitationStats.invitationCount}
+                                    </text>
+                                    <text x="84" y="100" text-anchor="middle" class="inv-stats-donut__caption">
+                                      {inv.statsInvitations}
+                                    </text>
+                                  </svg>
+                                  <ul class="inv-stats-legend">
+                                    <li>
+                                      <span class="inv-stats-swatch" style="background:#a8c7fa"></span>
+                                      <span>{inv.statsBreakdownColombia}</span>
+                                      <strong>{invitationStats.localCount}</strong>
+                                    </li>
+                                    <li>
+                                      <span class="inv-stats-swatch" style="background:#f9deac"></span>
+                                      <span>{inv.statsFarAway}</span>
+                                      <strong>{invitationStats.farAwayCount}</strong>
+                                    </li>
+                                  </ul>
+                                </div>
+                              </article>
+
+                              <article class="inv-stats-chart-card inv-stats-chart-card--wide">
+                                <header class="inv-stats-chart-card__head">
+                                  <h4 class="label-large">{inv.statsChartTimeline}</h4>
+                                  <p class="body-small">{inv.statsChartTimelineHint}</p>
+                                </header>
+                                <div class="inv-stats-bars" role="img" aria-label={inv.statsChartTimeline}>
+                                  {invitationStats.weeklyResponses.map((week) => (
+                                    <div class="inv-stats-bars__col">
+                                      <div class="inv-stats-bars__stack" title={`${week.label}: ${week.total}`}>
+                                        <div
+                                          class="inv-stats-bars__declined"
+                                          style={`height: ${(week.declined / invStatsWeekMax) * 100}%`}
+                                        ></div>
+                                        <div
+                                          class="inv-stats-bars__confirmed"
+                                          style={`height: ${(week.confirmed / invStatsWeekMax) * 100}%`}
+                                        ></div>
+                                      </div>
+                                      <span class="inv-stats-bars__label">{week.label}</span>
+                                      <span class="inv-stats-bars__count">{week.total}</span>
+                                    </div>
+                                  ))}
+                                </div>
+                                <ul class="inv-stats-legend inv-stats-legend--inline">
+                                  <li>
+                                    <span class="inv-stats-swatch" style="background:#8fd997"></span>
+                                    <span>{inv.statsConfirmed}</span>
+                                  </li>
+                                  <li>
+                                    <span class="inv-stats-swatch" style="background:#f2b8b5"></span>
+                                    <span>{inv.statsDeclined}</span>
+                                  </li>
+                                </ul>
+                              </article>
+
+                              <article class="inv-stats-chart-card inv-stats-chart-card--wide">
+                                <header class="inv-stats-chart-card__head">
+                                  <h4 class="label-large">{inv.statsChartCapacity}</h4>
+                                  <p class="body-small">{inv.statsVenueCapacityHint}</p>
+                                </header>
+                                <form method="GET" class="inv-stats-capacity-setting">
+                                  <input type="hidden" name="lang" value={lang} />
+                                  <input type="hidden" name="tab" value="invitations" />
+                                  <input type="hidden" name="inv" value="stats" />
+                                  <label class="label-large" for="inv-stats-venue-max">
+                                    {inv.statsVenueMax}
+                                    <input
+                                      id="inv-stats-venue-max"
+                                      name="venue_max"
+                                      type="number"
+                                      min="1"
+                                      step="1"
+                                      value={venueMaxGuests}
+                                      required
+                                    />
+                                  </label>
+                                  <label class="label-large" for="inv-stats-reserved-seats">
+                                    {inv.statsReservedSeats}
+                                    <input
+                                      id="inv-stats-reserved-seats"
+                                      name="reserved_seats"
+                                      type="number"
+                                      min="0"
+                                      step="1"
+                                      value={reservedSeats}
+                                      required
+                                    />
+                                  </label>
+                                  <button class="md-btn md-btn-tonal label-large" type="submit">
+                                    {inv.statsVenueMaxApply}
+                                  </button>
+                                </form>
+                                <div class="inv-stats-capacity-visual">
+                                  <div class="inv-stats-capacity-track" aria-hidden="true">
+                                    {invitationStats.capacitySegments.map((segment) =>
+                                      segment.value > 0 ? (
+                                        <div
+                                          class={`inv-stats-capacity-track__seg is-${segment.id}`}
+                                          style={`flex-grow: ${Math.max(segment.value, 0.01)}; background:${segment.color}`}
+                                          title={`${segment.id}: ${segment.value}`}
+                                        ></div>
+                                      ) : null,
+                                    )}
+                                  </div>
+                                  <ul class="inv-stats-legend">
+                                    {
+                                      invitationStats.capacitySegments.map((segment) => {
+                                        const label =
+                                          segment.id === 'reserved'
+                                            ? inv.statsReservedSeats
+                                            : segment.id === 'filled'
+                                              ? inv.statsCapacityUsed
+                                              : inv.statsCapacityOpen
+                                        return (
+                                          <li>
+                                            <span
+                                              class="inv-stats-swatch"
+                                              style={`background:${segment.color}`}
+                                            ></span>
+                                            <span>{label}</span>
+                                            <strong>
+                                              {segment.value}
+                                              <span class="inv-stats-legend__pct"> ({segment.percent}%)</span>
+                                            </strong>
+                                          </li>
+                                        )
+                                      })
+                                    }
+                                  </ul>
+                                </div>
+                              </article>
+                            </div>
+
                             <div class="inv-stats-grid">
                               <div>
                                 <h4 class="inv-stats-section-title label-large">{inv.statsOverview}</h4>
                                 <div class="inv-stats-cards">
-                                  <div class="inv-stats-card">
-                                    <span class="inv-stats-card__value">{invitationStats.invitationCount}</span>
-                                    <span class="inv-stats-card__label label-large">{inv.statsInvitations}</span>
-                                    <span class="inv-stats-card__hint body-small">{inv.statsInvitationsHint}</span>
-                                  </div>
                                   <div class="inv-stats-card">
                                     <span class="inv-stats-card__label label-large">{inv.statsMaxGuests}</span>
                                     <ul class="inv-stats-card__breakdown">
@@ -4666,141 +5289,6 @@ const pageTokens: PageToken[] = (() => {
                                     </ul>
                                     <span class="inv-stats-card__hint body-small">{inv.statsNamedGuestsHint}</span>
                                   </div>
-                                  <div class="inv-stats-card is-positive">
-                                    <span class="inv-stats-card__value">{invitationStats.confirmedGuestCount}</span>
-                                    <span class="inv-stats-card__label label-large">{inv.statsConfirmedGuests}</span>
-                                    <span class="inv-stats-card__hint body-small">{inv.statsConfirmedGuestsHint}</span>
-                                  </div>
-                                </div>
-                              </div>
-
-                              <div>
-                                <h4 class="inv-stats-section-title label-large">{inv.statsResponses}</h4>
-                                <div class="inv-stats-cards">
-                                  <div class="inv-stats-card">
-                                    <span class="inv-stats-card__value">{invitationStats.pendingCount}</span>
-                                    <span class="inv-stats-card__label label-large">{inv.statsPending}</span>
-                                  </div>
-                                  <div class="inv-stats-card is-positive">
-                                    <span class="inv-stats-card__value">{invitationStats.confirmedCount}</span>
-                                    <span class="inv-stats-card__label label-large">{inv.statsConfirmed}</span>
-                                  </div>
-                                  <div class="inv-stats-card is-warn">
-                                    <span class="inv-stats-card__value">{invitationStats.declinedCount}</span>
-                                    <span class="inv-stats-card__label label-large">{inv.statsDeclined}</span>
-                                  </div>
-                                  <div class="inv-stats-card">
-                                    <span class="inv-stats-card__value">{invitationStats.responseRatePercent}%</span>
-                                    <span class="inv-stats-card__label label-large">{inv.statsResponseRate}</span>
-                                  </div>
-                                  <div class="inv-stats-card is-positive">
-                                    <span class="inv-stats-card__value">{invitationStats.confirmationRatePercent}%</span>
-                                    <span class="inv-stats-card__label label-large">{inv.statsConfirmationRate}</span>
-                                  </div>
-                                </div>
-                              </div>
-
-                              <div>
-                                <h4 class="inv-stats-section-title label-large">{inv.statsCapacity}</h4>
-                                <form method="GET" class="inv-stats-capacity-setting">
-                                  <input type="hidden" name="lang" value={lang} />
-                                  <input type="hidden" name="tab" value="invitations" />
-                                  <input type="hidden" name="inv" value="stats" />
-                                  <label class="label-large" for="inv-stats-venue-max">
-                                    {inv.statsVenueMax}
-                                    <input
-                                      id="inv-stats-venue-max"
-                                      name="venue_max"
-                                      type="number"
-                                      min="1"
-                                      step="1"
-                                      value={venueMaxGuests}
-                                      required
-                                    />
-                                  </label>
-                                  <label class="label-large" for="inv-stats-reserved-seats">
-                                    {inv.statsReservedSeats}
-                                    <input
-                                      id="inv-stats-reserved-seats"
-                                      name="reserved_seats"
-                                      type="number"
-                                      min="0"
-                                      step="1"
-                                      value={reservedSeats}
-                                      required
-                                    />
-                                  </label>
-                                  <p class="body-small">{inv.statsVenueCapacityHint}</p>
-                                  <button class="md-btn md-btn-tonal label-large" type="submit">
-                                    {inv.statsVenueMaxApply}
-                                  </button>
-                                </form>
-                                <div class="inv-stats-cards">
-                                  <div class="inv-stats-card">
-                                    <span class="inv-stats-card__value">{invitationStats.venueMaxGuests}</span>
-                                    <span class="inv-stats-card__label label-large">{inv.statsVenueMax}</span>
-                                  </div>
-                                  <div class="inv-stats-card">
-                                    <span class="inv-stats-card__value">{invitationStats.reservedSeats}</span>
-                                    <span class="inv-stats-card__label label-large">{inv.statsReservedSeats}</span>
-                                    <span class="inv-stats-card__hint body-small">{inv.statsReservedSeatsHint}</span>
-                                  </div>
-                                  <div class="inv-stats-card">
-                                    <span class="inv-stats-card__value">{invitationStats.confirmedGuestCount}</span>
-                                    <span class="inv-stats-card__label label-large">{inv.statsCapacityUsed}</span>
-                                    <span class="inv-stats-card__hint body-small">{inv.statsCapacityUsedHint}</span>
-                                  </div>
-                                  <div class="inv-stats-card">
-                                    <span class="inv-stats-card__value">{invitationStats.capacityOpenGuests}</span>
-                                    <span class="inv-stats-card__label label-large">{inv.statsCapacityOpen}</span>
-                                  </div>
-                                  <div class="inv-stats-card">
-                                    <span class="inv-stats-card__value">{invitationStats.capacityUsedPercent}%</span>
-                                    <span class="inv-stats-card__label label-large">{inv.statsCapacityPercent}</span>
-                                    <div class="inv-stats-bar">
-                                      <div class="inv-stats-bar__track">
-                                        <div
-                                          class:list={[
-                                            'inv-stats-bar__fill',
-                                            invitationStats.capacityUsedPercent > 100 && 'is-warn',
-                                          ]}
-                                          style={`width: ${Math.min(100, invitationStats.capacityUsedPercent)}%`}
-                                        ></div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-
-                              <div>
-                                <h4 class="inv-stats-section-title label-large">{inv.statsAttendance}</h4>
-                                <div class="inv-stats-cards">
-                                  <div class="inv-stats-card">
-                                    <span class="inv-stats-card__value">{invitationStats.ceremonyOnlyGuests}</span>
-                                    <span class="inv-stats-card__label label-large">{inv.statsCeremonyOnly}</span>
-                                  </div>
-                                  <div class="inv-stats-card">
-                                    <span class="inv-stats-card__value">{invitationStats.partyOnlyGuests}</span>
-                                    <span class="inv-stats-card__label label-large">{inv.statsPartyOnly}</span>
-                                  </div>
-                                  <div class="inv-stats-card">
-                                    <span class="inv-stats-card__value">{invitationStats.bothGuests}</span>
-                                    <span class="inv-stats-card__label label-large">{inv.statsBoth}</span>
-                                  </div>
-                                </div>
-                              </div>
-
-                              <div>
-                                <h4 class="inv-stats-section-title label-large">{inv.statsExtras}</h4>
-                                <div class="inv-stats-cards">
-                                  <div class="inv-stats-card">
-                                    <span class="inv-stats-card__value">{invitationStats.farAwayCount}</span>
-                                    <span class="inv-stats-card__label label-large">{inv.statsFarAway}</span>
-                                  </div>
-                                  <div class="inv-stats-card">
-                                    <span class="inv-stats-card__value">{invitationStats.recentResponsesCount}</span>
-                                    <span class="inv-stats-card__label label-large">{inv.statsRecent}</span>
-                                  </div>
                                   <div class="inv-stats-card">
                                     <span class="inv-stats-card__value">
                                       {invitationStats.avgMaxGuestsPerInvitation.toFixed(1)}
@@ -4812,6 +5300,15 @@ const pageTokens: PageToken[] = (() => {
                                       {invitationStats.avgConfirmedGuests.toFixed(1)}
                                     </span>
                                     <span class="inv-stats-card__label label-large">{inv.statsAvgConfirmed}</span>
+                                  </div>
+                                  <div class="inv-stats-card">
+                                    <span class="inv-stats-card__value">{invitationStats.pendingSeatEstimate}</span>
+                                    <span class="inv-stats-card__label label-large">{inv.statsPendingSeats}</span>
+                                    <span class="inv-stats-card__hint body-small">{inv.statsPendingSeatsHint}</span>
+                                  </div>
+                                  <div class="inv-stats-card is-positive">
+                                    <span class="inv-stats-card__value">{invitationStats.confirmationRatePercent}%</span>
+                                    <span class="inv-stats-card__label label-large">{inv.statsConfirmationRate}</span>
                                   </div>
                                 </div>
                               </div>

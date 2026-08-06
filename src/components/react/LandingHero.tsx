@@ -27,6 +27,8 @@ export function LandingHero({
   )
   const contentY = useTransform(scrollYProgress, [0, 1], reduceMotion ? ['0%', '0%'] : ['0%', '10%'])
 
+  const isContain = imageFit === 'contain'
+
   return (
     <section
       ref={ref}
@@ -35,15 +37,15 @@ export function LandingHero({
     >
       <motion.div
         className="absolute inset-0 -z-30"
-        style={{ y, backgroundColor: imageFit === 'contain' ? '#1a1814' : undefined }}
+        style={{ y, backgroundColor: isContain ? '#1a1814' : undefined }}
       >
         <img
           src={imageSrc}
           alt=""
           className={
-            imageFit === 'contain'
+            isContain
               ? 'h-full w-full object-contain object-center'
-              : 'h-[118%] w-full object-cover'
+              : 'h-[118%] w-full object-cover object-center'
           }
           fetchPriority="high"
           aria-hidden
@@ -53,10 +55,9 @@ export function LandingHero({
       <div
         className="absolute inset-0 -z-20"
         style={{
-          background:
-            imageFit === 'contain'
-              ? 'linear-gradient(180deg, rgba(12, 22, 18, 0.15) 0%, rgba(18, 30, 26, 0.05) 40%, rgba(250, 248, 245, 0.35) 78%, rgba(250, 248, 245, 1) 100%)'
-              : 'radial-gradient(ellipse 70% 50% at 70% 40%, rgba(255, 220, 160, 0.22), transparent 55%), linear-gradient(180deg, rgba(12, 22, 18, 0.45) 0%, rgba(18, 30, 26, 0.22) 38%, rgba(22, 34, 30, 0.35) 62%, rgba(250, 248, 245, 0.55) 82%, rgba(250, 248, 245, 1) 100%)',
+          background: isContain
+            ? 'linear-gradient(180deg, rgba(12, 22, 18, 0.15) 0%, rgba(18, 30, 26, 0.05) 40%, rgba(250, 248, 245, 0.35) 78%, rgba(250, 248, 245, 1) 100%)'
+            : 'radial-gradient(ellipse 70% 50% at 50% 35%, rgba(255, 220, 160, 0.16), transparent 55%), linear-gradient(180deg, rgba(12, 22, 18, 0.55) 0%, rgba(18, 30, 26, 0.42) 34%, rgba(22, 34, 30, 0.48) 58%, rgba(250, 248, 245, 0.55) 84%, rgba(250, 248, 245, 1) 100%)',
         }}
       />
       <div
@@ -82,7 +83,7 @@ export function LandingHero({
 
       <motion.div
         className={
-          imageFit === 'contain'
+          isContain
             ? 'container-page relative flex min-h-[100svh] flex-col items-center justify-end px-4 pb-24 pt-28 text-center'
             : 'container-page relative flex min-h-[100svh] flex-col items-center justify-center px-4 pb-28 pt-28 text-center'
         }

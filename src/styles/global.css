@@ -18,6 +18,12 @@
 }
 
 @layer base {
+  :root,
+  html {
+    /* Keep the wedding palette light; blocks Android Chrome / Samsung "force dark" */
+    color-scheme: only light;
+  }
+
   html {
     font-size: 106.25%; /* ~17px when browser default is 16px */
     scroll-behavior: smooth;

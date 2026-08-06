@@ -201,12 +201,30 @@
     "welcomeBody": "Wir freuen uns riesig, mit euch zu feiern. Unsere Hochzeit verbindet deutsche und kolumbianische Traditionen — und die Menschen, die wir in beiden Welten lieben.",
     "quickTitle": "Entdecken",
     "cards": {
-      "rsvp": { "title": "Zusage", "body": "Über euren persönlichen Einladungslink." },
-      "location": { "title": "Ort & Ablauf", "body": "Trauung, Feier und Anfahrt." },
-      "story": { "title": "Unsere Geschichte", "body": "Wie wir uns gefunden haben." },
-      "guestbook": { "title": "Gästebuch", "body": "Öffentlicher Eintrag für alle Gäste." },
-      "party": { "title": "Trauzeugen", "body": "Lernt Brautjungfer und Trauzeugen kennen." },
-      "gallery": { "title": "Galerie", "body": "Fotos vom Tag — und eure danach." }
+      "rsvp": {
+        "title": "Zusage",
+        "body": "Über euren persönlichen Einladungslink."
+      },
+      "location": {
+        "title": "Ort & Ablauf",
+        "body": "Trauung, Feier und Anfahrt."
+      },
+      "story": {
+        "title": "Unsere Geschichte",
+        "body": "Wie wir uns gefunden haben."
+      },
+      "guestbook": {
+        "title": "Gästebuch",
+        "body": "Öffentlicher Eintrag für alle Gäste."
+      },
+      "party": {
+        "title": "Trauzeugen",
+        "body": "Lernt Brautjungfer und Trauzeugen kennen."
+      },
+      "gallery": {
+        "title": "Galerie",
+        "body": "Fotos vom Tag — und eure danach."
+      }
     },
     "locationPreviewTitle": "Wo wir feiern",
     "locationPreviewBody": "Trauung in der Iglesia de Fé y Adoración, danach Party im Salón de Eventos Las Trinitarias.",
@@ -224,7 +242,7 @@
   },
   "story": {
     "title": "Unsere Geschichte",
-    "subtitle": "Von Kolumbien nach Deutschland, über Frankreich zurück nach Kolumbien",
+    "subtitle": "Die Wege, die die Liebe uns zeigte — und die, die noch kommen",
     "prologueLabel": "Es war einmal",
     "prologue": "Manche Liebesgeschichten beginnen mit einem Feuerwerk. Die ihre begann mit Mut, einem stillen Weiher und einer Hand, die ein wenig zu warm war — und doch genau richtig.",
     "worlds": {
@@ -249,10 +267,10 @@
     "jan": {
       "eyebrow": "Kapitel II · Jan",
       "title": "Der Junge, der seinen eigenen Himmel wechselte",
-      "meta": "Neunkirchen · jüngstes Geschwister · Falkner · Softwareentwickler",
+      "meta": "Neunkirchen · jüngster Sohn · Falkner · Softwareentwickler",
       "paragraphs": [
         "Nur drei Monate später, am 8. April 1997, wurde er in Neunkirchen geboren. Er wuchs als Jüngster auf — mit einem älteren Bruder und einer älteren Schwester — und lernte früh, seinen eigenen Weg zu finden.",
-        "Er ging dort zur Schule, machte eine Ausbildung im Einzelhandel und arbeitete fast neun Jahre als Falkner in Zoos und Wildparks: Geduld, Vertrauen und eine stille Verbindung zu wilden Wesen. Dann wollte er sein Leben verändern. Er holte spät sein Abitur nach, studierte und fand ein neues Handwerk.",
+        "Er ging dort zur Schule, machte eine Ausbildung im Einzelhandel und arbeitete viele Jahre als Falkner in Zoos und Wildparks: Geduld, Vertrauen und eine stille Verbindung zu wilden Wesen. Dann wollte er sein Leben verändern. Er holte spät sein Abitur nach, studierte und fand ein neues Handwerk.",
         "Heute arbeitet er als Softwareentwickler bei einem renommierten Unternehmen in St. Ingbert — und zeigt damit, dass man sein Leben auch später noch mutig neu beginnen darf."
       ]
     },
@@ -261,20 +279,21 @@
       "title": "Als zwei Geschichten dieselbe Seite teilten",
       "paragraphs": [
         "In Deutschland kreuzten sich ihre Wege — beinahe beiläufig, wie die wichtigsten Wunder oft daherkommen. Sie war mit Mut angekommen; er mit einem Leben, das er schon einmal neu geschrieben hatte. Keiner von beiden wusste, dass dem anderen genau dieser Mensch gefehlt hatte.",
-        "Ihr erstes Date war in Ottweiler, an einem Weiher. Sie gingen spazieren. Sie redeten. Der Abend war sanft und romantisch, und gegen Ende nahm er einfach ihre Hand. Sie bemerkte mit einem heimlichen Lächeln, dass seine Hand ein wenig schwitzig war — keine große Kinogeste aus dem Märchenbuch, sondern etwas Besseres: ehrlich, menschlich und gerade deshalb romantischer. Ab da war klar, dass sie sich wiedersehen würden.",
+        "Ihr erstes Date führte sie nach Ottweiler, an einen stillen Weiher. Der Abend lag weich über dem Wasser, und mit jedem gemeinsamen Schritt, mit jedem Lachen zwischen den Worten, wurde die Welt um sie herum ein wenig stiller. Als er schließlich nach ihrer Hand suchte, war es kein großer Auftritt — nur ein leises, mutiges Bitten. Sie spürte, wie warm und ein wenig schwitzig seine Hand war, und lächelte heimlich: nicht die Geste aus dem Märchenfilm, sondern etwas Echtes, Menschliches — und gerade deshalb zauberhafter. In diesem Augenblick wussten sie beide, ohne es laut zu sagen, dass dieser Abend kein Abschied sein würde.",
         "Aus Spaziergängen wurden Kinoabende, Essen, Minigolf und all die alltägliche Magie zweier Menschen, die sich immer wieder füreinander entscheiden — bis sie am 3. August 2024 offiziell ein Paar wurden. Seither haben sie Höhen und Tiefen erlebt. Ihre Liebe war nie nur ein leichtes Gefühl — sie war die Entscheidung, füreinander da zu bleiben."
       ]
     },
     "travels": {
       "eyebrow": "Zwischenspiel",
-      "title": "Pässe voller Lachen",
-      "intro": "Gemeinsam reisten sie nah und fern — und sammelten Sonne, Straßen und geteilte Erinnerungen wie Stempel in einem gemeinsamen Reisepass.",
+      "title": "Wohin das Herz sie führte",
+      "intro": "Doch ihre Geschichte wollte weiterziehen — wie ein Märchen, das noch Seiten übrig hat. Sie reisten nah und fern, über Inseln und Boulevards, durch Berge und stille Gassen, und überallhin nahmen sie dasselbe Licht mit: Lachen in den Wolken, Hände, die sich auf fremden Brücken fanden, und Abende, in denen die Welt ganz leise wurde und nur noch für sie zu atmen schien. Jeder Ort schenkte ihnen ein neues Stück Magie — Sonne auf der Haut, Sterne über neuen Dächern und die süße Gewissheit, dass das schönste Abenteuer nicht die Reise war, sondern die Hand, die sie dabei hielt.",
       "places": [
         "Gran Canaria",
         "Amsterdam",
         "Rom",
         "Venedig",
         "Wien",
+        "Paris",
         "Allgäu",
         "Harz",
         "und so viele Orte in Deutschland"
@@ -283,18 +302,18 @@
     "proposal": {
       "eyebrow": "Kapitel IV",
       "title": "Das Schloss, die Überraschung, die Frage",
-      "castle": "Disneyland Paris · vor dem Dornröschenschloss",
+      "castle": "Disneyland Paris · Dornröschenschloss",
       "paragraphs": [
-        "Nach all den Reisen wollte er ihr eine schenken, die sie nie vergessen würde. Zum zweiten Jahrestag als Paar plante er eine Überraschung — und sie stieg ahnungslos ins Auto. Nach über fünf Stunden Fahrt erschien Paris: die sogenannte Stadt der Liebe. Doch es war kein gewöhnliches Paris. Vier Tage lang öffnete sich ihr Kindheitstraum — Disneyland, für eine Frau, die Disney immer von ganzem Herzen geliebt hat.",
-        "Weil ihre Familie auf einem anderen Kontinent lebt, organisierte er eine andere Art von Familienzauber. Am zweiten Tag liefen sie am Dornröschenschloss vorbei — und dort, im Licht dieser märchenhaften Silhouette, warteten schon seine Schwester und sein Neffe, kaum zu halten vor Vorfreude. Mafes Überraschung war pures Glück.",
-        "Nichts ahnend begrüßte sie die beiden, drehte sich wieder um — und stockte. Vor dem Schloss kniete Jan und bat um ihre Hand. Ein wahrhaft romantischer Antrag — als hätte die Geschichte genau auf diesen Bildausschnitt gewartet.",
-        "Und weil sie Ja gesagt hat, findet ihr Märchen jetzt sein nächstes Kapitel: nicht nur als schöne Erinnerung an einen Tag im Park, sondern hier — bei den Menschen, die sie lieben — in der Heimat, die sie nie aus dem Herzen gelassen hat."
+        "Nach all den gemeinsamen Reisen wollte er ihr eine schenken, die nicht nur ein Ziel war, sondern der Anfang ihres schönen Märchens. Zum zweiten Jahrestag als Paar plante er alles im Stillen — und sie stieg ahnungslos ins Auto. Über fünf Stunden später öffnete sich Paris vor ihnen; doch das wahre Geschenk lag noch dahinter. Vier Tage lang entfaltete sich ihr Kindheitstraum — Disneyland, für eine Frau, die Disney immer von ganzem Herzen geliebt hat.",
+        "Weil ihre Familie so weit entfernt lebt, wollte er, dass sie in diesem Zauber nicht allein ist — und brachte ihr seine Familie entgegen, damit Liebe da war, wo Heimat sonst fehlen musste. Als sie vor dem Dornröschenschloss standen, entdeckte sie plötzlich die Seinen, wartend im warmen Licht der Türme. Überglücklich und ganz außer sich begrüßte sie alle — und als sie sich umdrehte, kniete Jan bereits vor dem Schloss und bat um ihre Hand. Kein lauter Auftritt, sondern ein leises Wunder: als hätte genau dieser Ort seit Jahren auf diesen einen Moment gewartet.",
+        "Was folgte, waren Tage voller Magie mit seiner Mutter, seinem Vater, seiner Schwester und seinem Neffen: Fahrgeschäfte und Funken am Abendhimmel, Lachen zwischen den Paraden und die süße Gewissheit, dass Familie auch dort sein kann, wo man sie sich schenkt.",
+        "Und weil sie Ja gesagt hat, findet ihr Märchen jetzt sein nächstes Kapitel — nicht nur als Erinnerung an Tage im Park, sondern hier, bei den Menschen, die sie lieben, in der Heimat, die sie nie aus dem Herzen gelassen hat."
       ]
     },
-    "epilogue": "Zwei Länder, zwei Kulturen. Eine schwitzige Hand am Weiher und ein Leben, das am Fuß eines Schlosses beginnt. Das ist der Anfang ihrer gemeinsamen Geschichte — hoffentlich einer langen. Und genau diesen Anfang feiern sie jetzt hier gemeinsam mit euch.",
+    "epilogue": "Zwei Länder, zwei Kulturen — und eine Liebe, die den Ozean überquerte. Von einer warmen Hand am Weiher bis zu einem Ja am Fuß eines Schlosses: Das ist der Anfang ihres gemeinsamen Märchens — hoffentlich eines langen. Und genau diesen Anfang feiern sie jetzt hier gemeinsam mit euch.",
     "galleryEyebrow": "Fotoalbum",
     "galleryTitle": "Momente aus unserer Geschichte",
-    "galleryBody": "Urlaub, Allgemein und alles dazwischen — Fotos, die wir auf dem Weg gesammelt haben.",
+    "galleryBody": "Jede Reise, jeder geteilte Abend und jedes Lächeln im Vorbeigehen hat Spuren hinterlassen — Licht auf der Haut, Sterne über fremden Dächern und die stillen Sekunden dazwischen, in denen die Welt nur uns zu gehören schien. Hier sammeln wir diese Bilder: Erinnerungen an eine Liebe, die unterwegs wuchs und mit jedem Schritt ein wenig mehr wie ein Märchen wurde.",
     "galleryCta": "Fotoalbum öffnen"
   },
   "album": {
@@ -704,11 +723,21 @@
       "statsCeremonyOnly": "Nur Trauung",
       "statsPartyOnly": "Nur Party",
       "statsBoth": "Trauung & Party",
+      "statsCeremonyTotal": "Bei der Trauung",
+      "statsPartyTotal": "Auf der Party",
       "statsExtras": "Weitere Kennzahlen",
       "statsFarAway": "Aus anderem Kontinent",
       "statsRecent": "Zusagen in den letzten 7 Tagen",
       "statsAvgMax": "Ø max. pro Einladung",
       "statsAvgConfirmed": "Ø Personen pro Zusage",
+      "statsChartResponses": "Antworten im Überblick",
+      "statsChartAttendance": "Wer kommt",
+      "statsChartOrigin": "Herkunft",
+      "statsChartTimeline": "RSVP-Zeitverlauf",
+      "statsChartTimelineHint": "Zusagen vs. Absagen pro Woche (letzte 8 Wochen)",
+      "statsChartCapacity": "Venue-Auslastung",
+      "statsPendingSeats": "Noch offene Plätze",
+      "statsPendingSeatsHint": "Eingeladene Plätze ohne Zusage oder Absage",
       "createConfirmTitle": "Einladung erstellen?",
       "createConfirmBody": "Möchtest du diese Einladung mit den folgenden Angaben erstellen?",
       "createConfirmCreate": "Einladung erstellen",

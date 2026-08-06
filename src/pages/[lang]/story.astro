@@ -30,6 +30,11 @@ const s = dict.story;
       aria-hidden="true"
     >
     </div>
+    <div
+      class="story-atmosphere story-atmosphere--glow pointer-events-none absolute inset-0"
+      aria-hidden="true"
+    >
+    </div>
 
     <div
       class="pointer-events-none absolute inset-0 overflow-hidden"
@@ -60,30 +65,67 @@ const s = dict.story;
         style="animation-delay: 0.3s"></span>
     </div>
 
+    <div class="story-petals pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      <span class="story-petal" style="left:8%; animation-delay:0s; animation-duration:16s"></span>
+      <span class="story-petal story-petal--rose" style="left:22%; animation-delay:3s; animation-duration:19s"></span>
+      <span class="story-petal" style="left:41%; animation-delay:7s; animation-duration:17s"></span>
+      <span class="story-petal story-petal--blush" style="left:58%; animation-delay:1.5s; animation-duration:21s"></span>
+      <span class="story-petal story-petal--rose" style="left:74%; animation-delay:5s; animation-duration:18s"></span>
+      <span class="story-petal" style="left:89%; animation-delay:9s; animation-duration:20s"></span>
+      <span class="story-petal story-petal--blush" style="left:33%; animation-delay:11s; animation-duration:22s"></span>
+      <span class="story-petal story-petal--rose" style="left:66%; animation-delay:4s; animation-duration:15s"></span>
+      <span class="story-petal" style="left:14%; animation-delay:13s; animation-duration:18s"></span>
+      <span class="story-petal story-petal--blush" style="left:51%; animation-delay:6s; animation-duration:23s"></span>
+      <span class="story-petal story-petal--rose" style="left:81%; animation-delay:2s; animation-duration:16s"></span>
+    </div>
+
+    <div class="story-fireflies pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      <span class="story-firefly" style="left:12%; top:18%; animation-delay:0s"></span>
+      <span class="story-firefly" style="left:28%; top:55%; animation-delay:1.4s"></span>
+      <span class="story-firefly" style="left:47%; top:32%; animation-delay:2.2s"></span>
+      <span class="story-firefly" style="left:63%; top:70%; animation-delay:0.7s"></span>
+      <span class="story-firefly" style="left:78%; top:24%; animation-delay:3.1s"></span>
+      <span class="story-firefly" style="left:88%; top:58%; animation-delay:1.8s"></span>
+      <span class="story-firefly" style="left:6%; top:78%; animation-delay:2.6s"></span>
+      <span class="story-firefly" style="left:55%; top:12%; animation-delay:4s"></span>
+    </div>
+
     <div class="relative">
       <header
         class="story-reveal story-reveal--hero container-page max-w-3xl pb-8 pt-16 text-center md:pb-10 md:pt-20"
       >
-        <h1 class="font-display text-4xl tracking-tight text-ink md:text-5xl">
+        <p class="story-monogram font-display text-3xl tracking-[0.18em] text-rose-700/80 md:text-4xl">
+          {site.partner1[0]} · {site.partner2[0]}
+        </p>
+        <h1 class="mt-4 font-display text-4xl tracking-tight text-ink md:text-5xl">
           {s.title}
         </h1>
-        <div class="story-title-rule mx-auto mt-5" aria-hidden="true"></div>
+        <div class="story-ornament mx-auto mt-6" aria-hidden="true">
+          <span></span>
+          <svg viewBox="0 0 24 24" class="story-ornament__heart" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M12 21s-6.7-4.35-9.33-7.6C.8 11.05 1.1 7.6 3.55 6.05 5.45 4.85 7.9 5.3 9.2 7c.55.7 1.05 1.55 1.55 2.45C11.35 8.55 12 7.55 12.85 6.7c1.5-1.55 3.95-1.85 5.7-.55 2.35 1.7 2.55 5.05.75 7.2C16.75 16.55 12 21 12 21z"
+            ></path>
+          </svg>
+          <span></span>
+        </div>
         <p
-          class="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-ink-muted"
+          class="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-ink-muted md:text-xl"
         >
           {s.subtitle}
         </p>
       </header>
 
       <div
-        class="container-page relative space-y-16 pb-16 pt-2 md:space-y-20 md:pb-24"
+        class="container-page relative space-y-16 pb-16 pt-2 [perspective:1200px] md:space-y-24 md:pb-24"
       >
         <section
-          class="story-reveal story-card mx-auto max-w-3xl px-6 py-10 text-center md:px-12 md:py-12"
+          class="story-reveal story-card story-card--prologue mx-auto max-w-3xl px-6 py-10 text-center md:px-12 md:py-14"
         >
           <p class="text-kicker text-[#c0265e]">{s.prologueLabel}</p>
           <p
-            class="mt-6 font-display text-2xl leading-relaxed text-ink md:text-3xl"
+            class="story-prologue mt-6 font-display text-2xl leading-relaxed text-ink md:text-3xl"
           >
             {s.prologue}
           </p>
@@ -97,57 +139,259 @@ const s = dict.story;
               class="story-card__accent from-teal-500 via-emerald-400 to-rose-400"
             >
             </div>
-            <p class="text-kicker text-teal-700">{s.mafe.eyebrow}</p>
-            <h2 class="mt-3 font-display text-3xl text-ink md:text-4xl">
-              {s.mafe.title}
-            </h2>
-            <p class="mt-2 text-sm text-ink-muted">{s.mafe.meta}</p>
-            <img
-              src="/images/mirabel.png"
-              alt=""
-              width="220"
-              height="320"
-              class="chapter-figure float-right ml-4 mt-5 w-[46%] max-w-[11.5rem] shape-mirabel"
-            />
-            {
-              s.mafe.paragraphs.map((paragraph) => (
-                <p class="mt-5 text-base leading-relaxed text-ink-muted md:text-lg">
-                  {paragraph}
-                </p>
-              ))
-            }
-            <div class="clear-both"></div>
+            <div class="story-card__bloom story-card__bloom--mafe" aria-hidden="true"></div>
+            <div class="story-encanto" aria-hidden="true">
+              <svg class="story-butterfly story-butterfly--1" viewBox="0 0 64 48">
+                <defs>
+                  <linearGradient id="bf1L" x1="10" y1="8" x2="32" y2="34">
+                    <stop offset="0%" stop-color="#fce7f3"/>
+                    <stop offset="45%" stop-color="#f9a8d4"/>
+                    <stop offset="100%" stop-color="#db2777"/>
+                  </linearGradient>
+                  <linearGradient id="bf1R" x1="54" y1="8" x2="32" y2="34">
+                    <stop offset="0%" stop-color="#ffe4e6"/>
+                    <stop offset="45%" stop-color="#fda4af"/>
+                    <stop offset="100%" stop-color="#e11d48"/>
+                  </linearGradient>
+                  <radialGradient id="bf1Shade" cx="70%" cy="65%" r="70%">
+                    <stop offset="40%" stop-color="#000" stop-opacity="0"/>
+                    <stop offset="100%" stop-color="#4c0519" stop-opacity="0.35"/>
+                  </radialGradient>
+                </defs>
+                <path d="M32 24 C22 8 8 10 10 22 C12 32 24 30 32 24 Z" fill="url(#bf1L)"/>
+                <path d="M32 24 C42 8 56 10 54 22 C52 32 40 30 32 24 Z" fill="url(#bf1R)"/>
+                <path d="M32 24 C24 34 14 38 16 28 C18 22 26 22 32 24 Z" fill="#fbcfe8" opacity="0.9"/>
+                <path d="M32 24 C40 34 50 38 48 28 C46 22 38 22 32 24 Z" fill="#fecdd3" opacity="0.9"/>
+                <circle cx="18" cy="18" r="2.2" fill="#fff" opacity="0.45"/>
+                <circle cx="46" cy="18" r="2.2" fill="#fff" opacity="0.4"/>
+                <path d="M32 24 C22 8 8 10 10 22 C12 32 24 30 32 24 Z" fill="url(#bf1Shade)"/>
+                <path d="M32 24 C42 8 56 10 54 22 C52 32 40 30 32 24 Z" fill="url(#bf1Shade)"/>
+                <path d="M32 10 V38" stroke="#9f1239" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="32" cy="22" r="1.6" fill="#be185d"/>
+              </svg>
+              <svg class="story-butterfly story-butterfly--2" viewBox="0 0 64 48">
+                <defs>
+                  <linearGradient id="bf2L" x1="10" y1="8" x2="32" y2="32">
+                    <stop offset="0%" stop-color="#ccfbf1"/>
+                    <stop offset="50%" stop-color="#5eead4"/>
+                    <stop offset="100%" stop-color="#0f766e"/>
+                  </linearGradient>
+                  <linearGradient id="bf2R" x1="54" y1="8" x2="32" y2="32">
+                    <stop offset="0%" stop-color="#a5f3fc"/>
+                    <stop offset="50%" stop-color="#2dd4bf"/>
+                    <stop offset="100%" stop-color="#0d9488"/>
+                  </linearGradient>
+                  <radialGradient id="bf2Shade" cx="72%" cy="68%" r="70%">
+                    <stop offset="40%" stop-color="#000" stop-opacity="0"/>
+                    <stop offset="100%" stop-color="#042f2e" stop-opacity="0.4"/>
+                  </radialGradient>
+                </defs>
+                <path d="M32 24 C22 8 8 10 10 22 C12 32 24 30 32 24 Z" fill="url(#bf2L)"/>
+                <path d="M32 24 C42 8 56 10 54 22 C52 32 40 30 32 24 Z" fill="url(#bf2R)"/>
+                <path d="M32 24 C24 34 14 38 16 28 C18 22 26 22 32 24 Z" fill="#99f6e4" opacity="0.75"/>
+                <path d="M32 24 C40 34 50 38 48 28 C46 22 38 22 32 24 Z" fill="#5eead4" opacity="0.7"/>
+                <circle cx="18" cy="17" r="2" fill="#fff" opacity="0.4"/>
+                <path d="M32 24 C22 8 8 10 10 22 C12 32 24 30 32 24 Z" fill="url(#bf2Shade)"/>
+                <path d="M32 24 C42 8 56 10 54 22 C52 32 40 30 32 24 Z" fill="url(#bf2Shade)"/>
+                <path d="M32 10 V38" stroke="#115e59" stroke-width="1.4" stroke-linecap="round"/>
+                <circle cx="32" cy="22" r="1.4" fill="#0f766e"/>
+              </svg>
+              <svg class="story-butterfly story-butterfly--3" viewBox="0 0 64 48">
+                <defs>
+                  <linearGradient id="bf3L" x1="12" y1="10" x2="32" y2="30">
+                    <stop offset="0%" stop-color="#fef9c3"/>
+                    <stop offset="55%" stop-color="#fde68a"/>
+                    <stop offset="100%" stop-color="#d97706"/>
+                  </linearGradient>
+                  <linearGradient id="bf3R" x1="52" y1="10" x2="32" y2="30">
+                    <stop offset="0%" stop-color="#ffedd5"/>
+                    <stop offset="55%" stop-color="#fdba74"/>
+                    <stop offset="100%" stop-color="#ea580c"/>
+                  </linearGradient>
+                  <radialGradient id="bf3Shade" cx="70%" cy="70%" r="65%">
+                    <stop offset="40%" stop-color="#000" stop-opacity="0"/>
+                    <stop offset="100%" stop-color="#7c2d12" stop-opacity="0.38"/>
+                  </radialGradient>
+                </defs>
+                <path d="M32 24 C22 10 10 12 12 22 C14 30 24 28 32 24 Z" fill="url(#bf3L)"/>
+                <path d="M32 24 C42 10 54 12 52 22 C50 30 40 28 32 24 Z" fill="url(#bf3R)"/>
+                <circle cx="20" cy="18" r="1.8" fill="#fff" opacity="0.45"/>
+                <path d="M32 24 C22 10 10 12 12 22 C14 30 24 28 32 24 Z" fill="url(#bf3Shade)"/>
+                <path d="M32 24 C42 10 54 12 52 22 C50 30 40 28 32 24 Z" fill="url(#bf3Shade)"/>
+                <path d="M32 12 V36" stroke="#92400e" stroke-width="1.3" stroke-linecap="round"/>
+                <circle cx="32" cy="22" r="1.3" fill="#b45309"/>
+              </svg>
+              <svg class="story-butterfly story-butterfly--4" viewBox="0 0 64 48">
+                <defs>
+                  <linearGradient id="bf4L" x1="14" y1="12" x2="32" y2="30">
+                    <stop offset="0%" stop-color="#ede9fe"/>
+                    <stop offset="50%" stop-color="#c4b5fd"/>
+                    <stop offset="100%" stop-color="#7c3aed"/>
+                  </linearGradient>
+                  <linearGradient id="bf4R" x1="50" y1="12" x2="32" y2="30">
+                    <stop offset="0%" stop-color="#e0e7ff"/>
+                    <stop offset="50%" stop-color="#a5b4fc"/>
+                    <stop offset="100%" stop-color="#4f46e5"/>
+                  </linearGradient>
+                  <radialGradient id="bf4Shade" cx="72%" cy="68%" r="65%">
+                    <stop offset="40%" stop-color="#000" stop-opacity="0"/>
+                    <stop offset="100%" stop-color="#2e1065" stop-opacity="0.4"/>
+                  </radialGradient>
+                </defs>
+                <path d="M32 24 C24 12 14 14 15 22 C16 28 25 28 32 24 Z" fill="url(#bf4L)"/>
+                <path d="M32 24 C40 12 50 14 49 22 C48 28 39 28 32 24 Z" fill="url(#bf4R)"/>
+                <circle cx="22" cy="18" r="1.6" fill="#fff" opacity="0.4"/>
+                <path d="M32 24 C24 12 14 14 15 22 C16 28 25 28 32 24 Z" fill="url(#bf4Shade)"/>
+                <path d="M32 24 C40 12 50 14 49 22 C48 28 39 28 32 24 Z" fill="url(#bf4Shade)"/>
+                <path d="M32 14 V34" stroke="#4c1d95" stroke-width="1.2" stroke-linecap="round"/>
+                <circle cx="32" cy="22" r="1.2" fill="#6d28d9"/>
+              </svg>
+              <svg class="story-butterfly story-butterfly--8" viewBox="0 0 64 48">
+                <defs>
+                  <linearGradient id="bf8L" x1="14" y1="12" x2="32" y2="30">
+                    <stop offset="0%" stop-color="#fdf2f8"/>
+                    <stop offset="50%" stop-color="#f9a8d4"/>
+                    <stop offset="100%" stop-color="#be185d"/>
+                  </linearGradient>
+                  <linearGradient id="bf8R" x1="50" y1="12" x2="32" y2="30">
+                    <stop offset="0%" stop-color="#fff7ed"/>
+                    <stop offset="50%" stop-color="#fdba74"/>
+                    <stop offset="100%" stop-color="#c2410c"/>
+                  </linearGradient>
+                  <radialGradient id="bf8Shade" cx="72%" cy="68%" r="65%">
+                    <stop offset="40%" stop-color="#000" stop-opacity="0"/>
+                    <stop offset="100%" stop-color="#4c0519" stop-opacity="0.35"/>
+                  </radialGradient>
+                </defs>
+                <path d="M32 24 C24 12 14 14 15 22 C16 28 25 28 32 24 Z" fill="url(#bf8L)"/>
+                <path d="M32 24 C40 12 50 14 49 22 C48 28 39 28 32 24 Z" fill="url(#bf8R)"/>
+                <circle cx="22" cy="18" r="1.5" fill="#fff" opacity="0.45"/>
+                <path d="M32 24 C24 12 14 14 15 22 C16 28 25 28 32 24 Z" fill="url(#bf8Shade)"/>
+                <path d="M32 24 C40 12 50 14 49 22 C48 28 39 28 32 24 Z" fill="url(#bf8Shade)"/>
+                <path d="M32 14 V34" stroke="#9f1239" stroke-width="1.2" stroke-linecap="round"/>
+                <circle cx="32" cy="22" r="1.15" fill="#be185d"/>
+              </svg>
+            </div>
+            <div class="story-mafe__content">
+              <p class="text-kicker text-teal-700">{s.mafe.eyebrow}</p>
+              <h2 class="mt-3 font-display text-3xl text-ink md:text-4xl">
+                {s.mafe.title}
+              </h2>
+              <p class="mt-2 text-sm text-ink-muted">{s.mafe.meta}</p>
+              <img
+                src="/images/mirabel.png"
+                alt=""
+                width="220"
+                height="340"
+                class="chapter-figure chapter-figure--mirabel float-right ml-4 mt-5 shape-mirabel"
+              />
+              {
+                s.mafe.paragraphs.map((paragraph) => (
+                  <p class="mt-5 text-base leading-relaxed text-ink-muted md:text-lg">
+                    {paragraph}
+                  </p>
+                ))
+              }
+              <div class="clear-both"></div>
+            </div>
           </article>
 
           <article
             class="story-reveal story-card story-card--jan relative min-h-full overflow-hidden p-8 md:p-10"
           >
             <div
-              class="story-card__accent from-lime-500 via-amber-400 to-violet-500"
+              class="story-card__accent from-lime-400 via-violet-400 to-sky-400"
             >
             </div>
-            <p class="text-kicker text-amber-800">{s.jan.eyebrow}</p>
-            <h2 class="mt-3 font-display text-3xl text-ink md:text-4xl">
-              {s.jan.title}
-            </h2>
-            <p class="mt-2 text-sm text-ink-muted">{s.jan.meta}</p>
+            <div class="story-card__bloom story-card__bloom--jan" aria-hidden="true"></div>
+            <div class="story-buzz" aria-hidden="true">
+              <svg class="story-planet story-planet--1" viewBox="0 0 64 64">
+                <defs>
+                  <radialGradient id="p1Body" cx="32%" cy="28%" r="70%">
+                    <stop offset="0%" stop-color="#7dd3fc"/>
+                    <stop offset="35%" stop-color="#38bdf8"/>
+                    <stop offset="70%" stop-color="#0284c7"/>
+                    <stop offset="100%" stop-color="#0c4a6e"/>
+                  </radialGradient>
+                  <radialGradient id="p1Shade" cx="75%" cy="70%" r="65%">
+                    <stop offset="40%" stop-color="#000" stop-opacity="0"/>
+                    <stop offset="100%" stop-color="#020617" stop-opacity="0.55"/>
+                  </radialGradient>
+                </defs>
+                <circle cx="32" cy="32" r="26" fill="url(#p1Body)"/>
+                <path d="M18 24 C24 20 30 22 34 28 C28 30 22 28 18 24Z" fill="#4ade80" opacity="0.85"/>
+                <path d="M36 36 C44 34 50 38 48 46 C40 48 34 42 36 36Z" fill="#22c55e" opacity="0.75"/>
+                <path d="M22 40 C28 38 32 42 30 48 C24 46 20 44 22 40Z" fill="#86efac" opacity="0.55"/>
+                <circle cx="32" cy="32" r="26" fill="url(#p1Shade)"/>
+                <circle cx="22" cy="20" r="5" fill="#fff" opacity="0.22"/>
+              </svg>
+
+              <svg class="story-planet story-planet--2" viewBox="0 0 72 64">
+                <defs>
+                  <radialGradient id="p2Body" cx="34%" cy="30%" r="72%">
+                    <stop offset="0%" stop-color="#fdba74"/>
+                    <stop offset="40%" stop-color="#f59e0b"/>
+                    <stop offset="75%" stop-color="#b45309"/>
+                    <stop offset="100%" stop-color="#78350f"/>
+                  </radialGradient>
+                  <radialGradient id="p2Shade" cx="78%" cy="72%" r="60%">
+                    <stop offset="35%" stop-color="#000" stop-opacity="0"/>
+                    <stop offset="100%" stop-color="#1c1917" stop-opacity="0.5"/>
+                  </radialGradient>
+                </defs>
+                <ellipse cx="36" cy="32" rx="30" ry="6.5" fill="none" stroke="#fde68a" stroke-width="2.5" opacity="0.85"/>
+                <ellipse cx="36" cy="32" rx="30" ry="6.5" fill="none" stroke="#d97706" stroke-width="1" opacity="0.45"/>
+                <circle cx="36" cy="32" r="18" fill="url(#p2Body)"/>
+                <path d="M18 28 H54" stroke="#92400e" stroke-width="2.2" opacity="0.35"/>
+                <path d="M20 34 H52" stroke="#fef3c7" stroke-width="1.6" opacity="0.35"/>
+                <path d="M22 38 H50" stroke="#78350f" stroke-width="1.4" opacity="0.3"/>
+                <circle cx="36" cy="32" r="18" fill="url(#p2Shade)"/>
+                <circle cx="28" cy="24" r="3.5" fill="#fff" opacity="0.2"/>
+              </svg>
+            </div>
+            <div class="story-jan__content">
+              <p class="text-kicker text-lime-700">{s.jan.eyebrow}</p>
+              <h2 class="mt-3 font-display text-3xl text-ink md:text-4xl">
+                {s.jan.title}
+              </h2>
+              <p class="mt-2 text-sm text-ink-muted">{s.jan.meta}</p>
+              <img
+                src="/images/buzz.png"
+                alt=""
+                width="280"
+                height="250"
+                class="chapter-figure chapter-figure--buzz chapter-figure--delayed float-right ml-4 mt-5 shape-buzz"
+              />
+              {
+                s.jan.paragraphs.map((paragraph) => (
+                  <p class="mt-5 text-base leading-relaxed text-ink-muted md:text-lg">
+                    {paragraph}
+                  </p>
+                ))
+              }
+              <div class="clear-both"></div>
+            </div>
             <img
-              src="/images/buzz.png"
+              src="/images/littlegreenman.png"
               alt=""
-              width="220"
-              height="320"
-              class="chapter-figure chapter-figure--delayed float-right ml-4 mt-5 w-[46%] max-w-[11.5rem] shape-buzz"
+              width="320"
+              height="200"
+              class="story-aliens"
+              aria-hidden="true"
             />
-            {
-              s.jan.paragraphs.map((paragraph) => (
-                <p class="mt-5 text-base leading-relaxed text-ink-muted md:text-lg">
-                  {paragraph}
-                </p>
-              ))
-            }
-            <div class="clear-both"></div>
           </article>
         </section>
+
+        <div class="story-bridge story-reveal" aria-hidden="true">
+          <span></span>
+          <svg viewBox="0 0 24 24" class="story-bridge__heart">
+            <path
+              fill="currentColor"
+              d="M12 21s-6.7-4.35-9.33-7.6C.8 11.05 1.1 7.6 3.55 6.05 5.45 4.85 7.9 5.3 9.2 7c.55.7 1.05 1.55 1.55 2.45C11.35 8.55 12 7.55 12.85 6.7c1.5-1.55 3.95-1.85 5.7-.55 2.35 1.7 2.55 5.05.75 7.2C16.75 16.55 12 21 12 21z"
+            ></path>
+          </svg>
+          <span></span>
+        </div>
 
         <div class="story-reveal">
           <StoryWorlds
@@ -162,23 +406,32 @@ const s = dict.story;
         </div>
 
         <section
-          class="story-reveal story-card relative mx-auto max-w-3xl overflow-hidden px-6 py-10 md:px-12 md:py-12"
+          class="story-reveal story-card story-card--meeting relative mx-auto max-w-3xl overflow-hidden px-6 py-10 md:px-12 md:py-12"
         >
           <div
             class="story-card__accent from-rose-500 via-amber-400 to-rose-400"
           >
           </div>
-          <p class="text-center text-kicker text-[#c0265e]">
+          <div class="story-pond" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <svg class="story-meeting-heart" viewBox="0 0 100 90" aria-hidden="true" focusable="false">
+            <path
+              fill="currentColor"
+              d="M50 82 C22 60, 6 42, 6 26 C6 14, 16 5, 28 5 C36 5, 44 10, 50 18 C56 10, 64 5, 72 5 C84 5, 94 14, 94 26 C94 42, 78 60, 50 82 Z"
+            ></path>
+          </svg>
+          <p class="relative text-center text-kicker text-[#c0265e]">
             {s.meeting.eyebrow}
           </p>
           <h2
-            class="mt-3 text-center font-display text-3xl text-ink md:text-4xl"
+            class="relative mt-3 text-center font-display text-3xl text-ink md:text-4xl"
           >
             {s.meeting.title}
           </h2>
           {
             s.meeting.paragraphs.map((paragraph) => (
-              <p class="mt-6 text-lg leading-relaxed text-ink-muted">
+              <p class="relative mt-6 text-lg leading-relaxed text-ink-muted">
                 {paragraph}
               </p>
             ))
@@ -186,7 +439,7 @@ const s = dict.story;
         </section>
 
         <section
-          class="story-reveal story-card relative overflow-hidden px-6 py-12 md:px-12"
+          class="story-reveal story-card story-card--travels relative overflow-hidden px-6 py-12 md:px-12"
         >
           <div
             class="story-card__accent from-amber-500 via-teal-500 to-rose-400"
@@ -209,8 +462,11 @@ const s = dict.story;
             class="mx-auto mt-10 flex max-w-3xl flex-wrap justify-center gap-3"
           >
             {
-              s.travels.places.map((place) => (
-                <li class="story-chip rounded-full border border-stone-200/90 bg-stone-50/90 px-4 py-2 text-sm text-ink">
+              s.travels.places.map((place, i) => (
+                <li
+                  class="story-stamp"
+                  style={`--stamp-rot: ${(i % 2 === 0 ? -1 : 1) * (2 + (i % 3))}deg`}
+                >
                   {place}
                 </li>
               ))
@@ -226,6 +482,7 @@ const s = dict.story;
             class="story-card__accent from-rose-500 via-amber-400 to-teal-500"
           >
           </div>
+          <div class="story-chapter-4__sparkle" aria-hidden="true"></div>
           <img
             src="/images/mickey-mouse-castle.png"
             alt=""
@@ -258,20 +515,20 @@ const s = dict.story;
         <StoryFireworks />
 
         <section
-          class="story-reveal story-card mx-auto max-w-3xl overflow-hidden px-6 py-12 text-center md:px-12 md:py-14"
+          class="story-reveal story-card story-card--gallery mx-auto max-w-3xl overflow-hidden px-6 py-12 text-center md:px-12 md:py-14"
         >
           <p class="text-kicker text-[#c0265e]">{s.galleryEyebrow}</p>
           <h2 class="mt-4 font-display text-3xl text-ink md:text-4xl">
             {s.galleryTitle}
           </h2>
           <p
-            class="mx-auto mt-5 max-w-xl text-base leading-relaxed text-ink-muted md:text-lg"
+            class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-ink-muted md:text-lg"
           >
             {s.galleryBody}
           </p>
           <a
             href={pathFor(lang, "gallery")}
-            class="story-gallery-cta mt-8 inline-flex items-center gap-2 rounded-full border border-rose-300/80 bg-white/70 px-7 py-3 text-sm font-medium tracking-wide text-rose-900 no-underline shadow-sm transition hover:border-rose-400 hover:bg-rose-50 hover:shadow-md"
+            class="story-gallery-cta mt-8 inline-flex items-center gap-2 rounded-full border border-rose-300/80 bg-white/80 px-7 py-3 text-sm font-medium tracking-wide text-rose-900 no-underline shadow-sm transition hover:border-rose-400 hover:bg-rose-50 hover:shadow-md"
           >
             <span>{s.galleryCta}</span>
             <span
@@ -289,14 +546,21 @@ const s = dict.story;
             class="story-card__accent from-rose-600 via-amber-500 to-teal-600"
           >
           </div>
+          <div class="story-card__bloom story-card__bloom--epilogue" aria-hidden="true"></div>
           <p
             class="relative font-display text-2xl leading-relaxed text-ink md:text-3xl"
           >
             {s.epilogue}
           </p>
-          <div
-            class="relative mx-auto mt-8 h-px w-28 bg-gradient-to-r from-transparent via-rose-400 to-transparent"
-          >
+          <div class="story-ornament story-ornament--compact relative mx-auto mt-8" aria-hidden="true">
+            <span></span>
+            <svg viewBox="0 0 24 24" class="story-ornament__heart">
+              <path
+                fill="currentColor"
+                d="M12 21s-6.7-4.35-9.33-7.6C.8 11.05 1.1 7.6 3.55 6.05 5.45 4.85 7.9 5.3 9.2 7c.55.7 1.05 1.55 1.55 2.45C11.35 8.55 12 7.55 12.85 6.7c1.5-1.55 3.95-1.85 5.7-.55 2.35 1.7 2.55 5.05.75 7.2C16.75 16.55 12 21 12 21z"
+              ></path>
+            </svg>
+            <span></span>
           </div>
           <p class="relative mt-8 text-kicker text-teal-900">
             {site.partner1} & {site.partner2} · {site.city} · 26.12.2026
@@ -317,36 +581,36 @@ const s = dict.story;
     background:
       radial-gradient(
         ellipse 90% 55% at 0% 0%,
-        rgba(253, 186, 116, 0.3),
+        rgba(253, 186, 116, 0.28),
         transparent 58%
       ),
       radial-gradient(
         ellipse 70% 50% at 100% 5%,
-        rgba(244, 114, 182, 0.22),
+        rgba(251, 113, 133, 0.2),
         transparent 55%
       ),
       radial-gradient(
         ellipse 65% 45% at 90% 48%,
-        rgba(253, 186, 116, 0.14),
+        rgba(253, 186, 116, 0.12),
         transparent 55%
       ),
       radial-gradient(
         ellipse 75% 50% at 10% 55%,
-        rgba(251, 113, 133, 0.14),
+        rgba(244, 114, 182, 0.12),
         transparent 58%
       ),
       radial-gradient(
         ellipse 70% 45% at 50% 88%,
-        rgba(15, 118, 110, 0.14),
+        rgba(15, 118, 110, 0.12),
         transparent 60%
       ),
       linear-gradient(
-        165deg,
-        #fff1f2 0%,
-        #fff7ed 22%,
-        #fff1f2 42%,
-        #fff7ed 60%,
-        #fdf2f8 78%,
+        168deg,
+        #fff5f7 0%,
+        #fff8f1 24%,
+        #fff1f5 46%,
+        #fff7ed 64%,
+        #fdf2f8 82%,
         #ecfdf5 100%
       );
   }
@@ -356,25 +620,311 @@ const s = dict.story;
     background:
       radial-gradient(
         ellipse 50% 40% at 30% 40%,
-        rgba(253, 224, 71, 0.12),
+        rgba(253, 224, 71, 0.1),
         transparent 60%
       ),
       radial-gradient(
         ellipse 45% 35% at 70% 60%,
-        rgba(45, 212, 191, 0.12),
+        rgba(45, 212, 191, 0.1),
         transparent 55%
       );
     animation: story-drift 18s ease-in-out infinite alternate;
   }
 
+  .story-page .story-atmosphere--glow {
+    opacity: 0.7;
+    background:
+      radial-gradient(
+        ellipse 40% 28% at 50% 18%,
+        rgba(255, 255, 255, 0.55),
+        transparent 70%
+      );
+    animation: story-glow-pulse 10s ease-in-out infinite;
+  }
+
+  .story-page .story-monogram {
+    animation: story-monogram-in 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .story-page .story-ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem;
+    color: #e11d48;
+  }
+
+  .story-page .story-ornament span {
+    height: 1px;
+    width: 3.25rem;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(244, 114, 182, 0.85),
+      transparent
+    );
+  }
+
+  .story-page .story-ornament--compact span {
+    width: 2.4rem;
+  }
+
+  .story-page .story-ornament__heart {
+    width: 0.95rem;
+    height: 0.95rem;
+    opacity: 0.85;
+    animation: story-heart-beat 2.8s ease-in-out infinite;
+  }
+
+  .story-page .story-bridge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    color: #e11d48;
+    opacity: 0.75;
+  }
+
+  .story-page .story-bridge span {
+    height: 1px;
+    width: min(28vw, 8rem);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(251, 113, 133, 0.7),
+      transparent
+    );
+  }
+
+  .story-page .story-bridge__heart {
+    width: 1.15rem;
+    height: 1.15rem;
+    animation: story-heart-beat 2.8s ease-in-out infinite;
+  }
+
+  .story-page .story-petals {
+    z-index: 0;
+  }
+
+  .story-page .story-petal {
+    position: absolute;
+    top: -8%;
+    width: 10px;
+    height: 14px;
+    border-radius: 70% 0 70% 0;
+    background: rgba(251, 113, 133, 0.35);
+    transform: rotate(35deg);
+    animation-name: story-petal-fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+
+  .story-page .story-petal--rose {
+    background: rgba(244, 114, 182, 0.32);
+    width: 12px;
+    height: 16px;
+  }
+
+  .story-page .story-petal--blush {
+    background: rgba(253, 186, 116, 0.38);
+    width: 8px;
+    height: 12px;
+  }
+
+  .story-page .story-firefly {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: radial-gradient(circle, #fde68a 0%, rgba(251, 191, 36, 0.2) 55%, transparent 70%);
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.55);
+    animation: story-firefly 7s ease-in-out infinite;
+  }
+
+  .story-page .story-encanto {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .story-page .story-mafe__content,
+  .story-page .story-jan__content {
+    position: relative;
+    z-index: 2;
+    isolation: isolate;
+  }
+
+  .story-page .story-mafe__content > .text-kicker,
+  .story-page .story-mafe__content > h2,
+  .story-page .story-mafe__content > .text-sm,
+  .story-page .story-jan__content > .text-kicker,
+  .story-page .story-jan__content > h2,
+  .story-page .story-jan__content > .text-sm {
+    position: relative;
+    z-index: 3;
+  }
+
+  .story-page .story-butterfly {
+    pointer-events: none;
+    position: absolute;
+    width: 2.4rem;
+    height: auto;
+    opacity: 0.9;
+    z-index: 0;
+    filter: drop-shadow(0 3px 5px rgb(28 25 23 / 0.22));
+  }
+
+  .story-page .story-butterfly--1 {
+    top: 14%;
+    right: 6%;
+    animation: story-butterfly-drift 9s ease-in-out infinite;
+  }
+
+  .story-page .story-butterfly--2 {
+    top: 48%;
+    right: 16%;
+    animation: story-butterfly-drift 11s ease-in-out infinite reverse;
+    animation-delay: 1.2s;
+  }
+
+  .story-page .story-butterfly--3 {
+    top: 72%;
+    right: 8%;
+    animation: story-butterfly-drift 8s ease-in-out infinite;
+    animation-delay: 2.4s;
+  }
+
+  .story-page .story-butterfly--4 {
+    top: 28%;
+    right: 28%;
+    opacity: 0.85;
+    animation: story-butterfly-drift 12s ease-in-out infinite reverse;
+    animation-delay: 0.6s;
+  }
+
+  .story-page .story-butterfly--8 {
+    top: 3%;
+    right: 3%;
+    animation: story-butterfly-drift 10s ease-in-out infinite reverse;
+    animation-delay: 0.9s;
+  }
+
+  .story-page .story-buzz {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .story-page .story-aliens {
+    position: absolute;
+    right: -0.95rem;
+    bottom: -0.95rem;
+    left: auto;
+    width: min(84%, 19rem);
+    height: auto;
+    object-fit: contain;
+    opacity: 0.97;
+    z-index: 3;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 12px rgb(28 25 23 / 0.2));
+    animation: story-alien-bob 5s ease-in-out infinite;
+  }
+
+  .story-page .story-planet {
+    pointer-events: none;
+    position: absolute;
+    z-index: 0;
+    filter: drop-shadow(0 4px 8px rgb(15 23 42 / 0.28));
+    animation: story-planet-drift 10s ease-in-out infinite;
+  }
+
+  .story-page .story-planet--1 {
+    top: 2%;
+    left: auto;
+    right: 4%;
+    width: 3rem;
+  }
+
+  .story-page .story-planet--2 {
+    top: 44%;
+    left: auto;
+    right: 4%;
+    width: 2.5rem;
+    animation-duration: 12s;
+    animation-delay: 0.8s;
+  }
+
+  @media (min-width: 768px) {
+    .story-page .story-jan__content {
+      padding-bottom: 3.25rem;
+    }
+  }
+
+  .story-page .story-pond {
+    pointer-events: none;
+    position: absolute;
+    left: 50%;
+    bottom: -2rem;
+    width: min(90%, 28rem);
+    height: 8rem;
+    transform: translateX(-50%);
+    opacity: 0.35;
+  }
+
+  .story-page .story-pond span {
+    position: absolute;
+    left: 50%;
+    top: 40%;
+    width: 4rem;
+    height: 1.4rem;
+    border: 1.5px solid rgba(14, 116, 144, 0.35);
+    border-radius: 999px;
+    transform: translate(-50%, -50%);
+    animation: story-ripple 4.5s ease-out infinite;
+  }
+
+  .story-page .story-pond span:nth-child(2) {
+    animation-delay: 1.4s;
+  }
+
+  .story-page .story-pond span:nth-child(3) {
+    animation-delay: 2.8s;
+  }
+
+  .story-page .story-stamp {
+    position: relative;
+    display: inline-block;
+    padding: 0.55rem 0.95rem;
+    border: 1.5px dashed rgba(190, 24, 93, 0.35);
+    border-radius: 0.35rem;
+    background:
+      linear-gradient(180deg, #fffefb 0%, #fff1f2 100%);
+    color: #3d2c2e;
+    font-size: 0.875rem;
+    letter-spacing: 0.02em;
+    box-shadow: 0 6px 14px -12px rgb(136 19 55 / 0.45);
+    transform: rotate(var(--stamp-rot, -2deg));
+    transition:
+      transform 0.3s ease,
+      box-shadow 0.3s ease,
+      border-color 0.3s ease;
+  }
+
+  .story-page .story-stamp:hover {
+    transform: rotate(0deg) translateY(-2px) scale(1.03);
+    border-color: rgba(225, 29, 72, 0.55);
+    box-shadow: 0 10px 20px -12px rgb(225 29 72 / 0.4);
+  }
+
   .story-page .story-card {
-    border-radius: 1.75rem;
-    border: 1px solid rgb(231 229 228 / 0.95);
-    background: rgb(255 255 255 / 0.92);
+    border-radius: 1.85rem;
+    border: 1px solid rgb(253 228 230 / 0.9);
+    background: linear-gradient(165deg, #ffffff 0%, #fffbf8 100%);
     box-shadow:
-      0 18px 40px -28px rgb(28 25 23 / 0.35),
-      0 1px 0 rgb(255 255 255 / 0.8) inset;
-    backdrop-filter: blur(6px);
+      0 18px 40px -28px rgb(28 25 23 / 0.32),
+      0 1px 0 rgb(255 255 255 / 0.85) inset;
     transition:
       transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
       box-shadow 0.45s ease;
@@ -382,7 +932,7 @@ const s = dict.story;
 
   .story-page .story-card:hover {
     box-shadow:
-      0 28px 50px -28px rgb(28 25 23 / 0.38),
+      0 28px 50px -28px rgb(28 25 23 / 0.36),
       0 1px 0 rgb(255 255 255 / 0.9) inset;
   }
 
@@ -390,16 +940,42 @@ const s = dict.story;
     transform: translateY(-3px);
   }
 
+  .story-page .story-card--prologue {
+    background:
+      linear-gradient(
+        160deg,
+        rgb(255 255 255 / 0.96) 0%,
+        rgb(255 241 242 / 0.92) 55%,
+        rgb(255 247 237 / 0.94) 100%
+      );
+  }
+
+  .story-page .story-prologue {
+    text-wrap: pretty;
+  }
+
   .story-page .story-card--mafe {
-    border-color: rgb(153 246 228 / 0.85);
+    border-color: rgb(153 246 228 / 0.75);
   }
 
   .story-page .story-card--jan {
-    border-color: rgb(253 230 138 / 0.9);
+    border-color: rgb(190 242 100 / 0.75);
+  }
+
+  .story-page .story-card--meeting {
+    border-color: rgb(253 164 175 / 0.55);
+  }
+
+  .story-page .story-card--travels {
+    border-color: rgb(153 246 228 / 0.45);
+  }
+
+  .story-page .story-card--gallery {
+    border-color: rgb(251 207 232 / 0.7);
   }
 
   .story-page .story-card--epilogue {
-    background: linear-gradient(145deg, #ffffff 0%, #fafaf9 55%, #fff7ed 100%);
+    background: linear-gradient(145deg, #ffffff 0%, #fff7ed 48%, #fff1f2 100%);
   }
 
   .story-page .story-card__accent {
@@ -409,6 +985,46 @@ const s = dict.story;
     top: 0;
     height: 0.35rem;
     background-image: linear-gradient(to right, var(--tw-gradient-stops));
+  }
+
+  .story-page .story-card__bloom {
+    pointer-events: none;
+    position: absolute;
+    inset: auto -10% -20% auto;
+    width: 14rem;
+    height: 14rem;
+    border-radius: 999px;
+    opacity: 0.35;
+    filter: blur(28px);
+  }
+
+  .story-page .story-card__bloom--mafe {
+    background: radial-gradient(circle, rgba(45, 212, 191, 0.45), transparent 70%);
+  }
+
+  .story-page .story-card__bloom--jan {
+    background:
+      radial-gradient(circle, rgba(167, 139, 250, 0.38), transparent 70%),
+      radial-gradient(circle at 30% 30%, rgba(163, 230, 53, 0.22), transparent 55%);
+    inset: auto auto -18% -8%;
+  }
+
+  .story-page .story-card__bloom--epilogue {
+    inset: 40% auto auto 50%;
+    transform: translateX(-50%);
+    width: 18rem;
+    height: 10rem;
+    background: radial-gradient(circle, rgba(251, 113, 133, 0.28), transparent 70%);
+  }
+
+  .story-page .story-meeting-heart {
+    pointer-events: none;
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    width: min(70%, 18rem);
+    transform: translate(-50%, -50%);
+    color: rgb(251 113 133 / 0.08);
   }
 
   .story-page .story-chip {
@@ -421,24 +1037,9 @@ const s = dict.story;
 
   .story-page .story-chip:hover {
     transform: translateY(-2px);
-    border-color: rgb(45 212 191);
+    border-color: rgb(251 113 133 / 0.55);
     background: white;
-    box-shadow: 0 8px 18px -12px rgb(13 148 136 / 0.55);
-  }
-
-  .story-page .story-title-rule {
-    height: 2px;
-    width: 4.5rem;
-    border-radius: 999px;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      #fb7185,
-      #14b8a6,
-      transparent
-    );
-    background-size: 200% 100%;
-    animation: story-shimmer 4.5s ease-in-out infinite;
+    box-shadow: 0 8px 18px -12px rgb(225 29 72 / 0.45);
   }
 
   .story-page .story-gallery-cta {
@@ -451,7 +1052,9 @@ const s = dict.story;
   }
 
   .story-page .chapter-figure {
+    width: auto;
     height: auto;
+    max-height: clamp(13.5rem, 38vw, 17rem);
     object-fit: contain;
     animation: story-float 5.5s ease-in-out infinite;
   }
@@ -460,8 +1063,55 @@ const s = dict.story;
     animation-delay: 1.2s;
   }
 
+  .story-page .chapter-figure--mirabel {
+    max-width: min(46%, 12rem);
+  }
+
+  .story-page .chapter-figure--buzz {
+    max-width: min(58%, 15rem);
+  }
+
+  .story-page .shape-mirabel {
+    shape-outside: url("/images/mirabel.png");
+    shape-image-threshold: 0.15;
+    shape-margin: 0.75rem;
+  }
+
+  .story-page .shape-buzz {
+    shape-outside: url("/images/buzz.png");
+    shape-image-threshold: 0.15;
+    shape-margin: 0.75rem;
+  }
+
+  /* Grow Jan card downward on small screens so aliens sit in clear space below the copy */
+  @media (max-width: 767px) {
+    .story-page .story-card--mafe,
+    .story-page .story-card--jan {
+      overflow: visible;
+    }
+
+    .story-page .shape-mirabel,
+    .story-page .shape-buzz {
+      shape-outside: none;
+    }
+
+    .story-page .story-reveal {
+      transform: translateY(24px);
+      filter: none;
+    }
+
+    .story-page .story-reveal.is-visible {
+      transform: translateY(0);
+      filter: none;
+    }
+
+    .story-page .story-jan__content {
+      padding-bottom: min(42vw, 12.5rem);
+    }
+  }
+
   .story-page .story-chapter-4 {
-    border-radius: 1.75rem;
+    border-radius: 1.85rem;
     border: 1px solid rgb(253 164 175 / 0.55);
     background: linear-gradient(
       165deg,
@@ -487,23 +1137,23 @@ const s = dict.story;
     transform: translateY(-3px);
   }
 
+  .story-page .story-chapter-4__sparkle {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 18% 22%, rgba(251, 191, 36, 0.35) 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 82% 28%, rgba(255, 255, 255, 0.7) 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 70% 72%, rgba(251, 113, 133, 0.3) 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 28% 78%, rgba(45, 212, 191, 0.28) 0 1.5px, transparent 2.5px);
+    animation: story-sparkle 5.5s ease-in-out infinite;
+  }
+
   .story-page .story-castle {
     opacity: 0.11;
     filter: brightness(0) saturate(100%);
     transform: translate(-50%, -50%);
     animation: story-castle-breathe 8s ease-in-out infinite;
-  }
-
-  .story-page .shape-mirabel {
-    shape-outside: url("/images/mirabel.png");
-    shape-image-threshold: 0.15;
-    shape-margin: 0.75rem;
-  }
-
-  .story-page .shape-buzz {
-    shape-outside: url("/images/buzz.png");
-    shape-image-threshold: 0.15;
-    shape-margin: 0.75rem;
   }
 
   .story-page .story-star {
@@ -536,19 +1186,29 @@ const s = dict.story;
 
   .story-page .story-reveal {
     opacity: 0;
-    transform: translateY(22px);
+    transform: translateY(40px) rotateX(11deg) scale(0.965);
+    transform-origin: center top;
+    filter: blur(2px);
     transition:
-      opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 1.05s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 1.05s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .story-page .story-reveal.is-visible {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) rotateX(0) scale(1);
+    filter: blur(0);
   }
 
   .story-page .story-reveal--hero {
-    transition-duration: 1s;
+    transition-duration: 1.25s;
+    transform: translateY(28px) scale(0.98);
+    filter: none;
+  }
+
+  .story-page .story-reveal--hero.is-visible {
+    transform: translateY(0) scale(1);
   }
 
   .story-page .story-flight-path {
@@ -561,6 +1221,123 @@ const s = dict.story;
     }
     to {
       transform: translate3d(-1.5%, 1.2%, 0) scale(1.04);
+    }
+  }
+
+  @keyframes story-glow-pulse {
+    0%,
+    100% {
+      opacity: 0.45;
+    }
+    50% {
+      opacity: 0.85;
+    }
+  }
+
+  @keyframes story-monogram-in {
+    from {
+      opacity: 0;
+      letter-spacing: 0.4em;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      letter-spacing: 0.18em;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes story-heart-beat {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    40% {
+      transform: scale(1.12);
+    }
+    55% {
+      transform: scale(0.96);
+    }
+  }
+
+  @keyframes story-petal-fall {
+    0% {
+      transform: translate3d(0, -10vh, 0) rotate(20deg);
+      opacity: 0;
+    }
+    8% {
+      opacity: 0.7;
+    }
+    100% {
+      transform: translate3d(12vw, 110vh, 0) rotate(280deg);
+      opacity: 0;
+    }
+  }
+
+  @keyframes story-firefly {
+    0%,
+    100% {
+      opacity: 0.15;
+      transform: translate3d(0, 0, 0) scale(0.8);
+    }
+    40% {
+      opacity: 0.95;
+      transform: translate3d(10px, -14px, 0) scale(1.15);
+    }
+    70% {
+      opacity: 0.4;
+      transform: translate3d(-8px, 8px, 0) scale(0.9);
+    }
+  }
+
+  @keyframes story-butterfly-drift {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) rotate(-8deg);
+    }
+    50% {
+      transform: translate3d(-18px, -14px, 0) rotate(10deg);
+    }
+  }
+
+  @keyframes story-alien-bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-3px);
+    }
+  }
+
+  @keyframes story-planet-drift {
+    0%,
+    100% {
+      transform: translate(0, 0);
+    }
+    50% {
+      transform: translate(5px, -7px);
+    }
+  }
+
+  @keyframes story-ripple {
+    0% {
+      width: 3rem;
+      opacity: 0.55;
+    }
+    100% {
+      width: 16rem;
+      opacity: 0;
+    }
+  }
+
+  @keyframes story-sparkle {
+    0%,
+    100% {
+      opacity: 0.35;
+    }
+    50% {
+      opacity: 0.85;
     }
   }
 
@@ -592,18 +1369,6 @@ const s = dict.story;
     }
   }
 
-  @keyframes story-shimmer {
-    0%,
-    100% {
-      background-position: 0% 50%;
-      opacity: 0.7;
-    }
-    50% {
-      background-position: 100% 50%;
-      opacity: 1;
-    }
-  }
-
   @keyframes story-castle-breathe {
     0%,
     100% {
@@ -618,14 +1383,25 @@ const s = dict.story;
 
   @media (prefers-reduced-motion: reduce) {
     .story-page .story-atmosphere--drift,
+    .story-page .story-atmosphere--glow,
     .story-page .story-star,
+    .story-page .story-petal,
+    .story-page .story-firefly,
+    .story-page .story-butterfly,
+    .story-page .story-aliens,
+    .story-page .story-planet,
+    .story-page .story-pond span,
     .story-page .chapter-figure,
     .story-page .story-card,
     .story-page .story-chip,
+    .story-page .story-stamp,
     .story-page .story-flight-path,
-    .story-page .story-title-rule,
+    .story-page .story-ornament__heart,
+    .story-page .story-bridge__heart,
+    .story-page .story-chapter-4__sparkle,
     .story-page .story-castle,
-    .story-page .story-chapter-4 {
+    .story-page .story-chapter-4,
+    .story-page .story-monogram {
       animation: none !important;
       transition: none !important;
     }
@@ -638,7 +1414,13 @@ const s = dict.story;
     .story-page .story-reveal {
       opacity: 1;
       transform: none;
+      filter: none;
       transition: none;
+    }
+
+    .story-page .story-petals,
+    .story-page .story-fireflies {
+      display: none;
     }
   }
 </style>
@@ -656,11 +1438,11 @@ const s = dict.story;
           }
         }
       },
-      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
+      { threshold: 0.08, rootMargin: "0px 0px -8% 0px" },
     );
     items.forEach((el, i) => {
       if (el instanceof HTMLElement) {
-        el.style.transitionDelay = `${Math.min(i * 55, 280)}ms`;
+        el.style.transitionDelay = `${Math.min(i * 70, 360)}ms`;
       }
       observer.observe(el);
     });
