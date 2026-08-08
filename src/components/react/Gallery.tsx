@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Label } from './ui/label'
@@ -6,70 +6,89 @@ import { Dialog } from './Lightbox'
 
 type Photo = {
   id: string
-  uploader_name: string
   storage_path: string
-  caption: string | null
   url?: string
 }
 
 type UploadLabels = {
-  name: string
-  caption: string
   file: string
   submit: string
   success: string
   error: string
   unavailable: string
+  expand: string
+  collapse: string
+}
+
+type GalleryLabels = {
+  title: string
+  intro: string
+  empty: string
+  prev: string
+  next: string
+  uploadTitle: string
+  uploadBadge: string
 }
 
 export function WeddingPhotosSection({
   unlocked,
   lockedMessage,
-  uploadTitle,
-  emptyLabel,
+  gallery,
   labels,
 }: {
   unlocked: boolean
   lockedMessage: string
-  uploadTitle: string
-  emptyLabel: string
+  gallery: GalleryLabels
   labels: UploadLabels
 }) {
   const [version, setVersion] = useState(0)
 
   if (!unlocked) {
     return (
-      <div className="mx-auto max-w-xl text-center">
-        <p className="rounded-2xl border border-line/80 bg-paper-warm/60 px-6 py-10 text-lg leading-relaxed text-ink-muted md:text-xl">
-          {lockedMessage}
-        </p>
+      <div className="wp-locked">
+        <p>{lockedMessage}</p>
       </div>
     )
   }
 
   return (
-    <div className="space-y-16">
-      <section className="mx-auto max-w-xl space-y-6">
-        <h2 className="font-display text-3xl text-ink md:text-4xl">{uploadTitle}</h2>
-        <PhotoUpload labels={labels} onUploaded={() => setVersion((value) => value + 1)} />
-      </section>
-      <section className="space-y-6">
-        <GalleryGrid emptyLabel={emptyLabel} refreshKey={version} />
+    <div className="wp-shell">
+      <PhotoStrip
+        emptyLabel={gallery.empty}
+        title={gallery.title}
+        intro={gallery.intro}
+        prevLabel={gallery.prev}
+        nextLabel={gallery.next}
+        refreshKey={version}
+      />
+      <section className="wp-upload" aria-labelledby="wp-upload-heading">
+        <PhotoUpload
+          title={gallery.uploadTitle}
+          badge={gallery.uploadBadge}
+          labels={labels}
+          onUploaded={() => setVersion((value) => value + 1)}
+        />
       </section>
     </div>
   )
 }
 
 export function PhotoUpload({
+  title,
+  badge,
   labels,
   onUploaded,
 }: {
+  title: string
+  badge: string
   labels: UploadLabels
   onUploaded?: () => void
 }) {
+  const [open, setOpen] = useState(false)
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error' | 'unavailable'>(
     'idle',
   )
+  const panelId = useId()
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -98,46 +117,96 @@ export function PhotoUpload({
   }
 
   return (
-    <form className="space-y-4 rounded-2xl border border-line/80 bg-paper-warm/60 p-6" onSubmit={onSubmit}>
-      <div className="space-y-2">
-        <Label htmlFor="uploader">{labels.name}</Label>
-        <Input id="uploader" name="name" required autoComplete="name" />
+    <div className="wp-compose">
+      <button
+        type="button"
+        className="wp-compose__toggle"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <span className="wp-compose__toggle-text">
+          <span className="text-kicker text-gold">{badge}</span>
+          <span id="wp-upload-heading" className="wp-compose__title">
+            {title}
+          </span>
+        </span>
+        <span className="wp-compose__chevron" aria-hidden="true">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </span>
+        <span className="sr-only">{open ? labels.collapse : labels.expand}</span>
+      </button>
+
+      <div id={panelId} className="wp-compose__panel" hidden={!open}>
+        {status === 'success' ? (
+          <p className="wp-compose__status wp-compose__status--ok" role="status" aria-live="polite">
+            {labels.success}
+          </p>
+        ) : (
+          <form className="wp-compose__form" onSubmit={onSubmit} noValidate>
+            <div className="wp-compose__field">
+              <Label htmlFor="files">{labels.file}</Label>
+              <Input
+                id="files"
+                name="files"
+                type="file"
+                accept="image/*"
+                multiple
+                required
+                className="min-h-12 text-base"
+              />
+            </div>
+            {(status === 'error' || status === 'unavailable') && (
+              <p
+                className="wp-compose__status wp-compose__status--err"
+                role="alert"
+                aria-live="assertive"
+              >
+                {status === 'unavailable' ? labels.unavailable : labels.error}
+              </p>
+            )}
+            <Button type="submit" disabled={status === 'loading'} className="min-h-12 w-full sm:w-auto">
+              {labels.submit}
+            </Button>
+          </form>
+        )}
       </div>
-      <div className="space-y-2">
-        <Label htmlFor="caption">{labels.caption}</Label>
-        <Input id="caption" name="caption" />
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor="files">{labels.file}</Label>
-        <Input id="files" name="files" type="file" accept="image/*" multiple required />
-      </div>
-      {status === 'success' && (
-        <p className="text-base text-sage-dark" role="status" aria-live="polite">
-          {labels.success}
-        </p>
-      )}
-      {(status === 'error' || status === 'unavailable') && (
-        <p className="text-base text-red-700" role="alert" aria-live="assertive">
-          {status === 'unavailable' ? labels.unavailable : labels.error}
-        </p>
-      )}
-      <Button type="submit" disabled={status === 'loading'}>
-        {labels.submit}
-      </Button>
-    </form>
+    </div>
   )
 }
 
-export function GalleryGrid({
+function PhotoStrip({
   emptyLabel,
+  title,
+  intro,
+  prevLabel,
+  nextLabel,
   refreshKey = 0,
 }: {
   emptyLabel: string
+  title: string
+  intro: string
+  prevLabel: string
+  nextLabel: string
   refreshKey?: number
 }) {
   const [photos, setPhotos] = useState<Photo[]>([])
   const [loading, setLoading] = useState(true)
   const [active, setActive] = useState<Photo | null>(null)
+  const [canPrev, setCanPrev] = useState(false)
+  const [canNext, setCanNext] = useState(false)
+  const viewportRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -159,56 +228,135 @@ export function GalleryGrid({
     }
   }, [refreshKey])
 
+  function updateNavState() {
+    const el = viewportRef.current
+    if (!el) return
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth)
+    setCanPrev(el.scrollLeft > 4)
+    setCanNext(maxScroll > 4 && el.scrollLeft < maxScroll - 4)
+  }
+
+  useEffect(() => {
+    const el = viewportRef.current
+    if (!el) return
+    updateNavState()
+    el.addEventListener('scroll', updateNavState, { passive: true })
+    const ro = new ResizeObserver(updateNavState)
+    ro.observe(el)
+
+    const images = Array.from(el.querySelectorAll('img'))
+    for (const img of images) {
+      if (!img.complete) img.addEventListener('load', updateNavState)
+    }
+
+    return () => {
+      el.removeEventListener('scroll', updateNavState)
+      ro.disconnect()
+      for (const img of images) {
+        img.removeEventListener('load', updateNavState)
+      }
+    }
+  }, [photos, loading])
+
+  function scrollByPage(direction: -1 | 1) {
+    const el = viewportRef.current
+    if (!el) return
+    const amount = Math.max(el.clientWidth * 0.85, 280)
+    el.scrollBy({ left: direction * amount, behavior: 'smooth' })
+  }
+
   if (loading) {
     return null
   }
 
-  if (!photos.length) {
-    return <p className="text-center text-ink-muted">{emptyLabel}</p>
-  }
-
   return (
-    <>
-      <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
-        {photos.map((photo) => (
-          <button
-            key={photo.id}
-            type="button"
-            className="mb-4 block w-full break-inside-avoid overflow-hidden rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage"
-            onClick={() => setActive(photo)}
-          >
-            <img
-              src={photo.url}
-              alt={photo.caption || photo.uploader_name}
-              className="w-full object-cover transition duration-300 hover:scale-[1.02]"
-              loading="lazy"
-            />
-            <span className="mt-2 block px-0.5 text-sm text-ink-muted">
-              {photo.uploader_name}
-              {photo.caption ? ` · ${photo.caption}` : ''}
-            </span>
-          </button>
-        ))}
+    <section className="wp-gallery" aria-labelledby="wp-gallery-heading">
+      <div className="wp-gallery__head">
+        <h2 id="wp-gallery-heading" className="wp-gallery__title">
+          {title}
+        </h2>
+        <p className="wp-gallery__lead">{intro}</p>
       </div>
-      <Dialog
-        open={Boolean(active)}
-        onOpenChange={(open) => !open && setActive(null)}
-        title={active?.caption || active?.uploader_name || ''}
-      >
-        {active?.url && (
-          <div className="space-y-3">
-            <img
-              src={active.url}
-              alt={active.caption || active.uploader_name}
-              className="max-h-[70vh] w-full object-contain"
-            />
-            <p className="text-center text-ink-muted">
-              {active.uploader_name}
-              {active.caption ? ` · ${active.caption}` : ''}
-            </p>
+
+      {!photos.length ? (
+        <p className="wp-empty" role="status">
+          {emptyLabel}
+        </p>
+      ) : (
+        <>
+          <div className="wp-strip">
+            <button
+              type="button"
+              className="wp-strip__nav wp-strip__nav--prev"
+              aria-label={prevLabel}
+              disabled={!canPrev}
+              onClick={() => scrollByPage(-1)}
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M15 18l-6-6 6-6" />
+              </svg>
+            </button>
+
+            <div ref={viewportRef} className="wp-strip__viewport" tabIndex={0}>
+              {photos.map((photo, index) => (
+                <button
+                  key={photo.id}
+                  type="button"
+                  className="wp-strip__item"
+                  onClick={() => setActive(photo)}
+                  aria-label={`${title} ${index + 1}`}
+                >
+                  <span className="wp-strip__frame">
+                    <img src={photo.url} alt="" loading="lazy" />
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              className="wp-strip__nav wp-strip__nav--next"
+              aria-label={nextLabel}
+              disabled={!canNext}
+              onClick={() => scrollByPage(1)}
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M9 18l6-6-6-6" />
+              </svg>
+            </button>
           </div>
-        )}
-      </Dialog>
-    </>
+
+          <Dialog
+            open={Boolean(active)}
+            onOpenChange={(open) => !open && setActive(null)}
+            title={title}
+          >
+            {active?.url && (
+              <img src={active.url} alt="" className="max-h-[70vh] w-full object-contain" />
+            )}
+          </Dialog>
+        </>
+      )}
+    </section>
   )
 }

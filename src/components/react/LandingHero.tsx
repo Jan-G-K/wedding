@@ -4,6 +4,7 @@ import { useRef, type ReactNode } from 'react'
 type BrandCopy = {
   partner1: string
   partner2: string
+  monogram: string
   subtitle: string
   date: string
 }
@@ -27,6 +28,9 @@ export function LandingHero({
   })
   const y = useTransform(scrollYProgress, [0, 1], reduceMotion ? ['0%', '0%'] : ['0%', '10%'])
 
+  const initial1 = brand.partner1.trim().charAt(0)
+  const initial2 = brand.partner2.trim().charAt(0)
+
   return (
     <section
       ref={ref}
@@ -47,15 +51,26 @@ export function LandingHero({
       <div className="landing-hero__veil absolute inset-0 -z-20" aria-hidden />
       <div className="landing-hero__grain pointer-events-none absolute inset-0 -z-10" aria-hidden />
 
+      {/*
+        Narrow only: baked titles are cropped out of frame, so we show initials in HTML.
+        Wide: full painted artwork (names already in the photo) — no HTML brand on top.
+      */}
       <div className="landing-hero__brand">
-        <p className="landing-hero__name">{brand.partner1}</p>
-        <p className="landing-hero__amp" aria-hidden="true">
-          &
+        <p className="sr-only">
+          {brand.partner1} & {brand.partner2}. {brand.subtitle}. {brand.date}
         </p>
-        <p className="landing-hero__name">{brand.partner2}</p>
+        <div className="landing-hero__initials" aria-hidden="true">
+          <p className="landing-hero__initial">{initial1}</p>
+          <p className="landing-hero__amp">&</p>
+          <p className="landing-hero__initial">{initial2}</p>
+        </div>
         <div className="landing-hero__rule" aria-hidden="true" />
-        <p className="landing-hero__subtitle">{brand.subtitle}</p>
-        <p className="landing-hero__date">{brand.date}</p>
+        <p className="landing-hero__subtitle" aria-hidden="true">
+          {brand.subtitle}
+        </p>
+        <p className="landing-hero__date" aria-hidden="true">
+          {brand.date}
+        </p>
       </div>
 
       {children ? (
@@ -78,22 +93,24 @@ export function LandingHero({
           background: #15201c;
         }
 
+        /* Mobile: zoom into scenery so baked Jan & Mafe / tagline leave the viewport */
         .landing-hero__img {
           width: 100%;
           height: 100%;
           object-fit: cover;
-          /* Crop past baked landscape titles; mobile uses the stacked HTML brand instead */
-          object-position: center 64%;
+          object-position: 82% 92%;
+          transform: scale(2.35);
+          transform-origin: 82% 88%;
         }
 
         .landing-hero__veil {
           background:
-            radial-gradient(ellipse 90% 55% at 50% 36%, rgba(255, 220, 160, 0.12), transparent 60%),
+            radial-gradient(ellipse 90% 55% at 62% 48%, rgba(255, 220, 160, 0.16), transparent 58%),
             linear-gradient(
               180deg,
-              rgba(12, 22, 18, 0.55) 0%,
-              rgba(12, 22, 18, 0.42) 28%,
-              rgba(18, 30, 26, 0.45) 55%,
+              rgba(12, 22, 18, 0.58) 0%,
+              rgba(12, 22, 18, 0.4) 30%,
+              rgba(18, 30, 26, 0.38) 55%,
               rgba(250, 248, 245, 0.55) 86%,
               rgba(250, 248, 245, 1) 100%
             );
@@ -119,25 +136,35 @@ export function LandingHero({
           animation: landing-brand-in 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
-        .landing-hero__name {
+        .landing-hero__initials {
+          display: flex;
+          flex-direction: row;
+          align-items: baseline;
+          justify-content: center;
+          gap: 0.35rem 0.5rem;
+          margin-top: -0.35rem;
+        }
+
+        .landing-hero__initial {
           margin: 0;
           font-family: var(--font-display), Georgia, serif;
-          font-size: clamp(2.75rem, 14vw, 4.25rem);
+          font-size: clamp(3.25rem, 18vw, 4.75rem);
           font-weight: 500;
-          line-height: 0.95;
-          letter-spacing: -0.03em;
-          color: #f7f1e8;
-          text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+          line-height: 1;
+          letter-spacing: -0.02em;
+          color: #e8d5b5;
+          text-shadow: 0 2px 20px rgba(0, 0, 0, 0.35);
         }
 
         .landing-hero__amp {
-          margin: 0.15rem 0;
+          margin: 0;
           font-family: var(--font-display), Georgia, serif;
-          font-size: clamp(1.5rem, 7vw, 2.1rem);
+          font-size: clamp(1.35rem, 6vw, 1.85rem);
           font-weight: 400;
           line-height: 1;
           color: #e8d5b5;
           opacity: 0.92;
+          transform: translateY(-0.12em);
         }
 
         .landing-hero__rule {
@@ -161,7 +188,8 @@ export function LandingHero({
           margin: 0.65rem 0 0;
           font-size: 0.9rem;
           letter-spacing: 0.08em;
-          color: rgba(247, 241, 232, 0.88);
+          color: #e8d5b5;
+          opacity: 0.92;
         }
 
         .landing-hero__cue {
@@ -199,11 +227,15 @@ export function LandingHero({
           }
         }
 
-        /* Tablet+: show the full landscape artwork with baked-in names */
+        /*
+          Wide enough for the painted landscape titles:
+          show the photo as designed — hide every HTML brand layer.
+        */
         @media (min-width: 768px) {
           .landing-hero__img {
             object-fit: contain;
             object-position: center center;
+            transform: none;
           }
 
           .landing-hero__veil {

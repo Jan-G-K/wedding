@@ -6,7 +6,7 @@ import {
   agendaToStops,
   agendaToVenues,
   formatWeddingDayEyebrow,
-  getWeddingAtIso,
+  getWeddingSettings,
   listAgendaEntries,
 } from '@/lib/site-content'
 
@@ -18,49 +18,51 @@ const lang = langParam
 const dict = getDictionary(lang)
 const loc = dict.location
 
-const [weddingAt, agendaEntries] = await Promise.all([getWeddingAtIso(), listAgendaEntries()])
-const dayEyebrow = formatWeddingDayEyebrow(weddingAt, lang)
+const [{ weddingAt, timeZone }, agendaEntries] = await Promise.all([
+  getWeddingSettings(),
+  listAgendaEntries(),
+])
+const dayEyebrow = formatWeddingDayEyebrow(weddingAt, lang, timeZone)
 const agendaStops = agendaToStops(agendaEntries, lang)
 const venues = agendaToVenues(agendaEntries, lang)
 ---
 
 <BaseLayout lang={lang} dict={dict} pathWithoutLang="location" navTone="location" sharePage="location">
-  <div class="location-page relative -mb-20 overflow-hidden pb-20">
-    <div class="location-wash pointer-events-none absolute inset-0" aria-hidden="true"></div>
-    <div class="location-wash location-wash--soft pointer-events-none absolute inset-0" aria-hidden="true"></div>
+  <div class="location-page">
+    <div class="location-page__wash" aria-hidden="true"></div>
 
-    <div class="location-shell relative">
-      <header class="location-reveal location-hero">
-        <p class="location-kicker">{dayEyebrow}</p>
-        <h1 class="font-display">{loc.title}</h1>
-        <div class="location-rule" aria-hidden="true"></div>
-        <p class="location-lead">{loc.subtitle}</p>
-      </header>
+    <header class="location-hero">
+      <div class="container-page location-hero__inner">
+        <p class="location-hero__kicker text-kicker text-sage-dark">{dayEyebrow}</p>
+        <h1 class="location-hero__title">{loc.title}</h1>
+        <div class="location-hero__rule" aria-hidden="true"></div>
+        <p class="location-hero__subtitle">{loc.subtitle}</p>
+      </div>
+    </header>
 
-      <section class="location-reveal location-schedule">
-        <div class="location-schedule__head">
-          <p class="location-kicker">{dayEyebrow}</p>
-          <h2 class="font-display">{loc.dayTitle}</h2>
+    <div class="container-page location-shell">
+      <section class="location-section location-reveal" aria-labelledby="location-schedule-heading">
+        <div class="location-section__head">
+          <p class="text-kicker text-sage-dark">{dayEyebrow}</p>
+          <h2 id="location-schedule-heading" class="location-section__title">{loc.dayTitle}</h2>
         </div>
         <AgendaFlow stops={agendaStops} mapsLabel={loc.directions} />
       </section>
 
-      <section class="location-reveal location-card location-card--travel">
-        <div class="location-card__accent location-card__accent--sage" aria-hidden="true"></div>
-        <div class="location-card__head">
-          <h2 class="font-display">{loc.travelTitle}</h2>
-          <p>{loc.travelBody}</p>
-          <p class="location-card__hint">{loc.travelHint}</p>
+      <section class="location-section location-section--travel location-reveal">
+        <div class="location-section__head">
+          <h2 class="location-section__title">{loc.travelTitle}</h2>
+          <p class="location-section__lead">{loc.travelBody}</p>
+          <p class="location-travel-hint">{loc.travelHint}</p>
         </div>
       </section>
 
       {
         venues.length > 0 && (
-          <section class="location-reveal location-card">
-            <div class="location-card__accent" aria-hidden="true"></div>
-            <div class="location-card__head location-card__head--maps">
-              <h2 class="font-display">{loc.mapsTitle}</h2>
-              <p>{loc.mapsHint}</p>
+          <section class="location-section location-section--maps location-reveal">
+            <div class="location-section__head location-section__head--maps">
+              <h2 class="location-section__title">{loc.mapsTitle}</h2>
+              <p class="location-section__lead">{loc.mapsHint}</p>
             </div>
             <div class="location-maps">
               {venues.map((venue) => (
@@ -102,163 +104,148 @@ const venues = agendaToVenues(agendaEntries, lang)
 </BaseLayout>
 
 <style is:global>
-  .location-page .location-wash {
+  .location-page {
+    position: relative;
+    overflow: hidden;
+    padding-bottom: 1rem;
+    background: linear-gradient(
+      180deg,
+      #f6f3ed 0%,
+      var(--color-paper) 38%,
+      color-mix(in srgb, #f4f0e9 55%, white) 100%
+    );
+  }
+
+  .location-page__wash {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
     background:
       radial-gradient(ellipse 75% 48% at 8% -5%, rgba(95, 111, 82, 0.13), transparent 58%),
       radial-gradient(ellipse 60% 42% at 100% 0%, rgba(166, 124, 82, 0.11), transparent 52%),
-      radial-gradient(ellipse 55% 38% at 50% 100%, rgba(95, 111, 82, 0.07), transparent 60%),
-      linear-gradient(180deg, #f6f3ed 0%, #faf8f5 38%, #f4f0e9 100%);
-  }
-
-  .location-page .location-wash--soft {
-    opacity: 0.55;
-    background:
-      radial-gradient(ellipse 42% 32% at 28% 42%, rgba(196, 164, 132, 0.12), transparent 62%),
-      radial-gradient(ellipse 38% 28% at 78% 68%, rgba(95, 111, 82, 0.08), transparent 58%);
+      radial-gradient(ellipse 55% 38% at 50% 100%, rgba(95, 111, 82, 0.07), transparent 60%);
     animation: location-drift 22s ease-in-out infinite alternate;
   }
 
-  .location-page .location-shell {
-    width: min(1120px, calc(100% - 2rem));
-    max-width: 1120px;
-    margin-inline: auto;
-    padding-block: 3.5rem 4.25rem;
-    display: flex;
-    flex-direction: column;
-    gap: 1.75rem;
-  }
-
-  .location-page .location-hero {
+  .location-hero {
+    position: relative;
+    padding: 4.5rem 0 2.25rem;
     text-align: center;
-    padding-bottom: 0.75rem;
   }
 
-  .location-page .location-kicker {
-    margin: 0 0 0.75rem;
-    font-size: 0.8125rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    font-weight: 600;
-    color: var(--color-sage-dark);
+  .location-hero__inner {
+    max-width: 40rem;
   }
 
-  .location-page .location-hero h1 {
+  .location-hero__kicker {
     margin: 0;
-    font-size: clamp(2.35rem, 5vw, 3.75rem);
-    line-height: 1.02;
-    letter-spacing: -0.03em;
+  }
+
+  .location-hero__title {
+    margin: 0.65rem 0 0;
+    font-family: var(--font-display), Georgia, serif;
+    font-size: clamp(2.35rem, 6vw, 3.35rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
     color: var(--color-ink);
   }
 
-  .location-page .location-rule {
+  .location-hero__rule {
     width: 4.5rem;
-    height: 2px;
-    margin: 1.1rem auto 0;
-    border-radius: 999px;
-    background: linear-gradient(90deg, transparent, var(--color-gold), var(--color-sage), transparent);
-    background-size: 200% 100%;
-    animation: location-shimmer 5.5s ease-in-out infinite;
+    height: 1px;
+    margin: 1.1rem auto 0.95rem;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-gold-soft),
+      var(--color-sage),
+      transparent
+    );
   }
 
-  .location-page .location-lead {
-    margin: 1.1rem auto 0;
-    max-width: 34rem;
-    font-size: clamp(1.02rem, 1.5vw, 1.2rem);
+  .location-hero__subtitle {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.55;
+    color: var(--color-ink-muted);
+  }
+
+  .location-shell {
+    position: relative;
+    display: grid;
+    gap: 2.75rem;
+    padding-top: 0.5rem;
+    padding-bottom: 1rem;
+  }
+
+  .location-section {
+    padding: 1.35rem 1.1rem 1.5rem;
+    border-radius: 1.35rem;
+    border: 1px solid color-mix(in srgb, var(--color-line) 75%, transparent);
+    background: color-mix(in srgb, white 55%, #f6f3ed);
+    box-shadow: 0 18px 40px -32px rgba(42, 36, 28, 0.55);
+  }
+
+  .location-section--travel {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, white 62%, #f6f3ed) 0%,
+      color-mix(in srgb, var(--color-sage) 6%, #f6f3ed) 100%
+    );
+  }
+
+  .location-section--maps {
+    background: color-mix(in srgb, white 70%, var(--color-paper-warm));
+  }
+
+  .location-section__head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 1.35rem;
+    text-align: center;
+  }
+
+  .location-section__head--maps {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .location-section__title {
+    margin: 0.35rem 0 0;
+    font-family: var(--font-display), Georgia, serif;
+    font-size: clamp(1.65rem, 4vw, 2.15rem);
+    line-height: 1.2;
+    color: var(--color-ink);
+  }
+
+  .location-section__lead {
+    margin: 0.85rem 0 0;
+    max-width: 42rem;
+    font-size: 1rem;
     line-height: 1.65;
     color: var(--color-ink-muted);
   }
 
-  .location-page .location-schedule__head {
-    margin-bottom: 1.75rem;
-    text-align: center;
-  }
-
-  .location-page .location-schedule__head h2 {
-    margin: 0;
-    font-size: clamp(1.55rem, 3vw, 2.25rem);
-    color: var(--color-ink);
-  }
-
-  .location-page .location-card {
-    position: relative;
-    overflow: hidden;
+  .location-travel-hint {
+    margin: 1rem 0 0;
     width: 100%;
     max-width: 48rem;
-    margin-inline: auto;
-    border-radius: 1.5rem;
-    border: 1px solid color-mix(in srgb, var(--color-line) 88%, white);
-    background: rgb(255 255 255 / 0.9);
-    box-shadow:
-      0 24px 50px -34px rgb(28 25 23 / 0.3),
-      inset 0 1px 0 rgb(255 255 255 / 0.95);
-    backdrop-filter: blur(8px);
-    padding: 1.5rem 1.2rem 1.65rem;
-  }
-
-  .location-page .location-card__accent {
-    position: absolute;
-    inset-inline: 0;
-    top: 0;
-    height: 0.28rem;
-    background: linear-gradient(90deg, var(--color-gold), var(--color-sage), var(--color-gold-soft));
-  }
-
-  .location-page .location-card__accent--sage {
-    background: linear-gradient(90deg, var(--color-sage), var(--color-gold-soft), var(--color-sage));
-  }
-
-  .location-page .location-card__head {
-    margin-bottom: 1.65rem;
-    text-align: center;
-  }
-
-  .location-page .location-card__head h2 {
-    margin: 0;
-    font-size: clamp(1.55rem, 3vw, 2.25rem);
-    color: var(--color-ink);
-  }
-
-  .location-page .location-card__head p {
-    margin: 0.85rem auto 0;
-    max-width: 42rem;
-    font-size: 1rem;
-    line-height: 1.7;
-    color: var(--color-ink-muted);
-  }
-
-  .location-page .location-card__hint {
-    margin-top: 1rem !important;
     padding: 0.95rem 1.05rem;
     border-radius: 0.9rem;
     border: 1px solid color-mix(in srgb, var(--color-sage) 22%, var(--color-line));
     background: color-mix(in srgb, var(--color-sage) 7%, white);
-    color: var(--color-ink) !important;
+    color: var(--color-ink);
     text-align: left;
+    line-height: 1.6;
   }
 
-  .location-page .location-card__head--maps {
-    text-align: left;
-    margin-bottom: 1.35rem;
-  }
-
-  .location-page .location-card__head--maps p {
-    margin-left: 0;
-  }
-
-  .location-page .location-card--travel .location-card__head {
-    margin-bottom: 0;
-  }
-
-  .location-page .location-card--travel .location-card__head p {
-    max-width: 48rem;
-  }
-
-  .location-page .location-maps {
+  .location-maps {
     display: grid;
     gap: 1.1rem;
   }
 
-  .location-page .location-map {
+  .location-map {
     display: grid;
     overflow: hidden;
     text-decoration: none;
@@ -272,7 +259,7 @@ const venues = agendaToVenues(agendaEntries, lang)
       border-color 0.35s ease;
   }
 
-  .location-page .location-map__frame {
+  .location-map__frame {
     position: relative;
     width: 100%;
     height: 12.5rem;
@@ -280,7 +267,7 @@ const venues = agendaToVenues(agendaEntries, lang)
     background: #e7e2d9;
   }
 
-  .location-page .location-map__frame iframe {
+  .location-map__frame iframe {
     position: absolute;
     inset: 0;
     display: block;
@@ -290,11 +277,11 @@ const venues = agendaToVenues(agendaEntries, lang)
     pointer-events: none;
   }
 
-  .location-page .location-map__copy {
+  .location-map__copy {
     padding: 1.15rem 1.15rem 1.25rem;
   }
 
-  .location-page .location-map__meta {
+  .location-map__meta {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -302,7 +289,7 @@ const venues = agendaToVenues(agendaEntries, lang)
     gap: 0.35rem 0.85rem;
   }
 
-  .location-page .location-map__meta span {
+  .location-map__meta span {
     font-size: 0.8125rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -310,26 +297,26 @@ const venues = agendaToVenues(agendaEntries, lang)
     color: var(--color-sage-dark);
   }
 
-  .location-page .location-map__meta strong {
+  .location-map__meta strong {
     font-size: 1.2rem;
     font-weight: 500;
     color: var(--color-ink);
   }
 
-  .location-page .location-map__copy h3 {
+  .location-map__copy h3 {
     margin: 0.65rem 0 0;
     font-size: clamp(1.15rem, 2vw, 1.4rem);
     line-height: 1.25;
   }
 
-  .location-page .location-map__copy p {
+  .location-map__copy p {
     margin: 0.5rem 0 0;
     font-size: 0.92rem;
     line-height: 1.55;
     color: var(--color-ink-muted);
   }
 
-  .location-page .location-map__cta {
+  .location-map__cta {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
@@ -340,7 +327,7 @@ const venues = agendaToVenues(agendaEntries, lang)
     color: var(--color-sage-dark);
   }
 
-  .location-page .location-reveal {
+  .location-reveal {
     opacity: 0;
     transform: translateY(18px);
     transition:
@@ -348,89 +335,47 @@ const venues = agendaToVenues(agendaEntries, lang)
       transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .location-page .location-reveal.is-visible {
+  .location-reveal.is-visible {
     opacity: 1;
     transform: translateY(0);
   }
 
   @media (min-width: 768px) {
-    .location-page .location-shell {
-      padding-block: 4.5rem 5.25rem;
-      gap: 2.25rem;
+    .location-section {
+      padding: 1.75rem 1.65rem 1.85rem;
     }
 
-    .location-page .location-schedule__head {
-      margin-bottom: 2.15rem;
-    }
-
-    .location-page .location-card {
-      padding: 2.1rem 2rem 2.25rem;
-      border-radius: 1.75rem;
-    }
-
-    .location-page .location-card__head {
-      margin-bottom: 2rem;
-    }
-
-    .location-page .location-card__head--maps {
-      margin-bottom: 1.6rem;
-    }
-
-    .location-page .location-maps {
+    .location-maps {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 1.25rem;
     }
 
-    .location-page .location-map__frame {
+    .location-map__frame {
       height: 14rem;
-    }
-
-    .location-page .location-map__copy {
-      padding: 1.35rem 1.4rem 1.5rem;
     }
   }
 
   @media (min-width: 1100px) {
-    .location-page .location-shell {
-      gap: 2.5rem;
-    }
-
-    .location-page .location-card {
-      padding: 2.4rem 2.5rem 2.6rem;
-    }
-
-    .location-page .location-card__head--maps {
-      display: block;
-    }
-
-    .location-page .location-card__head--maps p {
-      margin: 0.75rem 0 0;
-      max-width: 38rem;
-      text-align: left;
-    }
-
-    .location-page .location-maps {
-      gap: 1.6rem;
-    }
-
-    .location-page .location-map {
-      min-height: 100%;
-    }
-
-    .location-page .location-map__frame {
+    .location-map__frame {
       height: 15.5rem;
     }
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .location-page .location-map:hover {
+    .location-map:hover {
       transform: translateY(-3px);
       border-color: color-mix(in srgb, var(--color-sage) 28%, var(--color-line));
       box-shadow: 0 24px 48px -30px rgb(28 25 23 / 0.34);
     }
+  }
 
-    .location-page .location-map:hover .location-map__cta {
-      color: var(--color-sage-dark);
+  @media (max-width: 640px) {
+    .location-hero {
+      padding-top: 3.75rem;
+    }
+
+    .location-section {
+      padding-inline: 0.85rem;
     }
   }
 
@@ -443,27 +388,14 @@ const venues = agendaToVenues(agendaEntries, lang)
     }
   }
 
-  @keyframes location-shimmer {
-    0%,
-    100% {
-      background-position: 0% 50%;
-      opacity: 0.65;
-    }
-    50% {
-      background-position: 100% 50%;
-      opacity: 1;
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .location-page .location-wash--soft,
-    .location-page .location-rule,
-    .location-page .location-map {
+    .location-page__wash,
+    .location-map {
       animation: none !important;
       transition: none !important;
     }
 
-    .location-page .location-reveal {
+    .location-reveal {
       opacity: 1;
       transform: none;
       transition: none;

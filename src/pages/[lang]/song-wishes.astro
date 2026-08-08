@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro'
-import { SpotifyPlaylistSection } from '@/components/react/SpotifyPlaylistSection'
+import { SongWishesPanel } from '@/components/react/SongWishesPanel'
 import { getDictionary, isLang } from '@/lib/i18n'
 import { getPreferredPlaylistName, getWeddingPlaylistEmbed, isPlaylistWriteReady } from '@/lib/spotify'
 
@@ -18,43 +18,114 @@ const playlistName = playlist?.name || getPreferredPlaylistName()
 ---
 
 <BaseLayout lang={lang} dict={dict} pathWithoutLang="song-wishes" sharePage="songWishes">
-  <div class="song-wishes-page relative overflow-hidden pb-24">
-    <div class="song-wishes-atmosphere pointer-events-none absolute inset-0" aria-hidden="true"></div>
+  <div class="song-wishes-page">
+    <div class="song-wishes-page__wash" aria-hidden="true"></div>
+    <div class="song-wishes-page__motif" aria-hidden="true">
+      <svg viewBox="0 0 640 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Soft staff curves -->
+        <path
+          d="M28 148c88-62 148-82 232-58s148 36 208-14 118-84 172-52"
+          stroke="currentColor"
+          stroke-width="1.1"
+          stroke-linecap="round"
+          opacity="0.28"
+        />
+        <path
+          d="M48 168c96-52 156-72 244-42s136 18 196-34 108-74 148-50"
+          stroke="currentColor"
+          stroke-width="0.9"
+          stroke-linecap="round"
+          opacity="0.18"
+        />
 
-    <header class="relative container-page max-w-4xl pb-8 pt-16 text-center md:pb-10 md:pt-20">
-      <p class="text-kicker text-sage-dark">{sw.eyebrow}</p>
-      <h1 class="mt-4 font-display text-4xl leading-tight text-ink md:text-5xl">{sw.title}</h1>
-      <div class="song-wishes-rule mx-auto mt-5" aria-hidden="true"></div>
-      <p class="mt-5 text-lg leading-relaxed text-ink-muted md:text-xl">{sw.subtitle}</p>
+        <!-- Left: beamed eighth-note pair -->
+        <g fill="currentColor" opacity="0.34" transform="translate(118 78) rotate(-8)">
+          <ellipse cx="0" cy="42" rx="8.5" ry="6.2" transform="rotate(-22 0 42)" />
+          <rect x="6.8" y="2" width="1.7" height="42" rx="0.85" />
+          <ellipse cx="34" cy="48" rx="8.5" ry="6.2" transform="rotate(-22 34 48)" />
+          <rect x="40.8" y="8" width="1.7" height="42" rx="0.85" />
+          <path d="M7.6 2h35.1l-1.2 6.2H8.8z" />
+        </g>
+
+        <!-- Center-left: single eighth note with flag -->
+        <g fill="currentColor" opacity="0.3" transform="translate(248 52) rotate(6)">
+          <ellipse cx="0" cy="46" rx="9" ry="6.5" transform="rotate(-24 0 46)" />
+          <rect x="7" y="0" width="1.85" height="48" rx="0.9" />
+          <path
+            d="M8.85 0c10 4 16 12 15 22-6-6-11-10-15-12V0z"
+          />
+        </g>
+
+        <!-- Center-right: quarter note -->
+        <g fill="currentColor" opacity="0.26" transform="translate(372 64) rotate(-4)">
+          <ellipse cx="0" cy="44" rx="9.2" ry="6.6" transform="rotate(-22 0 44)" />
+          <rect x="7.2" y="0" width="1.85" height="46" rx="0.9" />
+        </g>
+
+        <!-- Right: sixteenth pair (double beam) -->
+        <g fill="currentColor" opacity="0.3" transform="translate(468 46) rotate(10)">
+          <ellipse cx="0" cy="40" rx="7.8" ry="5.6" transform="rotate(-22 0 40)" />
+          <rect x="6.2" y="0" width="1.55" height="42" rx="0.8" />
+          <ellipse cx="30" cy="46" rx="7.8" ry="5.6" transform="rotate(-22 30 46)" />
+          <rect x="36.2" y="6" width="1.55" height="42" rx="0.8" />
+          <path d="M7 0h31.2l-1 5H8z" />
+          <path d="M7.2 8h30.6l-1 4.2H8.2z" />
+        </g>
+
+        <!-- Far accents: tiny floating eighths -->
+        <g fill="currentColor" opacity="0.2" transform="translate(78 118) rotate(-14) scale(0.72)">
+          <ellipse cx="0" cy="34" rx="7.5" ry="5.4" transform="rotate(-24 0 34)" />
+          <rect x="5.8" y="0" width="1.5" height="36" rx="0.75" />
+          <path d="M7.3 0c8 3.5 13 10 12 18-5-5-9-8-12-10V0z" />
+        </g>
+        <g fill="currentColor" opacity="0.18" transform="translate(560 108) rotate(12) scale(0.68)">
+          <ellipse cx="0" cy="34" rx="7.5" ry="5.4" transform="rotate(-24 0 34)" />
+          <rect x="5.8" y="0" width="1.5" height="36" rx="0.75" />
+          <path d="M7.3 0c8 3.5 13 10 12 18-5-5-9-8-12-10V0z" />
+        </g>
+      </svg>
+    </div>
+
+    <header class="song-wishes-hero">
+      <div class="container-page song-wishes-hero__inner">
+        <p class="song-wishes-hero__kicker text-kicker text-sage-dark">{sw.eyebrow}</p>
+        <h1 class="song-wishes-hero__title">{sw.title}</h1>
+        <div class="song-wishes-hero__rule" aria-hidden="true"></div>
+        <p class="song-wishes-hero__subtitle">{sw.subtitle}</p>
+      </div>
     </header>
 
-    <div class="relative container-page max-w-5xl">
-      <SpotifyPlaylistSection
+    <div class="container-page song-wishes-shell">
+      <SongWishesPanel
         client:load
-        headingId="song-wishes-playlist-heading"
         playlistName={playlistName}
         embedUrl={playlist?.embedUrl || null}
         openUrl={playlist?.openUrl || null}
         canAdd={canAdd}
         labels={{
-          title: sw.playlistTitle,
-          body: sw.playlistBody,
-          search: dict.guestbook.form.songSearch,
-          searchPlaceholder: dict.guestbook.form.songSearchPlaceholder,
-          searching: dict.guestbook.form.songSearching,
-          noResults: dict.guestbook.form.songNoResults,
-          add: dict.guestbook.spotifyAdd,
-          adding: dict.guestbook.spotifyAdding,
-          added: dict.guestbook.spotifyAdded,
-          addError: dict.guestbook.spotifyAddError,
-          addForbidden: dict.guestbook.spotifyAddForbidden,
-          addMissingScope: dict.guestbook.spotifyAddMissingScope,
-          addDuplicate: dict.guestbook.spotifyAddDuplicate,
-          choose: dict.guestbook.spotifyChoose,
-          selectedCount: dict.guestbook.spotifySelectedCount,
-          addedCount: dict.guestbook.spotifyAddedCount,
-          unavailable: dict.guestbook.spotifyUnavailable,
-          openPlaylist: dict.guestbook.spotifyOpen,
+          playlistTitle: sw.playlistTitle,
+          playlistBody: sw.playlistBody,
+          listenTitle: sw.listenTitle,
+          listenHint: sw.listenHint,
+          addTitle: sw.addTitle,
+          addHint: sw.addHint,
+          search: sw.search,
+          searchPlaceholder: sw.searchPlaceholder,
+          searching: sw.searching,
+          noResults: sw.noResults,
+          idleHint: sw.idleHint,
+          add: sw.add,
+          adding: sw.adding,
+          added: sw.added,
+          addedCount: sw.addedCount,
+          addError: sw.addError,
+          addForbidden: sw.addForbidden,
+          addMissingScope: sw.addMissingScope,
+          addDuplicate: sw.addDuplicate,
+          choose: sw.choose,
+          selectedCount: sw.selectedCount,
+          unavailable: sw.unavailable,
+          openPlaylist: sw.openPlaylist,
         }}
       />
     </div>
@@ -62,17 +133,547 @@ const playlistName = playlist?.name || getPreferredPlaylistName()
 </BaseLayout>
 
 <style is:global>
-  .song-wishes-page .song-wishes-atmosphere {
-    background:
-      radial-gradient(ellipse 70% 45% at 10% 0%, rgba(95, 111, 82, 0.14), transparent 58%),
-      radial-gradient(ellipse 55% 40% at 100% 20%, rgba(176, 138, 79, 0.1), transparent 55%),
-      linear-gradient(180deg, #f6f3ed 0%, #faf8f5 45%, #f4f0e9 100%);
+  .song-wishes-page {
+    position: relative;
+    overflow: hidden;
+    padding-bottom: 1rem;
+    background: linear-gradient(
+      180deg,
+      #f3efe8 0%,
+      var(--color-paper) 42%,
+      color-mix(in srgb, #faf8f5 72%, white) 100%
+    );
   }
 
-  .song-wishes-page .song-wishes-rule {
+  .song-wishes-page__wash {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 45% at 12% 0%, rgba(95, 111, 82, 0.12), transparent 55%),
+      radial-gradient(ellipse 52% 38% at 94% 16%, rgba(138, 98, 56, 0.1), transparent 52%),
+      radial-gradient(ellipse 48% 32% at 48% 100%, rgba(95, 111, 82, 0.07), transparent 55%);
+  }
+
+  .song-wishes-page__motif {
+    pointer-events: none;
+    position: absolute;
+    top: 4.5rem;
+    left: 50%;
+    width: min(42rem, 92vw);
+    color: var(--color-gold-soft);
+    transform: translateX(-50%);
+    opacity: 0.9;
+  }
+
+  .song-wishes-page__motif svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .song-wishes-hero {
+    position: relative;
+    padding: 4.75rem 0 2.35rem;
+    text-align: center;
+  }
+
+  .song-wishes-hero__inner {
+    max-width: 38rem;
+  }
+
+  .song-wishes-hero__kicker {
+    margin: 0;
+  }
+
+  .song-wishes-hero__title {
+    margin: 0.65rem 0 0;
+    font-family: var(--font-display), Georgia, serif;
+    font-size: clamp(2.45rem, 6.5vw, 3.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+  }
+
+  .song-wishes-hero__rule {
     width: 4.5rem;
-    height: 2px;
+    height: 1px;
+    margin: 1.15rem auto 1rem;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-gold-soft),
+      var(--color-sage),
+      transparent
+    );
+  }
+
+  .song-wishes-hero__subtitle {
+    margin: 0;
+    font-size: 1.08rem;
+    line-height: 1.6;
+    color: var(--color-ink-muted);
+  }
+
+  .song-wishes-shell {
+    position: relative;
+    display: grid;
+    gap: 2.5rem;
+    max-width: 44rem;
+    padding-top: 0.35rem;
+    padding-bottom: 1rem;
+  }
+
+  /* —— Sections —— */
+  .sw-section {
+    position: relative;
+    padding: 1.55rem 1.15rem 1.65rem;
+    border-radius: 1.45rem;
+    border: 1px solid color-mix(in srgb, var(--color-line) 75%, transparent);
+    background: color-mix(in srgb, white 68%, var(--color-paper-warm));
+    box-shadow: 0 20px 44px -34px rgba(42, 36, 28, 0.55);
+    opacity: 0;
+    transform: translateY(16px);
+    animation: sw-section-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .sw-section--compose {
+    animation-delay: 80ms;
+    background:
+      linear-gradient(165deg, color-mix(in srgb, var(--color-sage) 9%, white) 0%, transparent 48%),
+      color-mix(in srgb, white 80%, var(--color-paper-warm));
+    border-color: color-mix(in srgb, var(--color-sage) 24%, var(--color-line));
+  }
+
+  .sw-section--listen {
+    animation-delay: 180ms;
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--color-gold-soft) 7%, white) 0%, transparent 42%),
+      color-mix(in srgb, white 70%, #f6f3ed);
+  }
+
+  .sw-section__head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 1.45rem;
+    text-align: center;
+  }
+
+  .sw-section__kicker {
+    margin: 0;
+  }
+
+  .sw-section__title {
+    margin: 0.4rem 0 0;
+    font-family: var(--font-display), Georgia, serif;
+    font-size: clamp(1.7rem, 4vw, 2.2rem);
+    line-height: 1.18;
+    color: var(--color-ink);
+  }
+
+  .sw-section__lead {
+    margin: 0.7rem 0 0;
+    max-width: 34rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--color-ink-muted);
+  }
+
+  .sw-section__lead em {
+    font-style: italic;
+    font-family: var(--font-display), Georgia, serif;
+    color: var(--color-ink);
+  }
+
+  /* —— Compose —— */
+  .sw-compose {
+    display: grid;
+    gap: 1.1rem;
+  }
+
+  .sw-search-label {
+    display: block;
+    margin-bottom: 0.55rem;
+    font-size: 0.78rem;
+    font-weight: 650;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-sage-dark);
+  }
+
+  .sw-search {
+    position: relative;
+  }
+
+  .sw-search__icon {
+    position: absolute;
+    left: 1.05rem;
+    top: 50%;
+    width: 1.05rem;
+    height: 1.05rem;
+    transform: translateY(-50%);
+    color: var(--color-gold-soft);
+    pointer-events: none;
+  }
+
+  .sw-search__input {
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.75rem 1.15rem 0.75rem 2.85rem;
     border-radius: 999px;
-    background: linear-gradient(90deg, transparent, var(--color-gold), var(--color-sage), transparent);
+    border: 1px solid color-mix(in srgb, var(--color-line) 80%, var(--color-sage));
+    background: color-mix(in srgb, white 92%, var(--color-paper-warm));
+    font-size: 1.02rem;
+    color: var(--color-ink);
+    outline: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .sw-search__input::placeholder {
+    color: color-mix(in srgb, var(--color-ink-muted) 70%, transparent);
+  }
+
+  .sw-search__input:focus {
+    border-color: color-mix(in srgb, var(--color-sage) 50%, var(--color-line));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.7),
+      0 0 0 3px color-mix(in srgb, var(--color-sage) 16%, transparent);
+  }
+
+  .sw-search__input:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .sw-note {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--color-ink-muted);
+  }
+
+  .sw-idle {
+    margin: 0.15rem 0 0;
+    padding: 1.6rem 1.2rem;
+    border-radius: 1.1rem;
+    border: 1px dashed color-mix(in srgb, var(--color-sage) 28%, var(--color-line));
+    background: color-mix(in srgb, var(--color-sage) 5%, white);
+    text-align: center;
+    font-size: 0.98rem;
+    line-height: 1.55;
+    color: var(--color-ink-muted);
+  }
+
+  .sw-skeleton {
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .sw-skeleton__row {
+    height: 4.5rem;
+    border-radius: 1rem;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-line) 55%, white),
+      color-mix(in srgb, var(--color-paper-warm) 70%, white),
+      color-mix(in srgb, var(--color-line) 55%, white)
+    );
+    background-size: 200% 100%;
+    animation: sw-shimmer 1.2s ease-in-out infinite;
+  }
+
+  .sw-track-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .sw-track {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.85rem;
+    width: 100%;
+    padding: 0.65rem 0.75rem 0.65rem 0.65rem;
+    border: 1px solid transparent;
+    border-radius: 1.05rem;
+    background: color-mix(in srgb, white 82%, var(--color-paper-warm));
+    text-align: left;
+    cursor: pointer;
+    transition:
+      border-color 160ms ease,
+      background-color 160ms ease,
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    animation: sw-rise 360ms ease both;
+  }
+
+  .sw-track:hover {
+    background: white;
+    border-color: color-mix(in srgb, var(--color-line) 90%, var(--color-sage));
+  }
+
+  .sw-track.is-selected {
+    border-color: color-mix(in srgb, var(--color-sage) 40%, var(--color-line));
+    background: color-mix(in srgb, var(--color-sage) 9%, white);
+  }
+
+  .sw-track:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .sw-track__art {
+    width: 3.35rem;
+    height: 3.35rem;
+    border-radius: 0.7rem;
+    object-fit: cover;
+    background: color-mix(in srgb, var(--color-line) 70%, white);
+    box-shadow: 0 8px 18px -14px rgba(42, 36, 28, 0.7);
+  }
+
+  .sw-track__art--empty {
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--color-sage) 14%, white),
+      color-mix(in srgb, var(--color-gold-soft) 18%, white)
+    );
+  }
+
+  .sw-track__meta {
+    min-width: 0;
+  }
+
+  .sw-track__name {
+    margin: 0;
+    font-family: var(--font-display), Georgia, serif;
+    font-size: 1.05rem;
+    line-height: 1.25;
+    color: var(--color-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sw-track__artists {
+    margin: 0.2rem 0 0;
+    font-size: 0.9rem;
+    line-height: 1.35;
+    color: var(--color-ink-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sw-track__mark {
+    display: grid;
+    place-items: center;
+    width: 1.55rem;
+    height: 1.55rem;
+    flex-shrink: 0;
+    border-radius: 999px;
+    border: 1.5px solid color-mix(in srgb, var(--color-ink-muted) 35%, transparent);
+    background: white;
+    color: transparent;
+    transition:
+      border-color 140ms ease,
+      background-color 140ms ease,
+      color 140ms ease;
+  }
+
+  .sw-track.is-selected .sw-track__mark {
+    border-color: var(--color-sage);
+    background: var(--color-sage);
+    color: white;
+  }
+
+  .sw-track__mark svg {
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+
+  .sw-action {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem 1rem;
+    margin-top: 0.25rem;
+    padding: 0.85rem 1rem;
+    border-radius: 1.15rem;
+    border: 1px solid color-mix(in srgb, var(--color-gold-soft) 35%, var(--color-line));
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, white 85%, var(--color-paper-warm)),
+      color-mix(in srgb, var(--color-sage) 6%, white)
+    );
+  }
+
+  .sw-action__copy {
+    margin: 0;
+    flex: 1 1 10rem;
+    font-size: 0.98rem;
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+
+  .sw-action__btn {
+    border-radius: 999px !important;
+    min-width: 10rem;
+    box-shadow: 0 10px 24px -16px rgba(74, 87, 64, 0.85);
+  }
+
+  .sw-feedback {
+    margin: 0;
+    padding: 0.9rem 1.05rem;
+    border-radius: 0.95rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .sw-feedback--ok {
+    border: 1px solid color-mix(in srgb, var(--color-sage) 28%, var(--color-line));
+    background: color-mix(in srgb, var(--color-sage) 10%, white);
+    color: var(--color-sage-dark);
+  }
+
+  .sw-feedback--err {
+    border: 1px solid color-mix(in srgb, #b91c1c 22%, var(--color-line));
+    background: #fef2f2;
+    color: #b91c1c;
+  }
+
+  .sw-toast {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    z-index: 50;
+    max-width: 22rem;
+    transform: translateX(-50%);
+    padding: 0.9rem 1.15rem;
+    border-radius: 1rem;
+    border: 1px solid color-mix(in srgb, var(--color-line) 80%, transparent);
+    background: color-mix(in srgb, white 82%, var(--color-paper-warm));
+    box-shadow: 0 18px 40px -22px rgba(42, 36, 28, 0.55);
+    text-align: center;
+    font-size: 0.95rem;
+    color: var(--color-ink);
+  }
+
+  /* —— Listen —— */
+  .sw-listen {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .sw-listen__frame {
+    overflow: hidden;
+    border-radius: 1.15rem;
+    border: 1px solid color-mix(in srgb, var(--color-gold-soft) 28%, var(--color-line));
+    background: #121212;
+    box-shadow:
+      0 0 0 6px color-mix(in srgb, white 55%, var(--color-paper-warm)),
+      0 22px 48px -28px rgba(42, 36, 28, 0.55);
+  }
+
+  .sw-listen__empty {
+    margin: 0;
+    padding: 2.25rem 1.25rem;
+    border-radius: 1.15rem;
+    border: 1px dashed color-mix(in srgb, var(--color-gold-soft) 35%, var(--color-line));
+    background: color-mix(in srgb, var(--color-gold-soft) 6%, white);
+    text-align: center;
+    color: var(--color-ink-muted);
+    line-height: 1.55;
+  }
+
+  .sw-listen__open {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    margin-inline: auto;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-sage-dark);
+    text-decoration: none;
+  }
+
+  .sw-listen__open:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .sw-listen__footer {
+    display: flex;
+    justify-content: center;
+  }
+
+  @keyframes sw-section-in {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes sw-rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes sw-shimmer {
+    0% {
+      background-position: 100% 0;
+    }
+    100% {
+      background-position: -100% 0;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .sw-section {
+      padding: 1.85rem 1.65rem 1.95rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .song-wishes-hero {
+      padding-top: 3.85rem;
+    }
+
+    .song-wishes-page__motif {
+      top: 3.6rem;
+      opacity: 0.7;
+    }
+
+    .sw-action {
+      border-radius: 1.05rem;
+    }
+
+    .sw-action__btn {
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sw-section,
+    .sw-track,
+    .sw-skeleton__row {
+      animation: none !important;
+      opacity: 1;
+      transform: none;
+    }
   }
 </style>

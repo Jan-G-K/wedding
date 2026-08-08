@@ -2,11 +2,11 @@ import type { APIRoute } from 'astro'
 import { createServerSupabase } from '@/lib/supabase-server'
 import { prepareImageUpload } from '@/lib/image-upload'
 import { isGalleryUnlocked } from '@/lib/site'
-import { getWeddingAtIso } from '@/lib/site-content'
+import { getWeddingSettings } from '@/lib/site-content'
 
 export const GET: APIRoute = async () => {
-  const weddingAt = await getWeddingAtIso()
-  if (!isGalleryUnlocked(weddingAt)) {
+  const { weddingAt, timeZone } = await getWeddingSettings()
+  if (!isGalleryUnlocked(weddingAt, timeZone)) {
     return new Response(JSON.stringify({ photos: [] }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
@@ -20,7 +20,7 @@ export const GET: APIRoute = async () => {
 
   const { data, error } = await supabase
     .from('photos')
-    .select('id, uploader_name, storage_path, caption, created_at')
+    .select('id, storage_path, created_at')
     .eq('approved', true)
     .order('created_at', { ascending: false })
 
@@ -32,7 +32,7 @@ export const GET: APIRoute = async () => {
     const { data: urlData } = supabase.storage
       .from('wedding-photos')
       .getPublicUrl(photo.storage_path)
-    return { ...photo, url: urlData.publicUrl }
+    return { id: photo.id, storage_path: photo.storage_path, url: urlData.publicUrl }
   })
 
   return new Response(JSON.stringify({ photos }), {
@@ -42,8 +42,8 @@ export const GET: APIRoute = async () => {
 }
 
 export const POST: APIRoute = async ({ request }) => {
-  const weddingAt = await getWeddingAtIso()
-  if (!isGalleryUnlocked(weddingAt)) {
+  const { weddingAt, timeZone } = await getWeddingSettings()
+  if (!isGalleryUnlocked(weddingAt, timeZone)) {
     return new Response(JSON.stringify({ error: 'locked' }), { status: 403 })
   }
 
@@ -53,11 +53,9 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   const form = await request.formData()
-  const uploader = String(form.get('name') || 'Guest').trim()
-  const caption = String(form.get('caption') || '') || null
   const files = form.getAll('files').filter((f): f is File => f instanceof File && f.size > 0)
 
-  if (!uploader || !files.length) {
+  if (!files.length) {
     return new Response(JSON.stringify({ error: 'missing fields' }), { status: 400 })
   }
 
@@ -72,9 +70,9 @@ export const POST: APIRoute = async ({ request }) => {
       if (uploadError) throw uploadError
 
       const { error: insertError } = await supabase.from('photos').insert({
-        uploader_name: uploader,
+        uploader_name: '',
         storage_path: path,
-        caption,
+        caption: null,
         approved: true,
       })
       if (insertError) {

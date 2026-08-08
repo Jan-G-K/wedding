@@ -1,10 +1,10 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro'
-import PageHeader from '@/components/astro/PageHeader.astro'
 import { WeddingPhotosSection } from '@/components/react/Gallery'
 import { getDictionary, isLang, t } from '@/lib/i18n'
 import { isGalleryUnlocked } from '@/lib/site'
-import { formatWeddingDay, getWeddingAtIso } from '@/lib/site-content'
+import { formatWeddingDay, getWeddingSettings } from '@/lib/site-content'
+import '@/styles/wedding-photos.css'
 
 export const prerender = false
 
@@ -13,30 +13,48 @@ if (!langParam || !isLang(langParam)) return Astro.redirect('/en/wedding-photos'
 const lang = langParam
 const dict = getDictionary(lang)
 const copy = dict.weddingPhotos
-const weddingAt = await getWeddingAtIso()
-const unlocked = isGalleryUnlocked(weddingAt)
+const { weddingAt, timeZone } = await getWeddingSettings()
+const unlocked = isGalleryUnlocked(weddingAt, timeZone)
 const lockedMessage = t(dict, 'weddingPhotos.locked', {
-  date: formatWeddingDay(weddingAt, lang),
+  date: formatWeddingDay(weddingAt, lang, timeZone),
 })
 ---
 
 <BaseLayout lang={lang} dict={dict} pathWithoutLang="wedding-photos" sharePage="weddingPhotos">
-  <PageHeader title={copy.title} subtitle={copy.subtitle} />
-  <div class="container-page space-y-4 pb-24 pt-4">
-    {
-      unlocked && (
-        <p class="mx-auto max-w-2xl text-center text-lg leading-relaxed text-ink-muted md:text-xl">
-          {copy.intro}
-        </p>
-      )
-    }
+  <div class="wp-page">
+    <div class="wp-page__wash" aria-hidden="true"></div>
+
+    <header class="wp-hero">
+      <div class="container-page wp-hero__inner">
+        <p class="wp-hero__kicker text-kicker text-sage-dark">{copy.eyebrow}</p>
+        <h1 class="wp-hero__title">{copy.title}</h1>
+        <div class="wp-hero__rule" aria-hidden="true"></div>
+        <p class="wp-hero__subtitle">{copy.subtitle}</p>
+      </div>
+    </header>
+
     <WeddingPhotosSection
       client:load
       unlocked={unlocked}
       lockedMessage={lockedMessage}
-      uploadTitle={copy.uploadTitle}
-      emptyLabel={copy.empty}
-      labels={copy.form}
+      gallery={{
+        title: copy.galleryTitle,
+        intro: unlocked ? copy.intro : '',
+        empty: copy.empty,
+        prev: copy.prev,
+        next: copy.next,
+        uploadTitle: copy.uploadTitle,
+        uploadBadge: copy.uploadBadge,
+      }}
+      labels={{
+        file: copy.form.file,
+        submit: copy.form.submit,
+        success: copy.form.success,
+        error: copy.form.error,
+        unavailable: copy.form.unavailable,
+        expand: copy.form.expand,
+        collapse: copy.form.collapse,
+      }}
     />
   </div>
 </BaseLayout>

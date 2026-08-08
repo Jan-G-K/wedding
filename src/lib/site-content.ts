@@ -1,5 +1,14 @@
 import { createServerSupabase } from '@/lib/supabase-server'
-import { site, type Lang } from '@/lib/site'
+import {
+  DEFAULT_NAV_HIDDEN,
+  DEFAULT_NAV_ORDER,
+  normalizeNavHidden,
+  normalizeNavOrder,
+  navKeys,
+  site,
+  type Lang,
+  type NavKey,
+} from '@/lib/site'
 
 export type I18nText = {
   en: string
@@ -42,6 +51,25 @@ export type AgendaVenueView = {
 }
 
 export const DEFAULT_WEDDING_AT = site.weddingDateIso
+export const DEFAULT_WEDDING_TIMEZONE = 'America/Bogota'
+
+export const WEDDING_TIMEZONE_OPTIONS = [
+  { value: 'America/Bogota', labelKey: 'timezoneBogota' },
+  { value: 'Europe/Berlin', labelKey: 'timezoneBerlin' },
+  { value: 'Europe/Madrid', labelKey: 'timezoneMadrid' },
+  { value: 'America/New_York', labelKey: 'timezoneNewYork' },
+  { value: 'America/Mexico_City', labelKey: 'timezoneMexicoCity' },
+  { value: 'America/Sao_Paulo', labelKey: 'timezoneSaoPaulo' },
+  { value: 'UTC', labelKey: 'timezoneUtc' },
+] as const
+
+export type WeddingTimezone = (typeof WEDDING_TIMEZONE_OPTIONS)[number]['value']
+
+export function normalizeWeddingTimezone(value: unknown): WeddingTimezone {
+  const raw = String(value || '').trim()
+  const match = WEDDING_TIMEZONE_OPTIONS.find((option) => option.value === raw)
+  return match?.value ?? DEFAULT_WEDDING_TIMEZONE
+}
 
 const emptyI18n = (): I18nText => ({ en: '', de: '', es: '' })
 
@@ -77,41 +105,140 @@ function weddingLocale(lang: Lang) {
   return lang === 'de' ? 'de-DE' : lang === 'es' ? 'es-CO' : 'en-GB'
 }
 
-/** Calendar day in Barranquilla time, e.g. "26. Dezember 2026". */
-export function formatWeddingDay(weddingAtIso: string, lang: Lang) {
+/** Calendar day in the wedding timezone, e.g. "26. Dezember 2026". */
+export function formatWeddingDay(
+  weddingAtIso: string,
+  lang: Lang,
+  timeZone: string = DEFAULT_WEDDING_TIMEZONE,
+) {
   return new Intl.DateTimeFormat(weddingLocale(lang), {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
-    timeZone: 'America/Bogota',
+    timeZone: normalizeWeddingTimezone(timeZone),
   }).format(new Date(weddingAtIso))
 }
 
-export function formatWeddingDayEyebrow(weddingAtIso: string, lang: Lang) {
-  const formatted = formatWeddingDay(weddingAtIso, lang)
+export function formatWeddingDayEyebrow(
+  weddingAtIso: string,
+  lang: Lang,
+  timeZone: string = DEFAULT_WEDDING_TIMEZONE,
+) {
+  const zone = normalizeWeddingTimezone(timeZone)
+  const formatted = formatWeddingDay(weddingAtIso, lang, zone)
+  const city =
+    zone === 'America/Bogota'
+      ? 'Barranquilla'
+      : zone === 'Europe/Berlin'
+        ? 'Berlin'
+        : zone === 'Europe/Madrid'
+          ? 'Madrid'
+          : zone === 'America/New_York'
+            ? 'New York'
+            : zone === 'America/Mexico_City'
+              ? 'Mexico City'
+              : zone === 'America/Sao_Paulo'
+                ? 'São Paulo'
+                : 'UTC'
   const suffix =
-    lang === 'de' ? 'Barranquilla-Zeit' : lang === 'es' ? 'hora de Barranquilla' : 'Barranquilla time'
+    lang === 'de' ? `${city}-Zeit` : lang === 'es' ? `hora de ${city}` : `${city} time`
   return `${formatted} · ${suffix}`
 }
 
 /** Landing hero date line from admin wedding day. */
-export function formatWeddingHeroDate(weddingAtIso: string, lang: Lang) {
-  return `${formatWeddingDay(weddingAtIso, lang)} · Barranquilla`
+export function formatWeddingHeroDate(
+  weddingAtIso: string,
+  lang: Lang,
+  timeZone: string = DEFAULT_WEDDING_TIMEZONE,
+) {
+  const zone = normalizeWeddingTimezone(timeZone)
+  const city =
+    zone === 'America/Bogota'
+      ? 'Barranquilla'
+      : zone === 'Europe/Berlin'
+        ? 'Berlin'
+        : zone === 'Europe/Madrid'
+          ? 'Madrid'
+          : zone === 'America/New_York'
+            ? 'New York'
+            : zone === 'America/Mexico_City'
+              ? 'Mexico City'
+              : zone === 'America/Sao_Paulo'
+                ? 'São Paulo'
+                : 'UTC'
+  return `${formatWeddingDay(weddingAtIso, lang, zone)} · ${city}`
 }
 
-export function weddingAtToDatetimeLocal(iso: string) {
-  const date = new Date(iso)
-  // Edit in Barranquilla local time (UTC-5, no DST)
-  const shifted = new Date(date.getTime() - 5 * 60 * 60 * 1000)
-  return shifted.toISOString().slice(0, 16)
+function timezoneParts(iso: string, timeZone: string) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: normalizeWeddingTimezone(timeZone),
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date(iso))
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((part) => part.type === type)?.value || '00'
+  return {
+    year: Number(get('year')),
+    month: Number(get('month')),
+    day: Number(get('day')),
+    hour: Number(get('hour')),
+    minute: Number(get('minute')),
+    second: Number(get('second')),
+  }
 }
 
-export function datetimeLocalToWeddingAt(value: string) {
+export function weddingAtToDatetimeLocal(
+  iso: string,
+  timeZone: string = DEFAULT_WEDDING_TIMEZONE,
+) {
+  const parts = timezoneParts(iso, timeZone)
+  const y = String(parts.year).padStart(4, '0')
+  const m = String(parts.month).padStart(2, '0')
+  const d = String(parts.day).padStart(2, '0')
+  const hh = String(parts.hour).padStart(2, '0')
+  const mm = String(parts.minute).padStart(2, '0')
+  return `${y}-${m}-${d}T${hh}:${mm}`
+}
+
+export function datetimeLocalToWeddingAt(
+  value: string,
+  timeZone: string = DEFAULT_WEDDING_TIMEZONE,
+) {
   const raw = String(value || '').trim()
   if (!raw) return DEFAULT_WEDDING_AT
-  // Treat admin input as America/Bogota wall time.
-  const withOffset = raw.length === 16 ? `${raw}:00-05:00` : raw
-  const parsed = new Date(withOffset)
+  const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/)
+  if (!match) return DEFAULT_WEDDING_AT
+
+  const year = Number(match[1])
+  const month = Number(match[2])
+  const day = Number(match[3])
+  const hour = Number(match[4])
+  const minute = Number(match[5])
+  const second = Number(match[6] || '0')
+  const zone = normalizeWeddingTimezone(timeZone)
+
+  // Find the UTC instant that shows as this wall time in `zone`.
+  let guess = Date.UTC(year, month - 1, day, hour, minute, second)
+  for (let i = 0; i < 3; i += 1) {
+    const asZone = timezoneParts(new Date(guess).toISOString(), zone)
+    const asUtc = Date.UTC(
+      asZone.year,
+      asZone.month - 1,
+      asZone.day,
+      asZone.hour,
+      asZone.minute,
+      asZone.second,
+    )
+    const desired = Date.UTC(year, month - 1, day, hour, minute, second)
+    guess += desired - asUtc
+  }
+
+  const parsed = new Date(guess)
   if (Number.isNaN(parsed.getTime())) return DEFAULT_WEDDING_AT
   return parsed.toISOString()
 }
@@ -191,22 +318,119 @@ function mapRow(row: Record<string, unknown>): AgendaEntry {
   }
 }
 
-export async function getWeddingAtIso() {
-  const sb = createServerSupabase()
-  if (!sb) return DEFAULT_WEDDING_AT
-  const { data, error } = await sb.from('site_settings').select('wedding_at').eq('id', 1).maybeSingle()
-  if (error || !data?.wedding_at) return DEFAULT_WEDDING_AT
-  const parsed = new Date(data.wedding_at)
-  if (Number.isNaN(parsed.getTime())) return DEFAULT_WEDDING_AT
-  return parsed.toISOString()
+export type NavSettings = {
+  order: NavKey[]
+  hidden: NavKey[]
 }
 
-export async function updateWeddingAt(iso: string) {
+export async function getNavSettings(): Promise<NavSettings> {
+  const sb = createServerSupabase()
+  if (!sb) return { order: DEFAULT_NAV_ORDER, hidden: DEFAULT_NAV_HIDDEN }
+  const { data, error } = await sb
+    .from('site_settings')
+    .select('nav_order, nav_hidden')
+    .eq('id', 1)
+    .maybeSingle()
+  if (error || !data) return { order: DEFAULT_NAV_ORDER, hidden: DEFAULT_NAV_HIDDEN }
+  return {
+    order: normalizeNavOrder(data.nav_order),
+    hidden: normalizeNavHidden(data.nav_hidden),
+  }
+}
+
+export async function getNavOrder(): Promise<NavKey[]> {
+  const settings = await getNavSettings()
+  return settings.order
+}
+
+export async function getNavHidden(): Promise<NavKey[]> {
+  const settings = await getNavSettings()
+  return settings.hidden
+}
+
+export async function updateNavOrder(order: NavKey[]) {
   const sb = createServerSupabase()
   if (!sb) return { ok: false as const, error: 'supabase_missing' }
+  const normalized = normalizeNavOrder(order)
+  if (normalized.length !== navKeys.length) {
+    return { ok: false as const, error: 'invalid_nav_order' }
+  }
   const { error } = await sb
     .from('site_settings')
-    .upsert({ id: 1, wedding_at: iso, updated_at: new Date().toISOString() })
+    .update({ nav_order: normalized, updated_at: new Date().toISOString() })
+    .eq('id', 1)
+  if (error) return { ok: false as const, error: error.message }
+  return { ok: true as const }
+}
+
+export async function updateNavHidden(hidden: NavKey[]) {
+  const sb = createServerSupabase()
+  if (!sb) return { ok: false as const, error: 'supabase_missing' }
+  const normalized = normalizeNavHidden(hidden)
+  const { error } = await sb
+    .from('site_settings')
+    .update({ nav_hidden: normalized, updated_at: new Date().toISOString() })
+    .eq('id', 1)
+  if (error) return { ok: false as const, error: error.message }
+  return { ok: true as const }
+}
+
+export async function setNavKeyHidden(key: NavKey, hidden: boolean) {
+  if (!navKeys.includes(key)) return { ok: false as const, error: 'invalid_nav_key' }
+  const current = await getNavHidden()
+  const next = hidden
+    ? normalizeNavHidden([...current, key])
+    : current.filter((item) => item !== key)
+  return updateNavHidden(next)
+}
+
+export async function getWeddingAtIso() {
+  const settings = await getWeddingSettings()
+  return settings.weddingAt
+}
+
+export async function getWeddingTimezone() {
+  const settings = await getWeddingSettings()
+  return settings.timeZone
+}
+
+export async function getWeddingSettings() {
+  const sb = createServerSupabase()
+  if (!sb) {
+    return {
+      weddingAt: DEFAULT_WEDDING_AT,
+      timeZone: DEFAULT_WEDDING_TIMEZONE as WeddingTimezone,
+    }
+  }
+  const { data, error } = await sb
+    .from('site_settings')
+    .select('wedding_at, wedding_timezone')
+    .eq('id', 1)
+    .maybeSingle()
+  if (error || !data?.wedding_at) {
+    return {
+      weddingAt: DEFAULT_WEDDING_AT,
+      timeZone: DEFAULT_WEDDING_TIMEZONE as WeddingTimezone,
+    }
+  }
+  const parsed = new Date(data.wedding_at)
+  return {
+    weddingAt: Number.isNaN(parsed.getTime()) ? DEFAULT_WEDDING_AT : parsed.toISOString(),
+    timeZone: normalizeWeddingTimezone(
+      'wedding_timezone' in data ? (data as { wedding_timezone?: string }).wedding_timezone : undefined,
+    ),
+  }
+}
+
+export async function updateWeddingAt(iso: string, timeZone?: string) {
+  const sb = createServerSupabase()
+  if (!sb) return { ok: false as const, error: 'supabase_missing' }
+  const payload: Record<string, string> = {
+    wedding_at: iso,
+    updated_at: new Date().toISOString(),
+  }
+  if (timeZone) payload.wedding_timezone = normalizeWeddingTimezone(timeZone)
+  const { error } = await sb.from('site_settings').upsert({ id: 1, ...payload })
   if (error) return { ok: false as const, error: error.message }
   return { ok: true as const }
 }
@@ -334,4 +558,107 @@ export async function deleteAgendaEntry(id: string) {
   const { error } = await sb.from('agenda_entries').delete().eq('id', id)
   if (error) return { ok: false as const, error: error.message }
   return { ok: true as const }
+}
+
+export type FaqEntry = {
+  id: string
+  sort_order: number
+  question: I18nText
+  answer: I18nText
+  published: boolean
+}
+
+export type FaqPublicItem = {
+  id: string
+  q: string
+  a: string
+}
+
+function mapFaqRow(row: Record<string, unknown>): FaqEntry {
+  return {
+    id: String(row.id),
+    sort_order: Number(row.sort_order) || 0,
+    question: asI18n(row.question),
+    answer: asI18n(row.answer),
+    published: row.published !== false,
+  }
+}
+
+export async function listFaqEntries(options?: { publishedOnly?: boolean }) {
+  const publishedOnly = options?.publishedOnly !== false
+  const sb = createServerSupabase()
+  if (!sb) return []
+  let query = sb
+    .from('faq_entries')
+    .select('*')
+    .order('sort_order', { ascending: true })
+    .order('created_at', { ascending: true })
+  if (publishedOnly) query = query.eq('published', true)
+  const { data, error } = await query
+  if (error || !data) return []
+  return data.map((row) => mapFaqRow(row as Record<string, unknown>))
+}
+
+export function faqToPublicItems(entries: FaqEntry[], lang: Lang): FaqPublicItem[] {
+  return entries
+    .filter((entry) => entry.published)
+    .map((entry) => ({
+      id: entry.id,
+      q: pickI18n(entry.question, lang),
+      a: pickI18n(entry.answer, lang),
+    }))
+    .filter((item) => item.q.trim() && item.a.trim())
+}
+
+export async function createFaqEntry(input?: Partial<FaqEntry>) {
+  const sb = createServerSupabase()
+  if (!sb) return { ok: false as const, error: 'supabase_missing' }
+  const existing = await listFaqEntries({ publishedOnly: false })
+  const nextOrder =
+    existing.reduce((max, entry) => Math.max(max, entry.sort_order), 0) + 10
+  const payload = {
+    sort_order: input?.sort_order ?? nextOrder,
+    question: input?.question ?? { en: 'New question', de: 'Neue Frage', es: 'Nueva pregunta' },
+    answer: input?.answer ?? emptyI18n(),
+    published: input?.published ?? true,
+    updated_at: new Date().toISOString(),
+  }
+  const { data, error } = await sb.from('faq_entries').insert(payload).select('id').single()
+  if (error) return { ok: false as const, error: error.message }
+  return { ok: true as const, id: data.id as string }
+}
+
+export async function updateFaqEntry(id: string, input: Partial<FaqEntry>) {
+  const sb = createServerSupabase()
+  if (!sb) return { ok: false as const, error: 'supabase_missing' }
+  const payload: Record<string, unknown> = { updated_at: new Date().toISOString() }
+  if (input.sort_order != null) payload.sort_order = Number(input.sort_order) || 0
+  if (input.question) payload.question = input.question
+  if (input.answer) payload.answer = input.answer
+  if (input.published != null) payload.published = Boolean(input.published)
+  const { error } = await sb.from('faq_entries').update(payload).eq('id', id)
+  if (error) return { ok: false as const, error: error.message }
+  return { ok: true as const }
+}
+
+export async function deleteFaqEntry(id: string) {
+  const sb = createServerSupabase()
+  if (!sb) return { ok: false as const, error: 'supabase_missing' }
+  const { error } = await sb.from('faq_entries').delete().eq('id', id)
+  if (error) return { ok: false as const, error: error.message }
+  return { ok: true as const }
+}
+
+export async function moveFaqEntry(id: string, direction: 'up' | 'down') {
+  const entries = await listFaqEntries({ publishedOnly: false })
+  const index = entries.findIndex((entry) => entry.id === id)
+  if (index < 0) return { ok: false as const, error: 'not_found' }
+  const swapWith = direction === 'up' ? index - 1 : index + 1
+  if (swapWith < 0 || swapWith >= entries.length) return { ok: true as const }
+  const current = entries[index]
+  const other = entries[swapWith]
+  const a = await updateFaqEntry(current.id, { sort_order: other.sort_order })
+  if (!a.ok) return a
+  const b = await updateFaqEntry(other.id, { sort_order: current.sort_order })
+  return b
 }

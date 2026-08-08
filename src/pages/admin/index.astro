@@ -64,17 +64,41 @@ import {
 } from '@/lib/invitations'
 import {
   createAgendaEntry,
+  createFaqEntry,
   datetimeLocalToWeddingAt,
   deleteAgendaEntry,
-  getWeddingAtIso,
+  deleteFaqEntry,
+  getNavOrder,
+  getNavSettings,
+  getWeddingSettings,
   listAgendaEntries,
+  listFaqEntries,
+  moveFaqEntry,
   normalizeI18nForm,
+  normalizeWeddingTimezone,
+  setNavKeyHidden,
   updateAgendaEntry,
+  updateFaqEntry,
+  updateNavOrder,
   updateWeddingAt,
   weddingAtToDatetimeLocal,
   type AgendaEntry,
+  type FaqEntry,
 } from '@/lib/site-content'
+import { navKeys, pathFor, type NavKey } from '@/lib/site'
+import {
+  guestbookAligns,
+  guestbookFonts,
+  guestbookFrames,
+  guestbookSizes,
+  guestbookThemes,
+  normalizeGuestbookStyle,
+} from '@/lib/guestbook'
 import AdminTimesAndData from '@/components/astro/AdminTimesAndData.astro'
+import AdminFaq from '@/components/astro/AdminFaq.astro'
+import AdminGuestPhotos from '@/components/astro/AdminGuestPhotos.astro'
+import { GuestbookAdminEditPreview } from '@/components/react/GuestbookAdminEditPreview'
+import '@/styles/admin-md3.css'
 
 export const prerender = false
 
@@ -85,6 +109,11 @@ type Entry = {
   type: string
   approved: boolean
   created_at: string
+  style_theme?: string | null
+  style_frame?: string | null
+  style_font?: string | null
+  style_align?: string | null
+  style_size?: string | null
 }
 
 type Inquiry = {
@@ -117,7 +146,7 @@ const gp = a.guestPhotos
 const inv = a.invitations
 const td = a.timesAndData
 
-const TABS = ['inquiries', 'invitations', 'guestbook', 'guestPhotos', 'pictures', 'spotify', 'mail', 'timesAndData'] as const
+const TABS = ['inquiries', 'invitations', 'guestbook', 'guestPhotos', 'pictures', 'spotify', 'mail', 'timesAndData', 'faq'] as const
 type Tab = (typeof TABS)[number]
 
 const tabRaw = Astro.url.searchParams.get('tab') || 'inquiries'
@@ -149,7 +178,7 @@ const PICTURE_VIEWS = ['upload', 'tags', 'library'] as const
 type PictureView = (typeof PICTURE_VIEWS)[number]
 const INVITATION_VIEWS = ['create', 'list', 'stats'] as const
 type InvitationView = (typeof INVITATION_VIEWS)[number]
-const TIMES_VIEWS = ['wedding', 'agenda'] as const
+const TIMES_VIEWS = ['wedding', 'agenda', 'nav'] as const
 type TimesView = (typeof TIMES_VIEWS)[number]
 const pictureViewRaw = Astro.url.searchParams.get('view') || 'library'
 const pictureView: PictureView = (PICTURE_VIEWS as readonly string[]).includes(pictureViewRaw)
@@ -347,7 +376,7 @@ if (Astro.request.method === 'POST') {
         return Astro.redirect(adminHref({ tab: 'mail', ok: 'mail_test_sent' }))
       }
       if (result.partial) {
-        const delivered = (result.to || []).join(', ') || '—'
+        const delivered = (result.to || []).join(', ') || 'â€”'
         actionError = t(dict, 'admin.inquiries.errMailPartial', {
           delivered,
           error: result.error,
@@ -422,24 +451,90 @@ if (Astro.request.method === 'POST') {
   } else if (authed && tab === 'guestPhotos') {
     const supabase = createServerSupabase()
     const id = String(form.get('id') || '')
+    const ids = form
+      .getAll('ids')
+      .map((value) => String(value).trim())
+      .filter(Boolean)
 
     if (!supabase) {
       actionError = gp.errSupabase
-    } else if (!id) {
-      actionError = gp.errMissingId
-    } else if (intent === 'delete_guest_photo') {
-      const { data: row } = await supabase
-        .from('photos')
-        .select('storage_path')
-        .eq('id', id)
-        .maybeSingle()
-      const { error } = await supabase.from('photos').delete().eq('id', id)
-      if (error) actionError = error.message
-      else {
-        if (row?.storage_path) {
-          await supabase.storage.from('wedding-photos').remove([row.storage_path])
+    } else if (intent === 'upload_guest_photos') {
+      const files = form
+        .getAll('files')
+        .filter((value): value is File => value instanceof File && value.size > 0)
+      if (!files.length) {
+        actionError = gp.errNoFiles
+      } else {
+        let uploadError = ''
+        for (const file of files) {
+          try {
+            const prepared = await prepareImageUpload(file)
+            const safeName = prepared.filename.replace(/[^a-zA-Z0-9._-]/g, '_')
+            const path = `guest/${Date.now()}-${safeName}`
+            const { error: storageError } = await supabase.storage
+              .from('wedding-photos')
+              .upload(path, prepared.bytes, {
+                contentType: prepared.contentType,
+                upsert: false,
+              })
+            if (storageError) {
+              uploadError = storageError.message
+              break
+            }
+            const { error: insertError } = await supabase.from('photos').insert({
+              uploader_name: '',
+              storage_path: path,
+              caption: null,
+              approved: true,
+            })
+            if (insertError) {
+              uploadError = insertError.message
+              await supabase.storage.from('wedding-photos').remove([path])
+              break
+            }
+          } catch (err) {
+            uploadError = err instanceof Error ? err.message : 'Upload failed'
+            break
+          }
         }
-        return Astro.redirect(adminHref({ tab: 'guestPhotos', ok: 'guest_photo_deleted' }))
+        if (uploadError) actionError = uploadError
+        else return Astro.redirect(adminHref({ tab: 'guestPhotos', ok: 'guest_photos_uploaded' }))
+      }
+    } else if (intent === 'bulk_delete_guest_photos') {
+      if (!ids.length) {
+        actionError = gp.errNoSelection
+      } else {
+        const { data: rows } = await supabase
+          .from('photos')
+          .select('storage_path')
+          .in('id', ids)
+        const { error } = await supabase.from('photos').delete().in('id', ids)
+        if (error) actionError = error.message
+        else {
+          const paths = (rows || []).map((row) => row.storage_path).filter(Boolean)
+          if (paths.length) {
+            await supabase.storage.from('wedding-photos').remove(paths)
+          }
+          return Astro.redirect(adminHref({ tab: 'guestPhotos', ok: 'guest_photos_bulk_deleted' }))
+        }
+      }
+    } else if (intent === 'delete_guest_photo') {
+      if (!id) {
+        actionError = gp.errMissingId
+      } else {
+        const { data: row } = await supabase
+          .from('photos')
+          .select('storage_path')
+          .eq('id', id)
+          .maybeSingle()
+        const { error } = await supabase.from('photos').delete().eq('id', id)
+        if (error) actionError = error.message
+        else {
+          if (row?.storage_path) {
+            await supabase.storage.from('wedding-photos').remove([row.storage_path])
+          }
+          return Astro.redirect(adminHref({ tab: 'guestPhotos', ok: 'guest_photo_deleted' }))
+        }
       }
     }
   } else if (authed && tab === 'guestbook') {
@@ -477,6 +572,13 @@ if (Astro.request.method === 'POST') {
     } else if (intent === 'edit') {
       const name = String(form.get('name') || '').trim()
       const message = String(form.get('message') || '').trim()
+      const style = normalizeGuestbookStyle({
+        theme: form.get('style_theme'),
+        frame: form.get('style_frame'),
+        font: form.get('style_font'),
+        align: form.get('style_align'),
+        size: form.get('style_size'),
+      })
       if (!id) {
         actionError = g.errMissingId
       } else if (!name || !message) {
@@ -484,10 +586,24 @@ if (Astro.request.method === 'POST') {
       } else {
         const { error } = await supabase
           .from('guestbook_entries')
-          .update({ name, message })
+          .update({
+            name,
+            message,
+            style_theme: style.theme,
+            style_frame: style.frame,
+            style_font: style.font,
+            style_align: style.align,
+            style_size: style.size,
+          })
           .eq('id', id)
-        if (error) actionError = error.message
-        else return Astro.redirect(adminHref({ tab: 'guestbook', ok: 'edited' }))
+        if (error) {
+          // Fallback if style columns are not migrated yet
+          const retry = await supabase.from('guestbook_entries').update({ name, message }).eq('id', id)
+          if (retry.error) actionError = retry.error.message
+          else return Astro.redirect(adminHref({ tab: 'guestbook', ok: 'edited' }))
+        } else {
+          return Astro.redirect(adminHref({ tab: 'guestbook', ok: 'edited' }))
+        }
       }
     } else if (!id) {
       actionError = g.errMissingId
@@ -683,8 +799,9 @@ if (Astro.request.method === 'POST') {
     }
   } else if (authed && tab === 'timesAndData') {
     if (intent === 'wedding_save') {
-      const iso = datetimeLocalToWeddingAt(String(form.get('wedding_at') || ''))
-      const result = await updateWeddingAt(iso)
+      const timeZone = normalizeWeddingTimezone(form.get('wedding_timezone'))
+      const iso = datetimeLocalToWeddingAt(String(form.get('wedding_at') || ''), timeZone)
+      const result = await updateWeddingAt(iso, timeZone)
       if (!result.ok) {
         actionError = t(dict, 'admin.timesAndData.errSave', { error: result.error })
       } else {
@@ -731,6 +848,82 @@ if (Astro.request.method === 'POST') {
       } else {
         return Astro.redirect(adminHref({ tab: 'timesAndData', td: 'agenda', ok: 'agenda_deleted' }))
       }
+    } else if (intent === 'nav_move') {
+      const key = String(form.get('key') || '')
+      const direction = String(form.get('direction') || '')
+      if (!navKeys.includes(key as NavKey)) {
+        actionError = t(dict, 'admin.timesAndData.errSave', { error: 'invalid nav key' })
+      } else {
+        const order = await getNavOrder()
+        const index = order.indexOf(key as NavKey)
+        const next = [...order]
+        if (direction === 'up' && index > 0) {
+          ;[next[index - 1], next[index]] = [next[index], next[index - 1]]
+        } else if (direction === 'down' && index >= 0 && index < order.length - 1) {
+          ;[next[index + 1], next[index]] = [next[index], next[index + 1]]
+        }
+        const result = await updateNavOrder(next)
+        if (!result.ok) {
+          actionError = t(dict, 'admin.timesAndData.errSave', { error: result.error })
+        } else {
+          return Astro.redirect(adminHref({ tab: 'timesAndData', td: 'nav', ok: 'nav_order_saved' }))
+        }
+      }
+    } else if (intent === 'nav_toggle_hidden') {
+      const key = String(form.get('key') || '')
+      const hide = String(form.get('hidden') || '') === '1'
+      if (!navKeys.includes(key as NavKey)) {
+        actionError = t(dict, 'admin.timesAndData.errSave', { error: 'invalid nav key' })
+      } else {
+        const result = await setNavKeyHidden(key as NavKey, hide)
+        if (!result.ok) {
+          actionError = t(dict, 'admin.timesAndData.errSave', { error: result.error })
+        } else {
+          return Astro.redirect(adminHref({ tab: 'timesAndData', td: 'nav', ok: 'nav_visibility_saved' }))
+        }
+      }
+    }
+  } else if (authed && tab === 'faq') {
+    if (intent === 'faq_create') {
+      const result = await createFaqEntry()
+      if (!result.ok) {
+        actionError = t(dict, 'admin.faq.errSave', { error: result.error })
+      } else {
+        return Astro.redirect(adminHref({ tab: 'faq', ok: 'faq_created' }))
+      }
+    } else if (intent === 'faq_save') {
+      const id = String(form.get('id') || '')
+      if (!id) {
+        actionError = t(dict, 'admin.faq.errSave', { error: 'missing id' })
+      } else {
+        const result = await updateFaqEntry(id, {
+          question: normalizeI18nForm('question', form),
+          answer: normalizeI18nForm('answer', form),
+          published: String(form.get('published') || '') === '1',
+        })
+        if (!result.ok) {
+          actionError = t(dict, 'admin.faq.errSave', { error: result.error })
+        } else {
+          return Astro.redirect(adminHref({ tab: 'faq', ok: 'faq_saved' }))
+        }
+      }
+    } else if (intent === 'faq_delete') {
+      const id = String(form.get('id') || '')
+      const result = await deleteFaqEntry(id)
+      if (!result.ok) {
+        actionError = t(dict, 'admin.faq.errSave', { error: result.error })
+      } else {
+        return Astro.redirect(adminHref({ tab: 'faq', ok: 'faq_deleted' }))
+      }
+    } else if (intent === 'faq_move') {
+      const id = String(form.get('id') || '')
+      const direction = String(form.get('direction') || '') === 'up' ? 'up' : 'down'
+      const result = await moveFaqEntry(id, direction)
+      if (!result.ok) {
+        actionError = t(dict, 'admin.faq.errSave', { error: result.error })
+      } else {
+        return Astro.redirect(adminHref({ tab: 'faq', ok: 'faq_moved' }))
+      }
     }
   }
 
@@ -750,6 +943,8 @@ if (ok === 'invitation_created') actionOk = inv.okCreated
 if (ok === 'invitation_updated') actionOk = inv.okUpdated
 if (ok === 'invitation_deleted') actionOk = inv.okDeleted
 if (ok === 'guest_photo_deleted') actionOk = gp.okDeleted
+if (ok === 'guest_photos_bulk_deleted') actionOk = gp.okBulkDeleted
+if (ok === 'guest_photos_uploaded') actionOk = gp.okUploaded
 if (ok === 'approved') actionOk = g.okApproved
 if (ok === 'unapproved') actionOk = g.okUnapproved
 if (ok === 'deleted') actionOk = g.okDeleted
@@ -769,6 +964,12 @@ if (ok === 'wedding_saved') actionOk = td.okWeddingSaved
 if (ok === 'agenda_saved') actionOk = td.okAgendaSaved
 if (ok === 'agenda_created') actionOk = td.okAgendaCreated
 if (ok === 'agenda_deleted') actionOk = td.okAgendaDeleted
+if (ok === 'nav_order_saved') actionOk = td.okNavOrderSaved
+if (ok === 'nav_visibility_saved') actionOk = td.okNavVisibilitySaved
+if (ok === 'faq_created') actionOk = a.faq.okCreated
+if (ok === 'faq_saved') actionOk = a.faq.okSaved
+if (ok === 'faq_deleted') actionOk = a.faq.okDeleted
+if (ok === 'faq_moved') actionOk = a.faq.okMoved
 
 let entries: Entry[] = []
 let inquiries: Inquiry[] = []
@@ -776,12 +977,12 @@ let guestPhotos: GuestPhoto[] = []
 let mailRecipients: MailRecipient[] = []
 let invitations: InvitationWithZusage[] = []
 let invitationNameLookup: InvitationNameLookup[] = []
-let invStatsWeekMax = 1
 let filteredInvitations: InvitationWithZusage[] = []
 let countInvPending = 0
 let countInvSubmitted = 0
 let countInvCancelled = 0
 let countInvAll = 0
+let invStatsWeekMax = 1
 let invitationStats = {
   invitationCount: 0,
   totalMaxGuests: 0,
@@ -999,7 +1200,10 @@ if (authed && tab === 'guestbook') {
 
     let query = supabase
       .from('guestbook_entries')
-      .select('id, name, message, type, approved, created_at', { count: 'exact' })
+      .select(
+        'id, name, message, type, approved, created_at, style_theme, style_frame, style_font, style_align, style_size',
+        { count: 'exact' },
+      )
       .order('created_at', { ascending: false })
 
     if (filterKey === 'pending') query = query.eq('approved', false)
@@ -1017,10 +1221,33 @@ if (authed && tab === 'guestbook') {
 
     const { data, error, count } = await query
     if (error) {
-      loadError = error.message
+      // Fallback without style columns
+      let fallbackQuery = supabase
+        .from('guestbook_entries')
+        .select('id, name, message, type, approved, created_at', { count: 'exact' })
+        .order('created_at', { ascending: false })
+      if (filterKey === 'pending') fallbackQuery = fallbackQuery.eq('approved', false)
+      if (filterKey === 'approved') fallbackQuery = fallbackQuery.eq('approved', true)
+      if (nameQuery) fallbackQuery = fallbackQuery.ilike('name', `%${escapeIlike(nameQuery)}%`)
+      if (perKey !== 'all') {
+        const size = Number(perKey)
+        const from = (page - 1) * size
+        const to = from + size - 1
+        fallbackQuery = fallbackQuery.range(from, to)
+      }
+      const fallback = await fallbackQuery
+      if (fallback.error) {
+        loadError = fallback.error.message
+      } else {
+        entries = (fallback.data || []) as Entry[]
+        totalCount = fallback.count ?? entries.length
+      }
     } else {
       entries = (data || []) as Entry[]
       totalCount = count ?? entries.length
+    }
+
+    if (!loadError) {
       if (perKey === 'all') {
         totalPages = 1
         currentPage = 1
@@ -1048,12 +1275,24 @@ if (authed && tab === 'pictures') {
 }
 
 let weddingAtIso = site.weddingDateIso
-let weddingAtLocal = weddingAtToDatetimeLocal(weddingAtIso)
+let weddingTimezone = 'America/Bogota'
+let weddingAtLocal = weddingAtToDatetimeLocal(weddingAtIso, weddingTimezone)
 let agendaEntries: AgendaEntry[] = []
+let navOrder: NavKey[] = []
+let navHidden: NavKey[] = []
+let faqEntries: FaqEntry[] = []
 if (authed && tab === 'timesAndData') {
-  weddingAtIso = await getWeddingAtIso()
-  weddingAtLocal = weddingAtToDatetimeLocal(weddingAtIso)
+  const settings = await getWeddingSettings()
+  weddingAtIso = settings.weddingAt
+  weddingTimezone = settings.timeZone
+  weddingAtLocal = weddingAtToDatetimeLocal(weddingAtIso, weddingTimezone)
   agendaEntries = await listAgendaEntries({ fallback: false })
+  const navSettings = await getNavSettings()
+  navOrder = navSettings.order
+  navHidden = navSettings.hidden
+}
+if (authed && tab === 'faq') {
+  faqEntries = await listFaqEntries({ publishedOnly: false })
 }
 
 const configured = isAdminConfigured()
@@ -1136,10 +1375,13 @@ const navItems = [
   { id: 'spotify' as const, label: a.tabs.spotify, icon: 'music_note', soon: false },
   { id: 'mail' as const, label: a.tabs.mail, icon: 'alternate_email', soon: false },
   { id: 'timesAndData' as const, label: a.tabs.timesAndData, icon: 'calendar_month', soon: false },
+  { id: 'faq' as const, label: a.tabs.faq, icon: 'help', soon: false },
 ]
 const siteHref = `/${lang}/`
 const albumPublicHref = `/${lang}/gallery`
 const guestPhotosPublicHref = `/${lang}/wedding-photos`
+const guestbookPublicHref = pathFor(lang, 'guestbook')
+const guestbookFormLabels = dict.guestbook.form
 const spotifyConfigured = isSpotifyConfigured()
 const spotifyPlaylist = await getWeddingPlaylistEmbed()
 const spotifyWriteReady = await isPlaylistWriteReady()
@@ -1190,7 +1432,7 @@ const pageTokens: PageToken[] = (() => {
     />
     <style>
       :root {
-        /* Material 3 dark — admin only */
+        /* Material 3 dark â€” admin only */
         --md-sys-color-primary: #abc7ff;
         --md-sys-color-on-primary: #002f67;
         --md-sys-color-primary-container: #004091;
@@ -1301,7 +1543,7 @@ const pageTokens: PageToken[] = (() => {
           'opsz' 24;
       }
 
-      /* —— Typography —— */
+      /* â€”â€” Typography â€”â€” */
       .title-large {
         font-size: 1.375rem;
         line-height: 1.27;
@@ -1357,7 +1599,7 @@ const pageTokens: PageToken[] = (() => {
         letter-spacing: 0.045em;
       }
 
-      /* —— Buttons —— */
+      /* â€”â€” Buttons â€”â€” */
       .md-btn {
         appearance: none;
         border: none;
@@ -1456,7 +1698,7 @@ const pageTokens: PageToken[] = (() => {
         background: color-mix(in srgb, var(--md-sys-color-error) 8%, transparent);
       }
 
-      /* —— Auth screens —— */
+      /* â€”â€” Auth screens â€”â€” */
       .auth-shell {
         min-height: 100vh;
         display: grid;
@@ -1528,7 +1770,7 @@ const pageTokens: PageToken[] = (() => {
         width: 100%;
       }
 
-      /* —— App shell —— */
+      /* â€”â€” App shell â€”â€” */
       .app {
         min-height: 100vh;
         display: grid;
@@ -2465,7 +2707,7 @@ const pageTokens: PageToken[] = (() => {
         width: 100%;
         min-width: 0;
       }
-      /* :global — name rows are added client-side and miss Astro scoped attrs */
+      /* :global â€” name rows are added client-side and miss Astro scoped attrs */
       :global(.inv-guest-name-fields) {
         display: grid;
         gap: 0.65rem;
@@ -2555,6 +2797,53 @@ const pageTokens: PageToken[] = (() => {
         padding: 0 1rem;
         color: var(--md-sys-color-on-surface);
       }
+      .guestbook-edit-style {
+        margin-top: 0.25rem;
+        padding-top: 1rem;
+        border-top: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 80%, transparent);
+        display: grid;
+        gap: 0.85rem;
+      }
+      .guestbook-edit-style__grid {
+        display: grid;
+        gap: 0.85rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .guestbook-edit-style select {
+        width: 100%;
+        min-height: 48px;
+        border-radius: var(--md-shape-corner-extra-small);
+        border: 1px solid var(--md-sys-color-outline);
+        background: var(--md-sys-color-surface-container-lowest);
+        padding: 0 0.85rem;
+        color: var(--md-sys-color-on-surface);
+        font: inherit;
+      }
+      .guestbook-admin-preview {
+        margin-top: 0.35rem;
+        padding: 1rem;
+        border-radius: var(--md-shape-corner-large);
+        border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 80%, transparent);
+        background: color-mix(in srgb, var(--md-sys-color-surface-container-low) 80%, white);
+        display: grid;
+        gap: 0.75rem;
+      }
+      .guestbook-admin-preview__label {
+        margin: 0;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--md-sys-color-on-surface-variant);
+      }
+      .guestbook-admin-preview .gb-card {
+        height: auto;
+      }
+      @media (max-width: 640px) {
+        .guestbook-edit-style__grid {
+          grid-template-columns: 1fr;
+        }
+      }
       .dialog-actions {
         display: flex;
         flex-wrap: wrap;
@@ -2580,7 +2869,7 @@ const pageTokens: PageToken[] = (() => {
         border-bottom: 1px solid var(--md-sys-color-outline-variant);
       }
       .media-row.guest-photo-row {
-        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-columns: auto auto minmax(0, 1fr) auto;
       }
       .media-row.mail-recipient-row {
         grid-template-columns: minmax(0, 1fr) auto;
@@ -3658,7 +3947,9 @@ const pageTokens: PageToken[] = (() => {
         .media-row {
           grid-template-columns: auto auto minmax(0, 1fr);
         }
-        .media-row.guest-photo-row,
+        .media-row.guest-photo-row {
+          grid-template-columns: auto auto minmax(0, 1fr);
+        }
         .media-row.mail-recipient-row {
           grid-template-columns: auto minmax(0, 1fr);
         }
@@ -4028,19 +4319,6 @@ const pageTokens: PageToken[] = (() => {
         .invitation-create-form__row .md-btn {
           width: 100%;
         }
-        .inv-stats-bars {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          min-height: 0;
-          gap: 0.85rem;
-        }
-        .inv-stats-capacity-setting label,
-        .inv-stats-capacity-setting .body-small {
-          min-width: 0;
-          flex: 1 1 100%;
-        }
-        .inv-stats-capacity-setting .md-btn {
-          width: 100%;
-        }
         .list-head {
           padding-inline: 0.9rem;
         }
@@ -4388,12 +4666,19 @@ const pageTokens: PageToken[] = (() => {
               {
                 tab === 'inquiries' ? (
                   <>
-                    <div class="page-header">
-                      <div>
-                        <h2 class="title-large">{iq.title}</h2>
-                        <p class="body-medium">{iq.subtitle}</p>
+                    <header class="admin-masthead">
+                      <div class="admin-masthead__top">
+                        <div class="admin-masthead__identity">
+                          <div class="admin-masthead__icon" aria-hidden="true">
+                            <span class="material-symbols-outlined filled">inbox</span>
+                          </div>
+                          <div class="admin-masthead__copy">
+                            <h2 class="admin-masthead__title">{iq.title}</h2>
+                            <p class="admin-masthead__subtitle body-large">{iq.subtitle}</p>
+                          </div>
+                        </div>
                       </div>
-                    </div>
+                    </header>
 
                     {
                       (actionError || loadError) && (
@@ -4652,12 +4937,19 @@ const pageTokens: PageToken[] = (() => {
                   </>
                 ) : tab === 'invitations' ? (
                   <>
-                    <div class="page-header">
-                      <div>
-                        <h2 class="title-large">{inv.title}</h2>
-                        <p class="body-medium">{inv.subtitle}</p>
+                    <header class="admin-masthead admin-masthead--secondary">
+                      <div class="admin-masthead__top">
+                        <div class="admin-masthead__identity">
+                          <div class="admin-masthead__icon" aria-hidden="true">
+                            <span class="material-symbols-outlined filled">mail</span>
+                          </div>
+                          <div class="admin-masthead__copy">
+                            <h2 class="admin-masthead__title">{inv.title}</h2>
+                            <p class="admin-masthead__subtitle body-large">{inv.subtitle}</p>
+                          </div>
+                        </div>
                       </div>
-                    </div>
+                    </header>
 
                     {
                       actionError && (
@@ -5270,7 +5562,7 @@ const pageTokens: PageToken[] = (() => {
                                       {
                                         pageTokens.map((n) =>
                                           n === 'ellipsis' ? (
-                                            <span class="body-small" style="padding:0 0.25rem">…</span>
+                                            <span class="body-small" style="padding:0 0.25rem">â€¦</span>
                                           ) : n === currentPage ? (
                                             <span class="current label-large">{n}</span>
                                           ) : (
@@ -5860,12 +6152,25 @@ const pageTokens: PageToken[] = (() => {
                   </>
                 ) : tab === 'guestbook' ? (
                   <>
-                    <div class="page-header">
-                      <div>
-                        <h2 class="title-large">{g.title}</h2>
-                        <p class="body-medium">{g.subtitle}</p>
+                    <header class="admin-masthead">
+                      <div class="admin-masthead__top">
+                        <div class="admin-masthead__identity">
+                          <div class="admin-masthead__icon" aria-hidden="true">
+                            <span class="material-symbols-outlined filled">menu_book</span>
+                          </div>
+                          <div class="admin-masthead__copy">
+                            <h2 class="admin-masthead__title">{g.title}</h2>
+                            <p class="admin-masthead__subtitle body-large">{g.subtitle}</p>
+                          </div>
+                        </div>
+                        <div class="admin-masthead__actions">
+                          <a class="md-btn md-btn-tonal label-large" href={guestbookPublicHref} target="_blank" rel="noreferrer">
+                            <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+                            {g.openPage}
+                          </a>
+                        </div>
                       </div>
-                    </div>
+                    </header>
 
                     {
                       (actionError || loadError) && (
@@ -6039,6 +6344,13 @@ const pageTokens: PageToken[] = (() => {
                                 const initial = (entry.name.trim()[0] || '?').toUpperCase()
                                 const typeLabel = entry.type === 'song_wish' ? g.songWish : g.message
                                 const when = formatAdminDate(entry.created_at, lang)
+                                const style = normalizeGuestbookStyle({
+                                  theme: entry.style_theme,
+                                  frame: entry.style_frame,
+                                  font: entry.style_font,
+                                  align: entry.style_align,
+                                  size: entry.style_size,
+                                })
                                 return (
                                   <li class="entry" data-entry-row>
                                     <label class="md-check">
@@ -6112,6 +6424,11 @@ const pageTokens: PageToken[] = (() => {
                                         data-id={entry.id}
                                         data-name={entry.name}
                                         data-message={entry.message}
+                                        data-theme={style.theme}
+                                        data-frame={style.frame}
+                                        data-font={style.font}
+                                        data-align={style.align}
+                                        data-size={style.size}
                                       >
                                         <span class="material-symbols-outlined">edit</span>
                                       </button>
@@ -6157,7 +6474,7 @@ const pageTokens: PageToken[] = (() => {
                                 pageTokens.map((n) =>
                                   n === 'ellipsis' ? (
                                     <span class="body-small" style="padding:0 0.25rem">
-                                      …
+                                      â€¦
                                     </span>
                                   ) : n === currentPage ? (
                                     <span class="current label-large">{n}</span>
@@ -6192,119 +6509,36 @@ const pageTokens: PageToken[] = (() => {
                     </section>
                   </>
                 ) : tab === 'guestPhotos' ? (
-                  <>
-                    <div class="page-header">
-                      <div>
-                        <h2 class="title-large">{gp.title}</h2>
-                        <p class="body-medium">{gp.subtitle}</p>
-                      </div>
-                      <a class="md-btn md-btn-tonal label-large" href={guestPhotosPublicHref} target="_blank" rel="noreferrer">
-                        <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
-                        {gp.openPage}
-                      </a>
-                    </div>
-
-                    {
-                      (actionError || loadError) && (
-                        <div class="banner error" role="alert">
-                          <span class="material-symbols-outlined" aria-hidden="true">
-                            error
-                          </span>
-                          <p class="body-medium">{actionError || loadError}</p>
-                        </div>
-                      )
-                    }
-
-                    <section class="panel" aria-label={gp.title}>
-                      {
-                        !loadError && guestPhotos.length === 0 ? (
-                          <div class="empty-state">
-                            <div class="icon-wrap" aria-hidden="true">
-                              <span class="material-symbols-outlined">photo_camera</span>
-                            </div>
-                            <h3 class="title-medium">{gp.emptyTitle}</h3>
-                            <p class="body-medium">{gp.emptyBody}</p>
-                          </div>
-                        ) : (
-                          <ul class="media-list">
-                            {guestPhotos.map((photo) => {
-                              const when = formatAdminDate(photo.created_at, lang)
-                              const label = photo.caption || photo.uploader_name
-                              return (
-                                <li class="media-row guest-photo-row">
-                                  <div class="media-thumb" aria-hidden="true">
-                                    <img src={photo.url} alt="" loading="lazy" />
-                                  </div>
-                                  <div class="media-main">
-                                    <strong class="title-small">{label}</strong>
-                                    <div class="media-meta body-small">
-                                      <span>
-                                        {gp.uploader}: {photo.uploader_name}
-                                      </span>
-                                      <span aria-hidden="true">·</span>
-                                      <time datetime={photo.created_at}>{when}</time>
-                                    </div>
-                                  </div>
-                                  <div class="entry-actions">
-                                    <button
-                                      class="md-btn md-btn-text danger label-large"
-                                      type="button"
-                                      data-guest-photo-delete-open
-                                      data-guest-photo-id={photo.id}
-                                    >
-                                      <span class="material-symbols-outlined" aria-hidden="true">
-                                        delete
-                                      </span>
-                                      {gp.delete}
-                                    </button>
-                                  </div>
-                                </li>
-                              )
-                            })}
-                          </ul>
-                        )
-                      }
-                    </section>
-
-                    <dialog
-                      class="delete-dialog"
-                      id="guest-photo-delete-dialog"
-                      aria-labelledby="guest-photo-delete-title"
-                    >
-                      <form method="POST" class="dialog-card">
-                        <input type="hidden" name="intent" value="delete_guest_photo" />
-                        <input type="hidden" name="id" id="guest-photo-delete-id" value="" />
-                        <h3 class="title-large" id="guest-photo-delete-title">
-                          {gp.deleteTitle}
-                        </h3>
-                        <p class="body-medium">{gp.deleteConfirm}</p>
-                        <div class="dialog-actions">
-                          <button
-                            class="md-btn md-btn-text label-large"
-                            type="button"
-                            data-dialog-cancel="guest-photo-delete-dialog"
-                          >
-                            {gp.cancel}
-                          </button>
-                          <button class="md-btn md-btn-filled danger label-large" type="submit">
-                            {gp.delete}
-                          </button>
-                        </div>
-                      </form>
-                    </dialog>
-                  </>
+                  <AdminGuestPhotos
+                    labels={gp}
+                    lang={lang}
+                    photos={guestPhotos}
+                    publicHref={guestPhotosPublicHref}
+                    actionError={actionError}
+                    loadError={loadError}
+                    selectedCountTemplate={gp.selectedCount}
+                  />
                 ) : tab === 'pictures' ? (
                   <>
-                    <div class="page-header">
-                      <div>
-                        <h2 class="title-large">{p.title}</h2>
-                        <p class="body-medium">{p.subtitle}</p>
+                    <header class="admin-masthead">
+                      <div class="admin-masthead__top">
+                        <div class="admin-masthead__identity">
+                          <div class="admin-masthead__icon" aria-hidden="true">
+                            <span class="material-symbols-outlined filled">photo_library</span>
+                          </div>
+                          <div class="admin-masthead__copy">
+                            <h2 class="admin-masthead__title">{p.title}</h2>
+                            <p class="admin-masthead__subtitle body-large">{p.subtitle}</p>
+                          </div>
+                        </div>
+                        <div class="admin-masthead__actions">
+                          <a class="md-btn md-btn-tonal label-large" href={albumPublicHref} target="_blank" rel="noreferrer">
+                            <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+                            {p.viewAlbum}
+                          </a>
+                        </div>
                       </div>
-                      <a class="md-btn md-btn-outlined label-large" href={albumPublicHref} target="_blank" rel="noreferrer">
-                        <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
-                        {p.viewAlbum}
-                      </a>
-                    </div>
+                    </header>
 
                     <nav class="secondary-tabs" aria-label={p.title}>
                       <a
@@ -6344,111 +6578,138 @@ const pageTokens: PageToken[] = (() => {
                     {
                       pictureView === 'upload' ? (
                       <section class="panel">
-                        <div class="upload-panel">
-                          <h3 class="title-medium">{p.uploadTitle}</h3>
-                          <p class="hint body-small">{p.tagsHint}</p>
-                          <form
-                            id="album-upload-form"
-                            method="POST"
-                            enctype="multipart/form-data"
-                            data-ok-href={adminHref({ tab: 'pictures', view: 'library', ok: 'photos_uploaded' })}
-                            data-err-tags={p.errNoTags}
-                            data-err-files={p.errNoFiles}
-                            data-uploading={p.uploading}
-                            data-upload-label={p.upload}
-                          >
-                            <input type="hidden" name="intent" value="upload_photos" />
-                            <div class="field">
-                              <label class="label-large" for="album-files">
-                                {p.files}
-                              </label>
-                              <input
-                                id="album-files"
-                                name="files"
-                                type="file"
-                                accept="image/*,video/*,.heic,.heif,.mp4,.mov,.webm,.m4v,image/heic,image/heif"
-                                multiple
-                                required
-                              />
-                              <p class="hint body-small" style="margin-top:0.4rem">{p.videoHint}</p>
+                        <form
+                          id="album-upload-form"
+                          method="POST"
+                          enctype="multipart/form-data"
+                          class="admin-sheet"
+                          data-ok-href={adminHref({ tab: 'pictures', view: 'library', ok: 'photos_uploaded' })}
+                          data-err-tags={p.errNoTags}
+                          data-err-files={p.errNoFiles}
+                          data-uploading={p.uploading}
+                          data-upload-label={p.upload}
+                        >
+                          <input type="hidden" name="intent" value="upload_photos" />
+                          <header class="admin-sheet__head">
+                            <div>
+                              <h3 class="title-medium">{p.uploadTitle}</h3>
+                              <p class="body-medium">{p.tagsHint}</p>
                             </div>
-                            <div class="field">
-                              <label class="label-large" for="album-caption">
-                                {p.caption}
-                              </label>
-                              <input
-                                id="album-caption"
-                                name="caption"
-                                type="text"
-                                maxlength="200"
-                                placeholder={p.captionPlaceholder}
-                              />
+                          </header>
+
+                          <div class="admin-dropzone" data-album-dropzone>
+                            <div class="admin-dropzone__icon" aria-hidden="true">
+                              <span class="material-symbols-outlined filled">cloud_upload</span>
                             </div>
-                            <div class="field">
-                              <p class="label-large" style="margin:0 0 0.5rem">
-                                {p.tags}
-                              </p>
-                              <div class="tag-checks">
-                                {
-                                  albumTags.map((tag) => (
-                                    <label class="label-large">
-                                      <input type="checkbox" name="tags" value={tag.slug} />
-                                      {tagLabel(tag, lang)}
-                                    </label>
-                                  ))
-                                }
-                              </div>
+                            <p class="admin-dropzone__title title-small">{p.uploadTitle}</p>
+                            <p class="admin-dropzone__hint body-medium">{p.videoHint}</p>
+                            <span class="admin-dropzone__file label-large">
+                              <span class="material-symbols-outlined" aria-hidden="true">perm_media</span>
+                              {p.files}
+                            </span>
+                            <p
+                              class="admin-dropzone__meta"
+                              data-album-file-meta
+                              data-default-meta={p.dropMeta}
+                              data-selected-template={p.dropFilesSelected}
+                            >
+                              {p.dropMeta}
+                            </p>
+                            <input
+                              class="admin-dropzone__input"
+                              id="album-files"
+                              name="files"
+                              type="file"
+                              accept="image/*,video/*,.heic,.heif,.mp4,.mov,.webm,.m4v,image/heic,image/heif"
+                              multiple
+                              required
+                              aria-label={p.files}
+                              data-album-files
+                            />
+                          </div>
+
+                          <label class="field">
+                            <span class="label-large">{p.caption}</span>
+                            <input
+                              id="album-caption"
+                              name="caption"
+                              type="text"
+                              maxlength="200"
+                              placeholder={p.captionPlaceholder}
+                            />
+                          </label>
+
+                          <div>
+                            <p class="label-large" style="margin:0 0 0.65rem">{p.tags}</p>
+                            <div class="tag-checks">
+                              {
+                                albumTags.map((tag) => (
+                                  <label class="label-large">
+                                    <input type="checkbox" name="tags" value={tag.slug} />
+                                    {tagLabel(tag, lang)}
+                                  </label>
+                                ))
+                              }
                             </div>
+                          </div>
+
+                          <div class="admin-actions">
                             <button class="md-btn md-btn-filled label-large" type="submit" data-upload-submit>
-                              <span class="material-symbols-outlined" aria-hidden="true">
-                                upload
-                              </span>
+                              <span class="material-symbols-outlined" aria-hidden="true">upload</span>
                               <span data-upload-text>{p.upload}</span>
                             </button>
-                          </form>
-                        </div>
+                          </div>
+                        </form>
                       </section>
                       ) : pictureView === 'tags' ? (
                       <section class="panel">
-                        <div class="tag-panel">
-                          <h3 class="title-medium">{p.addTagTitle}</h3>
-                          <p class="hint body-small">{p.tagSlugHint}</p>
-                          <form method="POST">
-                            <input type="hidden" name="intent" value="add_tag" />
-                            <div class="field">
-                              <label class="label-large" for="tag-slug">
-                                {p.tagSlug}
-                              </label>
-                              <input id="tag-slug" name="slug" type="text" required maxlength="40" />
+                        <form method="POST" class="admin-sheet">
+                          <input type="hidden" name="intent" value="add_tag" />
+                          <header class="admin-sheet__head">
+                            <div>
+                              <h3 class="title-medium">{p.addTagTitle}</h3>
+                              <p class="body-medium">{p.tagSlugHint}</p>
                             </div>
-                            <div class="field">
-                              <label class="label-large" for="tag-en">
-                                {p.tagLabelEn}
-                              </label>
-                              <input id="tag-en" name="label_en" type="text" required maxlength="40" />
-                            </div>
-                            <div class="field">
-                              <label class="label-large" for="tag-de">
-                                {p.tagLabelDe}
-                              </label>
-                              <input id="tag-de" name="label_de" type="text" required maxlength="40" />
-                            </div>
-                            <div class="field">
-                              <label class="label-large" for="tag-es">
-                                {p.tagLabelEs}
-                              </label>
-                              <input id="tag-es" name="label_es" type="text" required maxlength="40" />
-                            </div>
-                            <button class="md-btn md-btn-tonal label-large" type="submit">
+                          </header>
+                          <div class="field">
+                            <label class="label-large" for="tag-slug">
+                              {p.tagSlug}
+                            </label>
+                            <input id="tag-slug" name="slug" type="text" required maxlength="40" />
+                          </div>
+                          <div class="field">
+                            <label class="label-large" for="tag-en">
+                              {p.tagLabelEn}
+                            </label>
+                            <input id="tag-en" name="label_en" type="text" required maxlength="40" />
+                          </div>
+                          <div class="field">
+                            <label class="label-large" for="tag-de">
+                              {p.tagLabelDe}
+                            </label>
+                            <input id="tag-de" name="label_de" type="text" required maxlength="40" />
+                          </div>
+                          <div class="field">
+                            <label class="label-large" for="tag-es">
+                              {p.tagLabelEs}
+                            </label>
+                            <input id="tag-es" name="label_es" type="text" required maxlength="40" />
+                          </div>
+                          <div class="admin-actions">
+                            <button class="md-btn md-btn-filled label-large" type="submit">
+                              <span class="material-symbols-outlined" aria-hidden="true">add</span>
                               {p.addTag}
                             </button>
-                          </form>
-                        </div>
+                          </div>
+                        </form>
                       </section>
                       ) : (
                       <section class="panel">
-                        <div class="library-head">
-                          <h3 class="title-medium">{p.libraryTitle}</h3>
+                        <div class="admin-sheet">
+                        <header class="admin-sheet__head library-head">
+                          <div>
+                            <h3 class="title-medium">{p.libraryTitle}</h3>
+                          </div>
                           <div class="chips">
                             <a
                               class:list={['chip', 'label-large', activeAlbumTag === 'all' && 'active']}
@@ -6471,7 +6732,7 @@ const pageTokens: PageToken[] = (() => {
                               ))
                             }
                           </div>
-                        </div>
+                        </header>
 
                         {
                           albumPhotos.length === 0 ? (
@@ -6633,28 +6894,38 @@ const pageTokens: PageToken[] = (() => {
                             </>
                           )
                         }
+                        </div>
                       </section>
                       )
                     }
                   </>
                 ) : tab === 'spotify' ? (
                   <>
-                    <div class="page-header">
-                      <div>
-                        <h2 class="title-large">{a.spotify.title}</h2>
-                        <p class="body-medium">{a.spotify.body}</p>
+                    <header class="admin-masthead admin-masthead--tertiary">
+                      <div class="admin-masthead__top">
+                        <div class="admin-masthead__identity">
+                          <div class="admin-masthead__icon" aria-hidden="true">
+                            <span class="material-symbols-outlined filled">music_note</span>
+                          </div>
+                          <div class="admin-masthead__copy">
+                            <h2 class="admin-masthead__title">{a.spotify.title}</h2>
+                            <p class="admin-masthead__subtitle body-large">{a.spotify.body}</p>
+                          </div>
+                        </div>
+                        {
+                          spotifyConfigured && (
+                            <div class="admin-masthead__actions">
+                              <a class="md-btn md-btn-filled label-large" href={spotifyConnectHref}>
+                                <span class="material-symbols-outlined" aria-hidden="true">
+                                  {spotifyWriteReady ? 'sync' : 'link'}
+                                </span>
+                                {spotifyWriteReady ? a.spotify.reconnect : a.spotify.connect}
+                              </a>
+                            </div>
+                          )
+                        }
                       </div>
-                      {
-                        spotifyConfigured && (
-                          <a class="md-btn md-btn-filled label-large" href={spotifyConnectHref}>
-                            <span class="material-symbols-outlined" aria-hidden="true">
-                              {spotifyWriteReady ? 'sync' : 'link'}
-                            </span>
-                            {spotifyWriteReady ? a.spotify.reconnect : a.spotify.connect}
-                          </a>
-                        )
-                      }
-                    </div>
+                    </header>
 
                     {
                       actionError && (
@@ -6883,19 +7154,28 @@ const pageTokens: PageToken[] = (() => {
                   </>
                 ) : tab === 'mail' ? (
                   <>
-                    <div class="page-header">
-                      <div>
-                        <h2 class="title-large">{iq.mailTitle}</h2>
-                        <p class="body-medium">{iq.mailSubtitle}</p>
+                    <header class="admin-masthead">
+                      <div class="admin-masthead__top">
+                        <div class="admin-masthead__identity">
+                          <div class="admin-masthead__icon" aria-hidden="true">
+                            <span class="material-symbols-outlined filled">alternate_email</span>
+                          </div>
+                          <div class="admin-masthead__copy">
+                            <h2 class="admin-masthead__title">{iq.mailTitle}</h2>
+                            <p class="admin-masthead__subtitle body-large">{iq.mailSubtitle}</p>
+                          </div>
+                        </div>
+                        <div class="admin-masthead__actions">
+                          <form method="POST">
+                            <input type="hidden" name="intent" value="mail_test" />
+                            <button class="md-btn md-btn-filled label-large" type="submit">
+                              <span class="material-symbols-outlined" aria-hidden="true">send</span>
+                              {iq.mailTest}
+                            </button>
+                          </form>
+                        </div>
                       </div>
-                      <form method="POST">
-                        <input type="hidden" name="intent" value="mail_test" />
-                        <button class="md-btn md-btn-filled label-large" type="submit">
-                          <span class="material-symbols-outlined" aria-hidden="true">send</span>
-                          {iq.mailTest}
-                        </button>
-                      </form>
-                    </div>
+                    </header>
 
                     {
                       actionError && (
@@ -7044,9 +7324,22 @@ const pageTokens: PageToken[] = (() => {
                     timesView={timesView}
                     weddingHref={adminHref({ tab: 'timesAndData', td: 'wedding' })}
                     agendaHref={adminHref({ tab: 'timesAndData', td: 'agenda' })}
+                    navHref={adminHref({ tab: 'timesAndData', td: 'nav' })}
                     weddingAtIso={weddingAtIso}
                     weddingAtLocal={weddingAtLocal}
+                    weddingTimezone={weddingTimezone}
                     agendaEntries={agendaEntries}
+                    navOrder={navOrder}
+                    navHidden={navHidden}
+                    navLabels={dict.nav}
+                    actionError={actionError}
+                    actionOk={actionOk}
+                  />
+                ) : tab === 'faq' ? (
+                  <AdminFaq
+                    labels={a.faq}
+                    lang={lang}
+                    entries={faqEntries}
                     actionError={actionError}
                     actionOk={actionOk}
                   />
@@ -7154,6 +7447,67 @@ const pageTokens: PageToken[] = (() => {
                   </label>
                   <textarea id="edit-message" name="message" required maxlength="2000"></textarea>
                 </div>
+                <div class="guestbook-edit-style">
+                  <h4 class="title-small">{g.editStyleTitle}</h4>
+                  <div class="guestbook-edit-style__grid">
+                    <div class="field">
+                      <label class="label-large" for="edit-theme">
+                        {guestbookFormLabels.themeLabel}
+                      </label>
+                      <select id="edit-theme" name="style_theme">
+                        {guestbookThemes.map((theme) => (
+                          <option value={theme}>{guestbookFormLabels.themes[theme]}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label class="label-large" for="edit-frame">
+                        {guestbookFormLabels.frameLabel}
+                      </label>
+                      <select id="edit-frame" name="style_frame">
+                        {guestbookFrames.map((frame) => (
+                          <option value={frame}>{guestbookFormLabels.frames[frame]}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label class="label-large" for="edit-font">
+                        {guestbookFormLabels.fontLabel}
+                      </label>
+                      <select id="edit-font" name="style_font">
+                        {guestbookFonts.map((font) => (
+                          <option value={font}>{guestbookFormLabels.fonts[font]}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label class="label-large" for="edit-align">
+                        {guestbookFormLabels.alignLabel}
+                      </label>
+                      <select id="edit-align" name="style_align">
+                        {guestbookAligns.map((align) => (
+                          <option value={align}>{guestbookFormLabels.aligns[align]}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label class="label-large" for="edit-size">
+                        {guestbookFormLabels.sizeLabel}
+                      </label>
+                      <select id="edit-size" name="style_size">
+                        {guestbookSizes.map((size) => (
+                          <option value={size}>{guestbookFormLabels.sizes[size]}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                </div>
+                <GuestbookAdminEditPreview
+                  client:load
+                  previewLabel={guestbookFormLabels.previewLabel}
+                  nameFallback={g.editName}
+                  messageFallback={guestbookFormLabels.previewPlaceholder}
+                />
               </div>
               <div class="dialog-actions">
                 <button class="md-btn md-btn-text label-large" type="button" data-dialog-cancel="edit-dialog">
@@ -7404,6 +7758,7 @@ const pageTokens: PageToken[] = (() => {
           'media-bulk-tags-dialog',
           'inquiry-delete-dialog',
           'guest-photo-delete-dialog',
+          'guest-photo-bulk-delete-dialog',
           'invitation-delete-dialog',
           'invitation-edit-dialog',
           'invitation-confirm-dialog',
@@ -7421,6 +7776,60 @@ const pageTokens: PageToken[] = (() => {
             if (idInput) idInput.value = btn.getAttribute('data-guest-photo-id') || ''
             openDialog('guest-photo-delete-dialog')
           })
+        })
+
+        const guestSelectedLabel = document.querySelector('[data-guest-selected-count]')
+        const guestSelectionBar = document.querySelector('[data-guest-selection-bar]')
+        const guestSelectAll = document.querySelector('[data-guest-select-all]')
+        const guestChecks = () => Array.from(document.querySelectorAll('[data-guest-check]'))
+        const guestCountTemplate =
+          guestSelectionBar?.getAttribute('data-selected-template') || '{count} selected'
+
+        function syncGuestSelection() {
+          const boxes = guestChecks()
+          const selected = boxes.filter((box) => box.checked)
+          const count = selected.length
+          if (guestSelectedLabel) {
+            guestSelectedLabel.textContent = guestCountTemplate.replaceAll('{count}', String(count))
+          }
+          guestSelectionBar?.classList.toggle('is-visible', count > 0)
+          boxes.forEach((box) => {
+            box.closest('[data-guest-row]')?.classList.toggle('is-selected', box.checked)
+          })
+          if (guestSelectAll) {
+            guestSelectAll.checked = count > 0 && count === boxes.length
+            guestSelectAll.indeterminate = count > 0 && count < boxes.length
+          }
+        }
+
+        guestSelectAll?.addEventListener('change', () => {
+          const on = guestSelectAll.checked
+          guestChecks().forEach((box) => {
+            box.checked = on
+          })
+          syncGuestSelection()
+        })
+
+        document.addEventListener('change', (event) => {
+          const target = event.target
+          if (target && target.matches && target.matches('[data-guest-check]')) syncGuestSelection()
+        })
+        syncGuestSelection()
+
+        document.querySelector('[data-guest-bulk-delete-open]')?.addEventListener('click', () => {
+          const selected = guestChecks().filter((box) => box.checked)
+          if (!selected.length) return
+          const holder = document.getElementById('guest-photo-bulk-delete-ids')
+          if (!holder) return
+          holder.innerHTML = ''
+          selected.forEach((box) => {
+            const input = document.createElement('input')
+            input.type = 'hidden'
+            input.name = 'ids'
+            input.value = box.value
+            holder.appendChild(input)
+          })
+          openDialog('guest-photo-bulk-delete-dialog')
         })
 
         document.querySelectorAll('[data-inquiry-delete-open]').forEach((btn) => {
@@ -7616,10 +8025,21 @@ const pageTokens: PageToken[] = (() => {
             const id = document.getElementById('edit-id')
             const name = document.getElementById('edit-name')
             const message = document.getElementById('edit-message')
+            const theme = document.getElementById('edit-theme')
+            const frame = document.getElementById('edit-frame')
+            const font = document.getElementById('edit-font')
+            const align = document.getElementById('edit-align')
+            const size = document.getElementById('edit-size')
             if (id) id.value = btn.getAttribute('data-id') || ''
             if (name) name.value = btn.getAttribute('data-name') || ''
             if (message) message.value = btn.getAttribute('data-message') || ''
+            if (theme instanceof HTMLSelectElement) theme.value = btn.getAttribute('data-theme') || 'sage'
+            if (frame instanceof HTMLSelectElement) frame.value = btn.getAttribute('data-frame') || 'soft'
+            if (font instanceof HTMLSelectElement) font.value = btn.getAttribute('data-font') || 'playfair'
+            if (align instanceof HTMLSelectElement) align.value = btn.getAttribute('data-align') || 'left'
+            if (size instanceof HTMLSelectElement) size.value = btn.getAttribute('data-size') || 'standard'
             openDialog('edit-dialog')
+            window.dispatchEvent(new Event('guestbook-edit-sync'))
             if (name) name.focus()
           })
         })
@@ -7773,6 +8193,20 @@ const pageTokens: PageToken[] = (() => {
         }
 
         const albumForm = document.getElementById('album-upload-form')
+        const albumFiles = document.querySelector('[data-album-files]')
+        const albumMeta = document.querySelector('[data-album-file-meta]')
+        const albumDropzone = document.querySelector('[data-album-dropzone]')
+        const albumDefaultMeta = albumMeta?.dataset.defaultMeta || albumMeta?.textContent || ''
+        const albumSelectedTemplate = albumMeta?.dataset.selectedTemplate || '{count}'
+        albumFiles?.addEventListener('change', () => {
+          if (!albumMeta) return
+          const count = albumFiles.files?.length || 0
+          albumDropzone?.classList.toggle('is-filled', count > 0)
+          albumMeta.textContent = count
+            ? albumSelectedTemplate.replaceAll('{count}', String(count))
+            : albumDefaultMeta
+        })
+
         albumForm?.addEventListener('submit', async (event) => {
           const filesInput = albumForm.querySelector('#album-files')
           const files = Array.from(filesInput?.files || [])
@@ -7807,7 +8241,7 @@ const pageTokens: PageToken[] = (() => {
 
           const submitBtn = albumForm.querySelector('[data-upload-submit]')
           const submitText = albumForm.querySelector('[data-upload-text]')
-          const uploadingLabel = albumForm.getAttribute('data-uploading') || 'Uploading…'
+          const uploadingLabel = albumForm.getAttribute('data-uploading') || 'Uploadingâ€¦'
           const uploadLabel = albumForm.getAttribute('data-upload-label') || 'Upload'
           const caption = albumForm.querySelector('#album-caption')?.value || ''
           const okHref = albumForm.getAttribute('data-ok-href') || window.location.href

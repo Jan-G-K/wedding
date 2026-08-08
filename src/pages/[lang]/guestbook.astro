@@ -1,9 +1,15 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro'
 import { GuestbookForm } from '@/components/react/GuestbookForm'
+import { GuestbookWall } from '@/components/react/GuestbookWall'
 import { getDictionary, isLang } from '@/lib/i18n'
 import { pathFor } from '@/lib/site'
 import { createServerSupabase } from '@/lib/supabase-server'
+import {
+  normalizeGuestbookStyle,
+  type GuestbookPublicEntry,
+} from '@/lib/guestbook'
+import '@/styles/guestbook-card.css'
 
 export const prerender = false
 
@@ -13,118 +19,279 @@ const lang = langParam
 const dict = getDictionary(lang)
 const gb = dict.guestbook
 const labels = gb.form
+const locale = lang === 'de' ? 'de-DE' : lang === 'es' ? 'es-CO' : 'en-GB'
 
 const supabase = createServerSupabase()
-let comments: Array<{ id: string; name: string; message: string; created_at?: string }> = []
+let comments: GuestbookPublicEntry[] = []
 
 if (supabase) {
-  const { data } = await supabase
+  const withStyle = await supabase
     .from('guestbook_entries')
-    .select('id, name, message, type, created_at')
+    .select(
+      'id, name, message, created_at, style_theme, style_frame, style_font, style_align, style_size',
+    )
     .eq('approved', true)
     .eq('type', 'comment')
     .order('created_at', { ascending: false })
-  comments = data || []
+
+  const rows =
+    withStyle.error
+      ? (
+          await supabase
+            .from('guestbook_entries')
+            .select('id, name, message, created_at')
+            .eq('approved', true)
+            .eq('type', 'comment')
+            .order('created_at', { ascending: false })
+        ).data || []
+      : withStyle.data || []
+
+  comments = rows.map((row) => ({
+    id: String(row.id),
+    name: String(row.name),
+    message: String(row.message),
+    created_at: String(row.created_at || ''),
+    style: normalizeGuestbookStyle({
+      theme: 'style_theme' in row ? row.style_theme : undefined,
+      frame: 'style_frame' in row ? row.style_frame : undefined,
+      font: 'style_font' in row ? row.style_font : undefined,
+      align: 'style_align' in row ? row.style_align : undefined,
+      size: 'style_size' in row ? row.style_size : undefined,
+    }),
+  }))
+}
+
+const formLabels = {
+  badge: labels.badge,
+  title: gb.commentsTitle,
+  intro: labels.intro,
+  name: labels.name,
+  message: labels.message,
+  submit: labels.submit,
+  success: labels.success,
+  error: labels.error,
+  unavailable: labels.unavailable,
+  expand: labels.expand,
+  collapse: labels.collapse,
+  advancedToggle: labels.advancedToggle,
+  advancedHint: labels.advancedHint,
+  themeLabel: labels.themeLabel,
+  frameLabel: labels.frameLabel,
+  fontLabel: labels.fontLabel,
+  alignLabel: labels.alignLabel,
+  sizeLabel: labels.sizeLabel,
+  previewLabel: labels.previewLabel,
+  previewPlaceholder: labels.previewPlaceholder,
+  themes: labels.themes,
+  frames: labels.frames,
+  fonts: labels.fonts,
+  aligns: labels.aligns,
+  sizes: labels.sizes,
 }
 ---
 
 <BaseLayout lang={lang} dict={dict} pathWithoutLang="guestbook" sharePage="guestbook">
-  <div class="guestbook-page relative overflow-hidden">
-    <div class="guestbook-atmosphere pointer-events-none absolute inset-0" aria-hidden="true"></div>
+  <link
+    slot="head"
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Cinzel:wght@400;500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Great+Vibes&family=Josefin+Sans:wght@400;500&family=Lora:ital,wght@0,500;0,600;1,500&display=swap"
+    rel="stylesheet"
+  />
+  <div class="guestbook-page">
+    <div class="guestbook-page__wash" aria-hidden="true"></div>
 
-    <header class="guestbook-hero relative container-page max-w-2xl pb-10 pt-16 text-center md:pb-12 md:pt-20">
-      <p class="text-kicker text-sage-dark">{gb.eyebrow}</p>
-      <h1 class="mt-4 font-display text-4xl leading-tight text-ink md:text-5xl">{gb.title}</h1>
-      <div class="guestbook-rule mx-auto mt-5" aria-hidden="true"></div>
-      <p class="mt-5 text-lg leading-relaxed text-ink-muted md:text-xl">{gb.subtitle}</p>
-      <p class="mt-3 text-base text-ink-muted/90">{gb.moderationNote}</p>
+    <header class="guestbook-hero">
+      <div class="container-page guestbook-hero__inner">
+        <p class="guestbook-hero__kicker text-kicker text-sage-dark">{gb.eyebrow}</p>
+        <h1 class="guestbook-hero__title">{gb.title}</h1>
+        <div class="guestbook-hero__rule" aria-hidden="true"></div>
+        <p class="guestbook-hero__subtitle">{gb.subtitle}</p>
+        <p class="guestbook-hero__note">{gb.moderationNote}</p>
+      </div>
     </header>
 
-    <div class="relative container-page max-w-3xl space-y-12 pb-24">
-      <section class="guestbook-write" aria-labelledby="guestbook-write-heading">
-        <GuestbookForm
-          client:load
-          labels={{
-            badge: labels.badge,
-            title: gb.commentsTitle,
-            intro: labels.intro,
-            name: labels.name,
-            message: labels.message,
-            submit: labels.submit,
-            success: labels.success,
-            error: labels.error,
-            unavailable: labels.unavailable,
-            expand: labels.expand,
-            collapse: labels.collapse,
-          }}
-        />
-        <p class="mt-5 border-t border-line pt-4 text-base leading-relaxed text-ink-muted">
+    <div class="container-page guestbook-shell">
+      <section class="guestbook-section guestbook-section--write" aria-labelledby="guestbook-write-heading">
+        <GuestbookForm client:load labels={formLabels} />
+        <p class="guestbook-contact-hint">
           {gb.contactHint}{' '}
-          <a
-            href={pathFor(lang, 'contact')}
-            class="font-medium text-sage-dark underline decoration-line underline-offset-4 hover:decoration-sage-dark"
-          >
-            {gb.contactLink}
-          </a>
+          <a href={pathFor(lang, 'contact')}>{gb.contactLink}</a>
         </p>
       </section>
 
-      <section id="guestbook-entries" class="guestbook-read min-w-0" aria-labelledby="guestbook-read-heading">
-        <p class="text-kicker text-sage-dark">{gb.messagesListEyebrow}</p>
-        <h2 id="guestbook-read-heading" class="mt-2 font-display text-2xl text-ink md:text-3xl">
-          {gb.messagesListTitle}
-        </h2>
-        <p class="mt-2 max-w-prose text-base text-ink-muted">{gb.messagesListIntro}</p>
-        {
-          comments.length ? (
-            <ul class="guestbook-stream mt-8">
-              {comments.map((entry, index) => (
-                <li
-                  class="guestbook-entry"
-                  style={`--entry-i: ${Math.min(index, 8)}`}
-                >
-                  <p class="guestbook-entry__name font-display">{entry.name}</p>
-                  <p class="guestbook-entry__message">{entry.message}</p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p class="mt-10 text-lg text-ink-muted">{gb.empty}</p>
-          )
-        }
+      <section
+        id="guestbook-entries"
+        class="guestbook-section guestbook-section--read"
+        aria-labelledby="guestbook-read-heading"
+      >
+        <div class="guestbook-section__head">
+          <p class="text-kicker text-sage-dark">{gb.messagesListEyebrow}</p>
+          <h2 id="guestbook-read-heading" class="guestbook-section__title">{gb.messagesListTitle}</h2>
+          <p class="guestbook-section__lead">{gb.messagesListIntro}</p>
+        </div>
+
+        <GuestbookWall
+          client:load
+          entries={comments}
+          locale={locale}
+          labels={{
+            empty: gb.empty,
+            showMore: gb.showMore,
+            showing: gb.showing,
+          }}
+        />
       </section>
     </div>
   </div>
 </BaseLayout>
 
 <style is:global>
-  .guestbook-page .guestbook-atmosphere {
+  .guestbook-page {
+    position: relative;
+    overflow: hidden;
+    padding-bottom: 1rem;
+    background: linear-gradient(
+      180deg,
+      #f3efe8 0%,
+      var(--color-paper) 40%,
+      color-mix(in srgb, #faf8f5 70%, white) 100%
+    );
+  }
+
+  .guestbook-page__wash {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
     background:
       radial-gradient(ellipse 70% 45% at 12% 0%, rgba(95, 111, 82, 0.11), transparent 55%),
       radial-gradient(ellipse 50% 38% at 92% 18%, rgba(138, 98, 56, 0.09), transparent 50%),
-      radial-gradient(ellipse 45% 30% at 50% 100%, rgba(95, 111, 82, 0.06), transparent 55%),
-      linear-gradient(180deg, #f3efe8 0%, #faf8f5 40%, #faf8f5 100%);
+      radial-gradient(ellipse 45% 30% at 50% 100%, rgba(95, 111, 82, 0.06), transparent 55%);
   }
 
-  .guestbook-page .guestbook-rule {
+  .guestbook-hero {
+    position: relative;
+    padding: 4.5rem 0 2.25rem;
+    text-align: center;
+  }
+
+  .guestbook-hero__inner {
+    max-width: 40rem;
+  }
+
+  .guestbook-hero__kicker {
+    margin: 0;
+  }
+
+  .guestbook-hero__title {
+    margin: 0.65rem 0 0;
+    font-family: var(--font-display), Georgia, serif;
+    font-size: clamp(2.35rem, 6vw, 3.35rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+  }
+
+  .guestbook-hero__rule {
     width: 4.5rem;
-    height: 2px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, transparent, var(--color-gold), var(--color-sage), transparent);
+    height: 1px;
+    margin: 1.1rem auto 0.95rem;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-gold-soft),
+      var(--color-sage),
+      transparent
+    );
   }
 
-  .guestbook-page .guestbook-write {
-    width: 100%;
-    padding: 1.15rem 1.35rem 1.35rem;
-    border-radius: 1.25rem;
-    border: 1px solid color-mix(in srgb, var(--color-sage) 22%, var(--color-line));
+  .guestbook-hero__subtitle {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.55;
+    color: var(--color-ink-muted);
+  }
+
+  .guestbook-hero__note {
+    margin: 0.75rem 0 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: color-mix(in srgb, var(--color-ink-muted) 88%, transparent);
+  }
+
+  .guestbook-shell {
+    position: relative;
+    display: grid;
+    gap: 2.75rem;
+    padding-top: 0.5rem;
+    padding-bottom: 1rem;
+    max-width: 68rem;
+  }
+
+  .guestbook-section {
+    padding: 1.35rem 1.1rem 1.5rem;
+    border-radius: 1.35rem;
+    border: 1px solid color-mix(in srgb, var(--color-line) 75%, transparent);
+    background: color-mix(in srgb, white 55%, #f6f3ed);
+    box-shadow: 0 18px 40px -32px rgba(42, 36, 28, 0.55);
+  }
+
+  .guestbook-section--write {
     background:
       linear-gradient(165deg, color-mix(in srgb, var(--color-sage) 8%, white) 0%, transparent 45%),
       color-mix(in srgb, white 78%, var(--color-paper-warm));
-    box-shadow: 0 18px 40px -32px rgb(28 25 23 / 0.35);
+    border-color: color-mix(in srgb, var(--color-sage) 22%, var(--color-line));
   }
 
-  .guestbook-page .guestbook-compose__toggle {
+  .guestbook-section--read {
+    background: color-mix(in srgb, white 68%, var(--color-paper-warm));
+  }
+
+  .guestbook-section__head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    text-align: center;
+  }
+
+  .guestbook-section__title {
+    margin: 0.35rem 0 0;
+    font-family: var(--font-display), Georgia, serif;
+    font-size: clamp(1.65rem, 4vw, 2.15rem);
+    line-height: 1.2;
+    color: var(--color-ink);
+  }
+
+  .guestbook-section__lead {
+    margin: 0.65rem 0 0;
+    max-width: 36rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--color-ink-muted);
+  }
+
+  .guestbook-contact-hint {
+    margin: 1.25rem 0 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-line);
+    font-size: 0.98rem;
+    line-height: 1.55;
+    color: var(--color-ink-muted);
+  }
+
+  .guestbook-contact-hint a {
+    font-weight: 500;
+    color: var(--color-sage-dark);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--color-line);
+  }
+
+  .guestbook-contact-hint a:hover {
+    text-decoration-color: var(--color-sage-dark);
+  }
+
+  /* —— Compose form —— */
+  .guestbook-compose__toggle {
     display: flex;
     width: 100%;
     align-items: center;
@@ -138,19 +305,19 @@ if (supabase) {
     cursor: pointer;
   }
 
-  .guestbook-page .guestbook-compose__toggle:focus-visible {
+  .guestbook-compose__toggle:focus-visible {
     outline: 2px solid var(--color-sage-dark);
     outline-offset: 4px;
     border-radius: 0.5rem;
   }
 
-  .guestbook-page .guestbook-compose__toggle-text {
+  .guestbook-compose__toggle-text {
     display: grid;
     gap: 0.45rem;
     min-width: 0;
   }
 
-  .guestbook-page .guestbook-compose__chevron {
+  .guestbook-compose__chevron {
     flex-shrink: 0;
     display: inline-flex;
     align-items: center;
@@ -161,70 +328,326 @@ if (supabase) {
     border: 1px solid color-mix(in srgb, var(--color-sage) 28%, var(--color-line));
     background: color-mix(in srgb, white 70%, var(--color-paper-warm));
     color: var(--color-sage-dark);
-    transition: transform 180ms ease, background-color 120ms ease;
+    transition:
+      transform 180ms ease,
+      background-color 120ms ease;
   }
 
-  .guestbook-page .guestbook-compose__toggle[aria-expanded='true'] .guestbook-compose__chevron {
+  .guestbook-compose__toggle[aria-expanded='true'] .guestbook-compose__chevron {
     background: color-mix(in srgb, var(--color-sage) 14%, white);
     transform: rotate(180deg);
   }
 
-  .guestbook-page .guestbook-compose__panel[hidden] {
+  .guestbook-compose__panel[hidden],
+  .guestbook-advanced__panel[hidden] {
     display: none;
   }
 
-  .guestbook-page .guestbook-stream {
-    list-style: none;
+  .guestbook-compose__form {
+    display: grid;
+    gap: 1.15rem;
+    padding-top: 1.15rem;
+  }
+
+  .guestbook-compose__intro {
     margin: 0;
-    padding: 0;
-  }
-
-  .guestbook-page .guestbook-entry {
-    padding: 1.35rem 0;
-    border-bottom: 1px solid var(--color-line);
-    animation: guestbook-rise 0.55s ease both;
-    animation-delay: calc(var(--entry-i, 0) * 45ms);
-  }
-
-  .guestbook-page .guestbook-entry:first-child {
-    padding-top: 0.35rem;
-  }
-
-  .guestbook-page .guestbook-entry:last-child {
-    border-bottom: none;
-  }
-
-  .guestbook-page .guestbook-entry__name {
-    margin: 0;
-    font-size: 1.35rem;
-    line-height: 1.2;
-    color: var(--color-ink);
-  }
-
-  .guestbook-page .guestbook-entry__message {
-    margin: 0.55rem 0 0;
-    font-size: 1.05rem;
-    line-height: 1.65;
+    font-size: 1rem;
+    line-height: 1.6;
     color: var(--color-ink-muted);
   }
 
-  @keyframes guestbook-rise {
-    from {
-      opacity: 0;
-      transform: translateY(0.55rem);
+  .guestbook-compose__field {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .guestbook-compose__status {
+    margin: 0;
+    padding: 0.9rem 1rem;
+    border-radius: 0.85rem;
+    font-size: 0.98rem;
+    line-height: 1.5;
+  }
+
+  .guestbook-compose__status--ok {
+    border: 1px solid color-mix(in srgb, var(--color-sage) 30%, var(--color-line));
+    background: color-mix(in srgb, var(--color-sage) 10%, white);
+    color: var(--color-sage-dark);
+  }
+
+  .guestbook-compose__status--err {
+    color: #b91c1c;
+  }
+
+  .guestbook-advanced {
+    border-radius: 1rem;
+    border: 1px dashed color-mix(in srgb, var(--color-line) 90%, var(--color-sage));
+    background: color-mix(in srgb, white 55%, var(--color-paper-warm));
+  }
+
+  .guestbook-advanced__toggle {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0.85rem 1rem;
+    border: 0;
+    border-radius: 1rem;
+    background: transparent;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--color-ink-muted);
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .guestbook-advanced__toggle:hover {
+    color: var(--color-ink);
+  }
+
+  .guestbook-advanced__chevron {
+    display: inline-flex;
+    transition: transform 180ms ease;
+  }
+
+  .guestbook-advanced__toggle[aria-expanded='true'] .guestbook-advanced__chevron {
+    transform: rotate(180deg);
+  }
+
+  .guestbook-advanced__panel {
+    display: grid;
+    gap: 1.15rem;
+    padding: 0 1rem 1.15rem;
+  }
+
+  .guestbook-advanced__hint {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--color-ink-muted);
+  }
+
+  .guestbook-advanced__group {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .guestbook-advanced__group legend {
+    margin-bottom: 0.55rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-sage-dark);
+  }
+
+  .guestbook-advanced__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .guestbook-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.35rem;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-line);
+    background: white;
+    font-size: 0.9rem;
+    color: var(--color-ink-muted);
+    cursor: pointer;
+    transition:
+      border-color 140ms ease,
+      color 140ms ease,
+      background-color 140ms ease;
+  }
+
+  .guestbook-chip:hover {
+    color: var(--color-ink);
+    border-color: color-mix(in srgb, var(--color-sage) 35%, var(--color-line));
+  }
+
+  .guestbook-chip.is-active {
+    color: var(--color-sage-dark);
+    border-color: color-mix(in srgb, var(--color-sage) 45%, var(--color-line));
+    background: color-mix(in srgb, var(--color-sage) 10%, white);
+    font-weight: 500;
+  }
+
+  .guestbook-chip__swatch {
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 999px;
+    background: currentColor;
+  }
+
+  .guestbook-chip--sage .guestbook-chip__swatch {
+    background: var(--color-sage);
+  }
+  .guestbook-chip--gold .guestbook-chip__swatch {
+    background: var(--color-gold-soft);
+  }
+  .guestbook-chip--rose .guestbook-chip__swatch {
+    background: #c4848f;
+  }
+  .guestbook-chip--ink .guestbook-chip__swatch {
+    background: var(--color-ink);
+  }
+  .guestbook-chip--sky .guestbook-chip__swatch {
+    background: #7a9bb5;
+  }
+  .guestbook-chip--terracotta .guestbook-chip__swatch {
+    background: #b8795c;
+  }
+  .guestbook-chip--lavender .guestbook-chip__swatch {
+    background: #9a8bb8;
+  }
+  .guestbook-chip--champagne .guestbook-chip__swatch {
+    background: #c4b18a;
+  }
+
+  .guestbook-advanced__preview {
+    display: grid;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 1rem 1.05rem 1.1rem;
+    border-radius: 1rem;
+    border: 1px solid color-mix(in srgb, var(--color-line) 80%, transparent);
+    background: color-mix(in srgb, white 72%, var(--color-paper-warm));
+  }
+
+  .guestbook-advanced__preview-label {
+    margin: 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-sage-dark);
+  }
+
+  .guestbook-advanced__preview .gb-card {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    box-sizing: border-box;
+  }
+
+  /* —— Entry wall —— */
+  .guestbook-empty {
+    margin: 0.5rem 0 0;
+    text-align: center;
+    font-size: 1.05rem;
+    color: var(--color-ink-muted);
+  }
+
+  .guestbook-wall__count {
+    margin: 0 0 1rem;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--color-ink-muted);
+  }
+
+  .guestbook-wall__grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: 1fr;
+  }
+
+  .guestbook-wall__more {
+    display: flex;
+    justify-content: center;
+    margin-top: 1.35rem;
+  }
+
+  .guestbook-wall__more-btn {
+    min-height: 2.75rem;
+    padding: 0.45rem 1.25rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--color-gold-soft) 45%, var(--color-line));
+    background: color-mix(in srgb, white 70%, var(--color-paper-warm));
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--color-sage-dark);
+    cursor: pointer;
+    transition:
+      background-color 140ms ease,
+      transform 140ms ease;
+  }
+
+  .guestbook-wall__more-btn:hover {
+    background: white;
+    transform: translateY(-1px);
+  }
+
+  .guestbook-chip--font-playfair {
+    font-family: \'Playfair Display\', Georgia, serif;
+  }
+  .guestbook-chip--font-cormorant {
+    font-family: \'Cormorant Garamond\', Georgia, serif;
+  }
+  .guestbook-chip--font-lora {
+    font-family: Lora, Georgia, serif;
+  }
+  .guestbook-chip--font-fraunces {
+    font-family: Fraunces, Georgia, serif;
+  }
+  .guestbook-chip--font-josefin {
+    font-family: \'Josefin Sans\', sans-serif;
+  }
+  .guestbook-chip--font-cinzel {
+    font-family: Cinzel, serif;
+    letter-spacing: 0.03em;
+  }
+  .guestbook-chip--font-greatvibes {
+    font-family: \'Great Vibes\', cursive;
+    font-size: 1.15rem;
+  }
+  .guestbook-chip--font-caveat {
+    font-family: Caveat, cursive;
+    font-size: 1.1rem;
+  }
+
+  @media (min-width: 720px) {
+    .guestbook-section {
+      padding: 1.65rem 1.5rem 1.75rem;
     }
-    to {
-      opacity: 1;
-      transform: none;
+
+    .guestbook-wall__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.15rem;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .guestbook-wall__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .guestbook-hero {
+      padding-top: 3.75rem;
+    }
+
+    .guestbook-section {
+      padding-inline: 0.85rem;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .guestbook-page .guestbook-entry {
-      animation: none;
-    }
-
-    .guestbook-page .guestbook-compose__chevron {
+    .guestbook-compose__chevron,
+    .guestbook-advanced__chevron,
+    .guestbook-wall__more-btn {
       transition: none;
     }
   }

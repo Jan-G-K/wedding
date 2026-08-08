@@ -1,21 +1,23 @@
 ---
 import { LanguageSwitcher } from '@/components/react/LanguageSwitcher'
 import { MobileNav } from '@/components/react/MobileNav'
-import { navRoutes, pathFor, site, visibleNavKeys, type Lang } from '@/lib/site'
+import { navRoutes, pathFor, site, visibleNavKeys, type Lang, type NavKey } from '@/lib/site'
 import type { Dictionary } from '@/lib/i18n'
 
 interface Props {
   lang: Lang
   dict: Dictionary
   pathWithoutLang: string
+  navOrder: NavKey[]
+  navHidden?: NavKey[]
   /** Soft warm glass nav for story / location / landing pages */
   tone?: 'default' | 'story' | 'location' | 'landing'
 }
 
-const { lang, dict, pathWithoutLang, tone = 'default' } = Astro.props
+const { lang, dict, pathWithoutLang, navOrder, navHidden = [], tone = 'default' } = Astro.props
 const current = pathWithoutLang.replace(/^\/+|\/+$/g, '')
 const isLanding = tone === 'landing'
-const keys = visibleNavKeys()
+const keys = visibleNavKeys(navOrder, navHidden)
 
 const mobileItems = keys.map((key) => ({
   href: pathFor(lang, navRoutes[key]),

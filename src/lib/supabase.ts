@@ -76,6 +76,12 @@ export type Database = {
           created_at: string
           spotify_track_id: string | null
           spotify_url: string | null
+          style_theme: string
+          style_frame: string
+          style_ornament: string
+          style_font: string
+          style_align: string
+          style_size: string
         }
         Insert: {
           name: string
@@ -84,6 +90,12 @@ export type Database = {
           approved?: boolean
           spotify_track_id?: string | null
           spotify_url?: string | null
+          style_theme?: string
+          style_frame?: string
+          style_ornament?: string
+          style_font?: string
+          style_align?: string
+          style_size?: string
         }
         Update: {
           name?: string
@@ -92,6 +104,12 @@ export type Database = {
           approved?: boolean
           spotify_track_id?: string | null
           spotify_url?: string | null
+          style_theme?: string
+          style_frame?: string
+          style_ornament?: string
+          style_font?: string
+          style_align?: string
+          style_size?: string
         }
       }
       contact_messages: {
@@ -236,15 +254,24 @@ export type Database = {
         Row: {
           id: number
           wedding_at: string
+          wedding_timezone: string
+          nav_order: unknown | null
+          nav_hidden: unknown | null
           updated_at: string
         }
         Insert: {
           id?: number
-          wedding_at: string
+          wedding_at?: string
+          wedding_timezone?: string
+          nav_order?: unknown | null
+          nav_hidden?: unknown | null
           updated_at?: string
         }
         Update: {
           wedding_at?: string
+          wedding_timezone?: string
+          nav_order?: unknown | null
+          nav_hidden?: unknown | null
           updated_at?: string
         }
       }

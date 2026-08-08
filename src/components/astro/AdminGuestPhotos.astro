@@ -1,0 +1,334 @@
+---
+import type { Lang } from '@/lib/site'
+import '@/styles/admin-md3.css'
+
+export type AdminGuestPhoto = {
+  id: string
+  created_at: string
+  url: string
+}
+
+interface Props {
+  labels: Record<string, string>
+  lang: Lang
+  photos: AdminGuestPhoto[]
+  publicHref: string
+  actionError: string
+  loadError: string
+  selectedCountTemplate: string
+}
+
+const {
+  labels: gp,
+  lang,
+  photos,
+  publicHref,
+  actionError,
+  loadError,
+  selectedCountTemplate,
+} = Astro.props
+
+const locale = lang === 'de' ? 'de-DE' : lang === 'es' ? 'es-CO' : 'en-GB'
+
+function formatWhen(iso: string) {
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(new Date(iso))
+}
+---
+
+<div class="gp-admin">
+  <header class="admin-masthead admin-masthead--tertiary">
+    <div class="admin-masthead__top">
+      <div class="admin-masthead__identity">
+        <div class="admin-masthead__icon" aria-hidden="true">
+          <span class="material-symbols-outlined filled">photo_camera</span>
+        </div>
+        <div class="admin-masthead__copy">
+          <h2 class="admin-masthead__title">{gp.title}</h2>
+          <p class="admin-masthead__subtitle body-large">{gp.subtitle}</p>
+        </div>
+      </div>
+      <div class="admin-masthead__actions">
+        <a class="md-btn md-btn-tonal label-large" href={publicHref} target="_blank" rel="noreferrer">
+          <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+          {gp.openPage}
+        </a>
+      </div>
+    </div>
+
+    <div class="admin-stats" aria-label={gp.statsLabel}>
+      <div class="admin-stat">
+        <span class="admin-stat__value title-medium">{photos.length}</span>
+        <span class="label-medium admin-stat__label">{gp.statsTotal}</span>
+      </div>
+    </div>
+  </header>
+
+  {
+    (actionError || loadError) && (
+      <div class="banner error" role="alert">
+        <span class="material-symbols-outlined" aria-hidden="true">error</span>
+        <p class="body-medium">{actionError || loadError}</p>
+      </div>
+    )
+  }
+
+  <section class="panel" aria-labelledby="gp-upload-heading">
+    <form method="POST" enctype="multipart/form-data" class="admin-sheet gp-upload">
+      <input type="hidden" name="intent" value="upload_guest_photos" />
+      <header class="admin-sheet__head">
+        <div>
+          <h3 class="title-medium" id="gp-upload-heading">{gp.uploadTitle}</h3>
+          <p class="body-medium">{gp.uploadHint}</p>
+        </div>
+      </header>
+
+      <div class="admin-dropzone" data-gp-dropzone>
+        <div class="admin-dropzone__icon" aria-hidden="true">
+          <span class="material-symbols-outlined filled">cloud_upload</span>
+        </div>
+        <p class="admin-dropzone__title title-small">{gp.dropTitle}</p>
+        <p class="admin-dropzone__hint body-medium">{gp.dropHint}</p>
+        <span class="admin-dropzone__file label-large">
+          <span class="material-symbols-outlined" aria-hidden="true">image</span>
+          {gp.uploadFiles}
+        </span>
+        <p
+          class="admin-dropzone__meta"
+          data-gp-file-meta
+          data-default-meta={gp.dropMeta}
+          data-selected-template={gp.dropFilesSelected}
+        >
+          {gp.dropMeta}
+        </p>
+        <input
+          class="admin-dropzone__input"
+          type="file"
+          name="files"
+          accept="image/*"
+          multiple
+          required
+          aria-label={gp.uploadFiles}
+          data-gp-files
+        />
+      </div>
+
+      <div class="admin-actions">
+        <button class="md-btn md-btn-filled label-large" type="submit">
+          <span class="material-symbols-outlined" aria-hidden="true">upload</span>
+          {gp.uploadSubmit}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="gp-library-heading">
+    <div class="admin-sheet">
+      <header class="admin-sheet__head">
+        <div>
+          <h3 class="title-medium" id="gp-library-heading">{gp.libraryTitle}</h3>
+          <p class="body-medium">{gp.libraryHint}</p>
+        </div>
+      </header>
+
+      {
+        !loadError && photos.length === 0 ? (
+          <div class="empty-state">
+            <div class="icon-wrap" aria-hidden="true">
+              <span class="material-symbols-outlined">photo_library</span>
+            </div>
+            <h3 class="title-medium">{gp.emptyTitle}</h3>
+            <p class="body-medium">{gp.emptyBody}</p>
+          </div>
+        ) : (
+          <>
+            <form
+              id="guest-photo-bulk-form"
+              method="POST"
+              class="selection-bar"
+              data-guest-selection-bar
+              data-selected-template={selectedCountTemplate}
+            >
+              <span class="count label-large" data-guest-selected-count>
+                {selectedCountTemplate.replaceAll('{count}', '0')}
+              </span>
+              <button
+                class="md-btn md-btn-text danger label-large"
+                type="button"
+                data-guest-bulk-delete-open
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                <span class="btn-label">{gp.deleteSelected}</span>
+              </button>
+            </form>
+
+            <div class="list-head">
+              <label class="md-check">
+                <input type="checkbox" data-guest-select-all aria-label={gp.selectAll} />
+              </label>
+              <span class="label-medium" style="grid-column: 2 / -1">
+                {gp.selectAll}
+              </span>
+            </div>
+
+            <ul class="media-list gp-grid">
+              {photos.map((photo, index) => {
+                const when = formatWhen(photo.created_at)
+                const label = gp.photoLabel.replace('{n}', String(index + 1))
+                return (
+                  <li class="media-row guest-photo-row gp-card" data-guest-row>
+                    <label class="md-check">
+                      <input
+                        type="checkbox"
+                        name="ids"
+                        value={photo.id}
+                        form="guest-photo-bulk-form"
+                        data-guest-check
+                        aria-label={`${gp.selectItem}: ${label}`}
+                      />
+                    </label>
+                    <div class="media-thumb gp-card__thumb" aria-hidden="true">
+                      <img src={photo.url} alt="" loading="lazy" />
+                    </div>
+                    <div class="media-main">
+                      <strong class="title-small">{label}</strong>
+                      <div class="media-meta body-small">
+                        <time datetime={photo.created_at}>{when}</time>
+                      </div>
+                    </div>
+                    <div class="entry-actions">
+                      <button
+                        class="md-icon-btn danger"
+                        type="button"
+                        data-guest-photo-delete-open
+                        data-guest-photo-id={photo.id}
+                        title={gp.delete}
+                        aria-label={gp.delete}
+                      >
+                        <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                      </button>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          </>
+        )
+      }
+    </div>
+  </section>
+
+  <dialog
+    class="delete-dialog"
+    id="guest-photo-delete-dialog"
+    aria-labelledby="guest-photo-delete-title"
+  >
+    <form method="POST" class="dialog-card">
+      <input type="hidden" name="intent" value="delete_guest_photo" />
+      <input type="hidden" name="id" id="guest-photo-delete-id" value="" />
+      <h3 class="title-large" id="guest-photo-delete-title">
+        {gp.deleteTitle}
+      </h3>
+      <p class="body-medium">{gp.deleteConfirm}</p>
+      <div class="dialog-actions">
+        <button
+          class="md-btn md-btn-text label-large"
+          type="button"
+          data-dialog-cancel="guest-photo-delete-dialog"
+        >
+          {gp.cancel}
+        </button>
+        <button class="md-btn md-btn-filled danger label-large" type="submit">
+          {gp.delete}
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog
+    class="delete-dialog"
+    id="guest-photo-bulk-delete-dialog"
+    aria-labelledby="guest-photo-bulk-delete-title"
+  >
+    <form method="POST" id="guest-photo-bulk-delete-form">
+      <input type="hidden" name="intent" value="bulk_delete_guest_photos" />
+      <div id="guest-photo-bulk-delete-ids"></div>
+      <div class="dialog-body">
+        <h3 id="guest-photo-bulk-delete-title" class="title-large">
+          {gp.deleteSelectedTitle}
+        </h3>
+        <p class="body-medium">{gp.deleteSelectedConfirm}</p>
+      </div>
+      <div class="dialog-actions">
+        <button
+          class="md-btn md-btn-text label-large"
+          type="button"
+          data-dialog-cancel="guest-photo-bulk-delete-dialog"
+        >
+          {gp.cancel}
+        </button>
+        <button class="md-btn md-btn-filled danger label-large" type="submit">
+          {gp.deleteSelected}
+        </button>
+      </div>
+    </form>
+  </dialog>
+</div>
+
+<style is:global>
+  .gp-admin {
+    display: grid;
+    gap: 1.15rem;
+  }
+
+  .gp-admin .banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin: 0;
+  }
+
+  .gp-card__thumb {
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: var(--md-shape-corner-medium);
+    overflow: hidden;
+    background: var(--md-sys-color-surface-container-highest);
+  }
+
+  .gp-card__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .gp-admin .media-row.guest-photo-row {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    padding-block: 0.85rem;
+  }
+
+  .gp-admin .media-row.guest-photo-row.is-selected {
+    background: color-mix(in srgb, var(--md-sys-color-primary) 10%, transparent);
+  }
+</style>
+
+<script>
+  const fileInput = document.querySelector('[data-gp-files]') as HTMLInputElement | null
+  const meta = document.querySelector('[data-gp-file-meta]') as HTMLElement | null
+  const dropzone = document.querySelector('[data-gp-dropzone]') as HTMLElement | null
+  const defaultMeta = meta?.dataset.defaultMeta || meta?.textContent || ''
+  const selectedTemplate = meta?.dataset.selectedTemplate || '{count}'
+
+  fileInput?.addEventListener('change', () => {
+    if (!meta) return
+    const count = fileInput.files?.length || 0
+    dropzone?.classList.toggle('is-filled', count > 0)
+    if (!count) {
+      meta.textContent = defaultMeta
+      return
+    }
+    meta.textContent = selectedTemplate.replaceAll('{count}', String(count))
+  })
+</script>

@@ -1,11 +1,13 @@
 ---
 import '../styles/global.css'
 import { Analytics } from '@vercel/analytics/react'
-import type { Lang } from '@/lib/site'
+import type { Lang, NavKey } from '@/lib/site'
 import type { Dictionary } from '@/lib/i18n'
-import { absoluteUrl, defaultOgImage, site, type SharePage } from '@/lib/site'
+import { absoluteUrl, defaultOgImage, getFlowNavNeighbors, navKeyFromPath, site, type SharePage } from '@/lib/site'
+import { getNavSettings } from '@/lib/site-content'
 import Nav from '@/components/astro/Nav.astro'
 import Footer from '@/components/astro/Footer.astro'
+import PageFlowNav from '@/components/astro/PageFlowNav.astro'
 
 interface Props {
   lang: Lang
@@ -21,6 +23,10 @@ interface Props {
   navTone?: 'default' | 'story' | 'location' | 'landing'
   /** Compact header when hideNav (e.g. invitation page). */
   headerTone?: 'default' | 'invitation'
+  /** Override persisted nav order (optional). */
+  navOrder?: NavKey[]
+  /** Override persisted hidden nav keys (optional). */
+  navHidden?: NavKey[]
 }
 
 const {
@@ -34,6 +40,15 @@ const {
   headerTone = 'default',
 } = Astro.props
 
+const navSettings = await getNavSettings()
+const navOrder = Astro.props.navOrder ?? navSettings.order
+const navHidden = Astro.props.navHidden ?? navSettings.hidden
+const currentNavKey = navKeyFromPath(pathWithoutLang)
+const flowNav =
+  !hideNav && currentNavKey && currentNavKey !== 'home'
+    ? getFlowNavNeighbors(currentNavKey, navOrder, navHidden)
+    : null
+
 const share = sharePage ? dict.meta.share[sharePage] : undefined
 const title = Astro.props.title ?? share?.title ?? dict.meta.siteName
 const description = Astro.props.description ?? share?.description ?? dict.meta.description
@@ -46,12 +61,28 @@ const ogLocale =
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} style="color-scheme: only light; background-color: #faf8f5">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    {/* Opt out of Android Chrome / Samsung / MIUI auto-dark (must be early in <head>) */}
     <meta name="color-scheme" content="light only" />
     <meta name="supported-color-schemes" content="light" />
+    <meta name="nightmode" content="disable" />
+    <meta name="theme-color" content="#faf8f5" />
+    <style is:inline>
+      :root,
+      html {
+        color-scheme: only light;
+        color-scheme: light only;
+        background-color: #faf8f5;
+      }
+      html,
+      body {
+        background-color: #faf8f5 !important;
+        color: #1c1917;
+      }
+    </style>
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -74,6 +105,7 @@ const ogLocale =
       href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600&family=Source+Sans+3:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
+    <slot name="head" />
     <title>{title}</title>
   </head>
   <body class="min-h-svh bg-paper text-ink">
@@ -101,11 +133,23 @@ const ogLocale =
           </div>
         </header>
       ) : (
-        <Nav lang={lang} dict={dict} pathWithoutLang={pathWithoutLang} tone={navTone} />
+        <Nav
+          lang={lang}
+          dict={dict}
+          pathWithoutLang={pathWithoutLang}
+          tone={navTone}
+          navOrder={navOrder}
+          navHidden={navHidden}
+        />
       )
     }
     <main id="main">
       <slot />
+      {
+        flowNav && (
+          <PageFlowNav lang={lang} dict={dict} prev={flowNav.prev} next={flowNav.next} />
+        )
+      }
     </main>
     {!hideNav && <Footer lang={lang} dict={dict} tone={navTone} />}
     <Analytics client:load />

@@ -70,7 +70,7 @@
     "skipToContent": "Skip to content"
   },
   "footer": {
-    "giftsNote": "Your presence is our greatest gift. Details are in the FAQ.",
+    "giftsNote": "Your presence is our greatest gift. Details are on the Contact page.",
     "contact": "Contact",
     "rights": "With love, Jan & Mafe"
   },
@@ -236,9 +236,30 @@
   "songWishes": {
     "eyebrow": "For the dance floor",
     "title": "Song wishes",
-    "subtitle": "Help us build the playlist for our celebration — search Spotify and add songs you’d love to hear.",
+    "subtitle": "Share a song that belongs on our wedding night — we’ll keep adding to the playlist as wishes come in.",
     "playlistTitle": "Wedding playlist",
-    "playlistBody": "Search Spotify and add a song to “{playlist}”. Songs can only be added, not removed."
+    "playlistBody": "Your picks are added to “{playlist}”. Songs can only be added, never removed.",
+    "listenTitle": "Our playlist",
+    "listenHint": "Listen along as the evening takes shape — open it in Spotify whenever you like.",
+    "addTitle": "Leave a song",
+    "addHint": "Search for a title or artist, select your favourites, then add them in one step.",
+    "search": "Search Spotify",
+    "searchPlaceholder": "Song or artist…",
+    "searching": "Searching…",
+    "noResults": "No tracks found. Try another search.",
+    "idleHint": "Begin with a song title or artist — two characters are enough.",
+    "add": "Add to playlist",
+    "adding": "Adding…",
+    "added": "Added to the playlist",
+    "addedCount": "Added {count} songs",
+    "addError": "Could not add this song. Please try another one.",
+    "addForbidden": "No permission to edit this playlist. Reconnect Spotify with the account that owns the Wedding playlist.",
+    "addMissingScope": "Spotify permissions are incomplete. Please reconnect Spotify in Admin and accept all permissions.",
+    "addDuplicate": "This song is already in the playlist.",
+    "choose": "Choose songs",
+    "selectedCount": "{count} selected",
+    "unavailable": "Playlist adding isn’t connected yet. Please check back soon.",
+    "openPlaylist": "Open in Spotify"
   },
   "story": {
     "title": "Our Story",
@@ -380,6 +401,8 @@
     "messagesListEyebrow": "Visible to everyone",
     "messagesListTitle": "From our guests",
     "messagesListIntro": "Approved entries are shown here on the page.",
+    "showMore": "Show {count} more",
+    "showing": "{shown} of {total} entries",
     "contactHint": "Just a private question for us — not for the page?",
     "contactLink": "Message us on Contact",
     "songsTitle": "Song wishes",
@@ -405,6 +428,51 @@
       "collapse": "Close form",
       "name": "Your name",
       "message": "Your guestbook entry",
+      "advancedToggle": "Advanced design",
+      "advancedHint": "Optional — pick a color, frame, font, and layout. The default stays simple.",
+      "themeLabel": "Color",
+      "frameLabel": "Frame",
+      "fontLabel": "Font",
+      "alignLabel": "Alignment",
+      "sizeLabel": "Size",
+      "previewLabel": "Preview",
+      "previewPlaceholder": "Your greeting will appear here…",
+      "themes": {
+        "sage": "Sage",
+        "gold": "Gold",
+        "rose": "Rose",
+        "ink": "Ink",
+        "sky": "Sky",
+        "terracotta": "Terracotta",
+        "lavender": "Lavender",
+        "champagne": "Champagne"
+      },
+      "frames": {
+        "soft": "Soft",
+        "line": "Gold line",
+        "ribbon": "Ribbon",
+        "card": "Card",
+        "paper": "Paper"
+      },
+      "fonts": {
+        "playfair": "Playfair",
+        "cormorant": "Cormorant",
+        "lora": "Lora",
+        "fraunces": "Fraunces",
+        "josefin": "Josefin",
+        "cinzel": "Cinzel",
+        "greatvibes": "Great Vibes",
+        "caveat": "Caveat"
+      },
+      "aligns": {
+        "left": "Left",
+        "center": "Centered"
+      },
+      "sizes": {
+        "cozy": "Cozy",
+        "standard": "Standard",
+        "grand": "Grand"
+      },
       "song": "Song title & artist",
       "typeComment": "Leave a message",
       "typeSong": "Suggest a song",
@@ -472,8 +540,14 @@
     }
   },
   "faq": {
+    "eyebrow": "Practical details",
     "title": "FAQ",
     "subtitle": "A few warm details to help you feel at home",
+    "listTitle": "Questions & answers",
+    "listIntro": "Tap a question to open the answer.",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
+    "empty": "No questions yet — please check back soon.",
     "links": {
       "contact": "here",
       "photos": "here",
@@ -482,56 +556,7 @@
       "rsvp": "RSVP",
       "location": "Location"
     },
-    "items": [
-      {
-        "q": "What is the dress code?",
-        "a": "Cocktail / elegant — come celebration-ready and comfortable. There are no strict color rules."
-      },
-      {
-        "q": "When and where is everything?",
-        "a": "On 26 December 2026 in Barranquilla: the ceremony begins at 7:00 PM at Iglesia de Fé y Adoración. Afterwards we celebrate from about 8:00 PM at Salón de Eventos Las Trinitarias — until 2:00 AM. You’ll find more details and maps under {location}."
-      },
-      {
-        "q": "By when do I need to RSVP?",
-        "a": "Please reply by 15 November 2026 using the personal link in your invitation — that helps us plan everything calmly. If sending the RSVP digitally doesn’t work for you, just contact us personally {contact} — we’ll gladly record it for you."
-      },
-      {
-        "q": "What if I can’t send the RSVP digitally?",
-        "a": "No problem. Just reach out to us personally {contact}, and we’ll enter your RSVP for you."
-      },
-      {
-        "q": "Do I have to come to both the ceremony and the party?",
-        "a": "No — everyone is welcome to come however and wherever they like. Just mark correctly in the RSVP on your invitation link where we should expect you."
-      },
-      {
-        "q": "Where should I stay?",
-        "a": "We expect most of you to be from Barranquilla and the surrounding area, or to have family nearby. If that isn’t your situation, please arrange accommodation yourselves as far as you can. And if you need a hand or have any questions, just reach out — we’re happy to help."
-      },
-      {
-        "q": "How do I get to the venues and home again?",
-        "a": "Please plan your own travel to and from the venues. On the ground, taxis and ride-hailing apps are a simple, reliable option."
-      },
-      {
-        "q": "Are children welcome?",
-        "a": "Children are very welcome. Your invitation includes a guest count so we can plan with care. If bringing little ones would take you over that number, please write to us {contact} — we’ll find a solution together."
-      },
-      {
-        "q": "May I bring someone with me?",
-        "a": "Extra guests are very welcome — your invitation includes a guest count so we can plan with care. If you’d go beyond that number, please write to us {contact} — we’ll find a solution together."
-      },
-      {
-        "q": "May I take and share photos?",
-        "a": "You’re very welcome to take photos and upload them {photos} after the wedding — that’s where everyone can share and browse the pictures."
-      },
-      {
-        "q": "Can I suggest a song for the playlist?",
-        "a": "Yes, please do! On {songWishes} you can add songs to our wedding playlist."
-      },
-      {
-        "q": "Who do I contact with questions?",
-        "a": "Just reach out {contact} — we’d love to hear from you."
-      }
-    ],
+    "giftsEyebrow": "With gratitude",
     "giftsTitle": "Gifts",
     "giftsBody": "Your presence is the greatest gift of all. If you’d also like to give something, we’d be so grateful for a contribution toward our future together. Please avoid material gifts if you can — we live in Germany, and shipping or transporting packages can quickly become difficult or expensive.",
     "accountName": "Account holder",
@@ -540,33 +565,46 @@
     "comingSoon": "Coming soon"
   },
   "weddingPhotos": {
+    "eyebrow": "After the celebration",
     "title": "Wedding photos",
     "subtitle": "Your moments from our day",
-    "intro": "Upload your photos and browse what everyone else has shared — they appear right away.",
+    "intro": "Swipe or use the arrows to browse guest photos — new uploads appear right away.",
+    "galleryTitle": "Guest gallery",
+    "prev": "Previous photos",
+    "next": "More photos",
     "locked": "Photo uploads open after the wedding. From {date} you can share your pictures here and see everyone’s photos.",
-    "uploadTitle": "Share your photos",
+    "uploadBadge": "Share",
+    "uploadTitle": "Upload photos",
     "empty": "No guest photos yet. Be the first to upload!",
     "form": {
-      "name": "Your name",
-      "caption": "Caption (optional)",
       "file": "Choose photos",
       "submit": "Upload",
-      "success": "Uploaded! Your photos are live below.",
+      "success": "Uploaded! Your photos are live in the gallery.",
       "error": "Upload failed. Please try again.",
-      "unavailable": "Photo uploads aren't connected yet."
+      "unavailable": "Photo uploads aren't connected yet.",
+      "expand": "Open upload",
+      "collapse": "Close upload"
     }
   },
   "contact": {
+    "eyebrow": "We're here",
     "title": "Contact",
     "subtitle": "Questions about the day? Reach out to us directly.",
+    "peopleEyebrow": "Reach us",
+    "peopleTitle": "Mafe & Jan",
+    "peopleIntro": "Call or write anytime — we’ll get back to you personally.",
     "roles": {
       "mafe": "Bride",
       "jan": "Groom"
     },
+    "faqTeaser": "Dress code, schedule, travel, and more — all in one place.",
+    "faqLink": "Open the FAQ",
     "form": {
       "badge": "Private · only to Mafe & Jan",
       "title": "Message us directly",
       "intro": "This goes only to the two of us — it won’t appear on the website. We’ll read it personally and get back to you.",
+      "expand": "Open form",
+      "collapse": "Close form",
       "name": "First and last name",
       "message": "Your message to Mafe & Jan",
       "replyTo": "How can we reach you?",
@@ -608,7 +646,42 @@
       "pictures": "Pictures",
       "spotify": "Spotify",
       "mail": "Mail",
-      "timesAndData": "Times & data"
+      "timesAndData": "Times & data",
+      "faq": "FAQ"
+    },
+    "faq": {
+      "title": "FAQ",
+      "subtitle": "Edit the questions guests see on the FAQ page.",
+      "listTitle": "Questions & answers",
+      "hint": "Answers can include links with {contact}, {location}, {photos}, {songWishes}, {guestbook}, or {rsvp}.",
+      "tokensHint": "Optional link tokens: {contact} {location} {photos} {songWishes} {guestbook} {rsvp}",
+      "statsLabel": "FAQ overview",
+      "statsTotal": "Total",
+      "statsPublished": "Published",
+      "statsDraft": "Drafts",
+      "entryLabel": "Question {n}",
+      "languagesLabel": "Language",
+      "add": "Add question",
+      "save": "Save",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this FAQ entry?",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "published": "Published on the website",
+      "publishedBadge": "Live",
+      "draftBadge": "Draft",
+      "question": "Question",
+      "answer": "Answer",
+      "langEn": "EN",
+      "langDe": "DE",
+      "langEs": "ES",
+      "emptyTitle": "No FAQ entries yet",
+      "emptyBody": "Add the first question — it appears on the public FAQ page once published.",
+      "okCreated": "FAQ entry created.",
+      "okSaved": "FAQ entry saved.",
+      "okDeleted": "FAQ entry deleted.",
+      "okMoved": "FAQ order updated.",
+      "errSave": "Could not save: {error}"
     },
     "timesAndData": {
       "title": "Times & data",
@@ -616,9 +689,17 @@
       "weddingTitle": "Wedding day",
       "tabWedding": "Wedding day",
       "tabAgenda": "Place & agenda",
-      "weddingHint": "Date and time in Barranquilla time (UTC−5). Used for the countdown and gallery unlock.",
+      "weddingHint": "Date and time in the selected timezone. Used for the countdown and gallery unlock.",
       "weddingPreviewLabel": "Current date",
       "weddingTimezone": "Barranquilla · UTC−5",
+      "timezoneLabel": "Timezone",
+      "timezoneBogota": "Barranquilla (Colombia)",
+      "timezoneBerlin": "Berlin (Germany)",
+      "timezoneMadrid": "Madrid (Spain)",
+      "timezoneNewYork": "New York (USA)",
+      "timezoneMexicoCity": "Mexico City",
+      "timezoneSaoPaulo": "São Paulo (Brazil)",
+      "timezoneUtc": "UTC",
       "weddingAt": "Date & time",
       "weddingSupporting": "Used for the countdown and gallery unlock.",
       "saveWedding": "Save",
@@ -652,6 +733,16 @@
       "okAgendaSaved": "Schedule entry saved.",
       "okAgendaCreated": "Schedule entry created.",
       "okAgendaDeleted": "Schedule entry deleted.",
+      "tabNav": "Navigation",
+      "navTitle": "Tab order",
+      "navHint": "Controls header tabs and the prev/next buttons at the bottom of each page. Hidden tabs stay reachable by direct URL.",
+      "navMoveUp": "Move up",
+      "navMoveDown": "Move down",
+      "navHide": "Hide from navigation",
+      "navShow": "Show in navigation",
+      "navHiddenBadge": "hidden",
+      "okNavOrderSaved": "Tab order saved.",
+      "okNavVisibilitySaved": "Tab visibility saved.",
       "errSave": "Could not save: {error}"
     },
     "invitations": {
@@ -808,17 +899,39 @@
       "title": "Guest photos",
       "subtitle": "Photos uploaded on the wedding photos page.",
       "openPage": "Open page",
+      "statsLabel": "Guest photos overview",
+      "statsTotal": "Photos",
+      "libraryTitle": "Library",
+      "libraryHint": "Select, delete, or review new uploads.",
       "emptyTitle": "No guest photos",
       "emptyBody": "When guests upload photos, they will show up here.",
-      "uploader": "Uploaded by",
+      "photoLabel": "Photo {n}",
+      "selectAll": "Select all",
+      "selectItem": "Select photo",
+      "selectedCount": "{count} selected",
+      "uploadTitle": "Upload photos",
+      "uploadHint": "Upload guest photos here — they appear immediately in the public gallery.",
+      "dropTitle": "Drop photos here",
+      "dropHint": "JPG, PNG, HEIC, or WebP. Multiple files at once are fine.",
+      "dropMeta": "No files selected yet",
+      "dropFilesSelected": "{count} files selected",
+      "uploadFiles": "Choose photos",
+      "uploadSubmit": "Upload",
       "delete": "Delete",
       "deleteTitle": "Delete photo?",
       "deleteConfirm": "This permanently removes the photo from the gallery and storage.",
+      "deleteSelected": "Delete selected",
+      "deleteSelectedTitle": "Delete selected photos?",
+      "deleteSelectedConfirm": "This permanently removes the selected photos from the gallery and storage.",
       "cancel": "Cancel",
       "okDeleted": "Photo deleted.",
+      "okBulkDeleted": "Selected photos deleted.",
+      "okUploaded": "Photos uploaded.",
       "errSupabase": "Supabase is not configured.",
       "errSupabaseKeys": "Supabase is not configured. Check your .env keys.",
-      "errMissingId": "Missing photo id."
+      "errMissingId": "Missing photo id.",
+      "errNoSelection": "No photos selected.",
+      "errNoFiles": "Please choose at least one photo."
     },
     "inquiries": {
       "title": "Inquiries",
@@ -908,6 +1021,8 @@
       "editTitle": "Edit comment",
       "editName": "Name",
       "editMessage": "Message",
+      "editStyleTitle": "Design",
+      "openPage": "Open guestbook",
       "save": "Save",
       "selectAll": "Select all",
       "selectEntry": "Select comment",
@@ -944,6 +1059,8 @@
       "panelLibrary": "Album library",
       "uploadTitle": "Upload photos",
       "files": "Photos & videos",
+      "dropMeta": "No files selected yet",
+      "dropFilesSelected": "{count} files selected",
       "videoHint": "Videos upload directly to storage (MP4 works best in all browsers; MOV may only play in Safari).",
       "videoBadge": "Video",
       "repairVideo": "Fix playback",

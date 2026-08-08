@@ -70,7 +70,7 @@
     "skipToContent": "Saltar al contenido"
   },
   "footer": {
-    "giftsNote": "Su presencia es el mejor regalo. Los detalles están en el FAQ.",
+    "giftsNote": "Su presencia es el mejor regalo. Los detalles están en Contacto.",
     "contact": "Contacto",
     "rights": "Con cariño, Jan & Mafe"
   },
@@ -236,9 +236,30 @@
   "songWishes": {
     "eyebrow": "Para la pista de baile",
     "title": "Peticiones de canciones",
-    "subtitle": "Ayúdennos a crear la playlist de la fiesta — busquen en Spotify y añadan las canciones que les gustaría bailar.",
+    "subtitle": "Compartan una canción que merezca nuestra noche de boda — iremos sumando a la playlist a medida que lleguen los deseos.",
     "playlistTitle": "Playlist de la boda",
-    "playlistBody": "Busquen en Spotify y añadan una canción a “{playlist}”. Solo se pueden añadir canciones, no eliminarlas."
+    "playlistBody": "Sus elecciones se añaden a “{playlist}”. Solo se pueden añadir canciones, nunca eliminarlas.",
+    "listenTitle": "Nuestra playlist",
+    "listenHint": "Escuchen cómo toma forma la noche — ábranla en Spotify cuando quieran.",
+    "addTitle": "Dejen una canción",
+    "addHint": "Busquen por título o artista, elijan sus favoritas y añádanlas en un solo paso.",
+    "search": "Buscar en Spotify",
+    "searchPlaceholder": "Canción o artista…",
+    "searching": "Buscando…",
+    "noResults": "Sin resultados. Pruebe otra búsqueda.",
+    "idleHint": "Empiecen con un título o artista — bastan dos caracteres.",
+    "add": "Añadir a la playlist",
+    "adding": "Añadiendo…",
+    "added": "Añadida a la playlist",
+    "addedCount": "Se añadieron {count} canciones",
+    "addError": "No se pudo añadir esta canción. Prueben con otra.",
+    "addForbidden": "Sin permiso para editar esta playlist. Reconecten Spotify con la cuenta dueña de la playlist Wedding.",
+    "addMissingScope": "Faltan permisos de Spotify. Reconecten Spotify en Admin y acepten todos los permisos.",
+    "addDuplicate": "Esta canción ya está en la playlist.",
+    "choose": "Elegir canciones",
+    "selectedCount": "{count} seleccionadas",
+    "unavailable": "Aún no se pueden añadir canciones a la playlist. Vuelvan pronto.",
+    "openPlaylist": "Abrir en Spotify"
   },
   "story": {
     "title": "Nuestra historia",
@@ -380,6 +401,8 @@
     "messagesListEyebrow": "Visible para todos",
     "messagesListTitle": "De nuestros invitados",
     "messagesListIntro": "Las frases aprobadas se muestran aquí en la página.",
+    "showMore": "Mostrar {count} más",
+    "showing": "{shown} de {total} frases",
     "contactHint": "¿Solo una pregunta privada para nosotros — sin publicar?",
     "contactLink": "Escríbannos en Contacto",
     "songsTitle": "Canciones",
@@ -405,6 +428,51 @@
       "collapse": "Cerrar formulario",
       "name": "Su nombre",
       "message": "Su frase para el libro",
+      "advancedToggle": "Diseño avanzado",
+      "advancedHint": "Opcional — elijan color, marco, tipografía y diseño. El estilo por defecto sigue siendo sencillo.",
+      "themeLabel": "Color",
+      "frameLabel": "Marco",
+      "fontLabel": "Tipografía",
+      "alignLabel": "Alineación",
+      "sizeLabel": "Tamaño",
+      "previewLabel": "Vista previa",
+      "previewPlaceholder": "Su saludo aparecerá aquí…",
+      "themes": {
+        "sage": "Salvia",
+        "gold": "Oro",
+        "rose": "Rosa",
+        "ink": "Tinta",
+        "sky": "Cielo",
+        "terracotta": "Terracota",
+        "lavender": "Lavanda",
+        "champagne": "Champán"
+      },
+      "frames": {
+        "soft": "Suave",
+        "line": "Línea dorada",
+        "ribbon": "Cinta",
+        "card": "Tarjeta",
+        "paper": "Papel"
+      },
+      "fonts": {
+        "playfair": "Playfair",
+        "cormorant": "Cormorant",
+        "lora": "Lora",
+        "fraunces": "Fraunces",
+        "josefin": "Josefin",
+        "cinzel": "Cinzel",
+        "greatvibes": "Great Vibes",
+        "caveat": "Caveat"
+      },
+      "aligns": {
+        "left": "Izquierda",
+        "center": "Centrado"
+      },
+      "sizes": {
+        "cozy": "Compacto",
+        "standard": "Estándar",
+        "grand": "Grande"
+      },
       "song": "Canción y artista",
       "typeComment": "Dejar un mensaje",
       "typeSong": "Sugerir una canción",
@@ -472,8 +540,14 @@
     }
   },
   "faq": {
+    "eyebrow": "Detalles prácticos",
     "title": "FAQ",
     "subtitle": "Algunos detalles con cariño para que se sientan como en casa",
+    "listTitle": "Preguntas y respuestas",
+    "listIntro": "Toquen una pregunta para ver la respuesta.",
+    "expandAll": "Abrir todo",
+    "collapseAll": "Cerrar todo",
+    "empty": "Aún no hay preguntas — vuelvan pronto.",
     "links": {
       "contact": "aquí",
       "photos": "aquí",
@@ -482,56 +556,7 @@
       "rsvp": "Confirmación",
       "location": "Lugar"
     },
-    "items": [
-      {
-        "q": "¿Cuál es el código de vestimenta?",
-        "a": "Cóctel / elegante — vengan festivos y cómodos. No hay reglas estrictas de color."
-      },
-      {
-        "q": "¿Cuándo y dónde es cada cosa?",
-        "a": "El 26 de diciembre de 2026 en Barranquilla: la ceremonia empieza a las 7:00 p. m. en la Iglesia de Fé y Adoración. Después celebramos desde aproximadamente las 8:00 p. m. en el Salón de Eventos Las Trinitarias — hasta las 2:00 a. m. Más detalles y mapas están en {location}."
-      },
-      {
-        "q": "¿Hasta cuándo debo confirmar?",
-        "a": "Por favor confirmen antes del 15 de noviembre de 2026 con el enlace personal de su invitación — así podemos planificar con calma. Si no pueden enviar la confirmación digital, contáctennos personalmente {contact} — con gusto la registramos por ustedes."
-      },
-      {
-        "q": "¿Y si no puedo enviar la confirmación digital?",
-        "a": "No hay problema. Escríbannos personalmente {contact} y registramos su confirmación por ustedes."
-      },
-      {
-        "q": "¿Tengo que ir a la ceremonia y a la fiesta?",
-        "a": "No — cada quien puede venir como y a donde quiera. Solo indiquen correctamente en la confirmación de su enlace de invitación dónde debemos esperarles."
-      },
-      {
-        "q": "¿Dónde me alojaré?",
-        "a": "Asumimos que la mayoría viene de Barranquilla y alrededores, o tiene familia cerca. Si no es su caso, por favor organícense el alojamiento ustedes mismos en la medida de lo posible. Y si necesitan ayuda o tienen dudas, escríbannos cuando quieran — con gusto les apoyamos."
-      },
-      {
-        "q": "¿Cómo llego a los lugares y de regreso a casa?",
-        "a": "Cada quien es responsable de planificar su ida y vuelta. En la ciudad, taxis y apps de transporte son una opción sencilla y confiable."
-      },
-      {
-        "q": "¿Hay niños?",
-        "a": "Los niños son muy bienvenidos. En su invitación hay un número de personas para que podamos planificar con cariño. Si al venir con niños superarían ese número, por favor escríbannos {contact} — juntos encontramos una solución."
-      },
-      {
-        "q": "¿Puedo traer a alguien?",
-        "a": "Los invitados adicionales son muy bienvenidos — en su invitación hay un número de personas para que podamos planificar con cariño. Si superarían ese número, por favor escríbannos {contact} — juntos encontramos una solución."
-      },
-      {
-        "q": "¿Puedo tomar y compartir fotos?",
-        "a": "Con mucho gusto pueden tomar fotos y subirlas {photos} después de la boda — allí todos pueden compartir y ver las imágenes."
-      },
-      {
-        "q": "¿Puedo sugerir una canción para la playlist?",
-        "a": "¡Sí, por favor! En {songWishes} pueden agregar canciones a nuestra playlist de la boda."
-      },
-      {
-        "q": "¿A quién escribo si tengo dudas?",
-        "a": "Escríbannos {contact} — nos encantará ayudarles."
-      }
-    ],
+    "giftsEyebrow": "Con gratitud",
     "giftsTitle": "Regalos",
     "giftsBody": "Su presencia es el mejor regalo. Si además quieren obsequiarnos algo, nos haría mucha ilusión una aportación a nuestro futuro juntos. Por favor eviten regalos materiales si pueden — vivimos en Alemania, y el transporte suele ser complicado o costoso.",
     "accountName": "Titular",
@@ -540,33 +565,46 @@
     "comingSoon": "Coming soon"
   },
   "weddingPhotos": {
+    "eyebrow": "Después de la fiesta",
     "title": "Fotos de la boda",
     "subtitle": "Sus momentos de nuestro día",
-    "intro": "Suban sus fotos y vean lo que todos han compartido — aparecen de inmediato.",
+    "intro": "Deslicen o usen las flechas para recorrer las fotos — las nuevas aparecen de inmediato.",
+    "galleryTitle": "Galería de invitados",
+    "prev": "Fotos anteriores",
+    "next": "Más fotos",
     "locked": "Las subidas de fotos se abren después de la boda. Desde el {date} podrán compartir sus fotos aquí y ver las de todos.",
-    "uploadTitle": "Compartir fotos",
+    "uploadBadge": "Compartir",
+    "uploadTitle": "Subir fotos",
     "empty": "Aún no hay fotos de invitados. ¡Sean los primeros!",
     "form": {
-      "name": "Su nombre",
-      "caption": "Pie de foto (opcional)",
       "file": "Elegir fotos",
       "submit": "Subir",
-      "success": "¡Subido! Sus fotos ya aparecen abajo.",
+      "success": "¡Subido! Sus fotos ya aparecen en la galería.",
       "error": "Error al subir. Inténtelo de nuevo.",
-      "unavailable": "Las subidas aún no están conectadas."
+      "unavailable": "Las subidas aún no están conectadas.",
+      "expand": "Abrir subida",
+      "collapse": "Cerrar subida"
     }
   },
   "contact": {
+    "eyebrow": "Estamos aquí",
     "title": "Contacto",
     "subtitle": "¿Dudas sobre el día? Escríbannos directamente a nosotros.",
+    "peopleEyebrow": "Contáctennos",
+    "peopleTitle": "Mafe & Jan",
+    "peopleIntro": "Llamen o escriban cuando quieran — les respondemos personalmente.",
     "roles": {
       "mafe": "Novia",
       "jan": "Novio"
     },
+    "faqTeaser": "Código de vestimenta, horario, transporte y más — todo en un solo lugar.",
+    "faqLink": "Abrir el FAQ",
     "form": {
       "badge": "Privado · solo para Mafe y Jan",
       "title": "Escríbannos directamente",
       "intro": "Este mensaje llega solo a nosotros dos — no aparece en el sitio. Lo leemos personalmente y les respondemos.",
+      "expand": "Abrir formulario",
+      "collapse": "Cerrar formulario",
       "name": "Nombre y apellido",
       "message": "Su mensaje para Mafe y Jan",
       "replyTo": "¿Cómo podemos contactarles?",
@@ -608,7 +646,42 @@
       "pictures": "Fotos",
       "spotify": "Spotify",
       "mail": "Correo",
-      "timesAndData": "Horarios y datos"
+      "timesAndData": "Horarios y datos",
+      "faq": "FAQ"
+    },
+    "faq": {
+      "title": "FAQ",
+      "subtitle": "Editen las preguntas que ven los invitados en la página FAQ.",
+      "listTitle": "Preguntas y respuestas",
+      "hint": "Las respuestas pueden incluir enlaces con {contact}, {location}, {photos}, {songWishes}, {guestbook} o {rsvp}.",
+      "tokensHint": "Tokens opcionales: {contact} {location} {photos} {songWishes} {guestbook} {rsvp}",
+      "statsLabel": "Resumen FAQ",
+      "statsTotal": "Total",
+      "statsPublished": "Publicadas",
+      "statsDraft": "Borradores",
+      "entryLabel": "Pregunta {n}",
+      "languagesLabel": "Idioma",
+      "add": "Añadir pregunta",
+      "save": "Guardar",
+      "delete": "Eliminar",
+      "deleteConfirm": "¿Eliminar esta entrada del FAQ?",
+      "moveUp": "Subir",
+      "moveDown": "Bajar",
+      "published": "Publicada en el sitio",
+      "publishedBadge": "En vivo",
+      "draftBadge": "Borrador",
+      "question": "Pregunta",
+      "answer": "Respuesta",
+      "langEn": "EN",
+      "langDe": "DE",
+      "langEs": "ES",
+      "emptyTitle": "Aún no hay entradas FAQ",
+      "emptyBody": "Añadan la primera pregunta — aparece en la página pública cuando esté publicada.",
+      "okCreated": "Entrada FAQ creada.",
+      "okSaved": "Entrada FAQ guardada.",
+      "okDeleted": "Entrada FAQ eliminada.",
+      "okMoved": "Orden FAQ actualizado.",
+      "errSave": "No se pudo guardar: {error}"
     },
     "timesAndData": {
       "title": "Horarios y datos",
@@ -616,9 +689,17 @@
       "weddingTitle": "Día de la boda",
       "tabWedding": "Día de la boda",
       "tabAgenda": "Lugar y agenda",
-      "weddingHint": "Fecha y hora en hora de Barranquilla (UTC−5). Afecta la cuenta regresiva y la apertura de la galería.",
+      "weddingHint": "Fecha y hora en la zona horaria elegida. Afecta la cuenta regresiva y la apertura de la galería.",
       "weddingPreviewLabel": "Fecha actual",
       "weddingTimezone": "Barranquilla · UTC−5",
+      "timezoneLabel": "Zona horaria",
+      "timezoneBogota": "Barranquilla (Colombia)",
+      "timezoneBerlin": "Berlín (Alemania)",
+      "timezoneMadrid": "Madrid (España)",
+      "timezoneNewYork": "Nueva York (EE. UU.)",
+      "timezoneMexicoCity": "Ciudad de México",
+      "timezoneSaoPaulo": "São Paulo (Brasil)",
+      "timezoneUtc": "UTC",
       "weddingAt": "Fecha y hora",
       "weddingSupporting": "Se usa para la cuenta regresiva y la apertura de la galería.",
       "saveWedding": "Guardar",
@@ -652,6 +733,16 @@
       "okAgendaSaved": "Entrada de horario guardada.",
       "okAgendaCreated": "Entrada de horario creada.",
       "okAgendaDeleted": "Entrada de horario eliminada.",
+      "tabNav": "Navegación",
+      "navTitle": "Orden de pestañas",
+      "navHint": "Controla las pestañas del encabezado y los botones anterior/siguiente al final de cada página. Las pestañas ocultas siguen accesibles por URL directa.",
+      "navMoveUp": "Subir",
+      "navMoveDown": "Bajar",
+      "navHide": "Ocultar de la navegación",
+      "navShow": "Mostrar en la navegación",
+      "navHiddenBadge": "oculto",
+      "okNavOrderSaved": "Orden de pestañas guardado.",
+      "okNavVisibilitySaved": "Visibilidad de pestañas guardada.",
       "errSave": "No se pudo guardar: {error}"
     },
     "invitations": {
@@ -808,17 +899,39 @@
       "title": "Fotos de invitados",
       "subtitle": "Fotos subidas en la página de fotos de la boda.",
       "openPage": "Abrir página",
+      "statsLabel": "Resumen de fotos de invitados",
+      "statsTotal": "Fotos",
+      "libraryTitle": "Biblioteca",
+      "libraryHint": "Seleccionar, eliminar o revisar nuevas subidas.",
       "emptyTitle": "Sin fotos de invitados",
       "emptyBody": "Cuando los invitados suban fotos, aparecerán aquí.",
-      "uploader": "Subido por",
+      "photoLabel": "Foto {n}",
+      "selectAll": "Seleccionar todo",
+      "selectItem": "Seleccionar foto",
+      "selectedCount": "{count} seleccionadas",
+      "uploadTitle": "Subir fotos",
+      "uploadHint": "Suban fotos aquí — aparecen de inmediato en la galería pública.",
+      "dropTitle": "Suelten fotos aquí",
+      "dropHint": "JPG, PNG, HEIC o WebP. Pueden elegir varias a la vez.",
+      "dropMeta": "Aún no hay archivos seleccionados",
+      "dropFilesSelected": "{count} archivos seleccionados",
+      "uploadFiles": "Elegir fotos",
+      "uploadSubmit": "Subir",
       "delete": "Eliminar",
       "deleteTitle": "¿Eliminar foto?",
       "deleteConfirm": "Esto elimina la foto de forma permanente de la galería y del almacenamiento.",
+      "deleteSelected": "Eliminar selección",
+      "deleteSelectedTitle": "¿Eliminar fotos seleccionadas?",
+      "deleteSelectedConfirm": "Esto elimina de forma permanente las fotos seleccionadas de la galería y del almacenamiento.",
       "cancel": "Cancelar",
       "okDeleted": "Foto eliminada.",
+      "okBulkDeleted": "Fotos seleccionadas eliminadas.",
+      "okUploaded": "Fotos subidas.",
       "errSupabase": "Supabase no está configurado.",
       "errSupabaseKeys": "Supabase no está configurado. Revisen las claves en .env.",
-      "errMissingId": "Falta el id de la foto."
+      "errMissingId": "Falta el id de la foto.",
+      "errNoSelection": "No hay fotos seleccionadas.",
+      "errNoFiles": "Elijan al menos una foto."
     },
     "inquiries": {
       "title": "Consultas",
@@ -908,6 +1021,8 @@
       "editTitle": "Editar comentario",
       "editName": "Nombre",
       "editMessage": "Mensaje",
+      "editStyleTitle": "Diseño",
+      "openPage": "Abrir libro de firmas",
       "save": "Guardar",
       "selectAll": "Seleccionar todo",
       "selectEntry": "Seleccionar comentario",
@@ -944,6 +1059,8 @@
       "panelLibrary": "Biblioteca del álbum",
       "uploadTitle": "Subir fotos",
       "files": "Fotos y videos",
+      "dropMeta": "Aún no hay archivos seleccionados",
+      "dropFilesSelected": "{count} archivos seleccionados",
       "videoHint": "Los videos se suben directo al almacenamiento (MP4 funciona mejor; MOV a veces solo en Safari).",
       "videoBadge": "Video",
       "repairVideo": "Reparar reproducción",

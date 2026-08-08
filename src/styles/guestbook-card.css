@@ -1,0 +1,258 @@
+/* Shared guestbook entry card styles (public page + admin preview) */
+
+.gb-card {
+  --gb-accent: #5f6f52;
+  --gb-accent-soft: color-mix(in srgb, #5f6f52 14%, white);
+  --gb-ink: #2a241c;
+  --gb-line: #e7e2d9;
+  --gb-muted: #6b6358;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'Source Sans 3', sans-serif;
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  padding: 1.25rem 1.2rem 1.3rem;
+  border-radius: 1.15rem;
+  border: 1px solid color-mix(in srgb, var(--gb-line) 85%, transparent);
+  background: color-mix(in srgb, white 82%, var(--gb-accent-soft));
+  box-shadow: 0 14px 28px -26px rgba(42, 36, 28, 0.55);
+  color: var(--gb-ink);
+}
+
+.gb-card[data-theme='sage'] {
+  --gb-accent: #5f6f52;
+  --gb-accent-soft: color-mix(in srgb, #5f6f52 14%, white);
+}
+.gb-card[data-theme='gold'] {
+  --gb-accent: #c4a484;
+  --gb-accent-soft: color-mix(in srgb, #c4a484 16%, white);
+}
+.gb-card[data-theme='rose'] {
+  --gb-accent: #c4848f;
+  --gb-accent-soft: color-mix(in srgb, #c4848f 14%, white);
+}
+.gb-card[data-theme='ink'] {
+  --gb-accent: #2a241c;
+  --gb-accent-soft: color-mix(in srgb, #2a241c 6%, white);
+}
+.gb-card[data-theme='sky'] {
+  --gb-accent: #7a9bb5;
+  --gb-accent-soft: color-mix(in srgb, #7a9bb5 14%, white);
+}
+.gb-card[data-theme='terracotta'] {
+  --gb-accent: #b8795c;
+  --gb-accent-soft: color-mix(in srgb, #b8795c 14%, white);
+}
+.gb-card[data-theme='lavender'] {
+  --gb-accent: #9a8bb8;
+  --gb-accent-soft: color-mix(in srgb, #9a8bb8 14%, white);
+}
+.gb-card[data-theme='champagne'] {
+  --gb-accent: #c4b18a;
+  --gb-accent-soft: color-mix(in srgb, #c4b18a 16%, white);
+}
+
+.gb-card[data-frame='line'] {
+  border-color: color-mix(in srgb, var(--gb-accent) 42%, var(--gb-line));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gb-accent) 18%, transparent);
+}
+
+.gb-card[data-frame='ribbon'] {
+  border-color: color-mix(in srgb, var(--gb-accent) 28%, var(--gb-line));
+  background:
+    linear-gradient(180deg, var(--gb-accent-soft) 0%, transparent 38%),
+    color-mix(in srgb, white 86%, var(--gb-accent-soft));
+}
+
+.gb-card[data-frame='card'] {
+  border-radius: 0.65rem;
+  border-color: color-mix(in srgb, var(--gb-accent) 30%, var(--gb-line));
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--gb-accent) 18%, transparent),
+    0 16px 30px -24px rgba(42, 36, 28, 0.55);
+}
+
+.gb-card[data-frame='paper'] {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--gb-line) 70%, var(--gb-accent));
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 1.55rem,
+      color-mix(in srgb, var(--gb-accent) 8%, transparent) 1.55rem,
+      color-mix(in srgb, var(--gb-accent) 8%, transparent) calc(1.55rem + 1px)
+    ),
+    color-mix(in srgb, white 88%, var(--gb-accent-soft));
+}
+
+.gb-card__accent {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 0.22rem;
+  background: linear-gradient(90deg, transparent, var(--gb-accent), transparent);
+  opacity: 0.85;
+}
+
+.gb-card[data-frame='soft'] .gb-card__accent {
+  opacity: 0.45;
+}
+
+.gb-card[data-frame='paper'] .gb-card__accent {
+  display: none;
+}
+
+.gb-card__head {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-width: 0;
+}
+
+.gb-card[data-align='center'] .gb-card__head {
+  flex-direction: column;
+  text-align: center;
+}
+
+.gb-card[data-align='center'] .gb-card__message {
+  text-align: center;
+}
+
+.gb-card__avatar {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 2.55rem;
+  height: 2.55rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--gb-accent) 35%, var(--gb-line));
+  background: var(--gb-accent-soft);
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  color: var(--gb-accent);
+}
+
+.gb-card[data-theme='ink'] .gb-card__avatar {
+  color: #2a241c;
+}
+
+.gb-card__meta {
+  min-width: 0;
+}
+
+.gb-card__name {
+  margin: 0;
+  font-family: var(--gb-font, var(--font-display), Georgia, serif);
+  font-size: 1.2rem;
+  line-height: 1.2;
+  color: var(--gb-ink);
+  overflow-wrap: anywhere;
+}
+
+.gb-card[data-font='playfair'] {
+  --gb-font: 'Playfair Display', Georgia, serif;
+}
+.gb-card[data-font='cormorant'] {
+  --gb-font: 'Cormorant Garamond', Georgia, serif;
+}
+.gb-card[data-font='lora'] {
+  --gb-font: Lora, Georgia, serif;
+}
+.gb-card[data-font='fraunces'] {
+  --gb-font: Fraunces, Georgia, serif;
+}
+.gb-card[data-font='josefin'] {
+  --gb-font: 'Josefin Sans', 'Source Sans 3', sans-serif;
+}
+.gb-card[data-font='cinzel'] {
+  --gb-font: Cinzel, 'Times New Roman', serif;
+}
+.gb-card[data-font='greatvibes'] {
+  --gb-font: 'Great Vibes', cursive;
+}
+.gb-card[data-font='caveat'] {
+  --gb-font: Caveat, cursive;
+}
+
+.gb-card[data-font='greatvibes'] .gb-card__name {
+  font-size: 1.55rem;
+  font-weight: 400;
+}
+
+.gb-card[data-font='caveat'] .gb-card__name {
+  font-size: 1.45rem;
+  font-weight: 600;
+}
+
+.gb-card[data-font='cinzel'] .gb-card__name {
+  letter-spacing: 0.04em;
+  font-weight: 500;
+}
+
+.gb-card__date {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.02em;
+  color: #6b6358;
+  font-family: var(--font-body), 'Source Sans 3', sans-serif;
+}
+
+.gb-card__message {
+  margin: 0.7rem 0 0;
+  font-family: var(--gb-font, var(--font-body), 'Source Sans 3', sans-serif);
+  font-size: 0.98rem;
+  line-height: 1.6;
+  color: var(--gb-muted);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.gb-card[data-font='greatvibes'] .gb-card__message {
+  font-size: 1.35rem;
+  line-height: 1.45;
+}
+
+.gb-card[data-font='caveat'] .gb-card__message {
+  font-size: 1.2rem;
+  line-height: 1.45;
+}
+
+.gb-card[data-font='cormorant'] .gb-card__message,
+.gb-card[data-font='lora'] .gb-card__message,
+.gb-card[data-font='fraunces'] .gb-card__message,
+.gb-card[data-font='playfair'] .gb-card__message {
+  font-size: 1.05rem;
+}
+
+.gb-card[data-size='cozy'] .gb-card__name {
+  font-size: 1.05rem;
+}
+
+.gb-card[data-size='grand'] .gb-card__name {
+  font-size: 1.4rem;
+}
+
+.gb-card[data-size='cozy'] .gb-card__message {
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.gb-card[data-size='grand'] .gb-card__message {
+  font-size: 1.12rem;
+  line-height: 1.7;
+}
+
+.gb-card[data-size='cozy'] {
+  padding: 1rem 1.05rem 1.1rem;
+}
+
+.gb-card[data-size='grand'] {
+  padding: 1.45rem 1.35rem 1.5rem;
+}
+
+.gb-card[data-preview='true'] {
+  height: auto;
+  box-shadow: none;
+}

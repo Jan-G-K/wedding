@@ -70,7 +70,7 @@
     "skipToContent": "Zum Inhalt springen"
   },
   "footer": {
-    "giftsNote": "Eure Anwesenheit ist das schönste Geschenk. Details findet ihr in den FAQ.",
+    "giftsNote": "Eure Anwesenheit ist das schönste Geschenk. Details findet ihr unter Kontakt.",
     "contact": "Kontakt",
     "rights": "Mit Liebe, Jan & Mafe"
   },
@@ -236,9 +236,30 @@
   "songWishes": {
     "eyebrow": "Für die Tanzfläche",
     "title": "Songwünsche",
-    "subtitle": "Helft uns die Playlist für unsere Feier zu gestalten — sucht auf Spotify und fügt Songs hinzu, die ihr gerne hören möchtet.",
+    "subtitle": "Teilt einen Song, der zu unserer Hochzeitsnacht gehört — wir erweitern die Playlist, sobald Wünsche eingehen.",
     "playlistTitle": "Wedding-Playlist",
-    "playlistBody": "Sucht auf Spotify und fügt einen Song zu „{playlist}“ hinzu. Songs können nur hinzugefügt, nicht gelöscht werden."
+    "playlistBody": "Eure Auswahl landet in „{playlist}“. Songs können nur hinzugefügt, nie gelöscht werden.",
+    "listenTitle": "Unsere Playlist",
+    "listenHint": "Hört mit, wie der Abend Gestalt annimmt — öffnet sie jederzeit in Spotify.",
+    "addTitle": "Einen Song hinterlassen",
+    "addHint": "Sucht nach Titel oder Künstler, wählt eure Favoriten und fügt sie in einem Schritt hinzu.",
+    "search": "Auf Spotify suchen",
+    "searchPlaceholder": "Song oder Künstler…",
+    "searching": "Suche läuft…",
+    "noResults": "Keine Treffer. Bitte anders suchen.",
+    "idleHint": "Beginnt mit einem Songtitel oder Künstler — zwei Zeichen reichen.",
+    "add": "Zur Playlist hinzufügen",
+    "adding": "Wird hinzugefügt…",
+    "added": "Zur Playlist hinzugefügt",
+    "addedCount": "{count} Songs hinzugefügt",
+    "addError": "Song konnte nicht hinzugefügt werden. Bitte einen anderen versuchen.",
+    "addForbidden": "Keine Berechtigung für diese Playlist. Spotify erneut verbinden — mit dem Konto, dem die Wedding-Playlist gehört.",
+    "addMissingScope": "Spotify-Rechte sind unvollständig. Bitte in Admin erneut verbinden und alle Berechtigungen akzeptieren.",
+    "addDuplicate": "Dieser Song ist schon in der Playlist.",
+    "choose": "Songs auswählen",
+    "selectedCount": "{count} ausgewählt",
+    "unavailable": "Playlist-Hinzufügen ist noch nicht verbunden. Bitte später erneut schauen.",
+    "openPlaylist": "In Spotify öffnen"
   },
   "story": {
     "title": "Unsere Geschichte",
@@ -380,6 +401,8 @@
     "messagesListEyebrow": "Sichtbar für alle",
     "messagesListTitle": "Von unseren Gästen",
     "messagesListIntro": "Freigegebene Einträge erscheinen hier auf der Seite.",
+    "showMore": "{count} weitere anzeigen",
+    "showing": "{shown} von {total} Einträgen",
     "contactHint": "Nur eine private Frage an uns — ohne Veröffentlichung?",
     "contactLink": "Schreibt uns unter Kontakt",
     "songsTitle": "Songwünsche",
@@ -405,6 +428,51 @@
       "collapse": "Formular schließen",
       "name": "Euer Name",
       "message": "Euer Eintrag fürs Gästebuch",
+      "advancedToggle": "Erweiterte Gestaltung",
+      "advancedHint": "Optional — Farbe, Rahmen, Schrift und Layout anpassen. Standard bleibt schlicht.",
+      "themeLabel": "Farbe",
+      "frameLabel": "Rahmen",
+      "fontLabel": "Schrift",
+      "alignLabel": "Ausrichtung",
+      "sizeLabel": "Größe",
+      "previewLabel": "Vorschau",
+      "previewPlaceholder": "Euer Gruß erscheint hier…",
+      "themes": {
+        "sage": "Salbei",
+        "gold": "Gold",
+        "rose": "Rose",
+        "ink": "Tinte",
+        "sky": "Himmel",
+        "terracotta": "Terrakotta",
+        "lavender": "Lavendel",
+        "champagne": "Champagner"
+      },
+      "frames": {
+        "soft": "Weich",
+        "line": "Goldlinie",
+        "ribbon": "Band",
+        "card": "Karte",
+        "paper": "Papier"
+      },
+      "fonts": {
+        "playfair": "Playfair",
+        "cormorant": "Cormorant",
+        "lora": "Lora",
+        "fraunces": "Fraunces",
+        "josefin": "Josefin",
+        "cinzel": "Cinzel",
+        "greatvibes": "Great Vibes",
+        "caveat": "Caveat"
+      },
+      "aligns": {
+        "left": "Links",
+        "center": "Zentriert"
+      },
+      "sizes": {
+        "cozy": "Kompakt",
+        "standard": "Standard",
+        "grand": "Groß"
+      },
       "song": "Songtitel & Künstler",
       "typeComment": "Nachricht hinterlassen",
       "typeSong": "Song vorschlagen",
@@ -472,8 +540,14 @@
     }
   },
   "faq": {
+    "eyebrow": "Praktische Infos",
     "title": "FAQ",
     "subtitle": "Alles Wichtige — mit Liebe zusammengefasst",
+    "listTitle": "Fragen & Antworten",
+    "listIntro": "Tippt auf eine Frage, um die Antwort zu öffnen.",
+    "expandAll": "Alle öffnen",
+    "collapseAll": "Alle schließen",
+    "empty": "Noch keine Fragen — schaut bitte bald wieder vorbei.",
     "links": {
       "contact": "hier",
       "photos": "hier",
@@ -482,56 +556,7 @@
       "rsvp": "Zusage",
       "location": "Ort & Ablauf"
     },
-    "items": [
-      {
-        "q": "Was ist der Dresscode?",
-        "a": "Cocktail / elegant — kommt gerne feierlich und so, wie ihr euch wohlfühlt. Es gibt keine strengen Farbregeln."
-      },
-      {
-        "q": "Wann und wo ist was?",
-        "a": "Am 26. Dezember 2026 in Barranquilla: Die Trauung beginnt um 19:00 Uhr in der Iglesia de Fé y Adoración. Im Anschluss feiern wir ab ca. 20:00 Uhr im Salón de Eventos Las Trinitarias — bis 02:00 Uhr. Mehr Details und Karten findet ihr unter {location}."
-      },
-      {
-        "q": "Bis wann muss ich zusagen?",
-        "a": "Bitte antwortet uns bis zum 15. November 2026 über den persönlichen Link in eurer Einladung — so können wir alles in Ruhe planen. Sollte die digitale Zusage bei euch nicht klappen, kontaktiert uns gerne persönlich {contact} — wir übernehmen das für euch."
-      },
-      {
-        "q": "Was, wenn ich die Zusage nicht digital senden kann?",
-        "a": "Kein Problem. Meldet euch einfach persönlich bei uns {contact}, und wir tragen eure Zusage für euch ein."
-      },
-      {
-        "q": "Muss ich zur Trauung und zur Feier kommen?",
-        "a": "Nein — jeder darf kommen, wie und wohin er möchte. Gebt bitte nur in der Zusage über euren Einladungslink korrekt an, wo wir euch erwarten dürfen."
-      },
-      {
-        "q": "Wo soll ich übernachten?",
-        "a": "Wir gehen davon aus, dass die meisten von euch aus Barranquilla und der Umgebung kommen oder Familie in der Nähe haben. Falls das bei euch anders ist, kümmert euch bitte soweit möglich selbst um eine Unterkunft. Und wenn ihr Hilfe braucht oder Fragen habt: meldet euch jederzeit bei uns — wir freuen uns, euch zu unterstützen."
-      },
-      {
-        "q": "Wie komme ich zu den Orten und nach Hause?",
-        "a": "Für An- und Abreise seid ihr bitte selbst verantwortlich. Vor Ort sind Taxis und Ride-Hailing eine einfache und zuverlässige Option."
-      },
-      {
-        "q": "Sind Kinder willkommen?",
-        "a": "Kinder sind uns herzlich willkommen. In eurer Einladung steht eine Personenanzahl, damit wir gut planen können. Solltet ihr mit den Kindern darüber hinausgehen, schreibt uns bitte kurz {contact} — dann finden wir gemeinsam eine Lösung."
-      },
-      {
-        "q": "Darf ich jemanden mitbringen?",
-        "a": "Zusätzliche Gäste sind uns herzlich willkommen — in eurer Einladung steht eine Personenanzahl, damit wir gut planen können. Solltet ihr darüber hinausgehen, schreibt uns bitte kurz {contact} — dann finden wir gemeinsam eine Lösung."
-      },
-      {
-        "q": "Darf ich Fotos machen und teilen?",
-        "a": "Gerne dürft ihr Fotos machen und sie nach der Hochzeit {photos} hochladen — dort könnt ihr teilen und alle Bilder anschauen."
-      },
-      {
-        "q": "Kann ich einen Song für die Playlist vorschlagen?",
-        "a": "Ja, sehr gerne! Unter {songWishes} könnt ihr Songs zu unserer Wedding-Playlist hinzufügen."
-      },
-      {
-        "q": "Wen kontaktiere ich bei Fragen?",
-        "a": "Am liebsten direkt {contact} — wir helfen euch gerne weiter."
-      }
-    ],
+    "giftsEyebrow": "Mit Dankbarkeit",
     "giftsTitle": "Geschenke",
     "giftsBody": "Eure Anwesenheit ist für uns das größte Geschenk. Wenn ihr uns zusätzlich etwas schenken möchtet, freuen wir uns sehr über einen Beitrag für unsere gemeinsame Zukunft. Bitte verzichtet wenn möglich auf materielle Geschenke — wir leben in Deutschland, und der Transport wäre sonst oft schwierig oder kostspielig.",
     "accountName": "Kontoinhaber",
@@ -540,33 +565,46 @@
     "comingSoon": "Coming soon"
   },
   "weddingPhotos": {
+    "eyebrow": "Nach dem Fest",
     "title": "Hochzeitsfotos",
     "subtitle": "Eure Momente von unserem Tag",
-    "intro": "Ladet eure Fotos hoch und seht, was alle anderen geteilt haben — sie erscheinen sofort.",
+    "intro": "Wischt oder tippt die Pfeile, um durch die Gästefotos zu blättern — neue Bilder erscheinen sofort.",
+    "galleryTitle": "Gästegalerie",
+    "prev": "Frühere Fotos",
+    "next": "Weitere Fotos",
     "locked": "Foto-Uploads öffnen nach der Hochzeit. Ab dem {date} könnt ihr hier eure Bilder teilen und alle Fotos ansehen.",
-    "uploadTitle": "Fotos teilen",
+    "uploadBadge": "Teilen",
+    "uploadTitle": "Fotos hochladen",
     "empty": "Noch keine Gästefotos. Seid die Ersten!",
     "form": {
-      "name": "Euer Name",
-      "caption": "Bildunterschrift (optional)",
       "file": "Fotos auswählen",
       "submit": "Hochladen",
-      "success": "Hochgeladen! Eure Fotos sind unten sichtbar.",
+      "success": "Hochgeladen! Eure Fotos sind in der Galerie sichtbar.",
       "error": "Upload fehlgeschlagen. Bitte erneut versuchen.",
-      "unavailable": "Uploads sind noch nicht verbunden."
+      "unavailable": "Uploads sind noch nicht verbunden.",
+      "expand": "Upload öffnen",
+      "collapse": "Upload schließen"
     }
   },
   "contact": {
+    "eyebrow": "Wir sind für euch da",
     "title": "Kontakt",
     "subtitle": "Fragen zum Tag? Meldet euch gerne direkt bei uns.",
+    "peopleEyebrow": "Erreicht uns",
+    "peopleTitle": "Mafe & Jan",
+    "peopleIntro": "Ruft an oder schreibt — wir melden uns persönlich bei euch.",
     "roles": {
       "mafe": "Braut",
       "jan": "Bräutigam"
     },
+    "faqTeaser": "Dresscode, Ablauf, Anreise und mehr — alles an einem Ort.",
+    "faqLink": "FAQ öffnen",
     "form": {
       "badge": "Privat · nur an Mafe & Jan",
       "title": "Direkt an uns schreiben",
       "intro": "Diese Nachricht geht nur an uns beide — sie erscheint nicht auf der Website. Wir lesen sie persönlich und melden uns bei euch.",
+      "expand": "Formular öffnen",
+      "collapse": "Formular schließen",
       "name": "Vor- und Nachname",
       "message": "Eure Nachricht an Mafe & Jan",
       "replyTo": "Wie erreichen wir euch?",
@@ -608,7 +646,42 @@
       "pictures": "Fotos",
       "spotify": "Spotify",
       "mail": "E-Mail",
-      "timesAndData": "Zeiten & Daten"
+      "timesAndData": "Zeiten & Daten",
+      "faq": "FAQ"
+    },
+    "faq": {
+      "title": "FAQ",
+      "subtitle": "Fragen und Antworten bearbeiten, die Gäste auf der FAQ-Seite sehen.",
+      "listTitle": "Fragen & Antworten",
+      "hint": "Antworten können Links mit {contact}, {location}, {photos}, {songWishes}, {guestbook} oder {rsvp} enthalten.",
+      "tokensHint": "Optionale Link-Tokens: {contact} {location} {photos} {songWishes} {guestbook} {rsvp}",
+      "statsLabel": "FAQ-Übersicht",
+      "statsTotal": "Gesamt",
+      "statsPublished": "Veröffentlicht",
+      "statsDraft": "Entwürfe",
+      "entryLabel": "Frage {n}",
+      "languagesLabel": "Sprache",
+      "add": "Frage hinzufügen",
+      "save": "Speichern",
+      "delete": "Löschen",
+      "deleteConfirm": "Diesen FAQ-Eintrag wirklich löschen?",
+      "moveUp": "Nach oben",
+      "moveDown": "Nach unten",
+      "published": "Auf der Website veröffentlicht",
+      "publishedBadge": "Live",
+      "draftBadge": "Entwurf",
+      "question": "Frage",
+      "answer": "Antwort",
+      "langEn": "EN",
+      "langDe": "DE",
+      "langEs": "ES",
+      "emptyTitle": "Noch keine FAQ-Einträge",
+      "emptyBody": "Fügt die erste Frage hinzu — sie erscheint auf der öffentlichen FAQ-Seite, sobald sie veröffentlicht ist.",
+      "okCreated": "FAQ-Eintrag erstellt.",
+      "okSaved": "FAQ-Eintrag gespeichert.",
+      "okDeleted": "FAQ-Eintrag gelöscht.",
+      "okMoved": "FAQ-Reihenfolge aktualisiert.",
+      "errSave": "Speichern fehlgeschlagen: {error}"
     },
     "timesAndData": {
       "title": "Zeiten & Daten",
@@ -616,9 +689,17 @@
       "weddingTitle": "Hochzeitstag",
       "tabWedding": "Hochzeitstag",
       "tabAgenda": "Ort & Ablauf",
-      "weddingHint": "Datum und Uhrzeit in Barranquilla-Zeit (UTC−5). Wirkt auf Countdown und Galerie-Freischaltung.",
+      "weddingHint": "Datum und Uhrzeit in der gewählten Zeitzone. Wirkt auf Countdown und Galerie-Freischaltung.",
       "weddingPreviewLabel": "Aktueller Termin",
       "weddingTimezone": "Barranquilla · UTC−5",
+      "timezoneLabel": "Zeitzone",
+      "timezoneBogota": "Barranquilla (Kolumbien)",
+      "timezoneBerlin": "Berlin (Deutschland)",
+      "timezoneMadrid": "Madrid (Spanien)",
+      "timezoneNewYork": "New York (USA)",
+      "timezoneMexicoCity": "Mexiko-Stadt",
+      "timezoneSaoPaulo": "São Paulo (Brasilien)",
+      "timezoneUtc": "UTC",
       "weddingAt": "Datum & Uhrzeit",
       "weddingSupporting": "Wird für Countdown und Galerie-Freischaltung verwendet.",
       "saveWedding": "Speichern",
@@ -652,6 +733,16 @@
       "okAgendaSaved": "Ablauf-Eintrag gespeichert.",
       "okAgendaCreated": "Ablauf-Eintrag erstellt.",
       "okAgendaDeleted": "Ablauf-Eintrag gelöscht.",
+      "tabNav": "Navigation",
+      "navTitle": "Tab-Reihenfolge",
+      "navHint": "Steuert Header-Tabs und die Vor/Zurück-Buttons am Seitenende. Ausgeblendete Tabs bleiben per Direktlink erreichbar.",
+      "navMoveUp": "Nach oben",
+      "navMoveDown": "Nach unten",
+      "navHide": "In Navigation ausblenden",
+      "navShow": "In Navigation anzeigen",
+      "navHiddenBadge": "ausgeblendet",
+      "okNavOrderSaved": "Tab-Reihenfolge gespeichert.",
+      "okNavVisibilitySaved": "Tab-Sichtbarkeit gespeichert.",
       "errSave": "Speichern fehlgeschlagen: {error}"
     },
     "invitations": {
@@ -808,17 +899,39 @@
       "title": "Gästefotos",
       "subtitle": "Fotos, die auf der Hochzeitsfotos-Seite hochgeladen wurden.",
       "openPage": "Seite öffnen",
+      "statsLabel": "Gästefotos-Übersicht",
+      "statsTotal": "Fotos",
+      "libraryTitle": "Bibliothek",
+      "libraryHint": "Auswählen, löschen oder neue Uploads prüfen.",
       "emptyTitle": "Keine Gästefotos",
       "emptyBody": "Sobald Gäste Fotos hochladen, erscheinen sie hier.",
-      "uploader": "Hochgeladen von",
+      "photoLabel": "Foto {n}",
+      "selectAll": "Alle auswählen",
+      "selectItem": "Foto auswählen",
+      "selectedCount": "{count} ausgewählt",
+      "uploadTitle": "Fotos hochladen",
+      "uploadHint": "Ladet Gästefotos direkt hier hoch — sie erscheinen sofort in der öffentlichen Galerie.",
+      "dropTitle": "Fotos hier ablegen",
+      "dropHint": "JPG, PNG, HEIC oder WebP. Mehrere Dateien gleichzeitig möglich.",
+      "dropMeta": "Noch keine Dateien gewählt",
+      "dropFilesSelected": "{count} Dateien ausgewählt",
+      "uploadFiles": "Fotos auswählen",
+      "uploadSubmit": "Hochladen",
       "delete": "Löschen",
       "deleteTitle": "Foto löschen?",
       "deleteConfirm": "Das Foto wird dauerhaft aus der Galerie und dem Speicher entfernt.",
+      "deleteSelected": "Auswahl löschen",
+      "deleteSelectedTitle": "Ausgewählte Fotos löschen?",
+      "deleteSelectedConfirm": "Die ausgewählten Fotos werden dauerhaft aus der Galerie und dem Speicher entfernt.",
       "cancel": "Abbrechen",
       "okDeleted": "Foto gelöscht.",
+      "okBulkDeleted": "Ausgewählte Fotos gelöscht.",
+      "okUploaded": "Fotos hochgeladen.",
       "errSupabase": "Supabase ist nicht konfiguriert.",
       "errSupabaseKeys": "Supabase ist nicht konfiguriert. Prüft die .env-Keys.",
-      "errMissingId": "Foto-ID fehlt."
+      "errMissingId": "Foto-ID fehlt.",
+      "errNoSelection": "Keine Fotos ausgewählt.",
+      "errNoFiles": "Bitte mindestens ein Foto auswählen."
     },
     "inquiries": {
       "title": "Anfragen",
@@ -908,6 +1021,8 @@
       "editTitle": "Nachricht bearbeiten",
       "editName": "Name",
       "editMessage": "Nachricht",
+      "editStyleTitle": "Gestaltung",
+      "openPage": "Gästebuch öffnen",
       "save": "Speichern",
       "selectAll": "Alle auswählen",
       "selectEntry": "Nachricht auswählen",
@@ -944,6 +1059,8 @@
       "panelLibrary": "Album-Bibliothek",
       "uploadTitle": "Fotos hochladen",
       "files": "Fotos & Videos",
+      "dropMeta": "Noch keine Dateien gewählt",
+      "dropFilesSelected": "{count} Dateien ausgewählt",
       "videoHint": "Videos werden direkt in den Speicher geladen (MP4 funktioniert am besten; MOV oft nur in Safari).",
       "videoBadge": "Video",
       "repairVideo": "Wiedergabe reparieren",

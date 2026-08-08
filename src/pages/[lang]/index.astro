@@ -4,7 +4,7 @@ import { Countdown } from '@/components/react/Countdown'
 import { LandingHero } from '@/components/react/LandingHero'
 import { getDictionary, isLang } from '@/lib/i18n'
 import { pathFor, site } from '@/lib/site'
-import { formatWeddingHeroDate, getWeddingAtIso } from '@/lib/site-content'
+import { formatWeddingHeroDate, getWeddingSettings } from '@/lib/site-content'
 
 export const prerender = false
 
@@ -16,8 +16,8 @@ const lang = langParam
 const dict = getDictionary(lang)
 const brandAlt = dict.landing.heroTitle
 const L = dict.landing
-const weddingAt = await getWeddingAtIso()
-const heroDate = formatWeddingHeroDate(weddingAt, lang)
+const { weddingAt, timeZone } = await getWeddingSettings()
+const heroDate = formatWeddingHeroDate(weddingAt, lang, timeZone)
 ---
 
 <BaseLayout
@@ -35,6 +35,7 @@ const heroDate = formatWeddingHeroDate(weddingAt, lang)
     brand={{
       partner1: site.partner1,
       partner2: site.partner2,
+      monogram: site.monogram,
       subtitle: L.heroSubtitle,
       date: heroDate,
     }}

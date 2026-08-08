@@ -1,0 +1,373 @@
+/* Shared Material Design 3 patterns for the wedding admin */
+
+.admin-masthead {
+  display: grid;
+  gap: 1.15rem;
+  padding: 1.25rem 1.25rem 1.1rem;
+  margin-bottom: 1.25rem;
+  border-radius: var(--md-shape-corner-extra-large);
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--md-sys-color-primary) 14%, var(--md-sys-color-surface-container-low)),
+      var(--md-sys-color-surface-container-low) 52%
+    );
+  border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 65%, transparent);
+  box-shadow: var(--md-elevation-1);
+}
+
+.admin-masthead--tertiary {
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--md-sys-color-tertiary) 16%, var(--md-sys-color-surface-container-low)),
+      var(--md-sys-color-surface-container-low) 52%
+    );
+}
+
+.admin-masthead--secondary {
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--md-sys-color-secondary) 14%, var(--md-sys-color-surface-container-low)),
+      var(--md-sys-color-surface-container-low) 52%
+    );
+}
+
+.admin-masthead__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.admin-masthead__identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.admin-masthead__icon {
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 1rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  box-shadow: var(--md-elevation-1);
+}
+
+.admin-masthead--tertiary .admin-masthead__icon {
+  background: var(--md-sys-color-tertiary-container);
+  color: var(--md-sys-color-on-tertiary-container);
+}
+
+.admin-masthead--secondary .admin-masthead__icon {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.admin-masthead__icon .material-symbols-outlined {
+  font-size: 1.65rem;
+}
+
+.admin-masthead__copy {
+  min-width: 0;
+  padding-top: 0.1rem;
+}
+
+.admin-masthead__title {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.6vw, 1.85rem);
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--md-sys-color-on-surface);
+}
+
+.admin-masthead__subtitle {
+  margin: 0.4rem 0 0;
+  color: var(--md-sys-color-on-surface-variant);
+  max-width: 40rem;
+}
+
+.admin-masthead__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: 0.55rem;
+}
+
+.admin-stat {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--md-shape-corner-large);
+  background: color-mix(in srgb, var(--md-sys-color-surface) 55%, var(--md-sys-color-surface-container-highest));
+  border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 55%, transparent);
+}
+
+.admin-stat__value {
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+}
+
+.admin-stat__label {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.admin-sheet {
+  display: grid;
+  gap: 1.15rem;
+  padding: 1.15rem 1.25rem 1.35rem;
+}
+
+.admin-sheet__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.85rem 1rem;
+}
+
+.admin-sheet__head h3 {
+  margin: 0;
+}
+
+.admin-sheet__head p {
+  margin: 0.35rem 0 0;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.admin-dropzone {
+  position: relative;
+  display: grid;
+  gap: 0.85rem;
+  justify-items: center;
+  text-align: center;
+  padding: 1.75rem 1.25rem;
+  border-radius: var(--md-shape-corner-extra-large);
+  border: 1.5px dashed color-mix(in srgb, var(--md-sys-color-outline) 70%, transparent);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--md-sys-color-primary) 8%, var(--md-sys-color-surface-container-high)),
+      var(--md-sys-color-surface-container-low)
+    );
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.admin-dropzone:hover,
+.admin-dropzone:focus-within,
+.admin-dropzone.is-filled {
+  border-color: var(--md-sys-color-primary);
+  box-shadow: var(--md-elevation-1);
+}
+
+.admin-dropzone.is-filled {
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--md-sys-color-primary) 14%, var(--md-sys-color-surface-container-high)),
+      var(--md-sys-color-surface-container-low)
+    );
+}
+
+.admin-dropzone__icon {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 1.1rem;
+  display: grid;
+  place-items: center;
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+}
+
+.admin-dropzone__icon .material-symbols-outlined {
+  font-size: 1.75rem;
+}
+
+.admin-dropzone__title {
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+}
+
+.admin-dropzone__hint {
+  margin: 0;
+  max-width: 28rem;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.admin-dropzone__input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.admin-dropzone__file {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.5rem;
+  padding: 0.45rem 1.1rem;
+  border-radius: var(--md-shape-corner-full);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  pointer-events: none;
+}
+
+.admin-dropzone__meta {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  justify-content: flex-end;
+}
+
+.admin-muted {
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* MD3 buttons — shared so Astro child components aren't stuck with unstyled <a>/<button> */
+.md-btn {
+  appearance: none;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  padding: 0 1.5rem;
+  border-radius: var(--md-shape-corner-full);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  font: inherit;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  position: relative;
+  overflow: hidden;
+  transition:
+    background-color 120ms ease,
+    box-shadow 120ms ease,
+    color 120ms ease,
+    filter 120ms ease;
+}
+
+.md-btn:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+.md-btn .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.md-btn-filled,
+.md-btn-filled:visited {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  box-shadow: var(--md-elevation-1);
+}
+
+.md-btn-filled:hover {
+  box-shadow: var(--md-elevation-2);
+  filter: brightness(1.05);
+  color: var(--md-sys-color-on-primary);
+  text-decoration: none;
+}
+
+.md-btn-tonal,
+.md-btn-tonal:visited {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.md-btn-tonal:hover {
+  filter: brightness(0.97);
+  color: var(--md-sys-color-on-secondary-container);
+  text-decoration: none;
+}
+
+.md-btn-outlined,
+.md-btn-outlined:visited {
+  background: transparent;
+  color: var(--md-sys-color-primary);
+  box-shadow: inset 0 0 0 1px var(--md-sys-color-outline);
+}
+
+.md-btn-outlined:hover {
+  background: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent);
+  color: var(--md-sys-color-primary);
+  text-decoration: none;
+}
+
+.md-btn-text,
+.md-btn-text:visited {
+  background: transparent;
+  color: var(--md-sys-color-primary);
+  padding-inline: 0.75rem;
+}
+
+.md-btn-text:hover {
+  background: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent);
+  color: var(--md-sys-color-primary);
+  text-decoration: none;
+}
+
+.md-btn-text.danger {
+  color: var(--md-sys-color-error);
+}
+
+.md-btn-text.danger:hover {
+  background: color-mix(in srgb, var(--md-sys-color-error) 8%, transparent);
+  color: var(--md-sys-color-error);
+}
+
+.md-btn-filled.danger {
+  background: var(--md-sys-color-error);
+  color: var(--md-sys-color-on-error);
+}
+
+.md-btn-filled.danger:hover {
+  color: var(--md-sys-color-on-error);
+  text-decoration: none;
+}
+
+@media (max-width: 720px) {
+  .admin-masthead__top {
+    flex-direction: column;
+  }
+
+  .admin-masthead__actions {
+    width: 100%;
+  }
+
+  .admin-masthead__actions .md-btn {
+    flex: 1 1 auto;
+  }
+}

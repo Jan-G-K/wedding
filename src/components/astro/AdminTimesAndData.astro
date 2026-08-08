@@ -1,16 +1,27 @@
 ---
 import type { AgendaEntry } from '@/lib/site-content'
-import type { Lang } from '@/lib/site'
+import {
+  normalizeWeddingTimezone,
+  WEDDING_TIMEZONE_OPTIONS,
+} from '@/lib/site-content'
+import type { Lang, NavKey } from '@/lib/site'
+import type { Dictionary } from '@/lib/i18n'
+import '@/styles/admin-md3.css'
 
 interface Props {
   td: Record<string, string>
   lang: Lang
-  timesView: 'wedding' | 'agenda'
+  timesView: 'wedding' | 'agenda' | 'nav'
   weddingHref: string
   agendaHref: string
+  navHref: string
   weddingAtIso: string
   weddingAtLocal: string
+  weddingTimezone: string
   agendaEntries: AgendaEntry[]
+  navOrder: NavKey[]
+  navHidden: NavKey[]
+  navLabels: Dictionary['nav']
   actionError: string
   actionOk: string
 }
@@ -21,12 +32,20 @@ const {
   timesView,
   weddingHref,
   agendaHref,
+  navHref,
   weddingAtIso,
   weddingAtLocal,
+  weddingTimezone,
   agendaEntries,
+  navOrder,
+  navHidden,
+  navLabels,
   actionError,
   actionOk,
 } = Astro.props
+
+const hiddenSet = new Set(navHidden)
+const activeTimezone = normalizeWeddingTimezone(weddingTimezone)
 
 const locale = lang === 'de' ? 'de-DE' : lang === 'es' ? 'es-CO' : 'en-GB'
 const weddingDate = new Date(weddingAtIso)
@@ -35,13 +54,19 @@ const weddingDayLabel = new Intl.DateTimeFormat(locale, {
   day: 'numeric',
   month: 'long',
   year: 'numeric',
-  timeZone: 'America/Bogota',
+  timeZone: activeTimezone,
 }).format(weddingDate)
 const weddingTimeLabel = new Intl.DateTimeFormat(locale, {
   hour: '2-digit',
   minute: '2-digit',
-  timeZone: 'America/Bogota',
+  timeZone: activeTimezone,
 }).format(weddingDate)
+
+const timezonePreviewLabel =
+  td[
+    WEDDING_TIMEZONE_OPTIONS.find((option) => option.value === activeTimezone)?.labelKey ||
+      'timezoneBogota'
+  ] || activeTimezone
 
 function entryHeading(index: number) {
   return (td.entryLabel || 'Stop {n}').replace('{n}', String(index + 1))
@@ -61,14 +86,16 @@ function entryPlace(entry: AgendaEntry) {
 ---
 
 <div class="td">
-  <header class="td-masthead">
-    <div class="td-masthead__top">
-      <div class="td-masthead__icon" aria-hidden="true">
-        <span class="material-symbols-outlined filled">calendar_clock</span>
-      </div>
-      <div class="td-masthead__copy">
-        <h2 class="td-masthead__title">{td.title}</h2>
-        <p class="td-masthead__subtitle body-large">{td.subtitle}</p>
+  <header class="admin-masthead">
+    <div class="admin-masthead__top">
+      <div class="admin-masthead__identity">
+        <div class="admin-masthead__icon" aria-hidden="true">
+          <span class="material-symbols-outlined filled">calendar_clock</span>
+        </div>
+        <div class="admin-masthead__copy">
+          <h2 class="admin-masthead__title">{td.title}</h2>
+          <p class="admin-masthead__subtitle body-large">{td.subtitle}</p>
+        </div>
       </div>
     </div>
 
@@ -95,6 +122,15 @@ function entryPlace(entry: AgendaEntry) {
             <span class="td-tabs__badge label-small">{agendaEntries.length}</span>
           )
         }
+      </a>
+      <a
+        class:list={['td-tabs__btn', 'label-large', timesView === 'nav' && 'is-active']}
+        href={navHref}
+        role="tab"
+        aria-selected={timesView === 'nav'}
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">swap_vert</span>
+        <span class="td-tabs__label">{td.tabNav}</span>
       </a>
     </nav>
   </header>
@@ -134,7 +170,7 @@ function entryPlace(entry: AgendaEntry) {
                 <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
                 <span>{weddingTimeLabel}</span>
                 <span class="td-hero__sep" aria-hidden="true">·</span>
-                <span class="body-medium">{td.weddingTimezone}</span>
+                <span class="body-medium">{timezonePreviewLabel}</span>
               </p>
             </div>
           </div>
@@ -164,6 +200,25 @@ function entryPlace(entry: AgendaEntry) {
               <span class="m3-field__label">{td.weddingAt}</span>
               <span class="m3-field__active" aria-hidden="true" />
             </label>
+
+            <label class="m3-field m3-field--filled m3-field--select" for="wedding-timezone">
+              <select
+                class="m3-field__control"
+                id="wedding-timezone"
+                name="wedding_timezone"
+                required
+              >
+                {
+                  WEDDING_TIMEZONE_OPTIONS.map((option) => (
+                    <option value={option.value} selected={option.value === activeTimezone}>
+                      {td[option.labelKey] || option.value}
+                    </option>
+                  ))
+                }
+              </select>
+              <span class="m3-field__label">{td.timezoneLabel}</span>
+              <span class="m3-field__active" aria-hidden="true" />
+            </label>
             <p class="m3-field__support body-small">{td.weddingSupporting}</p>
 
             <div class="td-actions">
@@ -175,7 +230,7 @@ function entryPlace(entry: AgendaEntry) {
           </form>
         </article>
       </section>
-    ) : (
+    ) : timesView === 'agenda' ? (
       <section class="td-view" aria-labelledby="td-agenda-heading">
         <div class="panel td-toolbar">
           <div class="td-toolbar__copy">
@@ -520,6 +575,82 @@ function entryPlace(entry: AgendaEntry) {
           </ol>
         )}
       </section>
+    ) : (
+      <section class="td-view" aria-labelledby="td-nav-heading">
+        <header class="td-sheet__head">
+          <div>
+            <h3 class="title-medium" id="td-nav-heading">
+              {td.navTitle}
+            </h3>
+            <p class="body-medium td-muted">{td.navHint}</p>
+          </div>
+        </header>
+
+        <ol class="td-nav-list">
+          {navOrder.map((key, index) => {
+            const isHidden = hiddenSet.has(key)
+            return (
+              <li class:list={['td-nav-list__item', 'panel', isHidden && 'is-hidden']}>
+                <div class="td-nav-list__meta">
+                  <span class="td-nav-list__index label-medium">{index + 1}</span>
+                  <div class="td-nav-list__copy">
+                    <span class="title-medium">{navLabels[key]}</span>
+                    <span class="body-small td-muted">
+                      {key}
+                      {isHidden ? ` · ${td.navHiddenBadge}` : ''}
+                    </span>
+                  </div>
+                </div>
+                <div class="td-nav-list__actions">
+                  <form method="POST">
+                    <input type="hidden" name="intent" value="nav_toggle_hidden" />
+                    <input type="hidden" name="key" value={key} />
+                    <input type="hidden" name="hidden" value={isHidden ? '0' : '1'} />
+                    <button
+                      class="md-icon-btn"
+                      type="submit"
+                      title={isHidden ? td.navShow : td.navHide}
+                      aria-label={isHidden ? td.navShow : td.navHide}
+                    >
+                      <span class="material-symbols-outlined" aria-hidden="true">
+                        {isHidden ? 'visibility' : 'visibility_off'}
+                      </span>
+                    </button>
+                  </form>
+                  <form method="POST">
+                    <input type="hidden" name="intent" value="nav_move" />
+                    <input type="hidden" name="key" value={key} />
+                    <input type="hidden" name="direction" value="up" />
+                    <button
+                      class="md-icon-btn"
+                      type="submit"
+                      disabled={index === 0}
+                      title={td.navMoveUp}
+                      aria-label={td.navMoveUp}
+                    >
+                      <span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span>
+                    </button>
+                  </form>
+                  <form method="POST">
+                    <input type="hidden" name="intent" value="nav_move" />
+                    <input type="hidden" name="key" value={key} />
+                    <input type="hidden" name="direction" value="down" />
+                    <button
+                      class="md-icon-btn"
+                      type="submit"
+                      disabled={index === navOrder.length - 1}
+                      title={td.navMoveDown}
+                      aria-label={td.navMoveDown}
+                    >
+                      <span class="material-symbols-outlined" aria-hidden="true">arrow_downward</span>
+                    </button>
+                  </form>
+                </div>
+              </li>
+            )
+          })}
+        </ol>
+      </section>
     )
   }
 </div>
@@ -530,64 +661,7 @@ function entryPlace(entry: AgendaEntry) {
     gap: 1.15rem;
   }
 
-  /* —— Page masthead —— */
-  .td-masthead {
-    display: grid;
-    gap: 1.15rem;
-    padding: 1.25rem 1.25rem 1rem;
-    border-radius: var(--md-shape-corner-extra-large);
-    background:
-      linear-gradient(
-        145deg,
-        color-mix(in srgb, var(--md-sys-color-primary) 14%, var(--md-sys-color-surface-container-low)),
-        var(--md-sys-color-surface-container-low) 52%
-      );
-    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 65%, transparent);
-    box-shadow: var(--md-elevation-1);
-  }
-
-  .td-masthead__top {
-    display: flex;
-    align-items: flex-start;
-    gap: 1rem;
-    min-width: 0;
-  }
-
-  .td-masthead__icon {
-    width: 3.25rem;
-    height: 3.25rem;
-    border-radius: 1rem;
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    background: var(--md-sys-color-primary-container);
-    color: var(--md-sys-color-on-primary-container);
-    box-shadow: var(--md-elevation-1);
-  }
-
-  .td-masthead__icon .material-symbols-outlined {
-    font-size: 1.65rem;
-  }
-
-  .td-masthead__copy {
-    min-width: 0;
-    padding-top: 0.1rem;
-  }
-
-  .td-masthead__title {
-    margin: 0;
-    font-size: clamp(1.5rem, 2.6vw, 1.85rem);
-    line-height: 1.25;
-    font-weight: 500;
-    letter-spacing: -0.02em;
-    color: var(--md-sys-color-on-surface);
-  }
-
-  .td-masthead__subtitle {
-    margin: 0.4rem 0 0;
-    color: var(--md-sys-color-on-surface-variant);
-    max-width: 38rem;
-  }
+  /* —— Page masthead uses shared admin-md3.css —— */
 
   /* Buttons — parent admin.md-btn styles are scoped and don't reach this component */
   .td .md-btn {
@@ -1271,13 +1345,80 @@ function entryPlace(entry: AgendaEntry) {
     transform: scaleX(1);
   }
 
-  /* datetime-local / number always have a value chrome — keep label floated */
+  /* datetime-local / number / select always have a value — keep label floated */
   .m3-field--filled .m3-field__control[type='datetime-local'] ~ .m3-field__label,
   .m3-field--filled .m3-field__control[type='number'] ~ .m3-field__label,
-  .m3-field--filled .m3-field__control[type='url'] ~ .m3-field__label {
+  .m3-field--filled .m3-field__control[type='url'] ~ .m3-field__label,
+  .m3-field--select .m3-field__control ~ .m3-field__label {
     top: 0.45rem;
     font-size: 0.75rem;
     line-height: 1.33;
+  }
+
+  .m3-field--select .m3-field__control {
+    appearance: none;
+    cursor: pointer;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23c3c6cf' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+  }
+
+  .td-nav-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.65rem;
+  }
+
+  .td-nav-list__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    padding: 0.85rem 1rem;
+    min-width: 0;
+  }
+
+  .td-nav-list__item.is-hidden {
+    opacity: 0.62;
+  }
+
+  .td-nav-list__item.is-hidden .title-medium {
+    text-decoration: line-through;
+    text-decoration-thickness: 1px;
+  }
+
+  .td-nav-list__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    min-width: 0;
+  }
+
+  .td-nav-list__index {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+  }
+
+  .td-nav-list__copy {
+    display: grid;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  .td-nav-list__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex-shrink: 0;
   }
 
   @media (max-width: 900px) {
@@ -1302,25 +1443,8 @@ function entryPlace(entry: AgendaEntry) {
   }
 
   @media (max-width: 640px) {
-    .td-masthead {
-      padding: 1.1rem 1rem 0.9rem;
-    }
-
-    .td-masthead__top {
-      gap: 0.85rem;
-    }
-
-    .td-masthead__icon {
-      width: 2.85rem;
-      height: 2.85rem;
-      border-radius: 0.9rem;
-    }
-
-    .td-masthead__icon .material-symbols-outlined {
-      font-size: 1.4rem;
-    }
-
     .td-tabs {
+      gap: 0.35rem;
       width: 100%;
     }
 

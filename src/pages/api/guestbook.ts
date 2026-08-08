@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro'
 import { createServerSupabase } from '@/lib/supabase-server'
+import { normalizeGuestbookStyle } from '@/lib/guestbook'
 
 export const GET: APIRoute = async () => {
   const supabase = createServerSupabase()
@@ -9,12 +10,14 @@ export const GET: APIRoute = async () => {
 
   const { data, error } = await supabase
     .from('guestbook_entries')
-    .select('id, name, message, type, created_at, spotify_track_id, spotify_url')
+    .select(
+      'id, name, message, type, created_at, spotify_track_id, spotify_url, style_theme, style_frame, style_font, style_align, style_size',
+    )
     .eq('approved', true)
     .order('created_at', { ascending: false })
 
   if (error) {
-    // Fallback if Spotify columns are not migrated yet
+    // Fallback if style / Spotify columns are not migrated yet
     const fallback = await supabase
       .from('guestbook_entries')
       .select('id, name, message, type, created_at')
@@ -53,6 +56,13 @@ export const POST: APIRoute = async ({ request }) => {
   const type = body.type === 'song_wish' ? 'song_wish' : 'comment'
   const spotifyTrackId = String(body.spotify_track_id || '').trim() || null
   const spotifyUrl = String(body.spotify_url || '').trim() || null
+  const style = normalizeGuestbookStyle({
+    theme: body.style_theme,
+    frame: body.style_frame,
+    font: body.style_font,
+    align: body.style_align,
+    size: body.style_size,
+  })
 
   if (!name || !message) {
     return new Response(JSON.stringify({ error: 'missing fields' }), { status: 400 })
@@ -69,12 +79,28 @@ export const POST: APIRoute = async ({ request }) => {
     ...base,
     spotify_track_id: type === 'song_wish' ? spotifyTrackId : null,
     spotify_url: type === 'song_wish' ? spotifyUrl : null,
+    style_theme: type === 'comment' ? style.theme : 'sage',
+    style_frame: type === 'comment' ? style.frame : 'soft',
+    style_font: type === 'comment' ? style.font : 'playfair',
+    style_align: type === 'comment' ? style.align : 'left',
+    style_size: type === 'comment' ? style.size : 'standard',
   })
 
-  // Older DBs without Spotify columns still accept the wish as plain text.
-  if (error && (spotifyTrackId || spotifyUrl)) {
-    const retry = await supabase.from('guestbook_entries').insert(base)
-    error = retry.error
+  // Older DBs without style / Spotify columns still accept plain inserts.
+  if (error) {
+    const retryStyled = await supabase.from('guestbook_entries').insert({
+      ...base,
+      spotify_track_id: type === 'song_wish' ? spotifyTrackId : null,
+      spotify_url: type === 'song_wish' ? spotifyUrl : null,
+    })
+    if (!retryStyled.error) {
+      error = null
+    } else if (spotifyTrackId || spotifyUrl) {
+      const retryPlain = await supabase.from('guestbook_entries').insert(base)
+      error = retryPlain.error
+    } else {
+      error = retryStyled.error
+    }
   }
 
   if (error) {
