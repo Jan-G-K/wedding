@@ -558,6 +558,7 @@ export function invitationPublicUrl(lang: Lang, id: string, origin?: string) {
   return absoluteUrl(invitationPublicPath(lang, id), origin)
 }
 
+/** Legacy floral invitation — kept for manual access, not linked from admin. */
 export function invitation2PublicPath(lang: Lang, id: string) {
   return pathFor(lang, `invitation2/${id}`)
 }
@@ -566,12 +567,12 @@ export function invitation2PublicUrl(lang: Lang, id: string, origin?: string) {
   return absoluteUrl(invitation2PublicPath(lang, id), origin)
 }
 
-export function invitation2PdfPublicPath(lang: Lang, id: string) {
-  return pathFor(lang, `invitation2/${id}/pdf`)
+export function invitationPdfPublicPath(lang: Lang, id: string) {
+  return pathFor(lang, `invitation/${id}/pdf`)
 }
 
-export function invitation2PdfPublicUrl(lang: Lang, id: string, origin?: string) {
-  return absoluteUrl(invitation2PdfPublicPath(lang, id), origin)
+export function invitationPdfPublicUrl(lang: Lang, id: string, origin?: string) {
+  return absoluteUrl(invitationPdfPublicPath(lang, id), origin)
 }
 
 export function invitationQrImageUrl(invitationUrl: string, size = 160) {

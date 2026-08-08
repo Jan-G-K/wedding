@@ -782,6 +782,7 @@
     "checklist": {
       "title": "Checkliste",
       "subtitle": "Hochzeits-Todos planen, verfolgen und Dateien anhängen.",
+      "openTodosPage": "Todos-Seite öffnen",
       "statsLabel": "Checklisten-Übersicht",
       "statsTotal": "Gesamt",
       "statsTotalCosts": "Gesamtkosten",

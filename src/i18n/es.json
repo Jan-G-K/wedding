@@ -782,6 +782,7 @@
     "checklist": {
       "title": "Lista de tareas",
       "subtitle": "Planifiquen, sigan y adjunten archivos para los todos de la boda.",
+      "openTodosPage": "Abrir página de todos",
       "statsLabel": "Resumen de la lista",
       "statsTotal": "Total",
       "statsTotalCosts": "Costos totales",

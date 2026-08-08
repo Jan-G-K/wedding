@@ -46,8 +46,7 @@ import {
   deleteInvitation,
   formatInvitationNames,
   invitationDownloadFilename,
-  invitation2PublicUrl,
-  invitation2PdfPublicUrl,
+  invitationPdfPublicUrl,
   invitationPublicUrl,
   invitationQrImageUrl,
   invitationShareLinks,
@@ -1498,7 +1497,6 @@ let navHidden: NavKey[] = []
 let faqEntries: FaqEntry[] = []
 let checklistCategories: ChecklistCategory[] = []
 let checklistItems: ChecklistItemWithMeta[] = []
-let checklistGeneralFiles: ChecklistFile[] = []
 if (authed && tab === 'timesAndData') {
   const settings = await getWeddingSettings()
   weddingAtIso = settings.weddingAt
@@ -1516,7 +1514,6 @@ if (authed && tab === 'checklist') {
   checklistCategories = await listChecklistCategories()
   const [rawItems, files] = await Promise.all([listChecklistItems(), listChecklistFiles()])
   checklistItems = buildChecklistItemsWithMeta(rawItems, checklistCategories, files)
-  checklistGeneralFiles = files.filter((f) => !f.checklist_item_id)
 }
 
 const configured = isAdminConfigured()
@@ -5428,8 +5425,7 @@ const pageTokens: PageToken[] = (() => {
                               <ul class="invitation-card-list">
                                 {filteredInvitations.map((item) => {
                                   const link = invitationPublicUrl(lang, item.id, siteOrigin)
-                                  const link2 = invitation2PublicUrl(lang, item.id, siteOrigin)
-                                  const pdfHref = `${invitation2PdfPublicUrl(lang, item.id, siteOrigin)}?print=1`
+                                  const pdfHref = `${invitationPdfPublicUrl(lang, item.id, siteOrigin)}?print=1`
                                   const qrDownloadHref = `/api/admin/invitation/${item.id}/qr?lang=${lang}`
                                   const qrFilename = invitationDownloadFilename(item.names, item.id)
                                   const qrImageUrl = invitationQrImageUrl(link, 144)
@@ -5684,41 +5680,6 @@ const pageTokens: PageToken[] = (() => {
                                               <a
                                                 class="md-btn md-btn-tonal label-large"
                                                 href={link}
-                                                target="_blank"
-                                                rel="noreferrer"
-                                              >
-                                                <span class="material-symbols-outlined" aria-hidden="true">
-                                                  open_in_new
-                                                </span>
-                                                {inv.openLink}
-                                              </a>
-                                            </div>
-                                            <span class="invitation-card__field-label label-small">{inv.link2Column}</span>
-                                            <div class="invitation-item__link" title={link2}>
-                                              <span
-                                                class="material-symbols-outlined"
-                                                aria-hidden="true"
-                                                style="font-size:1rem;opacity:0.7"
-                                              >
-                                                link
-                                              </span>
-                                              <code>{link2}</code>
-                                            </div>
-                                            <div class="invitation-card__action-row">
-                                              <button
-                                                class="md-btn md-btn-tonal label-large"
-                                                type="button"
-                                                data-copy-link={link2}
-                                                data-copied-label={inv.copied}
-                                              >
-                                                <span class="material-symbols-outlined" aria-hidden="true">
-                                                  content_copy
-                                                </span>
-                                                {inv.copyLink}
-                                              </button>
-                                              <a
-                                                class="md-btn md-btn-tonal label-large"
-                                                href={link2}
                                                 target="_blank"
                                                 rel="noreferrer"
                                               >
@@ -7571,35 +7532,11 @@ const pageTokens: PageToken[] = (() => {
                 ) : tab === 'checklist' ? (
                   <AdminChecklist
                     labels={a.checklist}
-                    view={checklistView}
-                    hrefFor={(opts) =>
-                      adminHref({
-                        tab: 'checklist',
-                        cl: (opts.cl as ChecklistView | undefined) || checklistView,
-                        cl_status: opts.cl_status,
-                        cl_pay: opts.cl_pay,
-                        cl_pickup: opts.cl_pickup,
-                        cl_ordered: opts.cl_ordered,
-                        cl_category: opts.cl_category,
-                        cl_priority: opts.cl_priority,
-                        cl_group: opts.cl_group,
-                      })
-                    }
+                    todosHref={`/${lang}/todos`}
                     categories={checklistCategories}
                     items={checklistItems}
-                    generalFiles={checklistGeneralFiles}
-                    filters={{
-                      status: clStatusFilter,
-                      pay: clPayFilter,
-                      pickup: clPickupFilter,
-                      ordered: clOrderedFilter,
-                      category: clCategoryFilter,
-                      priority: clPriorityFilter,
-                      group: clGroup,
-                    }}
                     actionError={actionError}
                     actionOk={actionOk}
-                    downloadBase="/api/admin/checklist-file"
                   />
                 ) : (
                   <p class="body-medium">{a.comingSoon}</p>

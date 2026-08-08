@@ -782,6 +782,7 @@
     "checklist": {
       "title": "Checklist",
       "subtitle": "Plan, track, and attach files for wedding todos.",
+      "openTodosPage": "Open todos page",
       "statsLabel": "Checklist overview",
       "statsTotal": "Total",
       "statsTotalCosts": "Total costs",

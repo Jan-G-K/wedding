@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro'
-import InvitationJourneyMaps from '@/components/astro/InvitationJourneyMaps.astro'
 import { LanguageSwitcher } from '@/components/react/LanguageSwitcher'
+import { FadeIn } from '@/components/react/FadeIn'
 import { InvitationZusageDialog } from '@/components/react/InvitationZusageDialog'
 import { getDictionary, isLang, t } from '@/lib/i18n'
 import {
@@ -20,7 +20,6 @@ if (!langParam || !isLang(langParam)) {
 const lang = langParam
 const id = String(idParam || '')
 const dict = getDictionary(lang)
-const inv2 = dict.invitation2
 
 if (!isInvitationId(id)) {
   return Astro.redirect(pathFor(lang))
@@ -34,41 +33,10 @@ if (!invitation) {
 const pathWithoutLang = `invitation2/${invitation.id}`
 const zusage = invitation.zusage
 const alreadySubmitted = Boolean(zusage?.submitted_at)
-const passportNo = invitation.id.slice(0, 8).toUpperCase()
-const openZusage = Astro.url.searchParams.get('zusage') === '1'
 const defaultGuestCount = Math.min(
   Math.max(invitation.names.length, 1),
   invitation.max_guests,
 )
-
-const zusageLabels = {
-  open: dict.invitation.rsvpOpen,
-  openUpdate: dict.invitation.rsvpOpenUpdate,
-  close: dict.invitation.rsvpClose,
-  statusDone: dict.invitation.rsvpStatusDone,
-  title: dict.rsvp.form.title,
-  intro: dict.rsvp.form.intro,
-  attendanceLegend: dict.rsvp.form.attendanceLegend,
-  ceremony: dict.rsvp.form.ceremony,
-  party: dict.rsvp.form.party,
-  both: dict.rsvp.form.both,
-  notAttending: dict.rsvp.form.notAttending,
-  guests: dict.rsvp.form.guests,
-  guestsHint: t(dict, 'rsvp.form.guestsHint', { max: invitation.max_guests }),
-  message: dict.rsvp.form.message,
-  submit: dict.rsvp.form.submit,
-  update: dict.rsvp.form.update,
-  success: dict.rsvp.form.success,
-  successUpdate: dict.rsvp.form.successUpdate,
-  successPopupTitle: dict.rsvp.form.successPopupTitle,
-  successPopupReminder: dict.rsvp.form.successPopupReminder,
-  successPopupWebsite: dict.rsvp.form.successPopupWebsite,
-  error: dict.rsvp.form.error,
-  unavailable: dict.rsvp.form.unavailable,
-  tooManyGuests: t(dict, 'rsvp.form.tooManyGuests', { max: invitation.max_guests }),
-  tooManyGuestsContact: dict.rsvp.form.tooManyGuestsContact,
-  contactLink: dict.rsvp.form.contactLink,
-}
 ---
 
 <BaseLayout
@@ -79,8 +47,6 @@ const zusageLabels = {
   headerTone="invitation"
   sharePage="invitation"
   ogImage={invitationOgImage}
-  title={`${inv2.passportTitleEs} · ${site.partner1} & ${site.partner2}`}
-  description={inv2.tagline}
 >
   <LanguageSwitcher
     slot="header-actions"
@@ -91,1100 +57,572 @@ const zusageLabels = {
     tone="invitation"
   />
 
-  <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&display=swap"
-    rel="stylesheet"
-  />
+  <section class="print-invitation invitation-page relative min-h-[calc(100svh-4rem)] overflow-hidden">
+    <div class="invitation-sky" aria-hidden="true"></div>
+    <div class="invitation-petals" aria-hidden="true"></div>
 
-  <div class="inv2" data-inv2>
-    <div class="inv2-progress" aria-hidden="true">
-      <div class="inv2-progress__bar" data-inv2-progress></div>
+    <div class="container-page relative flex flex-col items-center gap-10 py-12 md:gap-12 md:py-16">
+      <FadeIn client:load className="w-full max-w-[40rem]">
+        <article class="invitation-card">
+          <div class="invitation-card__frame">
+            <div class="invitation-card__inner">
+              <div class="invitation-flourish" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+
+              <p class="invitation-kicker">{dict.invitation.eyebrow}</p>
+
+              <p class="invitation-to">{dict.invitation.title}</p>
+
+              <h1 class="invitation-names">
+                <span>{site.partner1}</span>
+                <span class="invitation-amp">{dict.invitation.and}</span>
+                <span>{site.partner2}</span>
+              </h1>
+
+              <div class="invitation-rule" aria-hidden="true"></div>
+
+              <div class="invitation-guests">
+                <p class="invitation-guest-label">{dict.invitation.addressedTo}</p>
+                <ul class="invitation-guest-list">
+                  {
+                    invitation.names.map((name) => (
+                      <li>{name}</li>
+                    ))
+                  }
+                </ul>
+              </div>
+              <p class="invitation-party">
+                {t(dict, 'invitation.partySize', { count: invitation.max_guests })}
+              </p>
+
+              {
+                invitation.comes_from_other_continent && (
+                  <p class="invitation-far-away">{dict.invitation.farAwayMessage}</p>
+                )
+              }
+
+              <p class="invitation-welcome">{dict.invitation.welcome}</p>
+
+              <div class="invitation-when">
+                <p class="invitation-date">{dict.invitation.date}</p>
+                <p class="invitation-place">{dict.invitation.place}</p>
+                <p class="invitation-tagline">{dict.invitation.tagline}</p>
+              </div>
+
+              <div class="invitation-itinerary">
+                <p class="invitation-section-label">{dict.invitation.itineraryTitle}</p>
+                <div class="invitation-stop">
+                  <p class="invitation-stop__type">{dict.invitation.ceremony}</p>
+                  <p class="invitation-stop__venue">{site.maps.ceremony.name}</p>
+                  <p class="invitation-stop__address">{site.maps.ceremony.address}</p>
+                  <p class="invitation-stop__time">{dict.invitation.ceremonyTime}</p>
+                </div>
+                <div class="invitation-stop">
+                  <p class="invitation-stop__type">{dict.invitation.reception}</p>
+                  <p class="invitation-stop__venue">{site.maps.reception.name}</p>
+                  <p class="invitation-stop__address">{site.maps.reception.address}</p>
+                  <p class="invitation-stop__time">{dict.invitation.receptionTime}</p>
+                </div>
+              </div>
+
+              <div class="invitation-dress-block">
+                <p class="invitation-section-label">{dict.invitation.dressTitle}</p>
+                <p class="invitation-dress">{dict.invitation.dress}</p>
+              </div>
+
+              <p class="invitation-message">{dict.invitation.message}</p>
+
+              <div class="invitation-note">
+                <p class="invitation-section-label">{dict.invitation.giftsTitle}</p>
+                <p class="invitation-note__body">{dict.invitation.giftsBody}</p>
+              </div>
+
+              <p class="invitation-website-hint">{dict.invitation.moreOnWebsite}</p>
+
+              <blockquote class="invitation-verse">
+                <p>“{dict.invitation.verseText}”</p>
+                <cite>{dict.invitation.verseRef}</cite>
+              </blockquote>
+
+              <blockquote class="invitation-verse invitation-verse--closing">
+                <p>“{dict.invitation.closingText}”</p>
+                <cite>{dict.invitation.closingRef}</cite>
+              </blockquote>
+
+              <div class="invitation-flourish invitation-flourish--bottom" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+
+              <p class="invitation-hint">{dict.invitation.rsvpHint}</p>
+
+              <InvitationZusageDialog
+                client:load
+                invitationId={invitation.id}
+                maxGuests={invitation.max_guests}
+                invitedGuestCount={invitation.names.length}
+                lang={lang}
+                contactHref={pathFor(lang, 'contact')}
+                homepageHref={pathFor(lang)}
+                labels={{
+                  open: dict.invitation.rsvpOpen,
+                  openUpdate: dict.invitation.rsvpOpenUpdate,
+                  close: dict.invitation.rsvpClose,
+                  statusDone: dict.invitation.rsvpStatusDone,
+                  title: dict.rsvp.form.title,
+                  intro: dict.rsvp.form.intro,
+                  attendanceLegend: dict.rsvp.form.attendanceLegend,
+                  ceremony: dict.rsvp.form.ceremony,
+                  party: dict.rsvp.form.party,
+                  both: dict.rsvp.form.both,
+                  notAttending: dict.rsvp.form.notAttending,
+                  guests: dict.rsvp.form.guests,
+                  guestsHint: t(dict, 'rsvp.form.guestsHint', { max: invitation.max_guests }),
+                  message: dict.rsvp.form.message,
+                  submit: dict.rsvp.form.submit,
+                  update: dict.rsvp.form.update,
+                  success: dict.rsvp.form.success,
+                  successUpdate: dict.rsvp.form.successUpdate,
+                  successPopupTitle: dict.rsvp.form.successPopupTitle,
+                  successPopupReminder: dict.rsvp.form.successPopupReminder,
+                  successPopupWebsite: dict.rsvp.form.successPopupWebsite,
+                  error: dict.rsvp.form.error,
+                  unavailable: dict.rsvp.form.unavailable,
+                  tooManyGuests: t(dict, 'rsvp.form.tooManyGuests', { max: invitation.max_guests }),
+                  tooManyGuestsContact: dict.rsvp.form.tooManyGuestsContact,
+                  contactLink: dict.rsvp.form.contactLink,
+                }}
+                initial={{
+                  notAttending: zusage?.not_attending ?? false,
+                  attendingCeremony: zusage?.attending_ceremony ?? false,
+                  attendingReception: zusage?.attending_reception ?? false,
+                  guestCount: zusage?.guest_count ?? defaultGuestCount,
+                  message: zusage?.message ?? '',
+                  alreadySubmitted,
+                }}
+              />
+            </div>
+          </div>
+        </article>
+      </FadeIn>
+
+      <a href={pathFor(lang)} class="invitation-site-link no-print">
+        {dict.invitation.cta}
+      </a>
     </div>
-    <div class="inv2-dots" data-inv2-dots aria-hidden="true"></div>
-
-    <div class="inv2-stage" data-inv2-stage tabindex="0">
-    <div class="inv2-track" data-inv2-track>
-    <!-- 01 Title -->
-    <section class="inv2-scene inv2-scene--title" data-inv2-scene>
-      <div class="inv2-bloom inv2-bloom--center" aria-hidden="true"></div>
-      <div class="inv2-inner inv2-inner--center inv2-reveal">
-        <p class="inv2-eyebrow inv2-eyebrow--ink">{inv2.passportTitleEs}</p>
-        <p class="inv2-eyebrow inv2-eyebrow--ink inv2-eyebrow--soft">{inv2.passportTitleDe}</p>
-        <h1 class="inv2-script inv2-script--ink">
-          <span>{site.partner1}</span>
-          <span class="inv2-script__amp">&</span>
-          <span>{site.partner2}</span>
-        </h1>
-        <p class="inv2-meta-line inv2-meta-line--ink">{inv2.countries}</p>
-        <p class="inv2-meta-line inv2-meta-line--ink inv2-meta-line--soft">{inv2.destinationDate}</p>
-      </div>
-      <p class="inv2-scroll-hint" aria-hidden="true">
-        <span></span>
-      </p>
-    </section>
-
-    <!-- 02 Welcome -->
-    <section class="inv2-scene inv2-scene--soft" data-inv2-scene>
-      <div class="inv2-bloom inv2-bloom--tl" aria-hidden="true"></div>
-      <div class="inv2-inner inv2-reveal">
-        <p class="inv2-kicker">
-          <span>{inv2.welcomeTitleEs}</span>
-          <span class="inv2-sep">·</span>
-          <span>{inv2.welcomeTitleDe}</span>
-        </p>
-        <p class="inv2-body">{inv2.welcomeBody}</p>
-        <div class="inv2-rule" aria-hidden="true"></div>
-        <p class="inv2-label">{inv2.passengerLabel}</p>
-        <ul class="inv2-guest-cards">
-          {
-            invitation.names.map((name) => (
-              <li>{name}</li>
-            ))
-          }
-        </ul>
-        <p class="inv2-muted">{t(dict, 'invitation2.partySize', { count: invitation.max_guests })}</p>
-        {
-          invitation.comes_from_other_continent && (
-            <aside class="inv2-aside">
-              <p class="inv2-label">{inv2.farAwayTitle}</p>
-              <p class="inv2-body inv2-body--sm">{inv2.farAwayMessage}</p>
-            </aside>
-          )
-        }
-      </div>
-    </section>
-
-    <!-- 03 Verse -->
-    <section class="inv2-scene inv2-scene--mist" data-inv2-scene>
-      <div class="inv2-inner inv2-inner--center inv2-reveal">
-        <p class="inv2-scripture-label">{inv2.verseScriptureLabel}</p>
-        <p class="inv2-kicker">
-          <span>{inv2.verseTitleEs}</span>
-          <span class="inv2-sep">·</span>
-          <span>{inv2.verseTitleDe}</span>
-        </p>
-        <blockquote class="inv2-quote inv2-quote--scripture">
-          <p>“{inv2.verseText}”</p>
-          <cite>{inv2.verseRef}</cite>
-        </blockquote>
-      </div>
-    </section>
-
-    <!-- 04 Destination -->
-    <section class="inv2-scene inv2-scene--destination" data-inv2-scene>
-      <div class="inv2-bloom inv2-bloom--br" aria-hidden="true"></div>
-      <div class="inv2-inner inv2-inner--center inv2-reveal">
-        <p class="inv2-kicker">
-          <span>{inv2.destinationTitleEs}</span>
-          <span class="inv2-sep">·</span>
-          <span>{inv2.destinationTitleDe}</span>
-        </p>
-        <p class="inv2-display">{inv2.destinationCity}</p>
-        <p class="inv2-display-sub">{inv2.destinationDate}</p>
-        <p class="inv2-tagline">{inv2.taglineEs}</p>
-        <p class="inv2-tagline inv2-tagline--alt">{inv2.taglineDe}</p>
-      </div>
-    </section>
-
-    <!-- 05 Ceremony -->
-    <section class="inv2-scene inv2-scene--soft" data-inv2-scene>
-      <div class="inv2-inner inv2-reveal">
-        <p class="inv2-kicker">
-          <span>{inv2.itineraryTitleEs}</span>
-          <span class="inv2-sep">·</span>
-          <span>{inv2.itineraryTitleDe}</span>
-        </p>
-        <p class="inv2-label">
-          {inv2.stop1LabelEs}
-          <span aria-hidden="true"> / </span>
-          {inv2.stop1LabelDe}
-        </p>
-        <h2 class="inv2-event">
-          {inv2.stop1TypeEs}
-          <span class="inv2-event__sep">·</span>
-          {inv2.stop1TypeDe}
-        </h2>
-        <p class="inv2-place">{site.maps.ceremony.name}</p>
-        <p class="inv2-muted">{site.maps.ceremony.address}</p>
-        <p class="inv2-time">{inv2.stop1Time}</p>
-      </div>
-    </section>
-
-    <!-- 06 Reception -->
-    <section class="inv2-scene inv2-scene--mist" data-inv2-scene>
-      <div class="inv2-inner inv2-reveal">
-        <p class="inv2-kicker">
-          <span>{inv2.stop2LabelEs}</span>
-          <span class="inv2-sep">·</span>
-          <span>{inv2.stop2LabelDe}</span>
-        </p>
-        <h2 class="inv2-event">
-          {inv2.stop2TypeEs}
-          <span class="inv2-event__sep">·</span>
-          {inv2.stop2TypeDe}
-        </h2>
-        <p class="inv2-place">{site.maps.reception.name}</p>
-        <p class="inv2-muted">{site.maps.reception.address}</p>
-        <p class="inv2-time">{inv2.stop2Time}</p>
-      </div>
-    </section>
-
-    <!-- 07 Dresscode -->
-    <section class="inv2-scene inv2-scene--soft" data-inv2-scene>
-      <div class="inv2-inner inv2-inner--center inv2-reveal">
-        <p class="inv2-kicker">
-          <span>{inv2.dressTitleEs}</span>
-          <span class="inv2-sep">·</span>
-          <span>{inv2.dressTitleDe}</span>
-        </p>
-        <p class="inv2-dress">{inv2.dressValue}</p>
-      </div>
-    </section>
-
-    <!-- 08 Luggage -->
-    <section class="inv2-scene inv2-scene--mist" data-inv2-scene>
-      <div class="inv2-inner inv2-inner--center inv2-reveal">
-        <p class="inv2-kicker">
-          <span>{inv2.luggageTitleEs}</span>
-          <span class="inv2-sep">·</span>
-          <span>{inv2.luggageTitleDe}</span>
-        </p>
-        <p class="inv2-body inv2-body--lg">{inv2.luggageBody}</p>
-      </div>
-    </section>
-
-    <!-- 09 Gifts -->
-    <section class="inv2-scene inv2-scene--soft" data-inv2-scene>
-      <div class="inv2-inner inv2-inner--center inv2-reveal">
-        <p class="inv2-kicker">
-          <span>{inv2.giftsTitleEs}</span>
-          <span class="inv2-sep">·</span>
-          <span>{inv2.giftsTitleDe}</span>
-        </p>
-        <p class="inv2-body inv2-body--lg">{inv2.giftsBody}</p>
-      </div>
-    </section>
-
-    <!-- 10 Closing -->
-    <section class="inv2-scene inv2-scene--closing" data-inv2-scene>
-      <div class="inv2-bloom inv2-bloom--center" aria-hidden="true"></div>
-      <div class="inv2-inner inv2-inner--center inv2-reveal">
-        <p class="inv2-kicker">
-          <span>{inv2.closingTitleEs}</span>
-          <span class="inv2-sep">·</span>
-          <span>{inv2.closingTitleDe}</span>
-        </p>
-        <blockquote class="inv2-quote">
-          <p>“{inv2.closingText}”</p>
-          <cite>{inv2.closingRef}</cite>
-        </blockquote>
-        <p class="inv2-signoff">{site.partner1} & {site.partner2}</p>
-        <p class="inv2-passport-no">No. {passportNo}</p>
-      </div>
-    </section>
-
-    <!-- 11 Journey (last page before RSVP) -->
-    <section class="inv2-scene inv2-scene--journey" data-inv2-scene>
-      <svg class="inv2-bloom inv2-bloom--journey" viewBox="0 0 100 90" aria-hidden="true" focusable="false">
-        <defs>
-          <radialGradient id="inv2-heart-glow" cx="50%" cy="42%" r="58%">
-            <stop offset="0%" stop-color="#d4c2d8" stop-opacity="0.72" />
-            <stop offset="45%" stop-color="#c9a0b0" stop-opacity="0.38" />
-            <stop offset="100%" stop-color="#8b7a9e" stop-opacity="0" />
-          </radialGradient>
-          <filter id="inv2-heart-blur" x="-25%" y="-25%" width="150%" height="150%">
-            <feGaussianBlur in="SourceGraphic" stdDeviation="3.2" />
-          </filter>
-        </defs>
-        <path
-          fill="url(#inv2-heart-glow)"
-          filter="url(#inv2-heart-blur)"
-          d="M50 82
-             C22 60, 6 42, 6 26
-             C6 14, 16 5, 28 5
-             C36 5, 44 10, 50 18
-             C56 10, 64 5, 72 5
-             C84 5, 94 14, 94 26
-             C94 42, 78 60, 50 82 Z"
-        />
-      </svg>
-      <div class="inv2-inner inv2-inner--center inv2-reveal">
-        <p class="inv2-kicker">
-          <span>{inv2.journeyTitleEs}</span>
-          <span class="inv2-sep">·</span>
-          <span>{inv2.journeyTitleDe}</span>
-        </p>
-        <InvitationJourneyMaps
-          colombiaLabel={inv2.journeyColombia}
-          barranquillaLabel={inv2.journeyBarranquilla}
-          germanyLabel={inv2.journeyGermany}
-          saarlandLabel={inv2.journeySaarland}
-        />
-        <p class="inv2-journey-text">{inv2.journeyText}</p>
-        <blockquote class="inv2-quote inv2-quote--journey">
-          <p>“{inv2.journeyVerse}”</p>
-          <cite>{inv2.journeyRef}</cite>
-        </blockquote>
-        <p class="inv2-signoff">{site.partner1} & {site.partner2}</p>
-      </div>
-    </section>
-
-    <!-- RSVP -->
-    <section class="inv2-scene inv2-scene--rsvp no-print" data-inv2-scene>
-      <div class="inv2-inner inv2-inner--center inv2-reveal">
-        <p class="inv2-body inv2-body--sm">{inv2.rsvpHint}</p>
-        <InvitationZusageDialog
-          client:load
-          invitationId={invitation.id}
-          maxGuests={invitation.max_guests}
-          invitedGuestCount={invitation.names.length}
-          lang={lang}
-          contactHref={pathFor(lang, 'contact')}
-          homepageHref={pathFor(lang)}
-          labels={zusageLabels}
-          hideStatusDone
-          alwaysOpenLabel
-          openOnMount={openZusage}
-          initial={{
-            notAttending: zusage?.not_attending ?? false,
-            attendingCeremony: zusage?.attending_ceremony ?? false,
-            attendingReception: zusage?.attending_reception ?? false,
-            guestCount: zusage?.guest_count ?? defaultGuestCount,
-            message: zusage?.message ?? '',
-            alreadySubmitted,
-          }}
-        />
-        <div class="inv2-actions">
-          <a class="inv2-link inv2-link--primary" href={pathFor(lang)}>{inv2.cta}</a>
-        </div>
-      </div>
-    </section>
-    </div>
-    </div>
-  </div>
+  </section>
 </BaseLayout>
 
-<script>
-  const root = document.querySelector('[data-inv2]')
-  const stage = root?.querySelector('[data-inv2-stage]')
-  const track = root?.querySelector('[data-inv2-track]')
-  if (root instanceof HTMLElement && stage instanceof HTMLElement && track instanceof HTMLElement) {
-    const bar = root.querySelector('[data-inv2-progress]')
-    const dotsHost = root.querySelector('[data-inv2-dots]')
-    const scenes = Array.from(stage.querySelectorAll('[data-inv2-scene]'))
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    let index = 0
-    let animating = false
-    let touchY = null
-    let lockUntil = 0
-
-    const setActive = (i) => {
-      index = i
-      track.style.transform = `translate3d(0, ${-i * 100}%, 0)`
-      scenes.forEach((scene, n) => {
-        scene.classList.toggle('is-in', n === i)
-      })
-      if (bar instanceof HTMLElement) {
-        const p = scenes.length > 1 ? i / (scenes.length - 1) : 1
-        bar.style.transform = `scaleX(${p})`
-      }
-      if (dotsHost) {
-        Array.from(dotsHost.children).forEach((dot, n) => {
-          dot.classList.toggle('is-active', n === i)
-        })
-      }
-    }
-
-    const goTo = (next) => {
-      const target = Math.max(0, Math.min(scenes.length - 1, next))
-      if (target === index && !animating) {
-        setActive(target)
-        return
-      }
-      if (animating) return
-      animating = true
-      setActive(target)
-      lockUntil = performance.now() + (reduceMotion ? 80 : 820)
-      window.setTimeout(() => {
-        animating = false
-      }, reduceMotion ? 40 : 780)
-    }
-
-    const step = (dir) => {
-      if (animating || performance.now() < lockUntil) return
-      goTo(index + dir)
-    }
-
-    if (dotsHost) {
-      scenes.forEach((_, n) => {
-        const btn = document.createElement('button')
-        btn.type = 'button'
-        btn.className = 'inv2-dot'
-        btn.setAttribute('aria-label', `Page ${n + 1}`)
-        btn.addEventListener('click', () => {
-          if (animating) return
-          goTo(n)
-        })
-        dotsHost.appendChild(btn)
-      })
-    }
-
-    const canScroll = (el, deltaY) => {
-      if (!(el instanceof HTMLElement)) return false
-      if (el.scrollHeight <= el.clientHeight + 1) return false
-      if (deltaY > 0) return el.scrollTop + el.clientHeight < el.scrollHeight - 1
-      return el.scrollTop > 0
-    }
-
-    const isNestedScroll = (target, deltaY) => {
-      if (!(target instanceof Element)) return false
-      if (target.closest('dialog, [role="dialog"]')) return true
-      const panel = target.closest('.inv2-inner')
-      return Boolean(panel && canScroll(panel, deltaY))
-    }
-
-    root.addEventListener(
-      'wheel',
-      (e) => {
-        if (Math.abs(e.deltaY) < 6) return
-        if (isNestedScroll(e.target, e.deltaY)) return
-        e.preventDefault()
-        step(e.deltaY > 0 ? 1 : -1)
-      },
-      { passive: false },
-    )
-
-    root.addEventListener(
-      'touchstart',
-      (e) => {
-        touchY = e.changedTouches[0]?.clientY ?? null
-      },
-      { passive: true },
-    )
-
-    root.addEventListener(
-      'touchend',
-      (e) => {
-        if (touchY == null) return
-        const y = e.changedTouches[0]?.clientY
-        if (y == null) return
-        const dy = touchY - y
-        touchY = null
-        if (Math.abs(dy) < 42) return
-        if (isNestedScroll(e.target, dy)) return
-        step(dy > 0 ? 1 : -1)
-      },
-      { passive: true },
-    )
-
-    stage.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
-        e.preventDefault()
-        step(1)
-      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
-        e.preventDefault()
-        step(-1)
-      } else if (e.key === 'Home') {
-        e.preventDefault()
-        goTo(0)
-      } else if (e.key === 'End') {
-        e.preventDefault()
-        goTo(scenes.length - 1)
-      }
-    })
-
-    document.documentElement.classList.add('inv2-lock')
-    const openZusage =
-      new URLSearchParams(window.location.search).get('zusage') === '1'
-    setActive(openZusage ? scenes.length - 1 : 0)
-    stage.focus({ preventScroll: true })
-  }
-</script>
-
 <style is:global>
-  html.inv2-lock,
-  html.inv2-lock body {
-    overflow: hidden;
-    height: 100%;
+  .invitation-page {
+    --inv-blush: #c97b8a;
+    --inv-blush-deep: #a85d6c;
+    --inv-leaf: #6b7f5c;
+    --inv-leaf-soft: #8fa07e;
+    --inv-paper: #fff8f2;
+    --inv-paper-edge: #f3e4d6;
+    --inv-ink: #3d2c2e;
+    --inv-muted: #6d5659;
+    --inv-gold: #b08a4f;
   }
 
-  html.inv2-lock #main {
-    overflow: hidden;
-  }
-
-  /* Full-bleed first scene: header floats over content, no layout chrome */
-  html.inv2-lock > body > header {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 50;
-    background: transparent !important;
-    border: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    pointer-events: none;
-  }
-
-  html.inv2-lock > body > header .container-page > span {
-    opacity: 0;
-  }
-
-  html.inv2-lock > body > header .container-page > :last-child {
-    pointer-events: auto;
-  }
-
-  .inv2 {
-    --lav: #8b7a9e;
-    --lav-deep: #5c4a6e;
-    --lav-mist: #ebe4f0;
-    --lav-soft: #f6f2f8;
-    --ivory: #faf7f4;
-    --ink: #2a2430;
-    --muted: #6e6578;
-    --line: color-mix(in srgb, var(--lav) 28%, transparent);
-    --font-invite: 'Cormorant Garamond', var(--font-display), Georgia, serif;
-    --font-script: 'Great Vibes', cursive;
-    color: var(--ink);
-    background: var(--ivory);
-    height: 100svh;
-    overflow: hidden;
-    position: relative;
-  }
-
-  .inv2 .inv2-progress {
+  .invitation-page .invitation-sky {
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 40;
-    height: 2px;
-    pointer-events: none;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 55% 40% at 12% 8%, rgba(201, 123, 138, 0.22), transparent 60%),
+      radial-gradient(ellipse 50% 45% at 90% 15%, rgba(107, 127, 92, 0.18), transparent 55%),
+      radial-gradient(ellipse 60% 50% at 50% 100%, rgba(176, 138, 79, 0.14), transparent 50%),
+      linear-gradient(165deg, #f7ebe3 0%, #f3efe8 42%, #e8f0e4 100%);
   }
 
-  .inv2 .inv2-progress__bar {
-    height: 100%;
-    width: 100%;
-    transform-origin: left center;
-    transform: scaleX(0);
-    background: linear-gradient(90deg, var(--lav), var(--lav-deep));
-    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .inv2 .inv2-dots {
+  .invitation-page .invitation-petals {
     position: absolute;
-    right: 0.85rem;
-    top: 50%;
-    z-index: 35;
-    display: grid;
-    gap: 0.45rem;
-    transform: translateY(-50%);
-  }
-
-  .inv2 .inv2-dot {
-    width: 0.42rem;
-    height: 0.42rem;
-    padding: 0;
-    border: 0;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--lav-deep) 28%, transparent);
-    cursor: pointer;
-    transition:
-      transform 0.35s ease,
-      background 0.35s ease,
-      height 0.35s ease;
-  }
-
-  .inv2 .inv2-dot.is-active {
-    height: 1.15rem;
-    background: var(--lav-deep);
-  }
-
-  .inv2 .inv2-stage {
-    height: 100%;
-    overflow: hidden;
-    outline: none;
-    touch-action: pan-y;
-  }
-
-  .inv2 .inv2-track {
-    height: 100%;
-    will-change: transform;
-    transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .inv2 .inv2-scene {
-    position: relative;
-    height: 100%;
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-  }
-
-  .inv2 .inv2-scene--title {
-    background:
-      radial-gradient(ellipse 55% 45% at 50% 40%, color-mix(in srgb, var(--lav) 20%, white), transparent 65%),
-      linear-gradient(180deg, var(--lav-mist), var(--lav-soft));
-  }
-
-  .inv2 .inv2-eyebrow--ink {
-    color: var(--lav-deep);
-  }
-
-  .inv2 .inv2-script--ink {
-    color: var(--lav-deep);
-  }
-
-  .inv2 .inv2-script--ink .inv2-script__amp {
-    color: var(--lav);
-  }
-
-  .inv2 .inv2-meta-line--ink {
-    color: var(--ink);
-  }
-
-  .inv2 .inv2-scroll-hint {
-    position: absolute;
-    left: 50%;
-    bottom: 1.6rem;
-    z-index: 4;
-    margin: 0;
-    transform: translateX(-50%);
-    opacity: 0.75;
-  }
-
-  .inv2 .inv2-scroll-hint span {
-    display: block;
-    width: 1px;
-    height: 2.2rem;
-    margin: 0 auto;
-    background: linear-gradient(180deg, transparent, var(--lav-deep));
-    animation: inv2-pulse 1.8s ease-in-out infinite;
-  }
-
-  @keyframes inv2-pulse {
-    0%,
-    100% {
-      opacity: 0.25;
-      transform: scaleY(0.7);
-    }
-    50% {
-      opacity: 1;
-      transform: scaleY(1);
-    }
-  }
-
-  .inv2 .inv2-eyebrow {
-    margin: 0;
-    font-family: var(--font-invite);
-    font-size: 0.82rem;
-    letter-spacing: 0.28em;
-    text-transform: uppercase;
-  }
-
-  .inv2 .inv2-eyebrow--soft {
-    margin-top: 0.25rem;
-    opacity: 0.72;
-    letter-spacing: 0.22em;
-  }
-
-  .inv2 .inv2-script {
-    margin: 1.1rem 0 0.85rem;
-    font-family: var(--font-script);
-    font-size: clamp(3.4rem, 12vw, 5.4rem);
-    font-weight: 400;
-    line-height: 1.05;
-    letter-spacing: 0.02em;
-  }
-
-  .inv2 .inv2-script__amp {
-    display: inline-block;
-    margin: 0 0.15em;
-    font-size: 0.72em;
-    opacity: 0.85;
-  }
-
-  .inv2 .inv2-meta-line {
-    margin: 0.2rem 0 0;
-    font-family: var(--font-invite);
-    font-size: 0.95rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-  }
-
-  .inv2 .inv2-meta-line--soft {
-    opacity: 0.75;
-    letter-spacing: 0.14em;
-  }
-
-  .inv2 .inv2-scene--soft {
-    background:
-      radial-gradient(ellipse 50% 40% at 10% 20%, color-mix(in srgb, var(--lav) 14%, transparent), transparent 55%),
-      var(--lav-soft);
-  }
-
-  .inv2 .inv2-scene--mist {
-    background:
-      radial-gradient(ellipse 55% 45% at 90% 80%, color-mix(in srgb, var(--lav) 16%, transparent), transparent 55%),
-      linear-gradient(165deg, var(--ivory), var(--lav-mist));
-  }
-
-  .inv2 .inv2-scene--destination {
-    background:
-      radial-gradient(ellipse 60% 50% at 50% 30%, color-mix(in srgb, var(--lav) 22%, transparent), transparent 60%),
-      linear-gradient(180deg, #f3ecf6, var(--lav-soft));
-  }
-
-  .inv2 .inv2-scene--closing {
-    background:
-      radial-gradient(ellipse 50% 45% at 50% 40%, color-mix(in srgb, var(--lav) 20%, white), transparent 65%),
-      linear-gradient(180deg, var(--lav-mist), #e8dfef);
-  }
-
-  .inv2 .inv2-scene--journey {
-    background: linear-gradient(165deg, #f7f3f8, #ebe3f0 55%, #e4dce8);
-  }
-
-  .inv2 .inv2-scene--rsvp {
-    background: linear-gradient(180deg, var(--lav-soft), var(--ivory));
-  }
-
-  .inv2 .inv2-inner {
-    position: relative;
-    z-index: 1;
-    width: min(34rem, calc(100% - 2.75rem));
-    margin: 0 auto;
-    max-height: calc(100% - 2rem);
-    overflow: auto;
-    overscroll-behavior: contain;
-    padding: 1.25rem 0.15rem;
-    scrollbar-width: thin;
-  }
-
-  .inv2 .inv2-inner--center {
-    text-align: center;
-  }
-
-  .inv2 .inv2-reveal {
-    opacity: 0;
-    transform: translateY(1.5rem) scale(0.985);
-    filter: blur(2px);
-    transition:
-      opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.14s,
-      transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.14s,
-      filter 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.14s;
-  }
-
-  .inv2 .inv2-scene.is-in .inv2-reveal {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
-
-  .inv2 .inv2-kicker {
-    margin: 0 0 1.15rem;
-    font-family: var(--font-invite);
-    font-size: 0.78rem;
-    letter-spacing: 0.24em;
-    text-transform: uppercase;
-    color: var(--lav-deep);
-    line-height: 1.55;
-  }
-
-  .inv2 .inv2-sep {
-    margin: 0 0.4rem;
+    inset: 0;
     opacity: 0.45;
+    background-image:
+      radial-gradient(circle at 18% 72%, rgba(201, 123, 138, 0.35) 0 2px, transparent 3px),
+      radial-gradient(circle at 78% 64%, rgba(143, 160, 126, 0.4) 0 2px, transparent 3px),
+      radial-gradient(circle at 62% 18%, rgba(176, 138, 79, 0.35) 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 30% 28%, rgba(201, 123, 138, 0.25) 0 1.5px, transparent 2.5px);
+    pointer-events: none;
   }
 
-  .inv2 .inv2-body {
-    margin: 0;
-    font-family: var(--font-invite);
-    font-size: 1.22rem;
-    line-height: 1.7;
-    color: var(--ink);
+  .invitation-page .invitation-card {
+    position: relative;
+    padding: 0.55rem;
+    background:
+      linear-gradient(145deg, rgba(176, 138, 79, 0.35), rgba(201, 123, 138, 0.25) 45%, rgba(107, 127, 92, 0.3));
+    border-radius: 1.35rem;
+    box-shadow:
+      0 30px 60px -36px rgb(61 44 46 / 0.55),
+      0 8px 24px -16px rgb(61 44 46 / 0.35);
   }
 
-  .inv2 .inv2-body--sm {
-    font-size: 1.05rem;
+  .invitation-page .invitation-card__frame {
+    border-radius: 1.1rem;
+    padding: 0.7rem;
+    background: color-mix(in srgb, var(--inv-paper) 88%, white);
+    border: 1px solid color-mix(in srgb, var(--inv-gold) 45%, transparent);
   }
 
-  .inv2 .inv2-body--lg {
-    font-size: clamp(1.25rem, 3.5vw, 1.45rem);
-    line-height: 1.65;
-  }
-
-  .inv2 .inv2-rule {
-    width: 3.5rem;
-    height: 1px;
-    margin: 1.4rem 0;
-    background: linear-gradient(90deg, var(--lav), transparent);
-  }
-
-  .inv2 .inv2-inner--center .inv2-rule {
-    margin-inline: auto;
-  }
-
-  .inv2 .inv2-label {
-    margin: 0 0 0.35rem;
-    font-size: 0.7rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .inv2 .inv2-guest {
-    margin: 0;
-    font-family: var(--font-invite);
-    font-size: clamp(1.55rem, 5vw, 2rem);
-    font-weight: 500;
-    line-height: 1.25;
-    color: var(--lav-deep);
-  }
-
-  .inv2 .inv2-guest-cards {
-    list-style: none;
-    margin: 0.45rem 0 0;
-    padding: 0;
-    display: grid;
-    gap: 0.7rem;
-    width: max-content;
-    max-width: 100%;
-    justify-items: stretch;
-  }
-
-  .inv2 .inv2-guest-cards li {
-    margin: 0;
-    padding: 0.85rem 1.25rem;
-    border-radius: 1rem;
-    border: 1px solid var(--line);
-    background: color-mix(in srgb, white 72%, var(--lav-mist));
-    font-family: var(--font-invite);
-    font-size: clamp(1.35rem, 4.5vw, 1.7rem);
-    font-weight: 500;
-    line-height: 1.35;
-    color: var(--lav-deep);
+  .invitation-page .invitation-card__inner {
+    position: relative;
+    border-radius: 0.85rem;
+    border: 1px solid color-mix(in srgb, var(--inv-blush) 35%, var(--inv-paper-edge));
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(201, 123, 138, 0.08), transparent 55%),
+      radial-gradient(ellipse 70% 40% at 50% 100%, rgba(107, 127, 92, 0.07), transparent 50%),
+      var(--inv-paper);
+    padding: clamp(1.75rem, 5vw, 3rem) clamp(1.25rem, 4vw, 2.75rem) 2.25rem;
     text-align: center;
-    white-space: nowrap;
+    color: var(--inv-ink);
   }
 
-  .inv2 .inv2-scripture-label {
-    margin: 0 0 0.65rem;
-    font-size: 0.72rem;
-    letter-spacing: 0.28em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .inv2 .inv2-quote--scripture {
-    padding: 1.25rem 1.1rem 1.15rem;
-    border-radius: 1.1rem;
-    border: 1px solid var(--line);
-    background: color-mix(in srgb, white 70%, var(--lav-mist));
-  }
-
-  .inv2 .inv2-quote--scripture cite {
-    margin-top: 1.1rem;
-  }
-
-  .inv2 .inv2-quote--scripture cite::before {
-    content: '— ';
-  }
-
-  .inv2 .inv2-muted {
-    margin: 0.45rem 0 0;
-    font-size: 0.95rem;
-    color: var(--muted);
-    line-height: 1.5;
-  }
-
-  .inv2 .inv2-names {
-    list-style: none;
-    margin: 1rem 0 0;
-    padding: 0;
+  .invitation-page .invitation-flourish {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-  }
-
-  .inv2 .inv2-inner--center .inv2-names {
-    justify-content: center;
-  }
-
-  .inv2 .inv2-names li {
-    padding: 0.35rem 0.75rem;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    font-size: 0.88rem;
-    color: var(--lav-deep);
-    background: color-mix(in srgb, white 70%, var(--lav-mist));
-  }
-
-  .inv2 .inv2-aside {
-    margin-top: 1.5rem;
-    padding: 1.1rem 1.15rem;
-    border-radius: 1.1rem;
-    border: 1px solid var(--line);
-    background: color-mix(in srgb, white 65%, var(--lav-mist));
-  }
-
-  .inv2 .inv2-quote {
-    margin: 0;
-  }
-
-  .inv2 .inv2-quote p {
-    margin: 0;
-    font-family: var(--font-invite);
-    font-size: clamp(1.45rem, 4.5vw, 1.85rem);
-    font-style: italic;
-    font-weight: 400;
-    line-height: 1.45;
-    color: var(--lav-deep);
-  }
-
-  .inv2 .inv2-quote cite {
-    display: block;
-    margin-top: 1rem;
-    font-family: var(--font-sans);
-    font-size: 0.78rem;
-    font-style: normal;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .inv2 .inv2-display {
-    margin: 0;
-    font-family: var(--font-invite);
-    font-size: clamp(2.2rem, 8vw, 3.2rem);
-    font-weight: 500;
-    line-height: 1.1;
-    letter-spacing: -0.01em;
-    color: var(--lav-deep);
-  }
-
-  .inv2 .inv2-display-sub {
-    margin: 0.65rem 0 0;
-    font-family: var(--font-invite);
-    font-size: 1.15rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .inv2 .inv2-tagline {
-    margin: 1.25rem 0 0;
-    font-family: var(--font-invite);
-    font-size: 1.15rem;
-    font-style: italic;
-    color: var(--ink);
-  }
-
-  .inv2 .inv2-tagline--alt {
-    margin-top: 0.25rem;
-    opacity: 0.75;
-  }
-
-  .inv2 .inv2-event {
-    margin: 0.35rem 0 0.85rem;
-    font-family: var(--font-invite);
-    font-size: clamp(2rem, 6vw, 2.6rem);
-    font-weight: 500;
-    line-height: 1.15;
-    color: var(--lav-deep);
-  }
-
-  .inv2 .inv2-event__sep {
-    margin: 0 0.35rem;
-    opacity: 0.4;
-  }
-
-  .inv2 .inv2-place {
-    margin: 0;
-    font-family: var(--font-invite);
-    font-size: 1.35rem;
-    line-height: 1.35;
-  }
-
-  .inv2 .inv2-time {
-    margin: 1.1rem 0 0;
-    font-family: var(--font-invite);
-    font-size: 1.55rem;
-    letter-spacing: 0.08em;
-    color: var(--lav-deep);
-  }
-
-  .inv2 .inv2-dress {
-    margin: 0.5rem 0 0;
-    font-family: var(--font-script);
-    font-size: clamp(3rem, 10vw, 4.2rem);
-    color: var(--lav-deep);
-    line-height: 1;
-  }
-
-  .inv2 .inv2-signoff {
-    margin: 1.75rem 0 0;
-    font-family: var(--font-script);
-    font-size: clamp(2.2rem, 7vw, 3rem);
-    color: var(--lav-deep);
-  }
-
-  .inv2 .inv2-journey-text {
-    margin: 0 auto 1.35rem;
-    max-width: 26rem;
-    font-family: var(--font-invite);
-    font-size: clamp(1.35rem, 4.2vw, 1.7rem);
-    font-style: italic;
-    font-weight: 500;
-    line-height: 1.45;
-    color: var(--lav-deep);
-  }
-
-  .inv2 .inv2-quote--journey p {
-    font-size: clamp(1.05rem, 3.2vw, 1.25rem);
-    color: var(--ink);
-  }
-
-  .inv2 .inv2-quote--journey cite {
-    margin-top: 0.65rem;
-  }
-
-  .inv2 .inv2-passport-no {
-    margin: 0.75rem 0 0;
-    font-size: 0.72rem;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .inv2 .inv2-actions {
-    margin-top: 2rem;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.75rem 1rem;
-  }
-
-  .inv2 .inv2-link {
-    display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 2.75rem;
-    padding: 0.55rem 1.25rem;
+    gap: 0.55rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .invitation-page .invitation-flourish--bottom {
+    margin: 1.5rem 0 0.35rem;
+  }
+
+  .invitation-page .invitation-flourish span {
+    display: block;
+    height: 1px;
+    width: 2.75rem;
+    background: linear-gradient(90deg, transparent, var(--inv-gold), transparent);
+  }
+
+  .invitation-page .invitation-flourish span:nth-child(2) {
+    width: 0.55rem;
+    height: 0.55rem;
     border-radius: 999px;
-    border: 1px solid var(--line);
-    font-size: 0.88rem;
-    letter-spacing: 0.06em;
-    text-decoration: none;
-    color: var(--lav-deep);
-    background: color-mix(in srgb, white 70%, var(--lav-mist));
-    transition:
-      background 0.2s ease,
-      border-color 0.2s ease;
+    border: 1px solid var(--inv-blush);
+    background: color-mix(in srgb, var(--inv-blush) 25%, white);
   }
 
-  .inv2 .inv2-link:hover {
-    border-color: color-mix(in srgb, var(--lav-deep) 40%, transparent);
-    background: white;
+  .invitation-page .invitation-kicker {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--inv-blush-deep);
   }
 
-  .inv2 .inv2-link--primary {
-    background: var(--lav-deep);
-    border-color: var(--lav-deep);
-    color: #faf7f4;
+  .invitation-page .invitation-to {
+    margin: 1.35rem 0 0;
+    font-size: 0.8rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--inv-muted);
   }
 
-  .inv2 .inv2-link--primary:hover {
-    background: color-mix(in srgb, var(--lav-deep) 88%, black);
-    border-color: transparent;
-    color: #faf7f4;
+  .invitation-page .invitation-names {
+    margin: 0.85rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.35rem 0.65rem;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(2.6rem, 8vw, 4.25rem);
+    line-height: 1.05;
+    color: var(--inv-ink);
   }
 
-  .inv2 .inv2-bloom {
+  .invitation-page .invitation-amp {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 0.55em;
+    color: var(--inv-gold);
+  }
+
+  .invitation-page .invitation-rule {
+    width: 5.5rem;
+    height: 2px;
+    margin: 1.35rem auto 0;
+    background: linear-gradient(90deg, transparent, var(--inv-blush), var(--inv-leaf-soft), transparent);
+    border-radius: 999px;
+  }
+
+  .invitation-page .invitation-guests {
+    margin: 1.5rem auto 0;
+    max-width: 22rem;
+  }
+
+  .invitation-page .invitation-guest-label {
+    margin: 0;
+    font-size: 0.78rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--inv-muted);
+  }
+
+  .invitation-page .invitation-guest-list {
+    list-style: none;
+    margin: 0.7rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .invitation-page .invitation-guest-list li {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.45rem, 4.2vw, 1.95rem);
+    font-style: italic;
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--inv-blush-deep);
+  }
+
+  .invitation-page .invitation-guest-list li + li {
+    position: relative;
+    padding-top: 0.55rem;
+  }
+
+  .invitation-page .invitation-guest-list li + li::before {
+    content: '';
     position: absolute;
-    width: min(18rem, 55vw);
-    height: min(18rem, 55vw);
-    border-radius: 50%;
-    pointer-events: none;
-    background: radial-gradient(circle, color-mix(in srgb, var(--lav) 22%, transparent), transparent 68%);
-    filter: blur(4px);
-  }
-
-  .inv2 .inv2-bloom--tl {
-    top: -4rem;
-    left: -5rem;
-  }
-
-  .inv2 .inv2-bloom--br {
-    right: -4rem;
-    bottom: -3rem;
-  }
-
-  .inv2 .inv2-bloom--center {
+    top: 0;
     left: 50%;
-    top: 45%;
-    transform: translate(-50%, -50%);
-    width: min(28rem, 80vw);
-    height: min(28rem, 80vw);
+    width: 1.35rem;
+    height: 1px;
+    transform: translateX(-50%);
+    background: color-mix(in srgb, var(--inv-blush) 70%, transparent);
   }
 
-  .inv2 .inv2-bloom--journey {
-    left: 50%;
-    top: 42%;
-    transform: translate(-50%, -50%);
-    width: min(34rem, 94vw);
-    height: min(30rem, 82vw);
-    border-radius: 0;
-    background: none;
-    filter: none;
-    overflow: visible;
+  .invitation-page .invitation-party {
+    margin: 0.45rem 0 0;
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+    color: var(--inv-muted);
   }
 
-  .inv2 .inv2-bloom--journey path {
-    transform-origin: 50% 45%;
+  .invitation-page .invitation-far-away {
+    margin: 1.1rem auto 0;
+    max-width: 30rem;
+    padding: 0.85rem 1rem;
+    border-radius: 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--inv-blush) 35%, var(--inv-paper-edge));
+    background: color-mix(in srgb, var(--inv-blush) 8%, white);
+    font-size: 0.98rem;
+    line-height: 1.7;
+    font-style: italic;
+    color: var(--inv-blush-deep);
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .inv2 .inv2-scene.is-in .inv2-bloom--journey path {
-      animation: inv2-heart-soft 5.5s ease-in-out infinite;
-    }
+  .invitation-page .invitation-welcome {
+    margin: 1.35rem auto 0;
+    max-width: 30rem;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: var(--inv-muted);
   }
 
-  @keyframes inv2-heart-soft {
-    0%,
-    100% {
-      opacity: 0.9;
-      transform: scale(1);
-    }
-    50% {
-      opacity: 1;
-      transform: scale(1.03);
-    }
+  .invitation-page .invitation-when {
+    margin: 1.6rem 0 0;
+    display: grid;
+    gap: 0.35rem;
+    color: var(--inv-ink);
   }
 
-  @media (max-width: 720px) {
-    .inv2 .inv2-dots {
-      right: 0.55rem;
-    }
+  .invitation-page .invitation-date {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .inv2 .inv2-track {
-      transition: none;
-    }
+  .invitation-page .invitation-place {
+    margin: 0;
+    font-size: 1.05rem;
+    color: var(--inv-muted);
+  }
 
-    .inv2 .inv2-scroll-hint span {
-      animation: none;
-    }
+  .invitation-page .invitation-tagline {
+    margin: 0.55rem 0 0;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.02rem;
+    color: var(--inv-blush-deep);
+  }
 
-    .inv2 .inv2-reveal {
-      opacity: 1;
-      transform: none;
-      filter: none;
-      transition: none;
-    }
+  .invitation-page .invitation-section-label {
+    margin: 0;
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--inv-gold);
+  }
 
-    .inv2 .inv2-progress__bar {
-      transition: none;
+  .invitation-page .invitation-itinerary {
+    margin: 1.75rem auto 0;
+    max-width: 28rem;
+    display: grid;
+    gap: 1.15rem;
+  }
+
+  .invitation-page .invitation-stop {
+    display: grid;
+    gap: 0.2rem;
+    padding-top: 1rem;
+    border-top: 1px solid color-mix(in srgb, var(--inv-gold) 35%, transparent);
+  }
+
+  .invitation-page .invitation-itinerary > .invitation-section-label {
+    margin-bottom: -0.35rem;
+  }
+
+  .invitation-page .invitation-stop__type {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    color: var(--inv-ink);
+  }
+
+  .invitation-page .invitation-stop__venue {
+    margin: 0.15rem 0 0;
+    font-size: 1rem;
+    color: var(--inv-ink);
+  }
+
+  .invitation-page .invitation-stop__address {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--inv-muted);
+  }
+
+  .invitation-page .invitation-stop__time {
+    margin: 0.35rem 0 0;
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+    color: var(--inv-leaf);
+  }
+
+  .invitation-page .invitation-dress-block {
+    margin: 1.5rem 0 0;
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .invitation-page .invitation-dress {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    color: var(--inv-leaf);
+  }
+
+  .invitation-page .invitation-message {
+    margin: 1.35rem auto 0;
+    max-width: 28rem;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: var(--inv-muted);
+  }
+
+  .invitation-page .invitation-note {
+    margin: 1.5rem auto 0;
+    max-width: 28rem;
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .invitation-page .invitation-note__body {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--inv-muted);
+  }
+
+  .invitation-page .invitation-website-hint {
+    margin: 1.15rem auto 0;
+    max-width: 28rem;
+    font-size: 0.98rem;
+    line-height: 1.65;
+    font-style: italic;
+    color: var(--inv-blush-deep);
+  }
+
+  .invitation-page .invitation-verse {
+    margin: 1.5rem auto 0;
+    max-width: 26rem;
+    padding: 0;
+    border: 0;
+  }
+
+  .invitation-page .invitation-verse p {
+    margin: 0;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.08rem;
+    line-height: 1.65;
+    color: var(--inv-ink);
+  }
+
+  .invitation-page .invitation-verse cite {
+    display: block;
+    margin-top: 0.55rem;
+    font-style: normal;
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--inv-muted);
+  }
+
+  .invitation-page .invitation-verse--closing {
+    margin-top: 1.25rem;
+  }
+
+  .invitation-page .invitation-hint {
+    margin: 0.35rem 0 1.25rem;
+    font-size: 0.95rem;
+    font-style: italic;
+    color: var(--inv-leaf);
+  }
+
+  .invitation-page .invitation-site-link {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    padding: 0.35rem 0.25rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--inv-blush-deep);
+    text-decoration: underline;
+    text-underline-offset: 0.35rem;
+    text-decoration-color: color-mix(in srgb, var(--inv-blush) 50%, transparent);
+  }
+
+  .invitation-page .invitation-site-link:hover {
+    color: var(--inv-ink);
+  }
+
+  @media print {
+    .invitation-page .invitation-sky,
+    .invitation-page .invitation-petals,
+    .invitation-page .invitation-rsvp,
+    .invitation-page .invitation-site-link {
+      display: none !important;
+    }
+    .invitation-page .invitation-card {
+      box-shadow: none;
+      background: white;
+      padding: 0;
     }
   }
 </style>

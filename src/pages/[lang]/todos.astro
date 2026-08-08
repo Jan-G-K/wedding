@@ -658,17 +658,28 @@ function itemMeta(item: ChecklistItemWithMeta) {
                                 </div>
                                 {
                                   item.files.length > 0 && (
-                                    <ul class="todos-item__files">
+                                    <ul class="todos-item__files" onclick="event.stopPropagation()">
                                       {item.files.map((file: ChecklistFile) => (
-                                        <li>
-                                          <a href={`${downloadBase}?id=${file.id}`} onclick="event.stopPropagation()">
+                                        <li class="todos-file-chip">
+                                          <a class="todos-file-chip__link" href={`${downloadBase}?id=${file.id}`}>
                                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                                               <polyline points="7 10 12 15 17 10" />
                                               <line x1="12" y1="15" x2="12" y2="3" />
                                             </svg>
-                                            {file.file_name}
+                                            <span>{file.file_name}</span>
                                           </a>
+                                          <form method="POST" class="todos-file-chip__delete">
+                                            <input type="hidden" name="intent" value="delete_file" />
+                                            <input type="hidden" name="id" value={file.id} />
+                                            <button type="submit" title={td.deleteFile} aria-label={td.deleteFile}>
+                                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M3 6h18" />
+                                                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+                                              </svg>
+                                            </button>
+                                          </form>
                                         </li>
                                       ))}
                                     </ul>

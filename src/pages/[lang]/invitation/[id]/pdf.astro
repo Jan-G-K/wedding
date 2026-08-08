@@ -12,7 +12,7 @@ export const prerender = false
 
 const { lang: langParam, id: idParam } = Astro.params
 if (!langParam || !isLang(langParam)) {
-  return Astro.redirect(`/en/invitation2/${idParam || ''}/pdf`)
+  return Astro.redirect(`/en/invitation/${idParam || ''}/pdf`)
 }
 const lang = langParam
 const id = String(idParam || '')
@@ -28,8 +28,8 @@ if (!invitation) {
   return new Response(null, { status: 404, statusText: 'Not Found' })
 }
 
-const pathWithoutLang = `invitation2/${invitation.id}/pdf`
-const invitationHref = pathFor(lang, `invitation2/${invitation.id}`)
+const pathWithoutLang = `invitation/${invitation.id}/pdf`
+const invitationHref = pathFor(lang, `invitation/${invitation.id}`)
 const invitationUrl = absoluteUrl(invitationHref, Astro.url.origin)
 const zusageUrl = absoluteUrl(`${invitationHref}?zusage=1`, Astro.url.origin)
 const websiteUrl = absoluteUrl(pathFor(lang), Astro.url.origin)
