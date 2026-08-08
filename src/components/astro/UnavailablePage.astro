@@ -1,0 +1,167 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import type { Dictionary } from '@/lib/i18n'
+import type { Lang } from '@/lib/site'
+import { pathFor, site } from '@/lib/site'
+
+interface Props {
+  lang: Lang
+  dict: Dictionary
+  /** Optional custom message; defaults to generic unavailable copy. */
+  message?: string
+}
+
+const { lang, dict, message } = Astro.props
+const u = dict.unavailable
+const homeHref = pathFor(lang)
+---
+
+<BaseLayout lang={lang} dict={dict} hideNav title={u.title} description={u.message}>
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+
+  <div class="unavail">
+    <div class="unavail__wash" aria-hidden="true"></div>
+    <div class="unavail__bloom unavail__bloom--left" aria-hidden="true"></div>
+    <div class="unavail__bloom unavail__bloom--right" aria-hidden="true"></div>
+
+    <div class="unavail__inner container-page">
+      <p class="unavail__monogram">{site.monogram}</p>
+      <div class="unavail__rule" aria-hidden="true"></div>
+      <p class="unavail__kicker text-kicker text-sage-dark">{u.eyebrow}</p>
+      <h1 class="unavail__title">{u.title}</h1>
+      <p class="unavail__message">{message || u.message}</p>
+      <a class="unavail__cta" href={homeHref}>{u.homeCta}</a>
+      <p class="unavail__note">{u.note}</p>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .unavail {
+    position: relative;
+    isolation: isolate;
+    min-height: calc(100svh - 4rem);
+    display: grid;
+    place-items: center;
+    padding: clamp(2.5rem, 8vw, 5rem) 0;
+    overflow: hidden;
+  }
+
+  .unavail__wash {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(ellipse 80% 55% at 50% 0%, color-mix(in srgb, var(--color-sage) 12%, transparent), transparent 70%),
+      linear-gradient(180deg, #f7f3ec 0%, var(--color-paper) 45%, #f1ebe2 100%);
+  }
+
+  .unavail__bloom {
+    position: absolute;
+    z-index: -1;
+    width: min(28rem, 70vw);
+    height: min(28rem, 70vw);
+    border-radius: 50%;
+    filter: blur(40px);
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  .unavail__bloom--left {
+    left: -12%;
+    bottom: 5%;
+    background: color-mix(in srgb, var(--color-sage) 28%, transparent);
+  }
+
+  .unavail__bloom--right {
+    right: -10%;
+    top: 8%;
+    background: color-mix(in srgb, var(--color-gold-soft) 22%, transparent);
+  }
+
+  .unavail__inner {
+    text-align: center;
+    max-width: 34rem;
+    animation: unavail-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .unavail__monogram {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.75rem, 8vw, 4rem);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--color-sage-dark);
+    line-height: 1;
+  }
+
+  .unavail__rule {
+    width: 3.5rem;
+    height: 1px;
+    margin: 1.15rem auto 1.35rem;
+    background: linear-gradient(90deg, transparent, var(--color-gold-soft), transparent);
+  }
+
+  .unavail__kicker {
+    margin: 0 0 0.65rem;
+  }
+
+  .unavail__title {
+    margin: 0;
+    font-size: clamp(1.85rem, 4.5vw, 2.45rem);
+    color: var(--color-ink);
+  }
+
+  .unavail__message {
+    margin: 1rem 0 0;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--color-ink-muted);
+  }
+
+  .unavail__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1.75rem;
+    min-height: 2.85rem;
+    padding: 0.65rem 1.55rem;
+    border-radius: 999px;
+    background: var(--color-sage);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    transition:
+      background-color 160ms ease,
+      transform 160ms ease;
+  }
+
+  .unavail__cta:hover {
+    background: var(--color-sage-dark);
+    transform: translateY(-1px);
+  }
+
+  .unavail__note {
+    margin: 1.35rem 0 0;
+    font-size: 0.9rem;
+    color: color-mix(in srgb, var(--color-ink-muted) 80%, transparent);
+  }
+
+  @keyframes unavail-rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .unavail__inner {
+      animation: none;
+    }
+  }
+</style>

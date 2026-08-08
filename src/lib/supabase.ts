@@ -317,6 +317,105 @@ export type Database = {
           updated_at?: string
         }
       }
+      checklist_categories: {
+        Row: {
+          id: string
+          slug: string
+          name: string
+          description: string
+          sort_order: number
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          slug: string
+          name: string
+          description?: string
+          sort_order?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          slug?: string
+          name?: string
+          description?: string
+          sort_order?: number
+          updated_at?: string
+        }
+      }
+      checklist_items: {
+        Row: {
+          id: string
+          category_id: string
+          name: string
+          description: string
+          status: string
+          pay_status: string
+          pick_up_status: string
+          ordered_status: string
+          costs: number
+          down_payment: number | null
+          sort_order: number
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          category_id: string
+          name: string
+          description?: string
+          status?: string
+          pay_status?: string
+          pick_up_status?: string
+          ordered_status?: string
+          costs?: number
+          down_payment?: number | null
+          sort_order?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          category_id?: string
+          name?: string
+          description?: string
+          status?: string
+          pay_status?: string
+          pick_up_status?: string
+          ordered_status?: string
+          costs?: number
+          down_payment?: number | null
+          sort_order?: number
+          updated_at?: string
+        }
+      }
+      checklist_files: {
+        Row: {
+          id: string
+          checklist_item_id: string | null
+          storage_path: string
+          file_name: string
+          mime_type: string
+          size_bytes: number
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          checklist_item_id?: string | null
+          storage_path: string
+          file_name: string
+          mime_type?: string
+          size_bytes?: number
+          created_at?: string
+        }
+        Update: {
+          checklist_item_id?: string | null
+          storage_path?: string
+          file_name?: string
+          mime_type?: string
+          size_bytes?: number
+        }
+      }
     }
   }
 }

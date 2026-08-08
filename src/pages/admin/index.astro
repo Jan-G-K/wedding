@@ -97,6 +97,33 @@ import {
 import AdminTimesAndData from '@/components/astro/AdminTimesAndData.astro'
 import AdminFaq from '@/components/astro/AdminFaq.astro'
 import AdminGuestPhotos from '@/components/astro/AdminGuestPhotos.astro'
+import AdminChecklist from '@/components/astro/AdminChecklist.astro'
+import {
+  buildChecklistItemsWithMeta,
+  createChecklistCategory,
+  createChecklistItem,
+  deleteChecklistCategory,
+  deleteChecklistFile,
+  deleteChecklistItem,
+  isChecklistOrderedStatus,
+  isChecklistPayStatus,
+  isChecklistPickupStatus,
+  isChecklistPriority,
+  isChecklistStatus,
+  listChecklistCategories,
+  listChecklistFiles,
+  listChecklistItems,
+  moveChecklistCategory,
+  normalizeChecklistStatus,
+  parseChecklistMoney,
+  toggleChecklistItemStatus,
+  updateChecklistCategory,
+  updateChecklistItem,
+  uploadChecklistFile,
+  type ChecklistCategory,
+  type ChecklistFile,
+  type ChecklistItemWithMeta,
+} from '@/lib/checklist'
 import { GuestbookAdminEditPreview } from '@/components/react/GuestbookAdminEditPreview'
 import '@/styles/admin-md3.css'
 
@@ -146,7 +173,7 @@ const gp = a.guestPhotos
 const inv = a.invitations
 const td = a.timesAndData
 
-const TABS = ['inquiries', 'invitations', 'guestbook', 'guestPhotos', 'pictures', 'spotify', 'mail', 'timesAndData', 'faq'] as const
+const TABS = ['inquiries', 'invitations', 'guestbook', 'guestPhotos', 'pictures', 'spotify', 'mail', 'timesAndData', 'faq', 'checklist'] as const
 type Tab = (typeof TABS)[number]
 
 const tabRaw = Astro.url.searchParams.get('tab') || 'inquiries'
@@ -180,6 +207,8 @@ const INVITATION_VIEWS = ['create', 'list', 'stats'] as const
 type InvitationView = (typeof INVITATION_VIEWS)[number]
 const TIMES_VIEWS = ['wedding', 'agenda', 'nav'] as const
 type TimesView = (typeof TIMES_VIEWS)[number]
+const CHECKLIST_VIEWS = ['list', 'create', 'categories'] as const
+type ChecklistView = (typeof CHECKLIST_VIEWS)[number]
 const pictureViewRaw = Astro.url.searchParams.get('view') || 'library'
 const pictureView: PictureView = (PICTURE_VIEWS as readonly string[]).includes(pictureViewRaw)
   ? (pictureViewRaw as PictureView)
@@ -192,6 +221,29 @@ const timesViewRaw = Astro.url.searchParams.get('td') || 'wedding'
 const timesView: TimesView = (TIMES_VIEWS as readonly string[]).includes(timesViewRaw)
   ? (timesViewRaw as TimesView)
   : 'wedding'
+const checklistViewRaw = Astro.url.searchParams.get('cl') || 'list'
+const checklistView: ChecklistView = (CHECKLIST_VIEWS as readonly string[]).includes(checklistViewRaw)
+  ? (checklistViewRaw as ChecklistView)
+  : 'list'
+const clStatusParam = Astro.url.searchParams.get('cl_status') || 'all'
+const clStatusFilter = ['all', 'OPEN', 'DONE'].includes(clStatusParam)
+  ? clStatusParam
+  : clStatusParam === 'PENDING'
+    ? 'OPEN'
+    : 'all'
+const clPayRaw = Astro.url.searchParams.get('cl_pay') || 'all'
+const clPayFilter = ['all', 'payed', 'not_yet_payed', 'partial'].includes(clPayRaw) ? clPayRaw : 'all'
+const clPickupRaw = Astro.url.searchParams.get('cl_pickup') || 'all'
+const clPickupFilter = ['all', 'picked_up', 'not_yet_picked_up'].includes(clPickupRaw) ? clPickupRaw : 'all'
+const clOrderedRaw = Astro.url.searchParams.get('cl_ordered') || 'all'
+const clOrderedFilter = ['all', 'ordered', 'not_yet_ordered'].includes(clOrderedRaw) ? clOrderedRaw : 'all'
+const clCategoryFilter = Astro.url.searchParams.get('cl_category') || 'all'
+const clPriorityRaw = Astro.url.searchParams.get('cl_priority') || 'all'
+const clPriorityFilter =
+  clPriorityRaw === 'all' || ['low', 'medium', 'high', 'very_high'].includes(clPriorityRaw)
+    ? clPriorityRaw
+    : 'all'
+const clGroup = Astro.url.searchParams.get('cl_group') === 'priority' ? 'priority' : 'category'
 const venueMaxGuests = parseVenueMaxGuests(Astro.url.searchParams.get('venue_max'))
 const reservedSeats = parseReservedSeats(Astro.url.searchParams.get('reserved_seats'))
 
@@ -227,6 +279,14 @@ function adminHref(opts: {
   view?: PictureView
   inv?: InvitationView
   td?: TimesView
+  cl?: ChecklistView
+  cl_status?: string
+  cl_pay?: string
+  cl_pickup?: string
+  cl_ordered?: string
+  cl_category?: string
+  cl_priority?: string
+  cl_group?: string
   venueMax?: number
   reservedSeats?: number
   ok?: string
@@ -255,6 +315,24 @@ function adminHref(opts: {
   if ((opts.tab ?? tab) === 'timesAndData') {
     const nextTd = opts.td ?? timesView
     if (nextTd !== 'wedding') params.set('td', nextTd)
+  }
+  if ((opts.tab ?? tab) === 'checklist') {
+    const nextCl = opts.cl ?? checklistView
+    if (nextCl !== 'list') params.set('cl', nextCl)
+    const nextStatus = opts.cl_status !== undefined ? opts.cl_status : clStatusFilter
+    const nextPay = opts.cl_pay !== undefined ? opts.cl_pay : clPayFilter
+    const nextPickup = opts.cl_pickup !== undefined ? opts.cl_pickup : clPickupFilter
+    const nextOrdered = opts.cl_ordered !== undefined ? opts.cl_ordered : clOrderedFilter
+    const nextCat = opts.cl_category !== undefined ? opts.cl_category : clCategoryFilter
+    const nextPriority = opts.cl_priority !== undefined ? opts.cl_priority : clPriorityFilter
+    const nextGroup = opts.cl_group !== undefined ? opts.cl_group : clGroup
+    if (nextStatus && nextStatus !== 'all') params.set('cl_status', nextStatus)
+    if (nextPay && nextPay !== 'all') params.set('cl_pay', nextPay)
+    if (nextPickup && nextPickup !== 'all') params.set('cl_pickup', nextPickup)
+    if (nextOrdered && nextOrdered !== 'all') params.set('cl_ordered', nextOrdered)
+    if (nextCat && nextCat !== 'all') params.set('cl_category', nextCat)
+    if (nextPriority && nextPriority !== 'all') params.set('cl_priority', nextPriority)
+    if (nextGroup && nextGroup !== 'category') params.set('cl_group', nextGroup)
   }
   if ((opts.tab ?? tab) === 'pictures') {
     const view = opts.view ?? pictureView
@@ -925,6 +1003,132 @@ if (Astro.request.method === 'POST') {
         return Astro.redirect(adminHref({ tab: 'faq', ok: 'faq_moved' }))
       }
     }
+  } else if (authed && tab === 'checklist') {
+    const clRedirect = (ok: string, view?: ChecklistView) =>
+      Astro.redirect(adminHref({ tab: 'checklist', cl: view ?? checklistView, ok }))
+
+    if (intent === 'checklist_create_item') {
+      const status = String(form.get('status') || 'OPEN')
+      const priority = String(form.get('priority') || 'low')
+      const pay = String(form.get('pay_status') || 'no_payment_required')
+      const pickup = String(form.get('pick_up_status') || 'no_pickup_required')
+      const ordered = String(form.get('ordered_status') || 'order_not_required')
+      const costsParsed = parseChecklistMoney(form.get('costs'))
+      const downParsed = parseChecklistMoney(form.get('down_payment'), true)
+      if (!costsParsed.ok || !downParsed.ok) {
+        actionError = t(dict, 'admin.checklist.errSave', {
+          error: !costsParsed.ok ? costsParsed.error : downParsed.error,
+        })
+      } else {
+        const result = await createChecklistItem({
+          category_id: String(form.get('category_id') || ''),
+          name: String(form.get('name') || ''),
+          description: String(form.get('description') || ''),
+        status: isChecklistStatus(status) ? status : normalizeChecklistStatus(status),
+        priority: isChecklistPriority(priority) ? priority : 'low',
+        pay_status: isChecklistPayStatus(pay) ? pay : 'no_payment_required',
+        pick_up_status: isChecklistPickupStatus(pickup) ? pickup : 'no_pickup_required',
+        ordered_status: isChecklistOrderedStatus(ordered) ? ordered : 'order_not_required',
+        costs: costsParsed.value,
+        down_payment: downParsed.value,
+      })
+      if (!result.ok) actionError = t(dict, 'admin.checklist.errSave', { error: result.error })
+      else return clRedirect('checklist_item_created', 'list')
+      }
+    } else if (intent === 'checklist_update_item') {
+      const id = String(form.get('id') || '')
+      const status = String(form.get('status') || 'OPEN')
+      const priority = String(form.get('priority') || 'low')
+      const pay = String(form.get('pay_status') || 'no_payment_required')
+      const pickup = String(form.get('pick_up_status') || 'no_pickup_required')
+      const ordered = String(form.get('ordered_status') || 'order_not_required')
+      const costsParsed = parseChecklistMoney(form.get('costs'))
+      const downParsed = parseChecklistMoney(form.get('down_payment'), true)
+      if (!id) actionError = t(dict, 'admin.checklist.errSave', { error: 'missing id' })
+      else if (
+        !isChecklistPayStatus(pay) ||
+        !isChecklistPickupStatus(pickup) ||
+        !isChecklistOrderedStatus(ordered) ||
+        !isChecklistPriority(priority)
+      ) {
+        actionError = t(dict, 'admin.checklist.errSave', { error: 'invalid status' })
+      } else if (!costsParsed.ok || !downParsed.ok) {
+        actionError = t(dict, 'admin.checklist.errSave', {
+          error: !costsParsed.ok ? costsParsed.error : downParsed.error,
+        })
+      } else {
+        const result = await updateChecklistItem(id, {
+          category_id: String(form.get('category_id') || ''),
+          name: String(form.get('name') || ''),
+          description: String(form.get('description') || ''),
+          status: isChecklistStatus(status) ? status : normalizeChecklistStatus(status),
+          priority,
+          pay_status: pay,
+          pick_up_status: pickup,
+          ordered_status: ordered,
+          costs: costsParsed.value,
+          down_payment: downParsed.value,
+        })
+        if (!result.ok) actionError = t(dict, 'admin.checklist.errSave', { error: result.error })
+        else return clRedirect('checklist_item_saved', 'list')
+      }
+    } else if (intent === 'checklist_toggle_status') {
+      const id = String(form.get('id') || '')
+      const result = await toggleChecklistItemStatus(id)
+      if (!result.ok) actionError = t(dict, 'admin.checklist.errSave', { error: result.error })
+      else return clRedirect('checklist_item_toggled', 'list')
+    } else if (intent === 'checklist_delete_item') {
+      const id = String(form.get('id') || '')
+      const result = await deleteChecklistItem(id)
+      if (!result.ok) actionError = t(dict, 'admin.checklist.errSave', { error: result.error })
+      else return clRedirect('checklist_item_deleted', 'list')
+    } else if (intent === 'checklist_create_category') {
+      const sortRaw = Number(form.get('sort_order'))
+      const result = await createChecklistCategory({
+        name: String(form.get('name') || ''),
+        description: String(form.get('description') || ''),
+        sort_order: Number.isFinite(sortRaw) ? sortRaw : undefined,
+      })
+      if (!result.ok) actionError = t(dict, 'admin.checklist.errSave', { error: result.error })
+      else return clRedirect('checklist_category_created', 'categories')
+    } else if (intent === 'checklist_update_category') {
+      const id = String(form.get('id') || '')
+      const result = await updateChecklistCategory(id, {
+        name: String(form.get('name') || ''),
+        description: String(form.get('description') || ''),
+      })
+      if (!result.ok) actionError = t(dict, 'admin.checklist.errSave', { error: result.error })
+      else return clRedirect('checklist_category_saved', 'categories')
+    } else if (intent === 'checklist_move_category') {
+      const id = String(form.get('id') || '')
+      const direction = String(form.get('direction') || '') === 'up' ? 'up' : 'down'
+      const result = await moveChecklistCategory(id, direction)
+      if (!result.ok) actionError = t(dict, 'admin.checklist.errSave', { error: result.error })
+      else return clRedirect('checklist_category_moved', 'categories')
+    } else if (intent === 'checklist_delete_category') {
+      const id = String(form.get('id') || '')
+      const result = await deleteChecklistCategory(id)
+      if (!result.ok) actionError = t(dict, 'admin.checklist.errSave', { error: result.error })
+      else return clRedirect('checklist_category_deleted', 'categories')
+    } else if (intent === 'checklist_upload_file') {
+      const file = form.get('file')
+      const itemId = String(form.get('checklist_item_id') || '').trim()
+      if (!(file instanceof File)) {
+        actionError = t(dict, 'admin.checklist.errSave', { error: 'no file' })
+      } else {
+        const result = await uploadChecklistFile({
+          file,
+          checklist_item_id: itemId || null,
+        })
+        if (!result.ok) actionError = t(dict, 'admin.checklist.errSave', { error: result.error })
+        else return clRedirect('checklist_file_uploaded', 'list')
+      }
+    } else if (intent === 'checklist_delete_file') {
+      const id = String(form.get('id') || '')
+      const result = await deleteChecklistFile(id)
+      if (!result.ok) actionError = t(dict, 'admin.checklist.errSave', { error: result.error })
+      else return clRedirect('checklist_file_deleted', 'list')
+    }
   }
 
   authed = isAdminRequest(Astro.request)
@@ -970,6 +1174,17 @@ if (ok === 'faq_created') actionOk = a.faq.okCreated
 if (ok === 'faq_saved') actionOk = a.faq.okSaved
 if (ok === 'faq_deleted') actionOk = a.faq.okDeleted
 if (ok === 'faq_moved') actionOk = a.faq.okMoved
+if (ok === 'checklist_item_created') actionOk = a.checklist.okItemCreated
+if (ok === 'checklist_item_saved') actionOk = a.checklist.okItemSaved
+if (ok === 'checklist_item_toggled') actionOk = a.checklist.okItemToggled
+if (ok === 'checklist_item_deleted') actionOk = a.checklist.okItemDeleted
+if (ok === 'checklist_items_deleted') actionOk = a.checklist.okItemsDeleted
+if (ok === 'checklist_category_created') actionOk = a.checklist.okCategoryCreated
+if (ok === 'checklist_category_saved') actionOk = a.checklist.okCategorySaved
+if (ok === 'checklist_category_moved') actionOk = a.checklist.okCategoryMoved
+if (ok === 'checklist_category_deleted') actionOk = a.checklist.okCategoryDeleted
+if (ok === 'checklist_file_uploaded') actionOk = a.checklist.okFileUploaded
+if (ok === 'checklist_file_deleted') actionOk = a.checklist.okFileDeleted
 
 let entries: Entry[] = []
 let inquiries: Inquiry[] = []
@@ -1281,6 +1496,9 @@ let agendaEntries: AgendaEntry[] = []
 let navOrder: NavKey[] = []
 let navHidden: NavKey[] = []
 let faqEntries: FaqEntry[] = []
+let checklistCategories: ChecklistCategory[] = []
+let checklistItems: ChecklistItemWithMeta[] = []
+let checklistGeneralFiles: ChecklistFile[] = []
 if (authed && tab === 'timesAndData') {
   const settings = await getWeddingSettings()
   weddingAtIso = settings.weddingAt
@@ -1293,6 +1511,12 @@ if (authed && tab === 'timesAndData') {
 }
 if (authed && tab === 'faq') {
   faqEntries = await listFaqEntries({ publishedOnly: false })
+}
+if (authed && tab === 'checklist') {
+  checklistCategories = await listChecklistCategories()
+  const [rawItems, files] = await Promise.all([listChecklistItems(), listChecklistFiles()])
+  checklistItems = buildChecklistItemsWithMeta(rawItems, checklistCategories, files)
+  checklistGeneralFiles = files.filter((f) => !f.checklist_item_id)
 }
 
 const configured = isAdminConfigured()
@@ -1376,6 +1600,7 @@ const navItems = [
   { id: 'mail' as const, label: a.tabs.mail, icon: 'alternate_email', soon: false },
   { id: 'timesAndData' as const, label: a.tabs.timesAndData, icon: 'calendar_month', soon: false },
   { id: 'faq' as const, label: a.tabs.faq, icon: 'help', soon: false },
+  { id: 'checklist' as const, label: a.tabs.checklist, icon: 'checklist', soon: false },
 ]
 const siteHref = `/${lang}/`
 const albumPublicHref = `/${lang}/gallery`
@@ -7342,6 +7567,39 @@ const pageTokens: PageToken[] = (() => {
                     entries={faqEntries}
                     actionError={actionError}
                     actionOk={actionOk}
+                  />
+                ) : tab === 'checklist' ? (
+                  <AdminChecklist
+                    labels={a.checklist}
+                    view={checklistView}
+                    hrefFor={(opts) =>
+                      adminHref({
+                        tab: 'checklist',
+                        cl: (opts.cl as ChecklistView | undefined) || checklistView,
+                        cl_status: opts.cl_status,
+                        cl_pay: opts.cl_pay,
+                        cl_pickup: opts.cl_pickup,
+                        cl_ordered: opts.cl_ordered,
+                        cl_category: opts.cl_category,
+                        cl_priority: opts.cl_priority,
+                        cl_group: opts.cl_group,
+                      })
+                    }
+                    categories={checklistCategories}
+                    items={checklistItems}
+                    generalFiles={checklistGeneralFiles}
+                    filters={{
+                      status: clStatusFilter,
+                      pay: clPayFilter,
+                      pickup: clPickupFilter,
+                      ordered: clOrderedFilter,
+                      category: clCategoryFilter,
+                      priority: clPriorityFilter,
+                      group: clGroup,
+                    }}
+                    actionError={actionError}
+                    actionOk={actionOk}
+                    downloadBase="/api/admin/checklist-file"
                   />
                 ) : (
                   <p class="body-medium">{a.comingSoon}</p>

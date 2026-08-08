@@ -1,0 +1,349 @@
+---
+import type {
+  ChecklistCategory,
+  ChecklistItemWithMeta,
+  ChecklistOrderedStatus,
+  ChecklistPayStatus,
+  ChecklistPickupStatus,
+  ChecklistPriority,
+  ChecklistStatus,
+} from '@/lib/checklist'
+import {
+  checklistItemCosts,
+  checklistItemDownPayment,
+  checklistItemOutstanding,
+  formatChecklistMoney,
+  isChecklistPartiallyPaid,
+  normalizeChecklistPriority,
+  normalizeChecklistStatus,
+} from '@/lib/checklist'
+
+interface Props {
+  item: ChecklistItemWithMeta
+  categories: ChecklistCategory[]
+  labels: Record<string, string>
+  downloadBase: string
+  moneyLocale?: string
+}
+
+const {
+  item,
+  categories,
+  labels: cl,
+  downloadBase,
+  moneyLocale = 'de-DE',
+} = Astro.props
+
+const status = normalizeChecklistStatus(item.status)
+const priority = normalizeChecklistPriority(item.priority)
+const statusOptions: ChecklistStatus[] = ['OPEN', 'DONE']
+const priorityOptions: ChecklistPriority[] = ['low', 'medium', 'high', 'very_high', 'after_wedding']
+const payOptions: ChecklistPayStatus[] = ['no_payment_required', 'not_yet_payed', 'payed']
+const pickupOptions: ChecklistPickupStatus[] = [
+  'no_pickup_required',
+  'not_yet_picked_up',
+  'picked_up',
+]
+const orderedOptions: ChecklistOrderedStatus[] = [
+  'order_not_required',
+  'not_yet_ordered',
+  'ordered',
+]
+
+function statusLabel(v: string) {
+  return normalizeChecklistStatus(v) === 'DONE' ? cl.statusDone : cl.statusOpen
+}
+function priorityLabel(v: string) {
+  const p = normalizeChecklistPriority(v)
+  if (p === 'very_high') return cl.priorityVeryHigh
+  if (p === 'high') return cl.priorityHigh
+  if (p === 'medium') return cl.priorityMedium
+  if (p === 'after_wedding') return cl.priorityAfterWedding
+  return cl.priorityLow
+}
+function payLabel(v: string) {
+  if (v === 'payed') return cl.payPayed
+  if (v === 'not_yet_payed') return cl.payNotYet
+  if (v === 'no_payment_required') return cl.payNone
+  return v
+}
+function payMetaLabel() {
+  if (item.pay_status === 'payed') return cl.payPayed
+  if (isChecklistPartiallyPaid(item)) return cl.payPartial
+  return cl.payNotYet
+}
+function pickupLabel(v: string) {
+  if (v === 'picked_up') return cl.pickupDone
+  if (v === 'not_yet_picked_up') return cl.pickupNotYet
+  if (v === 'no_pickup_required') return cl.pickupNone
+  return v
+}
+function orderedLabel(v: string) {
+  if (v === 'ordered') return cl.orderedDone
+  if (v === 'not_yet_ordered') return cl.orderedNotYet
+  if (v === 'order_not_required') return cl.orderedNone
+  return v
+}
+
+const costs = checklistItemCosts(item)
+const outstanding = checklistItemOutstanding(item)
+---
+
+<li class:list={['cl-item', status === 'DONE' && 'is-done']}>
+  <details class="cl-item__details">
+    <summary class="cl-item__summary">
+      <form method="POST" class="cl-status-toggle" onclick="event.stopPropagation()">
+        <input type="hidden" name="intent" value="checklist_toggle_status" />
+        <input type="hidden" name="tab" value="checklist" />
+        <input type="hidden" name="id" value={item.id} />
+        <button
+          class:list={['md-icon-btn', 'cl-status-btn', status === 'DONE' && 'is-done']}
+          type="submit"
+          title={status === 'DONE' ? cl.markOpen : cl.markDone}
+          aria-label={status === 'DONE' ? cl.markOpen : cl.markDone}
+        >
+          <span class="material-symbols-outlined">
+            {status === 'DONE' ? 'check_circle' : 'radio_button_unchecked'}
+          </span>
+        </button>
+      </form>
+      <div class="cl-item__main">
+        <strong class="title-small">{item.name}</strong>
+        <div class="cl-item__meta body-small">
+          <span class={`cl-pill is-priority-${priority}`}>{priorityLabel(priority)}</span>
+          <span class={`cl-pill is-${status.toLowerCase()}`}>
+            {cl.metaStatus.replace('{value}', statusLabel(item.status))}
+          </span>
+          {
+            item.pay_status !== 'no_payment_required' && (
+              <span
+                class:list={[
+                  'cl-pill',
+                  item.pay_status === 'payed'
+                    ? 'is-pay-done'
+                    : isChecklistPartiallyPaid(item)
+                      ? 'is-pay-partial'
+                      : 'is-pay-open',
+                ]}
+              >
+                {cl.metaPay.replace('{value}', payMetaLabel())}
+              </span>
+            )
+          }
+          {
+            item.ordered_status !== 'order_not_required' && (
+              <span
+                class:list={[
+                  'cl-pill',
+                  item.ordered_status === 'ordered' ? 'is-order-done' : 'is-order-open',
+                ]}
+              >
+                {cl.metaOrdered.replace('{value}', orderedLabel(item.ordered_status))}
+              </span>
+            )
+          }
+          {
+            item.pick_up_status !== 'no_pickup_required' && (
+              <span
+                class:list={[
+                  'cl-pill',
+                  item.pick_up_status === 'picked_up' ? 'is-pickup-done' : 'is-pickup-open',
+                ]}
+              >
+                {cl.metaPickup.replace('{value}', pickupLabel(item.pick_up_status))}
+              </span>
+            )
+          }
+          {
+            item.pay_status !== 'no_payment_required' && outstanding > 0 && (
+              <span class="cl-pill is-due">
+                {cl.metaOutstanding.replace('{amount}', formatChecklistMoney(outstanding, moneyLocale))}
+              </span>
+            )
+          }
+          {
+            item.files.length > 0 && (
+              <span>{cl.filesCount.replace('{count}', String(item.files.length))}</span>
+            )
+          }
+        </div>
+      </div>
+      <span class="material-symbols-outlined cl-item__chevron" aria-hidden="true">expand_more</span>
+    </summary>
+
+    <div class="cl-item__body">
+      <form method="POST" class="cl-edit-form">
+        <input type="hidden" name="intent" value="checklist_update_item" />
+        <input type="hidden" name="tab" value="checklist" />
+        <input type="hidden" name="id" value={item.id} />
+        <label class="field">
+          <span class="label-large">{cl.fieldName}</span>
+          <input name="name" type="text" required maxlength="200" value={item.name} />
+        </label>
+        <label class="field">
+          <span class="label-large">{cl.fieldDescription}</span>
+          <textarea name="description" rows="3">{item.description}</textarea>
+        </label>
+        <label class="field">
+          <span class="label-large">{cl.fieldCategory}</span>
+          <select name="category_id" required>
+            {
+              categories.map((cat) => (
+                <option value={cat.id} selected={cat.id === item.category_id}>
+                  {cat.name}
+                </option>
+              ))
+            }
+          </select>
+        </label>
+        <div class="cl-edit-grid">
+          <label class="field">
+            <span class="label-large">{cl.fieldStatus}</span>
+            <select name="status">
+              {
+                statusOptions.map((s) => (
+                  <option value={s} selected={s === status}>
+                    {statusLabel(s)}
+                  </option>
+                ))
+              }
+            </select>
+          </label>
+          <label class="field">
+            <span class="label-large">{cl.fieldPriority}</span>
+            <select name="priority">
+              {
+                priorityOptions.map((s) => (
+                  <option value={s} selected={s === priority}>
+                    {priorityLabel(s)}
+                  </option>
+                ))
+              }
+            </select>
+          </label>
+          <label class="field">
+            <span class="label-large">{cl.fieldPay}</span>
+            <select name="pay_status">
+              {
+                payOptions.map((s) => (
+                  <option value={s} selected={s === item.pay_status}>
+                    {payLabel(s)}
+                  </option>
+                ))
+              }
+            </select>
+          </label>
+          <label class="field">
+            <span class="label-large">{cl.fieldPickup}</span>
+            <select name="pick_up_status">
+              {
+                pickupOptions.map((s) => (
+                  <option value={s} selected={s === item.pick_up_status}>
+                    {pickupLabel(s)}
+                  </option>
+                ))
+              }
+            </select>
+          </label>
+          <label class="field">
+            <span class="label-large">{cl.fieldOrdered}</span>
+            <select name="ordered_status">
+              {
+                orderedOptions.map((s) => (
+                  <option value={s} selected={s === item.ordered_status}>
+                    {orderedLabel(s)}
+                  </option>
+                ))
+              }
+            </select>
+          </label>
+        </div>
+        <div class="cl-edit-grid">
+          <label class="field">
+            <span class="label-large">{cl.fieldCosts}</span>
+            <input
+              class="cl-money-input"
+              name="costs"
+              type="number"
+              min="0"
+              step="0.01"
+              inputmode="decimal"
+              value={costs || ''}
+              placeholder="0"
+            />
+          </label>
+          <label class="field">
+            <span class="label-large">{cl.fieldDownPayment}</span>
+            <input
+              class="cl-money-input"
+              name="down_payment"
+              type="number"
+              min="0"
+              step="0.01"
+              inputmode="decimal"
+              value={checklistItemDownPayment(item) ?? ''}
+              placeholder={cl.fieldDownPaymentOptional}
+            />
+          </label>
+        </div>
+        <div class="cl-outstanding-box field">
+          <span class="label-large">{cl.fieldOutstanding}</span>
+          <p class="cl-outstanding-value body-large">
+            {formatChecklistMoney(outstanding, moneyLocale)}
+          </p>
+          <p class="body-small admin-muted">{cl.outstandingHint}</p>
+        </div>
+        <div class="admin-actions">
+          <button class="md-btn md-btn-filled label-large" type="submit">{cl.saveItem}</button>
+        </div>
+      </form>
+
+      <div class="cl-item-files">
+        <h4 class="label-large">{cl.itemFilesTitle}</h4>
+        {
+          item.files.length > 0 && (
+            <ul class="cl-file-list">
+              {item.files.map((file) => (
+                <li>
+                  <a class="md-btn md-btn-text label-large" href={`${downloadBase}?id=${file.id}`}>
+                    <span class="material-symbols-outlined" aria-hidden="true">download</span>
+                    {file.file_name}
+                  </a>
+                  <form method="POST">
+                    <input type="hidden" name="intent" value="checklist_delete_file" />
+                    <input type="hidden" name="tab" value="checklist" />
+                    <input type="hidden" name="id" value={file.id} />
+                    <button class="md-icon-btn danger" type="submit" title={cl.deleteFile} aria-label={cl.deleteFile}>
+                      <span class="material-symbols-outlined">delete</span>
+                    </button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+        <form method="POST" enctype="multipart/form-data" class="cl-upload-row">
+          <input type="hidden" name="intent" value="checklist_upload_file" />
+          <input type="hidden" name="tab" value="checklist" />
+          <input type="hidden" name="checklist_item_id" value={item.id} />
+          <label class="cl-file-btn label-large">
+            <span class="material-symbols-outlined" aria-hidden="true">attach_file</span>
+            {cl.uploadFile}
+            <input type="file" name="file" required />
+          </label>
+          <button class="md-btn md-btn-tonal label-large" type="submit">{cl.uploadSubmit}</button>
+        </form>
+      </div>
+
+      <form method="POST" class="cl-delete-item" data-confirm={cl.deleteConfirm} data-cl-confirm>
+        <input type="hidden" name="intent" value="checklist_delete_item" />
+        <input type="hidden" name="tab" value="checklist" />
+        <input type="hidden" name="id" value={item.id} />
+        <button class="md-btn md-btn-text danger label-large" type="submit">
+          <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+          {cl.deleteItem}
+        </button>
+      </form>
+    </div>
+  </details>
+</li>

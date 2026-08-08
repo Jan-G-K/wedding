@@ -1,0 +1,20 @@
+---
+/**
+ * Catch-all for unknown /{lang}/* routes → wedding unavailable page.
+ * Known routes (todos, faq, …) take precedence over this file.
+ */
+import UnavailablePage from '@/components/astro/UnavailablePage.astro'
+import { getDictionary, isLang } from '@/lib/i18n'
+
+export const prerender = false
+
+const { lang: langParam } = Astro.params
+if (!langParam || !isLang(langParam)) {
+  return Astro.redirect('/es/unavailable')
+}
+const lang = langParam
+const dict = getDictionary(lang)
+Astro.response.status = 404
+---
+
+<UnavailablePage lang={lang} dict={dict} />

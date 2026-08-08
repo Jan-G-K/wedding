@@ -1,0 +1,18 @@
+---
+import UnavailablePage from '@/components/astro/UnavailablePage.astro'
+import { getDictionary, isLang } from '@/lib/i18n'
+
+export const prerender = false
+
+const accept = Astro.request.headers.get('accept-language') || ''
+const preferred = accept.toLowerCase().includes('de')
+  ? 'de'
+  : accept.toLowerCase().includes('en')
+    ? 'en'
+    : 'es'
+const lang = isLang(preferred) ? preferred : 'es'
+const dict = getDictionary(lang)
+Astro.response.status = 404
+---
+
+<UnavailablePage lang={lang} dict={dict} />

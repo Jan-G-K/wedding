@@ -1,0 +1,1090 @@
+---
+import type {
+  ChecklistCategory,
+  ChecklistFile,
+  ChecklistItemWithMeta,
+  ChecklistOrderedStatus,
+  ChecklistPayStatus,
+  ChecklistPickupStatus,
+  ChecklistPriority,
+  ChecklistStatus,
+} from '@/lib/checklist'
+import {
+  computeChecklistCostStats,
+  formatChecklistMoney,
+  matchesChecklistPayFilter,
+  normalizeChecklistPriority,
+  normalizeChecklistStatus,
+  type ChecklistPayFilter,
+} from '@/lib/checklist'
+import AdminChecklistItemCard from '@/components/astro/AdminChecklistItemCard.astro'
+import '@/styles/admin-md3.css'
+
+interface Props {
+  labels: Record<string, string>
+  view: 'list' | 'create' | 'categories'
+  hrefFor: (opts: Record<string, string | undefined>) => string
+  categories: ChecklistCategory[]
+  items: ChecklistItemWithMeta[]
+  generalFiles: ChecklistFile[]
+  filters: {
+    status: string
+    pay: string
+    pickup: string
+    ordered: string
+    category: string
+    priority: string
+    group: string
+  }
+  actionError: string
+  actionOk: string
+  downloadBase: string
+}
+
+const {
+  labels: cl,
+  view,
+  hrefFor,
+  categories,
+  items,
+  generalFiles,
+  filters,
+  actionError,
+  actionOk,
+  downloadBase,
+} = Astro.props
+
+const statusOptions: ChecklistStatus[] = ['OPEN', 'DONE']
+const priorityOptions: ChecklistPriority[] = ['low', 'medium', 'high', 'very_high', 'after_wedding']
+const priorityGroupOrder: ChecklistPriority[] = [
+  'very_high',
+  'high',
+  'medium',
+  'low',
+  'after_wedding',
+]
+const payOptions: ChecklistPayStatus[] = ['no_payment_required', 'not_yet_payed', 'payed']
+const pickupOptions: ChecklistPickupStatus[] = [
+  'no_pickup_required',
+  'not_yet_picked_up',
+  'picked_up',
+]
+const orderedOptions: ChecklistOrderedStatus[] = [
+  'order_not_required',
+  'not_yet_ordered',
+  'ordered',
+]
+
+function statusLabel(v: string) {
+  const status = normalizeChecklistStatus(v)
+  if (status === 'DONE') return cl.statusDone
+  return cl.statusOpen
+}
+function priorityLabel(v: string) {
+  if (v === 'very_high') return cl.priorityVeryHigh
+  if (v === 'high') return cl.priorityHigh
+  if (v === 'medium') return cl.priorityMedium
+  if (v === 'after_wedding') return cl.priorityAfterWedding
+  return cl.priorityLow
+}
+function payLabel(v: string) {
+  if (v === 'payed') return cl.payPayed
+  if (v === 'not_yet_payed') return cl.payNotYet
+  if (v === 'partial') return cl.payPartial
+  if (v === 'no_payment_required') return cl.payNone
+  return v
+}
+function pickupLabel(v: string) {
+  if (v === 'picked_up') return cl.pickupDone
+  if (v === 'not_yet_picked_up') return cl.pickupNotYet
+  if (v === 'no_pickup_required') return cl.pickupNone
+  return v
+}
+function orderedLabel(v: string) {
+  if (v === 'ordered') return cl.orderedDone
+  if (v === 'not_yet_ordered') return cl.orderedNotYet
+  if (v === 'order_not_required') return cl.orderedNone
+  return v
+}
+
+const doneCount = items.filter((i) => normalizeChecklistStatus(i.status) === 'DONE').length
+const openCount = items.filter((i) => normalizeChecklistStatus(i.status) !== 'DONE').length
+const costStats = computeChecklistCostStats(items)
+const moneyLocale = 'de-DE'
+
+const filteredItems = items.filter((item) => {
+  const status = normalizeChecklistStatus(item.status)
+  const priority = normalizeChecklistPriority(item.priority)
+  if (filters.status !== 'all' && status !== filters.status) return false
+  if (filters.pay !== 'all' && !matchesChecklistPayFilter(item, filters.pay as ChecklistPayFilter)) return false
+  if (filters.pickup !== 'all' && item.pick_up_status !== filters.pickup) return false
+  if (filters.ordered !== 'all' && item.ordered_status !== filters.ordered) return false
+  if (filters.category !== 'all' && item.category_id !== filters.category) return false
+  if (filters.priority !== 'all' && priority !== filters.priority) return false
+  return true
+})
+
+const groupMode = filters.group === 'priority' ? 'priority' : 'category'
+const itemGroups =
+  groupMode === 'priority'
+    ? priorityGroupOrder
+        .map((priority) => ({
+          id: priority,
+          name: priorityLabel(priority),
+          items: filteredItems.filter((i) => normalizeChecklistPriority(i.priority) === priority),
+        }))
+        .filter((g) => g.items.length > 0)
+    : filters.category === 'all'
+      ? categories
+          .map((cat) => ({
+            id: cat.id,
+            name: cat.name,
+            items: filteredItems.filter((i) => i.category_id === cat.id),
+          }))
+          .filter((g) => g.items.length > 0)
+      : [
+          {
+            id: filters.category,
+            name: categories.find((c) => c.id === filters.category)?.name || '',
+            items: filteredItems,
+          },
+        ].filter((g) => g.items.length > 0)
+---
+
+<div class="cl-admin">
+  <header class="admin-masthead">
+    <div class="admin-masthead__top">
+      <div class="admin-masthead__identity">
+        <div class="admin-masthead__icon" aria-hidden="true">
+          <span class="material-symbols-outlined filled">checklist</span>
+        </div>
+        <div class="admin-masthead__copy">
+          <h2 class="admin-masthead__title">{cl.title}</h2>
+          <p class="admin-masthead__subtitle body-large">{cl.subtitle}</p>
+        </div>
+      </div>
+    </div>
+    <div class="admin-stats" aria-label={cl.statsLabel}>
+      <div class="admin-stat">
+        <span class="admin-stat__value title-medium">{items.length}</span>
+        <span class="label-medium admin-stat__label">{cl.statsTotal}</span>
+      </div>
+      <div class="admin-stat">
+        <span class="admin-stat__value title-medium">{openCount}</span>
+        <span class="label-medium admin-stat__label">{cl.statusOpen}</span>
+      </div>
+      <div class="admin-stat">
+        <span class="admin-stat__value title-medium">{doneCount}</span>
+        <span class="label-medium admin-stat__label">{cl.statusDone}</span>
+      </div>
+      <div class="admin-stat">
+        <span class="admin-stat__value title-medium">{formatChecklistMoney(costStats.totalCosts, moneyLocale)}</span>
+        <span class="label-medium admin-stat__label">{cl.statsTotalCosts}</span>
+      </div>
+      <div class="admin-stat">
+        <span class="admin-stat__value title-medium">{formatChecklistMoney(costStats.paidAlready, moneyLocale)}</span>
+        <span class="label-medium admin-stat__label">{cl.statsPaidAlready}</span>
+      </div>
+      <div class="admin-stat">
+        <span class="admin-stat__value title-medium">{formatChecklistMoney(costStats.outstanding, moneyLocale)}</span>
+        <span class="label-medium admin-stat__label">{cl.statsOutstanding}</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="cl-tabs" aria-label={cl.title}>
+    <a class:list={['cl-tabs__btn', 'label-large', view === 'list' && 'is-active']} href={hrefFor({ cl: 'list' })}>
+      <span class="material-symbols-outlined" aria-hidden="true">view_list</span>
+      {cl.tabList}
+    </a>
+    <a class:list={['cl-tabs__btn', 'label-large', view === 'create' && 'is-active']} href={hrefFor({ cl: 'create' })}>
+      <span class="material-symbols-outlined" aria-hidden="true">add_task</span>
+      {cl.tabCreate}
+    </a>
+    <a
+      class:list={['cl-tabs__btn', 'label-large', view === 'categories' && 'is-active']}
+      href={hrefFor({ cl: 'categories' })}
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">category</span>
+      {cl.tabCategories}
+    </a>
+  </nav>
+
+  {
+    actionError && (
+      <div class="banner error" role="alert">
+        <span class="material-symbols-outlined" aria-hidden="true">error</span>
+        <p class="body-medium">{actionError}</p>
+      </div>
+    )
+  }
+  {
+    actionOk && (
+      <div class="banner success" role="status">
+        <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
+        <p class="body-medium">{actionOk}</p>
+      </div>
+    )
+  }
+
+  {
+    view === 'list' && (
+      <>
+        <section class="panel">
+          <div class="admin-sheet">
+            <header class="admin-sheet__head">
+              <div>
+                <h3 class="title-medium">{cl.generalFilesTitle}</h3>
+                <p class="body-medium">{cl.generalFilesHint}</p>
+              </div>
+              {
+                generalFiles.length > 0 && (
+                  <button class="md-btn md-btn-tonal label-large" type="button" data-cl-general-toggle>
+                    <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+                    {cl.generalFilesToggle.replace('{count}', String(generalFiles.length))}
+                  </button>
+                )
+              }
+            </header>
+
+            <form method="POST" enctype="multipart/form-data" class="cl-upload-row">
+              <input type="hidden" name="intent" value="checklist_upload_file" />
+              <input type="hidden" name="tab" value="checklist" />
+              <label class="cl-file-btn label-large">
+                <span class="material-symbols-outlined" aria-hidden="true">attach_file</span>
+                {cl.uploadFile}
+                <input type="file" name="file" required />
+              </label>
+              <button class="md-btn md-btn-filled label-large" type="submit">{cl.uploadSubmit}</button>
+            </form>
+
+            {
+              generalFiles.length === 0 ? (
+                <p class="body-medium admin-muted">{cl.generalFilesEmpty}</p>
+              ) : (
+                <div class="cl-general-files" data-cl-general-files hidden>
+                  <ul class="cl-file-list">
+                    {generalFiles.map((file) => (
+                      <li>
+                        <a class="md-btn md-btn-text label-large" href={`${downloadBase}?id=${file.id}`}>
+                          <span class="material-symbols-outlined" aria-hidden="true">download</span>
+                          {file.file_name}
+                        </a>
+                        <form method="POST">
+                          <input type="hidden" name="intent" value="checklist_delete_file" />
+                          <input type="hidden" name="tab" value="checklist" />
+                          <input type="hidden" name="id" value={file.id} />
+                          <button class="md-icon-btn danger" type="submit" title={cl.deleteFile} aria-label={cl.deleteFile}>
+                            <span class="material-symbols-outlined">delete</span>
+                          </button>
+                        </form>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )
+            }
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="admin-sheet">
+            <header class="admin-sheet__head">
+              <div>
+                <h3 class="title-medium">{cl.listTitle}</h3>
+                <p class="body-medium">{cl.listHint}</p>
+              </div>
+            </header>
+
+            <div class="cl-filters" role="group" aria-label={cl.filtersLabel}>
+              <div class="cl-filter-row">
+                <span class="label-medium">{cl.viewLabel}</span>
+                <div class="chips">
+                  <a
+                    class:list={['chip', 'label-large', groupMode === 'category' && 'active']}
+                    href={hrefFor({ cl: 'list', cl_group: 'category' })}
+                  >
+                    {cl.viewByCategory}
+                  </a>
+                  <a
+                    class:list={['chip', 'label-large', groupMode === 'priority' && 'active']}
+                    href={hrefFor({ cl: 'list', cl_group: 'priority' })}
+                  >
+                    {cl.viewByPriority}
+                  </a>
+                </div>
+              </div>
+              <div class="cl-filter-row">
+                <span class="label-medium">{cl.filterStatus}</span>
+                <div class="chips">
+                  {
+                    ['all', 'OPEN', 'DONE'].map((s) => (
+                      <a
+                        class:list={['chip', 'label-large', filters.status === s && 'active']}
+                        href={hrefFor({ cl: 'list', cl_status: s })}
+                      >
+                        {s === 'all' ? cl.filterAll : statusLabel(s)}
+                      </a>
+                    ))
+                  }
+                </div>
+              </div>
+              <div class="cl-filter-row">
+                <span class="label-medium">{cl.filterPriority}</span>
+                <div class="chips">
+                  {
+                    (['all', ...priorityGroupOrder] as const).map((s) => (
+                      <a
+                        class:list={['chip', 'label-large', filters.priority === s && 'active']}
+                        href={hrefFor({ cl: 'list', cl_priority: s })}
+                      >
+                        {s === 'all' ? cl.filterAll : priorityLabel(s)}
+                      </a>
+                    ))
+                  }
+                </div>
+              </div>
+              <div class="cl-filter-row">
+                <span class="label-medium">{cl.filterPay}</span>
+                <div class="chips">
+                  {
+                    ['all', 'not_yet_payed', 'partial', 'payed'].map((s) => (
+                      <a
+                        class:list={['chip', 'label-large', filters.pay === s && 'active']}
+                        href={hrefFor({ cl: 'list', cl_pay: s })}
+                      >
+                        {s === 'all' ? cl.filterAll : payLabel(s)}
+                      </a>
+                    ))
+                  }
+                </div>
+              </div>
+              <div class="cl-filter-row">
+                <span class="label-medium">{cl.filterPickup}</span>
+                <div class="chips">
+                  {
+                    ['all', 'not_yet_picked_up', 'picked_up'].map((s) => (
+                      <a
+                        class:list={['chip', 'label-large', filters.pickup === s && 'active']}
+                        href={hrefFor({ cl: 'list', cl_pickup: s })}
+                      >
+                        {s === 'all' ? cl.filterAll : pickupLabel(s)}
+                      </a>
+                    ))
+                  }
+                </div>
+              </div>
+              <div class="cl-filter-row">
+                <span class="label-medium">{cl.filterOrdered}</span>
+                <div class="chips">
+                  {
+                    ['all', 'not_yet_ordered', 'ordered'].map((s) => (
+                      <a
+                        class:list={['chip', 'label-large', filters.ordered === s && 'active']}
+                        href={hrefFor({ cl: 'list', cl_ordered: s })}
+                      >
+                        {s === 'all' ? cl.filterAll : orderedLabel(s)}
+                      </a>
+                    ))
+                  }
+                </div>
+              </div>
+              <div class="cl-filter-row">
+                <span class="label-medium">{cl.filterCategory}</span>
+                <div class="chips">
+                  <a
+                    class:list={['chip', 'label-large', filters.category === 'all' && 'active']}
+                    href={hrefFor({ cl: 'list', cl_category: 'all' })}
+                  >
+                    {cl.filterAll}
+                  </a>
+                  {
+                    categories.map((cat) => (
+                      <a
+                        class:list={['chip', 'label-large', filters.category === cat.id && 'active']}
+                        href={hrefFor({ cl: 'list', cl_category: cat.id })}
+                      >
+                        {cat.name}
+                      </a>
+                    ))
+                  }
+                </div>
+              </div>
+            </div>
+
+            {
+              filteredItems.length === 0 ? (
+                <div class="empty-state">
+                  <div class="icon-wrap" aria-hidden="true">
+                    <span class="material-symbols-outlined">checklist</span>
+                  </div>
+                  <h3 class="title-medium">{cl.emptyTitle}</h3>
+                  <p class="body-medium">{cl.emptyBody}</p>
+                </div>
+              ) : (
+                <div class="cl-cat-groups">
+                  {
+                    itemGroups.map((group) => (
+                      <details class="cl-cat-group">
+                        <summary class="cl-cat-group__summary">
+                          <div class="cl-cat-group__title">
+                            <span class="material-symbols-outlined" aria-hidden="true">
+                              {groupMode === 'priority' ? 'flag' : 'folder'}
+                            </span>
+                            <strong class="title-medium">{group.name}</strong>
+                            <span class="label-medium cl-cat-group__count">
+                              {cl.groupItemCount.replace('{count}', String(group.items.length))}
+                            </span>
+                          </div>
+                          <span class="material-symbols-outlined cl-item__chevron" aria-hidden="true">
+                            expand_more
+                          </span>
+                        </summary>
+                        <ul class="cl-item-list">
+                          {
+                            group.items.map((item) => (
+                              <AdminChecklistItemCard
+                                item={item}
+                                categories={categories}
+                                labels={cl}
+                                downloadBase={downloadBase}
+                                moneyLocale={moneyLocale}
+                              />
+                            ))
+                          }
+                        </ul>
+                      </details>
+                    ))
+                  }
+                </div>
+              )
+            }
+          </div>
+        </section>
+      </>
+    )
+  }
+
+  {
+    view === 'create' && (
+      <section class="panel">
+        <form method="POST" class="admin-sheet">
+          <input type="hidden" name="intent" value="checklist_create_item" />
+          <input type="hidden" name="tab" value="checklist" />
+          <header class="admin-sheet__head">
+            <div>
+              <h3 class="title-medium">{cl.createTitle}</h3>
+              <p class="body-medium">{cl.createHint}</p>
+            </div>
+          </header>
+          <label class="field">
+            <span class="label-large">{cl.fieldName}</span>
+            <input name="name" type="text" required maxlength="200" />
+          </label>
+          <label class="field">
+            <span class="label-large">{cl.fieldDescription}</span>
+            <textarea name="description" rows="4"></textarea>
+          </label>
+          <label class="field">
+            <span class="label-large">{cl.fieldCategory}</span>
+            <select name="category_id" required>
+              {categories.map((cat) => (
+                <option value={cat.id}>{cat.name}</option>
+              ))}
+            </select>
+          </label>
+          <div class="cl-edit-grid">
+            <label class="field">
+              <span class="label-large">{cl.fieldStatus}</span>
+              <select name="status">
+                {statusOptions.map((s) => (
+                  <option value={s} selected={s === 'OPEN'}>
+                    {statusLabel(s)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label class="field">
+              <span class="label-large">{cl.fieldPriority}</span>
+              <select name="priority">
+                {priorityOptions.map((s) => (
+                  <option value={s} selected={s === 'low'}>
+                    {priorityLabel(s)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label class="field">
+              <span class="label-large">{cl.fieldPay}</span>
+              <select name="pay_status">
+                {payOptions.map((s) => (
+                  <option value={s}>{payLabel(s)}</option>
+                ))}
+              </select>
+            </label>
+            <label class="field">
+              <span class="label-large">{cl.fieldPickup}</span>
+              <select name="pick_up_status">
+                {pickupOptions.map((s) => (
+                  <option value={s}>{pickupLabel(s)}</option>
+                ))}
+              </select>
+            </label>
+            <label class="field">
+              <span class="label-large">{cl.fieldOrdered}</span>
+              <select name="ordered_status">
+                {orderedOptions.map((s) => (
+                  <option value={s}>{orderedLabel(s)}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div class="cl-edit-grid">
+            <label class="field">
+              <span class="label-large">{cl.fieldCosts}</span>
+              <input
+                class="cl-money-input"
+                name="costs"
+                type="number"
+                min="0"
+                step="0.01"
+                inputmode="decimal"
+                placeholder="0"
+              />
+            </label>
+            <label class="field">
+              <span class="label-large">{cl.fieldDownPayment}</span>
+              <input
+                class="cl-money-input"
+                name="down_payment"
+                type="number"
+                min="0"
+                step="0.01"
+                inputmode="decimal"
+                placeholder={cl.fieldDownPaymentOptional}
+              />
+            </label>
+          </div>
+          <div class="cl-outstanding-box field">
+            <span class="label-large">{cl.fieldOutstanding}</span>
+            <p class="body-small admin-muted">{cl.outstandingHint}</p>
+          </div>
+          <div class="admin-actions">
+            <button class="md-btn md-btn-filled label-large" type="submit">
+              <span class="material-symbols-outlined" aria-hidden="true">add</span>
+              {cl.createSubmit}
+            </button>
+          </div>
+        </form>
+      </section>
+    )
+  }
+
+  {
+    view === 'categories' && (
+      <section class="panel">
+        <div class="admin-sheet">
+          <header class="admin-sheet__head">
+            <div>
+              <h3 class="title-medium">{cl.categoriesTitle}</h3>
+              <p class="body-medium">{cl.categoriesHint}</p>
+            </div>
+          </header>
+
+          <form method="POST" class="cl-cat-create">
+            <input type="hidden" name="intent" value="checklist_create_category" />
+            <input type="hidden" name="tab" value="checklist" />
+            <label class="field">
+              <span class="label-large">{cl.fieldName}</span>
+              <input name="name" type="text" required maxlength="120" />
+            </label>
+            <label class="field">
+              <span class="label-large">{cl.fieldDescription}</span>
+              <input name="description" type="text" maxlength="300" />
+            </label>
+            <label class="field">
+              <span class="label-large">{cl.fieldSort}</span>
+              <input
+                name="sort_order"
+                type="number"
+                min="1"
+                max={categories.length + 1}
+                value={categories.length + 1}
+              />
+              <span class="body-small admin-muted">{cl.fieldSortHint}</span>
+            </label>
+            <button class="md-btn md-btn-filled label-large" type="submit">{cl.createCategory}</button>
+          </form>
+
+          <ul class="cl-cat-list">
+            {
+              categories.map((cat, index) => (
+                <li class="cl-cat-row" data-cl-cat-row>
+                  <div class="cl-cat-line">
+                    <span class="cl-cat-pos label-medium" aria-hidden="true">
+                      {cat.sort_order}
+                    </span>
+                    <strong class="title-small cl-cat-name">{cat.name}</strong>
+                    <div class="cl-cat-actions">
+                      <button
+                        class="md-icon-btn"
+                        type="button"
+                        data-cl-cat-edit
+                        title={cl.editCategory}
+                        aria-label={cl.editCategory}
+                        aria-expanded="false"
+                      >
+                        <span class="material-symbols-outlined">edit</span>
+                      </button>
+                      <form method="POST">
+                        <input type="hidden" name="intent" value="checklist_move_category" />
+                        <input type="hidden" name="tab" value="checklist" />
+                        <input type="hidden" name="id" value={cat.id} />
+                        <input type="hidden" name="direction" value="up" />
+                        <button
+                          class="md-icon-btn"
+                          type="submit"
+                          disabled={index === 0}
+                          title={cl.moveUp}
+                          aria-label={cl.moveUp}
+                        >
+                          <span class="material-symbols-outlined">arrow_upward</span>
+                        </button>
+                      </form>
+                      <form method="POST">
+                        <input type="hidden" name="intent" value="checklist_move_category" />
+                        <input type="hidden" name="tab" value="checklist" />
+                        <input type="hidden" name="id" value={cat.id} />
+                        <input type="hidden" name="direction" value="down" />
+                        <button
+                          class="md-icon-btn"
+                          type="submit"
+                          disabled={index === categories.length - 1}
+                          title={cl.moveDown}
+                          aria-label={cl.moveDown}
+                        >
+                          <span class="material-symbols-outlined">arrow_downward</span>
+                        </button>
+                      </form>
+                      <form method="POST" data-confirm={cl.deleteCategoryConfirm} data-cl-confirm>
+                        <input type="hidden" name="intent" value="checklist_delete_category" />
+                        <input type="hidden" name="tab" value="checklist" />
+                        <input type="hidden" name="id" value={cat.id} />
+                        <button
+                          class="md-icon-btn danger"
+                          type="submit"
+                          title={cl.deleteCategory}
+                          aria-label={cl.deleteCategory}
+                        >
+                          <span class="material-symbols-outlined">delete</span>
+                        </button>
+                      </form>
+                    </div>
+                  </div>
+                  <form method="POST" class="cl-cat-edit" data-cl-cat-panel hidden>
+                    <input type="hidden" name="intent" value="checklist_update_category" />
+                    <input type="hidden" name="tab" value="checklist" />
+                    <input type="hidden" name="id" value={cat.id} />
+                    <label class="field">
+                      <span class="label-large">{cl.fieldName}</span>
+                      <input name="name" type="text" required maxlength="120" value={cat.name} />
+                    </label>
+                    <label class="field">
+                      <span class="label-large">{cl.fieldDescription}</span>
+                      <input name="description" type="text" maxlength="300" value={cat.description} />
+                    </label>
+                    <div class="admin-actions">
+                      <button class="md-btn md-btn-tonal label-large" type="submit">{cl.saveCategory}</button>
+                    </div>
+                  </form>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+    )
+  }
+</div>
+
+<style is:global>
+  .cl-admin {
+    display: grid;
+    gap: 1.15rem;
+  }
+  .cl-admin .admin-masthead {
+    margin-bottom: 0;
+  }
+  .cl-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .cl-tabs__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    padding: 0.45rem 1rem;
+    border-radius: var(--md-shape-corner-full);
+    text-decoration: none;
+    color: var(--md-sys-color-on-surface-variant);
+    background: var(--md-sys-color-surface-container-high);
+    border: 1px solid transparent;
+  }
+  .cl-tabs__btn.is-active {
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+  }
+  .cl-tabs__btn .material-symbols-outlined {
+    font-size: 1.15rem;
+  }
+  .cl-filters {
+    display: grid;
+    gap: 0.85rem;
+  }
+  .cl-filter-row {
+    display: grid;
+    gap: 0.45rem;
+  }
+  .cl-upload-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    align-items: center;
+  }
+  .cl-file-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    padding: 0.45rem 1rem;
+    border-radius: var(--md-shape-corner-full);
+    background: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface);
+    cursor: pointer;
+    overflow: hidden;
+  }
+  .cl-file-btn input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .cl-file-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.35rem;
+  }
+  .cl-file-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.35rem 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 55%, transparent);
+  }
+  .cl-general-files[hidden] {
+    display: none !important;
+  }
+  .cl-item-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.55rem;
+  }
+  .cl-cat-groups {
+    display: grid;
+    gap: 0.85rem;
+  }
+  .cl-cat-group {
+    border-radius: var(--md-shape-corner-extra-large);
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 65%, transparent);
+    background: var(--md-sys-color-surface-container-low);
+    overflow: hidden;
+  }
+  .cl-cat-group__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.95rem 1.1rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .cl-cat-group__summary::-webkit-details-marker {
+    display: none;
+  }
+  .cl-cat-group__title {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-width: 0;
+  }
+  .cl-cat-group__title .title-medium {
+    margin: 0;
+  }
+  .cl-cat-group__count {
+    color: var(--md-sys-color-on-surface-variant);
+  }
+  .cl-cat-group[open] > .cl-cat-group__summary .cl-item__chevron {
+    transform: rotate(180deg);
+  }
+  .cl-cat-group .cl-item-list {
+    padding: 0 0.85rem 0.95rem;
+  }
+  .cl-status-toggle {
+    margin: 0;
+  }
+  .cl-status-btn.is-done {
+    color: var(--md-sys-color-primary);
+  }
+  .cl-status-btn .material-symbols-outlined {
+    font-size: 1.45rem;
+  }
+  .cl-item {
+    border-radius: var(--md-shape-corner-large);
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 65%, transparent);
+    background: var(--md-sys-color-surface-container-high);
+    overflow: hidden;
+  }
+  .cl-item.is-done {
+    opacity: 0.92;
+  }
+  .cl-item__summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.9rem 1rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .cl-item__summary::-webkit-details-marker {
+    display: none;
+  }
+  .cl-item__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.45rem;
+    margin-top: 0.25rem;
+    color: var(--md-sys-color-on-surface-variant);
+  }
+  .cl-pill {
+    display: inline-flex;
+    padding: 0.1rem 0.45rem;
+    border-radius: var(--md-shape-corner-full);
+    background: var(--md-sys-color-surface-container-highest);
+  }
+  .cl-pill.is-done {
+    background: color-mix(in srgb, var(--md-sys-color-primary) 18%, transparent);
+  }
+  .cl-pill.is-open {
+    background: var(--md-sys-color-surface-container-highest);
+  }
+  .cl-pill.is-pending {
+    background: color-mix(in srgb, var(--md-sys-color-tertiary) 20%, transparent);
+  }
+  .cl-pill.is-priority-low {
+    background: color-mix(in srgb, #94a3b8 22%, transparent);
+  }
+  .cl-pill.is-priority-medium {
+    background: color-mix(in srgb, #ca8a04 28%, transparent);
+  }
+  .cl-pill.is-priority-high {
+    background: color-mix(in srgb, #ea580c 28%, transparent);
+  }
+  .cl-pill.is-priority-very_high {
+    background: color-mix(in srgb, #e11d48 32%, transparent);
+    font-weight: 700;
+  }
+  .cl-pill.is-priority-after_wedding {
+    background: color-mix(in srgb, #0f766e 24%, transparent);
+  }
+  .cl-pill.is-pay-done,
+  .cl-pill.is-order-done,
+  .cl-pill.is-pickup-done {
+    background: color-mix(in srgb, var(--md-sys-color-primary) 18%, transparent);
+  }
+  .cl-pill.is-pay-open,
+  .cl-pill.is-order-open,
+  .cl-pill.is-pickup-open {
+    background: color-mix(in srgb, #d97706 24%, transparent);
+  }
+  .cl-pill.is-pay-partial {
+    background: color-mix(in srgb, #3b82f6 24%, transparent);
+  }
+  .cl-pill.is-due {
+    background: color-mix(in srgb, #f97316 26%, transparent);
+    font-weight: 600;
+  }
+  .cl-item__chevron {
+    transition: transform 140ms ease;
+  }
+  .cl-item__details[open] .cl-item__chevron {
+    transform: rotate(180deg);
+  }
+  .cl-item__body {
+    display: grid;
+    gap: 1rem;
+    padding: 0 1rem 1.15rem;
+    border-top: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 55%, transparent);
+  }
+  .cl-edit-form,
+  .cl-item-files,
+  .cl-cat-create,
+  .cl-cat-edit {
+    display: grid;
+    gap: 0.85rem;
+    padding-top: 1rem;
+  }
+  .cl-cat-edit[hidden] {
+    display: none !important;
+  }
+  .cl-edit-grid {
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .cl-edit-grid > .field {
+    min-width: 0;
+  }
+  .cl-money-input {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .cl-outstanding-box {
+    min-width: 0;
+  }
+  .cl-outstanding-value {
+    margin: 0;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    border-radius: var(--md-shape-corner-extra-small);
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 80%, transparent);
+    background: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface);
+    font-weight: 500;
+    box-sizing: border-box;
+  }
+  .cl-cat-list {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.45rem;
+  }
+  .cl-cat-row {
+    border-radius: var(--md-shape-corner-large);
+    border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 65%, transparent);
+    background: var(--md-sys-color-surface-container-high);
+    overflow: hidden;
+  }
+  .cl-cat-line {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.65rem;
+    align-items: center;
+    padding: 0.55rem 0.65rem 0.55rem 0.85rem;
+    min-height: 3rem;
+  }
+  .cl-cat-pos {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: var(--md-shape-corner-full);
+    display: grid;
+    place-items: center;
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+    flex-shrink: 0;
+  }
+  .cl-cat-name {
+    margin: 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .cl-cat-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.1rem;
+    flex-shrink: 0;
+  }
+  .cl-cat-actions form {
+    margin: 0;
+  }
+  .cl-cat-edit {
+    padding: 0 1rem 1rem;
+    border-top: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 55%, transparent);
+  }
+  .cl-outstanding {
+    color: var(--md-sys-color-error);
+  }
+  .cl-item.is-selected {
+    background: color-mix(in srgb, var(--md-sys-color-primary) 10%, var(--md-sys-color-surface-container-high));
+  }
+  @media (max-width: 900px) {
+    .cl-edit-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 720px) {
+    .cl-tabs {
+      width: 100%;
+    }
+    .cl-tabs__btn {
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+    .cl-upload-row .md-btn,
+    .cl-file-btn {
+      width: 100%;
+      justify-content: center;
+    }
+    .cl-cat-line {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 0.5rem;
+    }
+    .cl-cat-actions {
+      grid-column: 1 / -1;
+      justify-content: flex-end;
+    }
+  }
+</style>
+
+<script>
+  const toggle = document.querySelector('[data-cl-general-toggle]')
+  const general = document.querySelector('[data-cl-general-files]') as HTMLElement | null
+  toggle?.addEventListener('click', () => {
+    if (!general) return
+    general.hidden = !general.hidden
+  })
+
+  document.querySelectorAll('[data-cl-confirm]').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+      const message = (form as HTMLElement).dataset.confirm
+      if (message && !confirm(message)) event.preventDefault()
+    })
+  })
+
+  document.querySelectorAll('[data-cl-cat-edit]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const row = btn.closest('[data-cl-cat-row]')
+      const panel = row?.querySelector('[data-cl-cat-panel]') as HTMLElement | null
+      if (!panel) return
+      const open = panel.hasAttribute('hidden')
+      panel.toggleAttribute('hidden', !open)
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false')
+    })
+  })
+</script>

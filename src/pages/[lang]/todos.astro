@@ -1,0 +1,1097 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro'
+import { isAdminRequest } from '@/lib/admin-auth'
+import { getDictionary, isLang, t } from '@/lib/i18n'
+import { languages, pathFor, site } from '@/lib/site'
+import {
+  buildChecklistItemsWithMeta,
+  checklistItemCosts,
+  checklistItemDownPayment,
+  checklistItemOutstanding,
+  computeChecklistCostStats,
+  formatChecklistMoney,
+  isChecklistOrderedStatus,
+  isChecklistPayStatus,
+  isChecklistPickupStatus,
+  isChecklistPriority,
+  isChecklistStatus,
+  isChecklistPayFilter,
+  isChecklistPartiallyPaid,
+  listChecklistCategories,
+  listChecklistFiles,
+  listChecklistItems,
+  matchesChecklistPayFilter,
+  normalizeChecklistPriority,
+  normalizeChecklistStatus,
+  parseChecklistMoney,
+  toggleChecklistItemStatus,
+  updateChecklistItem,
+  deleteChecklistItem,
+  uploadChecklistFile,
+  deleteChecklistFile,
+  type ChecklistFile,
+  type ChecklistItemWithMeta,
+  type ChecklistOrderedStatus,
+  type ChecklistPayStatus,
+  type ChecklistPickupStatus,
+  type ChecklistPriority,
+  type ChecklistStatus,
+} from '@/lib/checklist'
+import '@/styles/todos-page.css'
+
+export const prerender = false
+
+const { lang: langParam } = Astro.params
+if (!langParam || !isLang(langParam)) return Astro.redirect('/es/unavailable')
+const lang = langParam
+const dict = getDictionary(lang)
+const td = dict.todos
+
+if (!isAdminRequest(Astro.request)) {
+  return Astro.redirect(`/${lang}/unavailable`)
+}
+
+const statusFilterRaw = Astro.url.searchParams.get('status') || 'all'
+const statusFilter = ['all', 'OPEN', 'DONE'].includes(statusFilterRaw) ? statusFilterRaw : 'all'
+const payFilterRaw = Astro.url.searchParams.get('pay') || 'all'
+const payFilter = isChecklistPayFilter(payFilterRaw) ? payFilterRaw : 'all'
+const pickupFilterRaw = Astro.url.searchParams.get('pickup') || 'all'
+const pickupFilter = ['all', 'not_yet_picked_up', 'picked_up'].includes(pickupFilterRaw)
+  ? pickupFilterRaw
+  : 'all'
+const orderedFilterRaw = Astro.url.searchParams.get('ordered') || 'all'
+const orderedFilter = ['all', 'not_yet_ordered', 'ordered'].includes(orderedFilterRaw)
+  ? orderedFilterRaw
+  : 'all'
+const categoryFilter = Astro.url.searchParams.get('category') || 'all'
+const priorityFilterRaw = Astro.url.searchParams.get('priority') || 'all'
+const priorityFilter =
+  priorityFilterRaw === 'all' || isChecklistPriority(priorityFilterRaw) ? priorityFilterRaw : 'all'
+const groupBy = Astro.url.searchParams.get('group') === 'priority' ? 'priority' : 'category'
+
+let actionError = ''
+let actionOk = ''
+
+function todosHref(
+  opts: {
+    status?: string
+    pay?: string
+    pickup?: string
+    ordered?: string
+    category?: string
+    priority?: string
+    group?: string
+    ok?: string
+  } = {},
+) {
+  const params = new URLSearchParams()
+  const nextStatus = opts.status ?? statusFilter
+  const nextPay = opts.pay ?? payFilter
+  const nextPickup = opts.pickup ?? pickupFilter
+  const nextOrdered = opts.ordered ?? orderedFilter
+  const nextCategory = opts.category ?? categoryFilter
+  const nextPriority = opts.priority ?? priorityFilter
+  const nextGroup = opts.group ?? groupBy
+  if (nextStatus !== 'all') params.set('status', nextStatus)
+  if (nextPay !== 'all') params.set('pay', nextPay)
+  if (nextPickup !== 'all') params.set('pickup', nextPickup)
+  if (nextOrdered !== 'all') params.set('ordered', nextOrdered)
+  if (nextCategory !== 'all') params.set('category', nextCategory)
+  if (nextPriority !== 'all') params.set('priority', nextPriority)
+  if (nextGroup !== 'category') params.set('group', nextGroup)
+  if (opts.ok) params.set('ok', opts.ok)
+  const q = params.toString()
+  return `/${lang}/todos${q ? `?${q}` : ''}`
+}
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData()
+  const intent = String(form.get('intent') || '')
+
+  if (intent === 'toggle_status') {
+    const id = String(form.get('id') || '')
+    const result = await toggleChecklistItemStatus(id)
+    if (!result.ok) actionError = t(dict, 'todos.errSave', { error: result.error })
+    else return Astro.redirect(todosHref({ ok: 'toggled' }))
+  } else if (intent === 'save_item') {
+    const id = String(form.get('id') || '')
+    const status = String(form.get('status') || 'OPEN')
+    const priority = String(form.get('priority') || 'low')
+    const pay = String(form.get('pay_status') || 'no_payment_required')
+    const pickup = String(form.get('pick_up_status') || 'no_pickup_required')
+    const ordered = String(form.get('ordered_status') || 'order_not_required')
+    const costsParsed = parseChecklistMoney(form.get('costs'))
+    const downParsed = parseChecklistMoney(form.get('down_payment'), true)
+    if (!id) actionError = t(dict, 'todos.errSave', { error: 'missing id' })
+    else if (
+      !isChecklistPayStatus(pay) ||
+      !isChecklistPickupStatus(pickup) ||
+      !isChecklistOrderedStatus(ordered) ||
+      !isChecklistPriority(priority)
+    ) {
+      actionError = t(dict, 'todos.errSave', { error: 'invalid status' })
+    } else if (!costsParsed.ok || !downParsed.ok) {
+      actionError = t(dict, 'todos.errSave', {
+        error: !costsParsed.ok ? costsParsed.error : downParsed.error,
+      })
+    } else {
+      const result = await updateChecklistItem(id, {
+        category_id: String(form.get('category_id') || ''),
+        name: String(form.get('name') || ''),
+        description: String(form.get('description') || ''),
+        status: isChecklistStatus(status) ? status : normalizeChecklistStatus(status),
+        priority,
+        pay_status: pay,
+        pick_up_status: pickup,
+        ordered_status: ordered,
+        costs: costsParsed.value,
+        down_payment: downParsed.value,
+      })
+      if (!result.ok) actionError = t(dict, 'todos.errSave', { error: result.error })
+      else return Astro.redirect(todosHref({ ok: 'saved' }))
+    }
+  } else if (intent === 'delete_item') {
+    const id = String(form.get('id') || '')
+    const result = await deleteChecklistItem(id)
+    if (!result.ok) actionError = t(dict, 'todos.errSave', { error: result.error })
+    else return Astro.redirect(todosHref({ ok: 'deleted' }))
+  } else if (intent === 'upload_file') {
+    const file = form.get('file')
+    const itemId = String(form.get('checklist_item_id') || '').trim()
+    if (!(file instanceof File) || !file.size) {
+      actionError = t(dict, 'todos.errSave', { error: 'no file' })
+    } else {
+      const result = await uploadChecklistFile({
+        file,
+        checklist_item_id: itemId || null,
+      })
+      if (!result.ok) actionError = t(dict, 'todos.errSave', { error: result.error })
+      else return Astro.redirect(todosHref({ ok: 'uploaded' }))
+    }
+  } else if (intent === 'delete_file') {
+    const id = String(form.get('id') || '')
+    const result = await deleteChecklistFile(id)
+    if (!result.ok) actionError = t(dict, 'todos.errSave', { error: result.error })
+    else return Astro.redirect(todosHref({ ok: 'file_deleted' }))
+  }
+}
+
+const ok = Astro.url.searchParams.get('ok')
+if (ok === 'saved') actionOk = td.okSaved
+if (ok === 'toggled') actionOk = td.okToggled
+if (ok === 'deleted') actionOk = td.okDeleted
+if (ok === 'uploaded') actionOk = td.okUploaded
+if (ok === 'file_deleted') actionOk = td.okFileDeleted
+
+const categories = await listChecklistCategories()
+const [rawItems, files] = await Promise.all([listChecklistItems(), listChecklistFiles()])
+const items = buildChecklistItemsWithMeta(rawItems, categories, files)
+const generalFiles = files.filter((f) => !f.checklist_item_id)
+const downloadBase = '/api/admin/checklist-file'
+const costStats = computeChecklistCostStats(items)
+const moneyLocale = lang === 'en' ? 'en-US' : lang === 'es' ? 'es-CO' : 'de-DE'
+
+const openCount = items.filter((i) => normalizeChecklistStatus(i.status) !== 'DONE').length
+const doneCount = items.filter((i) => normalizeChecklistStatus(i.status) === 'DONE').length
+
+const filtered = items.filter((item) => {
+  const status = normalizeChecklistStatus(item.status)
+  const priority = normalizeChecklistPriority(item.priority)
+  if (statusFilter !== 'all' && status !== statusFilter) return false
+  if (payFilter !== 'all' && !matchesChecklistPayFilter(item, payFilter)) return false
+  if (pickupFilter !== 'all' && item.pick_up_status !== pickupFilter) return false
+  if (orderedFilter !== 'all' && item.ordered_status !== orderedFilter) return false
+  if (categoryFilter !== 'all' && item.category_id !== categoryFilter) return false
+  if (priorityFilter !== 'all' && priority !== priorityFilter) return false
+  return true
+})
+
+const advancedFilterActive =
+  payFilter !== 'all' ||
+  pickupFilter !== 'all' ||
+  orderedFilter !== 'all' ||
+  categoryFilter !== 'all' ||
+  priorityFilter !== 'all'
+
+const priorityOptions: ChecklistPriority[] = ['low', 'medium', 'high', 'very_high', 'after_wedding']
+const priorityGroupOrder: ChecklistPriority[] = [
+  'very_high',
+  'high',
+  'medium',
+  'low',
+  'after_wedding',
+]
+
+function priorityLabel(v: string) {
+  const p = normalizeChecklistPriority(v)
+  if (p === 'very_high') return td.priorityVeryHigh
+  if (p === 'high') return td.priorityHigh
+  if (p === 'medium') return td.priorityMedium
+  if (p === 'after_wedding') return td.priorityAfterWedding
+  return td.priorityLow
+}
+
+const groups =
+  groupBy === 'priority'
+    ? priorityGroupOrder
+        .map((priority) => {
+          const list = filtered.filter((i) => normalizeChecklistPriority(i.priority) === priority)
+          const done = list.filter((i) => normalizeChecklistStatus(i.status) === 'DONE').length
+          return {
+            id: priority,
+            name: priorityLabel(priority),
+            items: list,
+            done,
+            total: list.length,
+          }
+        })
+        .filter((g) => g.items.length > 0)
+    : categories
+        .map((cat) => {
+          const catItems = filtered.filter((i) => i.category_id === cat.id)
+          const done = catItems.filter((i) => normalizeChecklistStatus(i.status) === 'DONE').length
+          return {
+            id: cat.id,
+            name: cat.name,
+            items: catItems,
+            done,
+            total: catItems.length,
+          }
+        })
+        .filter((g) => g.items.length > 0)
+
+const statusOptions: ChecklistStatus[] = ['OPEN', 'DONE']
+const payOptions: ChecklistPayStatus[] = ['no_payment_required', 'not_yet_payed', 'payed']
+const pickupOptions: ChecklistPickupStatus[] = [
+  'no_pickup_required',
+  'not_yet_picked_up',
+  'picked_up',
+]
+const orderedOptions: ChecklistOrderedStatus[] = [
+  'order_not_required',
+  'not_yet_ordered',
+  'ordered',
+]
+
+function statusLabel(v: string) {
+  return normalizeChecklistStatus(v) === 'DONE' ? td.statusDone : td.statusOpen
+}
+function payLabel(v: string) {
+  if (v === 'payed') return td.payPayed
+  if (v === 'not_yet_payed') return td.payNotYet
+  if (v === 'partial') return td.payPartial
+  return td.payNone
+}
+function payMetaLabel(item: ChecklistItemWithMeta) {
+  if (item.pay_status === 'payed') return td.payPayed
+  if (isChecklistPartiallyPaid(item)) return td.payPartial
+  return td.payNotYet
+}
+function pickupLabel(v: string) {
+  if (v === 'picked_up') return td.pickupDone
+  if (v === 'not_yet_picked_up') return td.pickupNotYet
+  return td.pickupNone
+}
+function orderedLabel(v: string) {
+  if (v === 'ordered') return td.orderedDone
+  if (v === 'not_yet_ordered') return td.orderedNotYet
+  return td.orderedNone
+}
+
+function itemMeta(item: ChecklistItemWithMeta) {
+  const status = normalizeChecklistStatus(item.status)
+  const priority = normalizeChecklistPriority(item.priority)
+  const costs = checklistItemCosts(item)
+  const outstanding = checklistItemOutstanding(item)
+  return { status, priority, costs, outstanding }
+}
+---
+
+<BaseLayout lang={lang} dict={dict} hideNav title={td.title} description={td.subtitle}>
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+  <div class="todos-header-links" slot="header-actions">
+    <nav class="todos-lang" aria-label={dict.lang.label}>
+      {
+        languages.map((code) => (
+          <a
+            href={`/${code}/todos${Astro.url.search}`}
+            class:list={['todos-lang__btn', code === lang && 'is-active']}
+            lang={code}
+            hreflang={code}
+            aria-current={code === lang ? 'page' : undefined}
+          >
+            {code.toUpperCase()}
+          </a>
+        ))
+      }
+    </nav>
+    <a href={`/${lang}/`}>{td.homeLink}</a>
+    <a href={`/admin?lang=${lang}&tab=checklist`}>{td.adminLink}</a>
+  </div>
+
+  <div class="todos-page">
+    <div class="todos-page__wash" aria-hidden="true"></div>
+
+    <header class="todos-hero">
+      <div class="container-page todos-hero__inner">
+        <p class="todos-hero__kicker text-kicker text-sage-dark">{td.eyebrow}</p>
+        <h1 class="todos-hero__title">{td.title}</h1>
+        <div class="todos-hero__rule" aria-hidden="true"></div>
+        <p class="todos-hero__subtitle">{td.subtitle}</p>
+        <p class="todos-hero__pair">{site.partner1} & {site.partner2}</p>
+      </div>
+    </header>
+
+    <div class="container-page todos-shell">
+      {
+        actionError && (
+          <div class="todos-banner todos-banner--error" role="alert">
+            {actionError}
+          </div>
+        )
+      }
+      {
+        actionOk && (
+          <div class="todos-banner todos-banner--ok" role="status">
+            {actionOk}
+          </div>
+        )
+      }
+
+      <section class="todos-stats" aria-label={td.title}>
+        <div class="todos-stat">
+          <span class="todos-stat__value">{openCount}</span>
+          <span class="todos-stat__label">{td.statsOpen}</span>
+        </div>
+        <div class="todos-stat">
+          <span class="todos-stat__value">{doneCount}</span>
+          <span class="todos-stat__label">{td.statsDone}</span>
+        </div>
+        <div class="todos-stat">
+          <span class="todos-stat__value">{formatChecklistMoney(costStats.totalCosts, moneyLocale)}</span>
+          <span class="todos-stat__label">{td.statsCosts}</span>
+        </div>
+        <div class="todos-stat">
+          <span class="todos-stat__value">{formatChecklistMoney(costStats.paidAlready, moneyLocale)}</span>
+          <span class="todos-stat__label">{td.statsPaid}</span>
+        </div>
+        <div class="todos-stat todos-stat--accent">
+          <span class="todos-stat__value">{formatChecklistMoney(costStats.outstanding, moneyLocale)}</span>
+          <span class="todos-stat__label">{td.statsOutstanding}</span>
+        </div>
+      </section>
+
+      <section class="todos-list-files" aria-labelledby="todos-list-files-title">
+        <div class="todos-list-files__head">
+          <div>
+            <h2 id="todos-list-files-title" class="todos-list-files__title">{td.generalFilesTitle}</h2>
+            <p class="todos-list-files__hint">{td.generalFilesHint}</p>
+          </div>
+          <form method="POST" enctype="multipart/form-data" class="todos-upload-form">
+            <input type="hidden" name="intent" value="upload_file" />
+            <label class="todos-upload-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+              </svg>
+              <span>{td.uploadFile}</span>
+              <input type="file" name="file" required data-todos-auto-upload />
+            </label>
+          </form>
+        </div>
+        {
+          generalFiles.length === 0 ? (
+            <p class="todos-list-files__empty">{td.generalFilesEmpty}</p>
+          ) : (
+            <ul class="todos-file-list">
+              {generalFiles.map((file) => (
+                <li class="todos-file-chip">
+                  <a class="todos-file-chip__link" href={`${downloadBase}?id=${file.id}`}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="7 10 12 15 17 10" />
+                      <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    <span>{file.file_name}</span>
+                  </a>
+                  <form method="POST" class="todos-file-chip__delete">
+                    <input type="hidden" name="intent" value="delete_file" />
+                    <input type="hidden" name="id" value={file.id} />
+                    <button type="submit" title={td.deleteFile} aria-label={td.deleteFile}>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 6h18" />
+                        <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+                      </svg>
+                    </button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </section>
+
+      <nav class="todos-filters" aria-label={td.filterStatus}>
+        <a class:list={['todos-chip', statusFilter === 'all' && 'is-active']} href={todosHref({ status: 'all' })}>
+          {td.filterAll}
+        </a>
+        <a class:list={['todos-chip', statusFilter === 'OPEN' && 'is-active']} href={todosHref({ status: 'OPEN' })}>
+          {td.filterOpen}
+        </a>
+        <a class:list={['todos-chip', statusFilter === 'DONE' && 'is-active']} href={todosHref({ status: 'DONE' })}>
+          {td.filterDone}
+        </a>
+      </nav>
+
+      <nav class="todos-view-toggle" aria-label={td.viewLabel}>
+        <a
+          class:list={['todos-chip', groupBy === 'category' && 'is-active']}
+          href={todosHref({ group: 'category' })}
+        >
+          {td.viewByCategory}
+        </a>
+        <a
+          class:list={['todos-chip', groupBy === 'priority' && 'is-active']}
+          href={todosHref({ group: 'priority' })}
+        >
+          {td.viewByPriority}
+        </a>
+      </nav>
+
+      <details class:list={['todos-advanced-filters', advancedFilterActive && 'has-active']}>
+        <summary class="todos-advanced-filters__summary">
+          <span>{td.moreFilters}</span>
+          {
+            advancedFilterActive && (
+              <span class="todos-advanced-filters__badge">{td.filtersActive}</span>
+            )
+          }
+          <span class="todos-advanced-filters__chevron" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </span>
+        </summary>
+        <div class="todos-advanced-filters__body" role="group" aria-label={td.filtersLabel}>
+          <div class="todos-filter-row">
+            <span class="todos-filter-row__label">{td.filterPriority}</span>
+            <div class="todos-filters">
+              {
+                (['all', ...priorityGroupOrder] as const).map((s) => (
+                  <a
+                    class:list={['todos-chip', priorityFilter === s && 'is-active']}
+                    href={todosHref({ priority: s })}
+                  >
+                    {s === 'all' ? td.filterAll : priorityLabel(s)}
+                  </a>
+                ))
+              }
+            </div>
+          </div>
+          <div class="todos-filter-row">
+            <span class="todos-filter-row__label">{td.filterPay}</span>
+            <div class="todos-filters">
+              {
+                (['all', 'not_yet_payed', 'partial', 'payed'] as const).map((s) => (
+                  <a
+                    class:list={['todos-chip', payFilter === s && 'is-active']}
+                    href={todosHref({ pay: s })}
+                  >
+                    {s === 'all' ? td.filterAll : payLabel(s)}
+                  </a>
+                ))
+              }
+            </div>
+          </div>
+          <div class="todos-filter-row">
+            <span class="todos-filter-row__label">{td.filterPickup}</span>
+            <div class="todos-filters">
+              {
+                (['all', 'not_yet_picked_up', 'picked_up'] as const).map((s) => (
+                  <a
+                    class:list={['todos-chip', pickupFilter === s && 'is-active']}
+                    href={todosHref({ pickup: s })}
+                  >
+                    {s === 'all' ? td.filterAll : pickupLabel(s)}
+                  </a>
+                ))
+              }
+            </div>
+          </div>
+          <div class="todos-filter-row">
+            <span class="todos-filter-row__label">{td.filterOrdered}</span>
+            <div class="todos-filters">
+              {
+                (['all', 'not_yet_ordered', 'ordered'] as const).map((s) => (
+                  <a
+                    class:list={['todos-chip', orderedFilter === s && 'is-active']}
+                    href={todosHref({ ordered: s })}
+                  >
+                    {s === 'all' ? td.filterAll : orderedLabel(s)}
+                  </a>
+                ))
+              }
+            </div>
+          </div>
+          <div class="todos-filter-row">
+            <span class="todos-filter-row__label">{td.filterCategory}</span>
+            <div class="todos-filters">
+              <a
+                class:list={['todos-chip', categoryFilter === 'all' && 'is-active']}
+                href={todosHref({ category: 'all' })}
+              >
+                {td.filterAll}
+              </a>
+              {
+                categories.map((cat) => (
+                  <a
+                    class:list={['todos-chip', categoryFilter === cat.id && 'is-active']}
+                    href={todosHref({ category: cat.id })}
+                  >
+                    {cat.name}
+                  </a>
+                ))
+              }
+            </div>
+          </div>
+        </div>
+      </details>
+
+      {
+        groups.length === 0 ? (
+          <p class="todos-empty">{td.empty}</p>
+        ) : (
+          <div class="todos-groups">
+            {groups.map((group) => (
+              <details class="todos-group" data-todos-category={group.id}>
+                <summary class="todos-group__summary">
+                  <div class="todos-group__head">
+                    <h2 class="todos-group__title">{group.name}</h2>
+                    <span class="todos-group__progress">
+                      {td.groupProgress
+                        .replace('{done}', String(group.done))
+                        .replace('{total}', String(group.total))}
+                    </span>
+                  </div>
+                  <span class="todos-group__chevron" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
+                  </span>
+                </summary>
+
+                <ul class="todos-list">
+                  {group.items.map((item) => {
+                    const meta = itemMeta(item)
+                    return (
+                      <li class:list={['todos-item', meta.status === 'DONE' && 'is-done']}>
+                        <div class="todos-item__row">
+                          <form method="POST" class="todos-toggle">
+                            <input type="hidden" name="intent" value="toggle_status" />
+                            <input type="hidden" name="id" value={item.id} />
+                            <button
+                              type="button"
+                              class:list={['todos-toggle__btn', meta.status === 'DONE' && 'is-done']}
+                              title={meta.status === 'DONE' ? td.markOpen : td.markDone}
+                              aria-label={meta.status === 'DONE' ? td.markOpen : td.markDone}
+                              data-todos-toggle
+                              data-id={item.id}
+                              data-name={item.name}
+                              data-next={meta.status === 'DONE' ? 'open' : 'done'}
+                            >
+                              <span aria-hidden="true">{meta.status === 'DONE' ? '✓' : ''}</span>
+                            </button>
+                          </form>
+
+                          <details class="todos-item__details" data-todos-item={item.id}>
+                            <summary class="todos-item__summary">
+                              <div class="todos-item__copy">
+                                <strong class="todos-item__name">{item.name}</strong>
+                                <div class="todos-item__meta">
+                                  <span class:list={['todos-pill', `is-priority-${meta.priority}`]}>
+                                    {priorityLabel(meta.priority)}
+                                  </span>
+                                  <span class:list={['todos-pill', meta.status === 'DONE' ? 'is-done' : 'is-open']}>
+                                    {td.metaStatus.replace('{value}', statusLabel(item.status))}
+                                  </span>
+                                  {item.pay_status !== 'no_payment_required' && (
+                                    <span class:list={[
+                                      'todos-pill',
+                                      item.pay_status === 'payed'
+                                        ? 'is-pay-done'
+                                        : isChecklistPartiallyPaid(item)
+                                          ? 'is-pay-partial'
+                                          : 'is-pay-open',
+                                    ]}>
+                                      {td.metaPay.replace('{value}', payMetaLabel(item))}
+                                    </span>
+                                  )}
+                                  {item.ordered_status !== 'order_not_required' && (
+                                    <span class:list={[
+                                      'todos-pill',
+                                      item.ordered_status === 'ordered' ? 'is-order-done' : 'is-order-open',
+                                    ]}>
+                                      {td.metaOrdered.replace('{value}', orderedLabel(item.ordered_status))}
+                                    </span>
+                                  )}
+                                  {item.pick_up_status !== 'no_pickup_required' && (
+                                    <span class:list={[
+                                      'todos-pill',
+                                      item.pick_up_status === 'picked_up' ? 'is-pickup-done' : 'is-pickup-open',
+                                    ]}>
+                                      {td.metaPickup.replace('{value}', pickupLabel(item.pick_up_status))}
+                                    </span>
+                                  )}
+                                  {item.pay_status !== 'no_payment_required' && meta.outstanding > 0 && (
+                                    <span class="todos-pill is-due">
+                                      {td.metaOutstanding.replace(
+                                        '{amount}',
+                                        formatChecklistMoney(meta.outstanding, moneyLocale),
+                                      )}
+                                    </span>
+                                  )}
+                                  {item.files.length > 0 && (
+                                    <span class="todos-pill is-files">
+                                      {td.filesCount.replace('{count}', String(item.files.length))}
+                                    </span>
+                                  )}
+                                </div>
+                                {
+                                  item.files.length > 0 && (
+                                    <ul class="todos-item__files">
+                                      {item.files.map((file: ChecklistFile) => (
+                                        <li>
+                                          <a href={`${downloadBase}?id=${file.id}`} onclick="event.stopPropagation()">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                              <polyline points="7 10 12 15 17 10" />
+                                              <line x1="12" y1="15" x2="12" y2="3" />
+                                            </svg>
+                                            {file.file_name}
+                                          </a>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  )
+                                }
+                              </div>
+                              <div class="todos-item__actions">
+                                <form
+                                  method="POST"
+                                  enctype="multipart/form-data"
+                                  class="todos-item__upload"
+                                  onclick="event.stopPropagation()"
+                                >
+                                  <input type="hidden" name="intent" value="upload_file" />
+                                  <input type="hidden" name="checklist_item_id" value={item.id} />
+                                  <label
+                                    class="todos-item__icon todos-item__icon--upload"
+                                    title={td.uploadFile}
+                                    aria-label={td.uploadFile}
+                                  >
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                      <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                                    </svg>
+                                    <input type="file" name="file" required data-todos-auto-upload />
+                                  </label>
+                                </form>
+                                {
+                                  item.files.length === 1 ? (
+                                    <a
+                                      class="todos-item__icon todos-item__icon--download"
+                                      href={`${downloadBase}?id=${item.files[0].id}`}
+                                      title={td.downloadFile}
+                                      aria-label={td.downloadFile}
+                                      onclick="event.stopPropagation()"
+                                    >
+                                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                        <polyline points="7 10 12 15 17 10" />
+                                        <line x1="12" y1="15" x2="12" y2="3" />
+                                      </svg>
+                                    </a>
+                                  ) : item.files.length > 1 ? (
+                                    <details class="todos-item__downloads" onclick="event.stopPropagation()">
+                                      <summary
+                                        class="todos-item__icon todos-item__icon--download"
+                                        title={td.downloadFile}
+                                        aria-label={td.downloadFile}
+                                      >
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                          <polyline points="7 10 12 15 17 10" />
+                                          <line x1="12" y1="15" x2="12" y2="3" />
+                                        </svg>
+                                        <span class="todos-item__file-badge">{item.files.length}</span>
+                                      </summary>
+                                      <ul class="todos-item__download-menu">
+                                        {item.files.map((file: ChecklistFile) => (
+                                          <li>
+                                            <a href={`${downloadBase}?id=${file.id}`}>{file.file_name}</a>
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    </details>
+                                  ) : null
+                                }
+                                <span class="todos-item__icon todos-item__icon--edit" title={td.expandEdit} aria-hidden="true">
+                                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 20h9" />
+                                    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                                  </svg>
+                                </span>
+                                <button
+                                  type="button"
+                                  class="todos-item__icon todos-item__icon--delete"
+                                  data-todos-delete
+                                  data-id={item.id}
+                                  data-name={item.name}
+                                  title={td.delete}
+                                  aria-label={td.delete}
+                                >
+                                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M3 6h18" />
+                                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+                                    <path d="M10 11v6" />
+                                    <path d="M14 11v6" />
+                                  </svg>
+                                </button>
+                              </div>
+                            </summary>
+
+                            <div class="todos-item__body">
+                              <form method="POST" class="todos-edit">
+                                <input type="hidden" name="intent" value="save_item" />
+                                <input type="hidden" name="id" value={item.id} />
+                                <label class="todos-field">
+                                  <span>{td.fieldName}</span>
+                                  <input name="name" type="text" required maxlength="200" value={item.name} />
+                                </label>
+                                <label class="todos-field">
+                                  <span>{td.fieldDescription}</span>
+                                  <textarea name="description" rows="2">{item.description}</textarea>
+                                </label>
+                                <label class="todos-field">
+                                  <span>{td.fieldCategory}</span>
+                                  <select name="category_id" required>
+                                    {categories.map((cat) => (
+                                      <option value={cat.id} selected={cat.id === item.category_id}>
+                                        {cat.name}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </label>
+                                <div class="todos-grid">
+                                  <label class="todos-field">
+                                    <span>{td.fieldStatus}</span>
+                                    <select name="status">
+                                      {statusOptions.map((s) => (
+                                        <option value={s} selected={s === meta.status}>
+                                          {statusLabel(s)}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </label>
+                                  <label class="todos-field">
+                                    <span>{td.fieldPriority}</span>
+                                    <select name="priority">
+                                      {priorityOptions.map((s) => (
+                                        <option value={s} selected={s === meta.priority}>
+                                          {priorityLabel(s)}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </label>
+                                  <label class="todos-field">
+                                    <span>{td.fieldPay}</span>
+                                    <select name="pay_status">
+                                      {payOptions.map((s) => (
+                                        <option value={s} selected={s === item.pay_status}>
+                                          {payLabel(s)}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </label>
+                                  <label class="todos-field">
+                                    <span>{td.fieldPickup}</span>
+                                    <select name="pick_up_status">
+                                      {pickupOptions.map((s) => (
+                                        <option value={s} selected={s === item.pick_up_status}>
+                                          {pickupLabel(s)}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </label>
+                                  <label class="todos-field">
+                                    <span>{td.fieldOrdered}</span>
+                                    <select name="ordered_status">
+                                      {orderedOptions.map((s) => (
+                                        <option value={s} selected={s === item.ordered_status}>
+                                          {orderedLabel(s)}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </label>
+                                  <label class="todos-field">
+                                    <span>{td.fieldCosts}</span>
+                                    <input
+                                      name="costs"
+                                      type="number"
+                                      min="0"
+                                      step="0.01"
+                                      inputmode="decimal"
+                                      value={meta.costs || ''}
+                                      placeholder="0"
+                                    />
+                                  </label>
+                                  <label class="todos-field">
+                                    <span>{td.fieldDownPayment}</span>
+                                    <input
+                                      name="down_payment"
+                                      type="number"
+                                      min="0"
+                                      step="0.01"
+                                      inputmode="decimal"
+                                      value={checklistItemDownPayment(item) ?? ''}
+                                      placeholder={td.fieldDownPaymentOptional}
+                                    />
+                                  </label>
+                                </div>
+                                <p class="todos-outstanding-hint">
+                                  {td.fieldOutstanding}:{' '}
+                                  <strong>{formatChecklistMoney(meta.outstanding, moneyLocale)}</strong>
+                                </p>
+                                <div class="todos-edit__actions">
+                                  <button class="todos-btn todos-btn--primary" type="submit">
+                                    {td.save}
+                                  </button>
+                                </div>
+                              </form>
+                            </div>
+                          </details>
+                        </div>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </details>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </div>
+
+  <dialog
+    class="todos-dialog"
+    id="todos-toggle-dialog"
+    aria-labelledby="todos-toggle-title"
+    data-confirm-done={td.toggleConfirmDone}
+    data-confirm-open={td.toggleConfirmOpen}
+    data-label-done={td.markDone}
+    data-label-open={td.markOpen}
+  >
+    <form method="POST" class="todos-dialog__card" id="todos-toggle-form">
+      <input type="hidden" name="intent" value="toggle_status" />
+      <input type="hidden" name="id" id="todos-toggle-id" value="" />
+      <h3 class="todos-dialog__title" id="todos-toggle-title">{td.toggleTitle}</h3>
+      <p class="todos-dialog__body" id="todos-toggle-message"></p>
+      <div class="todos-dialog__actions">
+        <button class="todos-btn todos-btn--ghost" type="button" data-todos-toggle-cancel>
+          {td.cancel}
+        </button>
+        <button class="todos-btn todos-btn--primary" type="submit" id="todos-toggle-confirm">
+          {td.markDone}
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog
+    class="todos-dialog"
+    id="todos-delete-dialog"
+    aria-labelledby="todos-delete-title"
+    data-confirm-template={td.deleteConfirm}
+  >
+    <form method="POST" class="todos-dialog__card">
+      <input type="hidden" name="intent" value="delete_item" />
+      <input type="hidden" name="id" id="todos-delete-id" value="" />
+      <h3 class="todos-dialog__title" id="todos-delete-title">{td.deleteTitle}</h3>
+      <p class="todos-dialog__body" id="todos-delete-message"></p>
+      <div class="todos-dialog__actions">
+        <button class="todos-btn todos-btn--ghost" type="button" data-todos-delete-cancel>
+          {td.cancel}
+        </button>
+        <button class="todos-btn todos-btn--danger-solid" type="submit">{td.delete}</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script is:inline>
+    ;(() => {
+      const STORAGE_KEY = 'wedding-todos-ui'
+
+      function readState() {
+        try {
+          return JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '{}')
+        } catch {
+          return {}
+        }
+      }
+
+      const pending = readState()
+      if (pending.restoreScroll && 'scrollRestoration' in history) {
+        history.scrollRestoration = 'manual'
+      }
+
+      function writeState(partial) {
+        try {
+          sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ ...readState(), ...partial }))
+        } catch {
+          /* ignore quota / private mode */
+        }
+      }
+
+      function captureUiState(opts = {}) {
+        const categories = Array.from(document.querySelectorAll('details.todos-group[open]'))
+          .map((el) => el.getAttribute('data-todos-category'))
+          .filter(Boolean)
+        const items = Array.from(document.querySelectorAll('details.todos-item__details[open]'))
+          .map((el) => el.getAttribute('data-todos-item'))
+          .filter(Boolean)
+        const advanced = document.querySelector('details.todos-advanced-filters')
+        writeState({
+          categories,
+          items,
+          advancedOpen: !!(advanced && advanced.open),
+          scrollY: window.scrollY,
+          ...opts,
+        })
+      }
+
+      function restoreUiState() {
+        const state = readState()
+        if (Array.isArray(state.categories)) {
+          state.categories.forEach((id) => {
+            const el = document.querySelector(`details.todos-group[data-todos-category="${CSS.escape(id)}"]`)
+            if (el instanceof HTMLDetailsElement) el.open = true
+          })
+        }
+        if (Array.isArray(state.items)) {
+          state.items.forEach((id) => {
+            const el = document.querySelector(`details.todos-item__details[data-todos-item="${CSS.escape(id)}"]`)
+            if (el instanceof HTMLDetailsElement) el.open = true
+          })
+        }
+        if (state.advancedOpen) {
+          const advanced = document.querySelector('details.todos-advanced-filters')
+          if (advanced instanceof HTMLDetailsElement) advanced.open = true
+        }
+
+        if (state.restoreScroll && typeof state.scrollY === 'number') {
+          if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+          const y = state.scrollY
+          const apply = () => window.scrollTo(0, y)
+          apply()
+          requestAnimationFrame(() => {
+            apply()
+            requestAnimationFrame(apply)
+          })
+          window.addEventListener('load', apply, { once: true })
+          writeState({ restoreScroll: false })
+        }
+      }
+
+      restoreUiState()
+
+      document.querySelectorAll('details.todos-group, details.todos-item__details, details.todos-advanced-filters').forEach((el) => {
+        el.addEventListener('toggle', () => captureUiState())
+      })
+
+      document.querySelectorAll('form.todos-edit, form.todos-upload-form, form.todos-item__upload, form.todos-file-chip__delete, #todos-delete-dialog form, #todos-toggle-form').forEach((form) => {
+        form.addEventListener('submit', () => {
+          captureUiState({ restoreScroll: true })
+        })
+      })
+
+      document.querySelectorAll('[data-todos-auto-upload]').forEach((input) => {
+        input.addEventListener('change', () => {
+          const form = input.closest('form')
+          if (!(form instanceof HTMLFormElement)) return
+          if (!(input instanceof HTMLInputElement) || !input.files?.length) return
+          captureUiState({ restoreScroll: true })
+          form.requestSubmit()
+        })
+      })
+
+      const toggleDialog = document.getElementById('todos-toggle-dialog')
+      const toggleIdInput = document.getElementById('todos-toggle-id')
+      const toggleMessage = document.getElementById('todos-toggle-message')
+      const toggleConfirmBtn = document.getElementById('todos-toggle-confirm')
+      if (
+        toggleDialog instanceof HTMLDialogElement &&
+        toggleIdInput instanceof HTMLInputElement &&
+        toggleMessage &&
+        toggleConfirmBtn
+      ) {
+        const confirmDone = toggleDialog.getAttribute('data-confirm-done') || ''
+        const confirmOpen = toggleDialog.getAttribute('data-confirm-open') || ''
+        const labelDone = toggleDialog.getAttribute('data-label-done') || ''
+        const labelOpen = toggleDialog.getAttribute('data-label-open') || ''
+
+        document.querySelectorAll('[data-todos-toggle]').forEach((btn) => {
+          btn.addEventListener('click', (event) => {
+            event.preventDefault()
+            event.stopPropagation()
+            const id = btn.getAttribute('data-id') || ''
+            const name = btn.getAttribute('data-name') || ''
+            const next = btn.getAttribute('data-next') || 'done'
+            if (!id) return
+            toggleIdInput.value = id
+            const template = next === 'open' ? confirmOpen : confirmDone
+            toggleMessage.textContent = template.replace('{name}', name || '…')
+            toggleConfirmBtn.textContent = next === 'open' ? labelOpen : labelDone
+            if (typeof toggleDialog.showModal === 'function') toggleDialog.showModal()
+          })
+        })
+
+        toggleDialog.querySelectorAll('[data-todos-toggle-cancel]').forEach((btn) => {
+          btn.addEventListener('click', () => toggleDialog.close())
+        })
+
+        toggleDialog.addEventListener('click', (event) => {
+          if (event.target === toggleDialog) toggleDialog.close()
+        })
+      }
+
+      const dialog = document.getElementById('todos-delete-dialog')
+      const idInput = document.getElementById('todos-delete-id')
+      const message = document.getElementById('todos-delete-message')
+      if (dialog instanceof HTMLDialogElement && idInput && message) {
+        const confirmTemplate = dialog.getAttribute('data-confirm-template') || ''
+
+        document.querySelectorAll('[data-todos-delete]').forEach((btn) => {
+          btn.addEventListener('click', (event) => {
+            event.preventDefault()
+            event.stopPropagation()
+            const id = btn.getAttribute('data-id') || ''
+            const name = btn.getAttribute('data-name') || ''
+            if (!id) return
+            idInput.value = id
+            message.textContent = confirmTemplate.replace('{name}', name || '…')
+            if (typeof dialog.showModal === 'function') dialog.showModal()
+          })
+        })
+
+        dialog.querySelectorAll('[data-todos-delete-cancel]').forEach((btn) => {
+          btn.addEventListener('click', () => dialog.close())
+        })
+
+        dialog.addEventListener('click', (event) => {
+          if (event.target === dialog) dialog.close()
+        })
+      }
+    })()
+  </script>
+</BaseLayout>
