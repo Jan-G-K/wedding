@@ -41,6 +41,9 @@ const defaultGuestCount = Math.min(
   invitation.max_guests,
 )
 
+const giftsHref = `${pathFor(lang, 'contact')}#gifts`
+const [giftsBodyBefore, giftsBodyAfter = ''] = String(inv2.giftsBody || '').split('{website}')
+
 const zusageLabels = {
   open: dict.invitation.rsvpOpen,
   openUpdate: dict.invitation.rsvpOpenUpdate,
@@ -118,6 +121,14 @@ const zusageLabels = {
         <p class="inv2-meta-line inv2-meta-line--ink">{inv2.countries}</p>
         <p class="inv2-meta-line inv2-meta-line--ink inv2-meta-line--soft">{inv2.destinationDate}</p>
       </div>
+      <button
+        type="button"
+        class="inv2-zusage-quick no-print"
+        data-inv2-goto-rsvp
+      >
+        <span class="inv2-zusage-quick__text">{inv2.zusageQuick}</span>
+        <span aria-hidden="true">→</span>
+      </button>
       <p class="inv2-scroll-hint" aria-hidden="true">
         <span></span>
       </p>
@@ -126,7 +137,7 @@ const zusageLabels = {
     <!-- 02 Welcome -->
     <section class="inv2-scene inv2-scene--soft" data-inv2-scene>
       <div class="inv2-bloom inv2-bloom--tl" aria-hidden="true"></div>
-      <div class="inv2-inner inv2-reveal">
+      <div class="inv2-inner inv2-inner--center inv2-reveal">
         <p class="inv2-kicker">
           <span>{inv2.welcomeTitleEs}</span>
           <span class="inv2-sep">·</span>
@@ -188,7 +199,7 @@ const zusageLabels = {
 
     <!-- 05 Ceremony -->
     <section class="inv2-scene inv2-scene--soft" data-inv2-scene>
-      <div class="inv2-inner inv2-reveal">
+      <div class="inv2-inner inv2-inner--center inv2-reveal">
         <p class="inv2-kicker">
           <span>{inv2.itineraryTitleEs}</span>
           <span class="inv2-sep">·</span>
@@ -212,7 +223,7 @@ const zusageLabels = {
 
     <!-- 06 Reception -->
     <section class="inv2-scene inv2-scene--mist" data-inv2-scene>
-      <div class="inv2-inner inv2-reveal">
+      <div class="inv2-inner inv2-inner--center inv2-reveal">
         <p class="inv2-kicker">
           <span>{inv2.stop2LabelEs}</span>
           <span class="inv2-sep">·</span>
@@ -261,7 +272,11 @@ const zusageLabels = {
           <span class="inv2-sep">·</span>
           <span>{inv2.giftsTitleDe}</span>
         </p>
-        <p class="inv2-body inv2-body--lg">{inv2.giftsBody}</p>
+        <p class="inv2-body inv2-body--lg">
+          {giftsBodyBefore}
+          <a class="inv2-inline-link" href={giftsHref}>{inv2.linkWebsite}</a>
+          {giftsBodyAfter}{' '}({inv2.giftsMaterialNote})
+        </p>
       </div>
     </section>
 
@@ -330,7 +345,7 @@ const zusageLabels = {
     </section>
 
     <!-- RSVP -->
-    <section class="inv2-scene inv2-scene--rsvp no-print" data-inv2-scene>
+    <section class="inv2-scene inv2-scene--rsvp no-print" data-inv2-scene data-inv2-rsvp>
       <div class="inv2-inner inv2-inner--center inv2-reveal">
         <p class="inv2-body inv2-body--sm">{inv2.rsvpHint}</p>
         <InvitationZusageDialog
@@ -498,6 +513,19 @@ const zusageLabels = {
       new URLSearchParams(window.location.search).get('zusage') === '1'
     setActive(openZusage ? scenes.length - 1 : 0)
     stage.focus({ preventScroll: true })
+
+    root.querySelectorAll('[data-inv2-goto-rsvp]').forEach((btn) => {
+      btn.addEventListener('click', (event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        const rsvpIndex = scenes.findIndex((scene) => scene.hasAttribute('data-inv2-rsvp'))
+        goTo(rsvpIndex >= 0 ? rsvpIndex : scenes.length - 1)
+        window.setTimeout(() => {
+          const seal = root.querySelector('.invitation-seal')
+          if (seal instanceof HTMLButtonElement) seal.click()
+        }, reduceMotion ? 120 : 900)
+      })
+    })
   }
 </script>
 
@@ -660,6 +688,60 @@ const zusageLabels = {
     margin: 0 auto;
     background: linear-gradient(180deg, transparent, var(--lav-deep));
     animation: inv2-pulse 1.8s ease-in-out infinite;
+  }
+
+  .inv2 .inv2-zusage-quick {
+    all: unset;
+    position: absolute;
+    left: 50%;
+    bottom: max(3.6rem, calc(env(safe-area-inset-bottom, 0px) + 3.4rem));
+    z-index: 5;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    transform: translateX(-50%);
+    color: var(--lav-deep);
+    font-family: var(--font-invite, 'Cormorant Garamond', Georgia, serif);
+    font-size: 0.92rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .inv2 .inv2-zusage-quick__text {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.28em;
+  }
+
+  .inv2 .inv2-zusage-quick > span[aria-hidden='true'] {
+    letter-spacing: 0;
+    line-height: 1;
+  }
+
+  .inv2 .inv2-zusage-quick:hover {
+    color: var(--lav);
+  }
+
+  .inv2 .inv2-zusage-quick:focus-visible {
+    outline: 2px solid var(--lav);
+    outline-offset: 4px;
+  }
+
+  .inv2 .inv2-inline-link {
+    color: var(--lav-deep);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+
+  .inv2 .inv2-inline-link:hover {
+    color: var(--lav);
   }
 
   @keyframes inv2-pulse {
@@ -843,7 +925,7 @@ const zusageLabels = {
 
   .inv2 .inv2-guest-cards {
     list-style: none;
-    margin: 0.45rem 0 0;
+    margin: 0.45rem auto 0;
     padding: 0;
     display: grid;
     gap: 0.7rem;
@@ -875,11 +957,23 @@ const zusageLabels = {
     color: var(--muted);
   }
 
+  .inv2 .inv2-aside {
+    margin-top: 1.5rem;
+    margin-inline: auto;
+    max-width: 28rem;
+    padding: 1.1rem 1.15rem;
+    border-radius: 1.1rem;
+    border: 1px solid var(--line);
+    background: color-mix(in srgb, white 65%, var(--lav-mist));
+    text-align: center;
+  }
+
   .inv2 .inv2-quote--scripture {
     padding: 1.25rem 1.1rem 1.15rem;
     border-radius: 1.1rem;
     border: 1px solid var(--line);
     background: color-mix(in srgb, white 70%, var(--lav-mist));
+    margin-inline: auto;
   }
 
   .inv2 .inv2-quote--scripture cite {
@@ -917,14 +1011,6 @@ const zusageLabels = {
     font-size: 0.88rem;
     color: var(--lav-deep);
     background: color-mix(in srgb, white 70%, var(--lav-mist));
-  }
-
-  .inv2 .inv2-aside {
-    margin-top: 1.5rem;
-    padding: 1.1rem 1.15rem;
-    border-radius: 1.1rem;
-    border: 1px solid var(--line);
-    background: color-mix(in srgb, white 65%, var(--lav-mist));
   }
 
   .inv2 .inv2-quote {

@@ -117,13 +117,11 @@ const playlistName = playlist?.name || getPreferredPlaylistName()
           add: sw.add,
           adding: sw.adding,
           added: sw.added,
-          addedCount: sw.addedCount,
           addError: sw.addError,
           addForbidden: sw.addForbidden,
           addMissingScope: sw.addMissingScope,
           addDuplicate: sw.addDuplicate,
           choose: sw.choose,
-          selectedCount: sw.selectedCount,
           unavailable: sw.unavailable,
           openPlaylist: sw.openPlaylist,
         }}
@@ -404,28 +402,15 @@ const playlistName = playlist?.name || getPreferredPlaylistName()
     border: 1px solid transparent;
     border-radius: 1.05rem;
     background: color-mix(in srgb, white 82%, var(--color-paper-warm));
-    text-align: left;
-    cursor: pointer;
     transition:
       border-color 160ms ease,
-      background-color 160ms ease,
-      transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+      background-color 160ms ease;
     animation: sw-rise 360ms ease both;
   }
 
   .sw-track:hover {
     background: white;
     border-color: color-mix(in srgb, var(--color-line) 90%, var(--color-sage));
-  }
-
-  .sw-track.is-selected {
-    border-color: color-mix(in srgb, var(--color-sage) 40%, var(--color-line));
-    background: color-mix(in srgb, var(--color-sage) 9%, white);
-  }
-
-  .sw-track:disabled {
-    cursor: not-allowed;
-    opacity: 0.55;
   }
 
   .sw-track__art {
@@ -470,61 +455,10 @@ const playlistName = playlist?.name || getPreferredPlaylistName()
     white-space: nowrap;
   }
 
-  .sw-track__mark {
-    display: grid;
-    place-items: center;
-    width: 1.55rem;
-    height: 1.55rem;
-    flex-shrink: 0;
-    border-radius: 999px;
-    border: 1.5px solid color-mix(in srgb, var(--color-ink-muted) 35%, transparent);
-    background: white;
-    color: transparent;
-    transition:
-      border-color 140ms ease,
-      background-color 140ms ease,
-      color 140ms ease;
-  }
-
-  .sw-track.is-selected .sw-track__mark {
-    border-color: var(--color-sage);
-    background: var(--color-sage);
-    color: white;
-  }
-
-  .sw-track__mark svg {
-    width: 0.85rem;
-    height: 0.85rem;
-  }
-
-  .sw-action {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.85rem 1rem;
-    margin-top: 0.25rem;
-    padding: 0.85rem 1rem;
-    border-radius: 1.15rem;
-    border: 1px solid color-mix(in srgb, var(--color-gold-soft) 35%, var(--color-line));
-    background: linear-gradient(
-      135deg,
-      color-mix(in srgb, white 85%, var(--color-paper-warm)),
-      color-mix(in srgb, var(--color-sage) 6%, white)
-    );
-  }
-
-  .sw-action__copy {
-    margin: 0;
-    flex: 1 1 10rem;
-    font-size: 0.98rem;
-    font-weight: 500;
-    color: var(--color-ink);
-  }
-
-  .sw-action__btn {
+  .sw-track__add {
     border-radius: 999px !important;
-    min-width: 10rem;
+    flex-shrink: 0;
+    white-space: nowrap;
     box-shadow: 0 10px 24px -16px rgba(74, 87, 64, 0.85);
   }
 
@@ -658,11 +592,13 @@ const playlistName = playlist?.name || getPreferredPlaylistName()
       opacity: 0.7;
     }
 
-    .sw-action {
-      border-radius: 1.05rem;
+    .sw-track {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 0.7rem;
     }
 
-    .sw-action__btn {
+    .sw-track__add {
+      grid-column: 1 / -1;
       width: 100%;
     }
   }

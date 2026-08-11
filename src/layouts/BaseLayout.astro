@@ -8,6 +8,7 @@ import { getNavSettings } from '@/lib/site-content'
 import Nav from '@/components/astro/Nav.astro'
 import Footer from '@/components/astro/Footer.astro'
 import PageFlowNav from '@/components/astro/PageFlowNav.astro'
+import ForceLightHead from '@/components/astro/ForceLightHead.astro'
 
 interface Props {
   lang: Lang
@@ -65,24 +66,7 @@ const ogLocale =
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    {/* Opt out of Android Chrome / Samsung / MIUI auto-dark (must be early in <head>) */}
-    <meta name="color-scheme" content="light only" />
-    <meta name="supported-color-schemes" content="light" />
-    <meta name="nightmode" content="disable" />
-    <meta name="theme-color" content="#faf8f5" />
-    <style is:inline>
-      :root,
-      html {
-        color-scheme: only light;
-        color-scheme: light only;
-        background-color: #faf8f5;
-      }
-      html,
-      body {
-        background-color: #faf8f5 !important;
-        color: #1c1917;
-      }
-    </style>
+    <ForceLightHead />
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />

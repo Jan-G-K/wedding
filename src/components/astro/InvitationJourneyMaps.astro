@@ -103,9 +103,10 @@ const arrowId = 'jm-arrow'
         <animateMotion dur="8s" repeatCount="indefinite" rotate="auto">
           <mpath href={`#${routeId}`} />
         </animateMotion>
+        <!-- Nose points +X so rotate="auto" aligns with the flight path -->
         <path
           class="journey-maps__plane"
-          d="M0 -2.2 L1.8 0.8 L0.5 0.8 L0.8 2.1 L0 1.6 L-0.8 2.1 L-0.5 0.8 L-1.8 0.8 Z"
+          d="M2.2 0 L-0.8 -1.8 L-0.5 -0.8 L-2.1 -0.8 L-1.6 0 L-2.1 0.8 L-0.5 0.8 L-0.8 1.8 Z"
           fill="#5c4a6e"
         />
       </g>

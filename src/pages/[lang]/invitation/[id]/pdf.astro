@@ -33,8 +33,8 @@ const invitationHref = pathFor(lang, `invitation/${invitation.id}`)
 const invitationUrl = absoluteUrl(invitationHref, Astro.url.origin)
 const zusageUrl = absoluteUrl(`${invitationHref}?zusage=1`, Astro.url.origin)
 const websiteUrl = absoluteUrl(pathFor(lang), Astro.url.origin)
-const giftsPageUrl = absoluteUrl(pathFor(lang, 'contact'), Astro.url.origin)
-const giftsQrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=6&data=${encodeURIComponent(giftsPageUrl)}`
+const giftsHref = absoluteUrl(`${pathFor(lang, 'contact')}#gifts`, Astro.url.origin)
+const [giftsBodyBefore, giftsBodyAfter = ''] = String(inv2.giftsBody || '').split('{website}')
 const passportNo = invitation.id.slice(0, 8).toUpperCase()
 const autoPrint = Astro.url.searchParams.get('print') === '1'
 ---
@@ -212,10 +212,11 @@ const autoPrint = Astro.url.searchParams.get('print') === '1'
           <span class="pdf-sep">·</span>
           <span>{inv2.giftsTitleDe}</span>
         </p>
-        <p class="pdf-body">{inv2.giftsBody}</p>
-        <div class="pdf-qr">
-          <img src={giftsQrUrl} alt="" width="140" height="140" />
-        </div>
+        <p class="pdf-body">
+          {giftsBodyBefore}
+          <a class="pdf-inline-link" href={giftsHref}>{inv2.linkWebsite}</a>
+          {giftsBodyAfter}{' '}({inv2.giftsMaterialNote})
+        </p>
       </div>
     </section>
 
@@ -315,6 +316,14 @@ const autoPrint = Astro.url.searchParams.get('print') === '1'
       document.head.appendChild(style)
     }
 
+    // Measure natural content height (print needs one shared sheet size)
+    for (const page of pages) {
+      if (!(page instanceof HTMLElement)) continue
+      page.style.height = 'auto'
+      page.style.minHeight = '0'
+    }
+    void book?.getBoundingClientRect()
+
     let maxW = 0
     let maxH = 0
     for (const page of pages) {
@@ -322,6 +331,8 @@ const autoPrint = Astro.url.searchParams.get('print') === '1'
       const rect = page.getBoundingClientRect()
       maxW = Math.max(maxW, rect.width)
       maxH = Math.max(maxH, rect.height)
+      page.style.height = ''
+      page.style.minHeight = ''
     }
 
     if (maxW < 40 || maxH < 40) return
@@ -329,7 +340,7 @@ const autoPrint = Astro.url.searchParams.get('print') === '1'
     const wMm = Math.ceil(pxToMm(maxW) * 10 + 1) / 10
     const hMm = Math.ceil(pxToMm(maxH) * 10 + 1) / 10
 
-    // Custom sheet size = largest page; every page fills that sheet (lavender, not white)
+    // Same sheet for every page (required for print); tallest content sets the size
     style.textContent = `
       @page {
         size: ${wMm}mm ${hMm}mm;
@@ -357,7 +368,7 @@ const autoPrint = Astro.url.searchParams.get('print') === '1'
     } catch {
       /* ignore */
     }
-    // Wait for any images (e.g. gifts QR) so height measurement is stable
+    // Wait for map images so height measurement is stable
     const imgs = [...document.querySelectorAll('.pdf-page img')]
     await Promise.all(
       imgs.map(
@@ -493,6 +504,22 @@ const autoPrint = Astro.url.searchParams.get('print') === '1'
   .pdf-page--journey {
     background-color: #f3edf5;
     background-image: linear-gradient(165deg, #f7f3f8, #ebe3f0 55%, #e4dce8);
+  }
+
+  /* Keep journey closer in height to other pages so print sheets stay compact */
+  .pdf-page--journey .pdf-page__inner {
+    gap: 0.28rem;
+    padding: 1rem 1.1rem 1.15rem;
+  }
+
+  .pdf-page--journey .journey-maps {
+    width: min(16.25rem, 100%);
+    margin-bottom: 0.2rem;
+  }
+
+  .pdf-page--journey .pdf-heart-bloom {
+    width: min(118mm, 78%);
+    top: 48%;
   }
 
   .pdf-heart-bloom {
@@ -798,19 +825,12 @@ const autoPrint = Astro.url.searchParams.get('print') === '1'
     line-height: 1;
   }
 
-  .pdf-qr {
-    margin-top: 0.75rem;
-    display: grid;
-    justify-items: center;
-    gap: 0.25rem;
-  }
-
-  .pdf-qr img {
-    width: 28mm;
-    height: 28mm;
-    background: white;
-    border-radius: 0.4rem;
-    border: 1px solid var(--line);
+  .pdf-inline-link {
+    color: var(--lav-deep);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
   }
 
   .pdf-signoff {
@@ -821,10 +841,10 @@ const autoPrint = Astro.url.searchParams.get('print') === '1'
   }
 
   .pdf-journey-text {
-    margin: 0.35rem 0 0.65rem;
+    margin: 0.15rem 0 0.4rem;
     max-width: 26rem;
     font-family: var(--font-invite);
-    font-size: 14pt;
+    font-size: 12.5pt;
     font-style: italic;
     font-weight: 500;
     line-height: 1.4;
@@ -832,8 +852,13 @@ const autoPrint = Astro.url.searchParams.get('print') === '1'
   }
 
   .pdf-quote--journey p {
-    font-size: 12pt;
+    font-size: 11.5pt;
     color: var(--ink);
+  }
+
+  .pdf-page--journey .pdf-quote {
+    margin-top: 0.25rem;
+    padding: 0.45rem 0.65rem;
   }
 
   .pdf-links {

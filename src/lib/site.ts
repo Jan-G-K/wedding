@@ -23,7 +23,7 @@ export const site = {
     },
     {
       id: 'jan',
-      name: 'Klasen Jan',
+      name: 'Jan Klasen',
       phone: '+4917636375846',
       phoneDisplay: '+49 176 36375846',
       email: 'klasenjan977@gmail.com',

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, Search } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { Button } from './ui/button'
 import { SpotifyEmbed, type SpotifyEmbedHandle } from './SpotifyEmbed'
 import type { SpotifyTrack } from '@/lib/spotify'
@@ -19,13 +19,11 @@ type Labels = {
   add: string
   adding: string
   added: string
-  addedCount: string
   addError: string
   addForbidden: string
   addMissingScope: string
   addDuplicate: string
   choose: string
-  selectedCount: string
   unavailable: string
   openPlaylist: string
 }
@@ -57,19 +55,16 @@ export function SongWishesPanel({
 }) {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<SpotifyTrack[]>([])
-  const [selectedIds, setSelectedIds] = useState<string[]>([])
   const [searchStatus, setSearchStatus] = useState<'idle' | 'loading' | 'ready' | 'error' | 'unavailable'>(
     'idle',
   )
-  const [pending, setPending] = useState(false)
+  const [pendingId, setPendingId] = useState<string | null>(null)
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const debounceRef = useRef<number | null>(null)
   const embedRef = useRef<SpotifyEmbedHandle>(null)
   const refreshTimerRef = useRef<number | null>(null)
   const toastTimerRef = useRef<number | null>(null)
-
-  const selected = results.filter((track) => selectedIds.includes(track.id))
 
   useEffect(() => {
     return () => {
@@ -91,18 +86,11 @@ export function SongWishesPanel({
     }, 1800)
   }
 
-  function toggleTrack(trackId: string) {
-    setSelectedIds((current) =>
-      current.includes(trackId) ? current.filter((id) => id !== trackId) : [...current, trackId],
-    )
-  }
-
   useEffect(() => {
     if (debounceRef.current) window.clearTimeout(debounceRef.current)
     const q = query.trim()
     if (q.length < 2) {
       setResults([])
-      setSelectedIds([])
       setSearchStatus('idle')
       return
     }
@@ -114,23 +102,19 @@ export function SongWishesPanel({
         if (res.status === 503) {
           setSearchStatus('unavailable')
           setResults([])
-          setSelectedIds([])
           return
         }
         if (!res.ok) {
           setSearchStatus('error')
           setResults([])
-          setSelectedIds([])
           return
         }
         const data = (await res.json()) as { tracks?: SpotifyTrack[] }
         setResults(data.tracks || [])
-        setSelectedIds([])
         setSearchStatus('ready')
       } catch {
         setSearchStatus('error')
         setResults([])
-        setSelectedIds([])
       }
     }, 350)
 
@@ -139,20 +123,16 @@ export function SongWishesPanel({
     }
   }, [query])
 
-  async function addSelected() {
-    if (!canAdd) {
-      setFeedback({ type: 'err', text: labels.unavailable })
-      return
-    }
-    if (!selected.length) return
+  async function addTrack(track: SpotifyTrack) {
+    if (!canAdd || pendingId) return
 
-    setPending(true)
+    setPendingId(track.id)
     setFeedback(null)
     try {
       const res = await fetch('/api/spotify/playlist-add', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ uris: selected.map((track) => track.uri) }),
+        body: JSON.stringify({ uris: [track.uri] }),
       })
       const data = (await res.json().catch(() => ({}))) as {
         error?: string
@@ -175,24 +155,19 @@ export function SongWishesPanel({
         return
       }
 
-      const added = data.added || selected.length
       setFeedback({
         type: 'ok',
-        text:
-          added === 1 && selected.length === 1
-            ? `${labels.added}: ${selected[0].name} — ${selected[0].artists}`
-            : labels.addedCount.replace('{count}', String(added)),
+        text: `${labels.added}: ${track.name} — ${track.artists}`,
       })
       if (data.skippedDuplicates) showToast(labels.addDuplicate)
       setQuery('')
       setResults([])
-      setSelectedIds([])
       setSearchStatus('idle')
       scheduleEmbedRefresh()
     } catch {
       setFeedback({ type: 'err', text: labels.addError })
     } finally {
-      setPending(false)
+      setPendingId(null)
     }
   }
 
@@ -260,63 +235,45 @@ export function SongWishesPanel({
           )}
 
           {results.length > 0 && (
-            <>
-              <ul className="sw-track-list" aria-label={labels.choose}>
-                {results.map((track, index) => {
-                  const isSelected = selectedIds.includes(track.id)
-                  return (
-                    <li key={track.id} style={{ animationDelay: `${Math.min(index, 8) * 35}ms` }}>
-                      <button
-                        type="button"
-                        role="checkbox"
-                        aria-checked={isSelected}
-                        disabled={!canAdd}
-                        onClick={() => toggleTrack(track.id)}
-                        className={`sw-track${isSelected ? ' is-selected' : ''}`}
-                        aria-label={`${labels.choose}: ${track.name} — ${track.artists}`}
-                      >
-                        {track.imageUrl ? (
-                          <img
-                            src={track.imageUrl}
-                            alt=""
-                            width={54}
-                            height={54}
-                            className="sw-track__art"
-                            loading="lazy"
-                          />
-                        ) : (
-                          <span className="sw-track__art sw-track__art--empty" aria-hidden />
-                        )}
-                        <span className="sw-track__meta">
-                          <span className="sw-track__name">{track.name}</span>
-                          <span className="sw-track__artists">{track.artists}</span>
-                        </span>
-                        <span className="sw-track__mark" aria-hidden>
-                          <Check strokeWidth={3} />
-                        </span>
-                      </button>
-                    </li>
-                  )
-                })}
-              </ul>
-
-              <div className="sw-action">
-                <p className="sw-action__copy">
-                  {selected.length > 0
-                    ? labels.selectedCount.replace('{count}', String(selected.length))
-                    : labels.choose}
-                </p>
-                <Button
-                  type="button"
-                  size="sm"
-                  disabled={!canAdd || selected.length === 0 || pending}
-                  onClick={addSelected}
-                  className="sw-action__btn"
-                >
-                  {pending ? labels.adding : labels.add}
-                </Button>
-              </div>
-            </>
+            <ul className="sw-track-list" aria-label={labels.choose}>
+              {results.map((track, index) => {
+                const isPending = pendingId === track.id
+                return (
+                  <li
+                    key={track.id}
+                    className="sw-track"
+                    style={{ animationDelay: `${Math.min(index, 8) * 35}ms` }}
+                  >
+                    {track.imageUrl ? (
+                      <img
+                        src={track.imageUrl}
+                        alt=""
+                        width={54}
+                        height={54}
+                        className="sw-track__art"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <span className="sw-track__art sw-track__art--empty" aria-hidden />
+                    )}
+                    <span className="sw-track__meta">
+                      <span className="sw-track__name">{track.name}</span>
+                      <span className="sw-track__artists">{track.artists}</span>
+                    </span>
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={!canAdd || pendingId !== null}
+                      onClick={() => addTrack(track)}
+                      className="sw-track__add"
+                      aria-label={`${labels.add}: ${track.name} — ${track.artists}`}
+                    >
+                      {isPending ? labels.adding : labels.add}
+                    </Button>
+                  </li>
+                )
+              })}
+            </ul>
           )}
 
           {feedback && (

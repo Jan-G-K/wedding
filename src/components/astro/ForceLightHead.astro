@@ -1,0 +1,67 @@
+---
+/** Opt out of Android Chrome / Samsung forced dark + fallback when opt-out is ignored. */
+---
+
+<meta name="color-scheme" content="only light" />
+<meta name="supported-color-schemes" content="light" />
+<meta name="nightmode" content="disable" />
+<meta name="theme-color" content="#faf8f5" />
+<style is:inline>
+  :root,
+  html {
+    color-scheme: only light;
+    background-color: #faf8f5;
+  }
+
+  /*
+   * Only pin the document canvas. Do NOT force colors on header/nav/footer —
+   * the landing page uses a dark translucent header over the hero.
+   */
+  html,
+  body {
+    background-color: #faf8f5 !important;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root,
+    html,
+    body {
+      color-scheme: only light;
+      background-color: #faf8f5 !important;
+    }
+  }
+
+  /*
+   * Chrome Auto Dark on Android can ignore meta/CSS opt-out on older builds.
+   * Script adds .chrome-auto-dark when detected; invert undoes the browser filter.
+   */
+  html.chrome-auto-dark {
+    filter: invert(1) hue-rotate(180deg);
+  }
+
+  html.chrome-auto-dark img,
+  html.chrome-auto-dark video,
+  html.chrome-auto-dark picture,
+  html.chrome-auto-dark svg,
+  html.chrome-auto-dark canvas {
+    filter: invert(1) hue-rotate(180deg);
+  }
+</style>
+<script is:inline>
+  ;(() => {
+    try {
+      const root = document.documentElement
+      const probe = document.createElement('div')
+      probe.style.cssText =
+        'background-color:canvas;color-scheme:only light;position:absolute;visibility:hidden;pointer-events:none'
+      root.appendChild(probe)
+      const bg = getComputedStyle(probe).backgroundColor
+      root.removeChild(probe)
+      if (bg && bg !== 'rgb(255, 255, 255)' && bg !== 'white') {
+        root.classList.add('chrome-auto-dark')
+      }
+    } catch {
+      /* ignore */
+    }
+  })()
+</script>

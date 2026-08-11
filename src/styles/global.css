@@ -7,13 +7,33 @@
 :root,
 html {
   color-scheme: only light;
-  color-scheme: light only;
   background-color: #faf8f5;
 }
 
 html,
 body {
   background-color: #faf8f5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-ink: #1c1917;
+    --color-ink-muted: #44403c;
+    --color-paper: #faf8f5;
+    --color-paper-warm: #f3efe8;
+    --color-sage: #5f6f52;
+    --color-sage-dark: #4a5740;
+    --color-gold: #8a6238;
+    --color-gold-soft: #a67c52;
+    --color-line: #e7e2d9;
+    --color-white: #ffffff;
+  }
+
+  html,
+  body {
+    color-scheme: only light;
+    background-color: #faf8f5 !important;
+  }
 }
 
 @theme {

@@ -90,6 +90,7 @@
 }
 
 .contact-section--gifts {
+  scroll-margin-top: 5.5rem;
   background: linear-gradient(180deg, #f7f1e8 0%, #faf8f5 45%, #ffffff 100%);
   border-color: #e4d9c8;
 }

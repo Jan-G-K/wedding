@@ -92,7 +92,7 @@ export const GET: APIRoute = async ({ url }) => {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light only" />
+    <meta name="color-scheme" content="only light" />
     <meta name="supported-color-schemes" content="light" />
     <meta name="nightmode" content="disable" />
     <meta name="theme-color" content="#f7f1e8" />
@@ -104,7 +104,6 @@ export const GET: APIRoute = async ({ url }) => {
     <style>
       :root {
         color-scheme: only light;
-        color-scheme: light only;
         --paper: #f7f1e8;
         --ink: #2a241c;
         --muted: #6b6258;
