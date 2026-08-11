@@ -23,8 +23,8 @@ const [{ weddingAt, timeZone }, agendaEntries] = await Promise.all([
   listAgendaEntries(),
 ])
 const dayEyebrow = formatWeddingDayEyebrow(weddingAt, lang, timeZone)
-const agendaStops = agendaToStops(agendaEntries, lang)
-const venues = agendaToVenues(agendaEntries, lang)
+const agendaStops = agendaToStops(agendaEntries.filter((entry) => !entry.hidden), lang)
+const venues = agendaToVenues(agendaEntries.filter((entry) => !entry.hidden), lang)
 ---
 
 <BaseLayout lang={lang} dict={dict} pathWithoutLang="location" navTone="location" sharePage="location">

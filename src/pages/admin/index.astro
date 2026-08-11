@@ -910,6 +910,7 @@ if (Astro.request.method === 'POST') {
           note: normalizeI18nForm('note', form),
           until_label: normalizeI18nForm('until', form),
           maps_url: String(form.get('maps_url') || '').trim() || null,
+          hidden: form.get('hidden') === 'on' || form.get('hidden') === '1',
         })
         if (!result.ok) {
           actionError = t(dict, 'admin.timesAndData.errSave', { error: result.error })

@@ -266,7 +266,7 @@ function entryPlace(entry: AgendaEntry) {
         ) : (
           <ol class="td-timeline">
             {agendaEntries.map((entry, index) => (
-              <li class="td-timeline__item">
+              <li class:list={['td-timeline__item', entry.hidden && 'is-hidden']}>
                 <div class="td-timeline__rail" aria-hidden="true">
                   <div class="td-timeline__dot">
                     <span class="label-small">{pad(String(index + 1))}</span>
@@ -286,6 +286,11 @@ function entryPlace(entry: AgendaEntry) {
                           </span>
                           {entryPlace(entry) && (
                             <span class="body-medium td-muted td-card__place">{entryPlace(entry)}</span>
+                          )}
+                          {entry.hidden && (
+                            <span class="td-card__chip td-card__chip--muted label-medium">
+                              {td.hiddenBadge}
+                            </span>
                           )}
                         </div>
                         <span class="td-card__chevron material-symbols-outlined" aria-hidden="true">
@@ -460,6 +465,13 @@ function entryPlace(entry: AgendaEntry) {
                               <span class="m3-field__active" aria-hidden="true" />
                             </label>
                           </div>
+                          <label class="td-check">
+                            <input type="checkbox" name="hidden" value="1" checked={entry.hidden} />
+                            <span>
+                              <strong class="label-large">{td.hideOnLocation}</strong>
+                              <span class="body-small td-muted">{td.hideOnLocationHint}</span>
+                            </span>
+                          </label>
                         </section>
 
                         <section class="td-block">
@@ -1061,6 +1073,15 @@ function entryPlace(entry: AgendaEntry) {
     align-items: stretch;
   }
 
+  .td-timeline__item.is-hidden .td-card {
+    opacity: 0.72;
+  }
+
+  .td-timeline__item.is-hidden .td-timeline__dot {
+    background: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
   .td-timeline__rail {
     display: grid;
     justify-items: center;
@@ -1184,6 +1205,31 @@ function entryPlace(entry: AgendaEntry) {
     border-radius: var(--md-shape-corner-full);
     background: var(--md-sys-color-secondary-container);
     color: var(--md-sys-color-on-secondary-container);
+  }
+
+  .td-card__chip--muted {
+    background: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface-variant);
+  }
+
+  .td-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    margin-top: 0.85rem;
+    cursor: pointer;
+  }
+
+  .td-check input {
+    margin-top: 0.2rem;
+    width: 1.05rem;
+    height: 1.05rem;
+    accent-color: var(--md-sys-color-primary);
+  }
+
+  .td-check span {
+    display: grid;
+    gap: 0.15rem;
   }
 
   .td-card__clock {

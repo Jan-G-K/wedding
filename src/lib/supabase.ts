@@ -287,6 +287,7 @@ export type Database = {
           note: Record<string, string>
           until_label: Record<string, string>
           maps_url: string | null
+          hidden: boolean
           created_at: string
           updated_at: string
         }
@@ -301,6 +302,7 @@ export type Database = {
           note?: Record<string, string>
           until_label?: Record<string, string>
           maps_url?: string | null
+          hidden?: boolean
           created_at?: string
           updated_at?: string
         }
@@ -314,6 +316,7 @@ export type Database = {
           note?: Record<string, string>
           until_label?: Record<string, string>
           maps_url?: string | null
+          hidden?: boolean
           updated_at?: string
         }
       }

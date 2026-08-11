@@ -3,6 +3,8 @@ export type Lang = (typeof languages)[number]
 
 const ceremonyAddress =
   'Cra. 44 #82-191, Nte. Centro Historico, Barranquilla, Atlántico, Colombia'
+const ceremonyDirectionsDestination =
+  'AND WORSHIP CHURCH OF FAITH, Cra. 44 #82-191, Nte. Centro Historico, Barranquilla, Atlántico, Colombia'
 const receptionAddress =
   'Cl. 81 # 42B - 70, Nte. Centro Historico, Barranquilla, Atlántico, Colombia'
 
@@ -35,16 +37,14 @@ export const site = {
     ceremony: {
       name: 'Iglesia de Fé y Adoración',
       address: ceremonyAddress,
-      embedUrl: `https://www.google.com/maps?q=${encodeURIComponent(ceremonyAddress)}&output=embed`,
-      directionsUrl:
-        'https://www.google.com/maps/place/IGLESIA+DE+F%C3%89+Y+ADORACI%C3%93N,+Cra.+44+%2382-191,+Nte.+Centro+Historico,+Barranquilla,+Atl%C3%A1ntico,+Colombia/@10.9889,-74.7889,17z',
+      embedUrl: `https://www.google.com/maps?q=${encodeURIComponent(ceremonyDirectionsDestination)}&output=embed`,
+      directionsUrl: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(ceremonyDirectionsDestination)}`,
     },
     reception: {
       name: 'Salón de Eventos Las Trinitarias',
       address: receptionAddress,
       embedUrl: `https://www.google.com/maps?q=${encodeURIComponent(receptionAddress)}&output=embed`,
-      directionsUrl:
-        'https://www.google.com/maps/dir/?api=1&destination=Cl.+81+%23+42B+-+70,+Nte.+Centro+Historico,+Barranquilla,+Atl%C3%A1ntico,+Colombia',
+      directionsUrl: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(receptionAddress)}`,
     },
   },
   gifts: {

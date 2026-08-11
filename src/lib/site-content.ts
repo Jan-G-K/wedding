@@ -27,6 +27,7 @@ export type AgendaEntry = {
   note: I18nText
   until_label: I18nText
   maps_url: string | null
+  hidden: boolean
 }
 
 export type AgendaStopView = {
@@ -262,6 +263,7 @@ const FALLBACK_AGENDA: Omit<AgendaEntry, 'id'>[] = [
     },
     until_label: emptyI18n(),
     maps_url: site.maps.ceremony.directionsUrl,
+    hidden: false,
   },
   {
     sort_order: 20,
@@ -285,6 +287,7 @@ const FALLBACK_AGENDA: Omit<AgendaEntry, 'id'>[] = [
       es: 'Hasta las 02:00',
     },
     maps_url: site.maps.reception.directionsUrl,
+    hidden: false,
   },
   {
     sort_order: 30,
@@ -300,6 +303,7 @@ const FALLBACK_AGENDA: Omit<AgendaEntry, 'id'>[] = [
     note: emptyI18n(),
     until_label: emptyI18n(),
     maps_url: null,
+    hidden: false,
   },
 ]
 
@@ -315,6 +319,7 @@ function mapRow(row: Record<string, unknown>): AgendaEntry {
     note: asI18n(row.note),
     until_label: asI18n(row.until_label),
     maps_url: row.maps_url == null || row.maps_url === '' ? null : String(row.maps_url),
+    hidden: Boolean(row.hidden),
   }
 }
 
@@ -493,12 +498,16 @@ export function agendaToVenues(entries: AgendaEntry[], lang: Lang): AgendaVenueV
       const name = pickI18n(entry.place, lang) || pickI18n(entry.title, lang)
       const address = entry.address || ''
       const label = pickI18n(entry.title, lang) || name
+      const mapQuery = name ? `${name}, ${address}` : address
+      const directionsUrl =
+        entry.maps_url ||
+        `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(mapQuery)}`
       return {
         key: entry.id || `venue-${index}`,
         name,
         address,
-        embedUrl: `https://www.google.com/maps?q=${encodeURIComponent(address)}&output=embed`,
-        directionsUrl: entry.maps_url || `https://www.google.com/maps?q=${encodeURIComponent(address)}`,
+        embedUrl: `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`,
+        directionsUrl,
         time: `${entry.hour}:${entry.minute}`,
         label,
       }
@@ -521,6 +530,7 @@ export async function createAgendaEntry(input?: Partial<AgendaEntry>) {
     note: input?.note ?? emptyI18n(),
     until_label: input?.until_label ?? emptyI18n(),
     maps_url: input?.maps_url ?? null,
+    hidden: input?.hidden ?? false,
     updated_at: new Date().toISOString(),
   }
   const { data, error } = await sb.from('agenda_entries').insert(payload).select('id').single()
@@ -544,6 +554,7 @@ export async function updateAgendaEntry(id: string, input: Partial<AgendaEntry>)
   if (input.note) payload.note = input.note
   if (input.until_label) payload.until_label = input.until_label
   if (input.maps_url !== undefined) payload.maps_url = input.maps_url || null
+  if (input.hidden !== undefined) payload.hidden = Boolean(input.hidden)
   const { error } = await sb.from('agenda_entries').update(payload).eq('id', id)
   if (error) return { ok: false as const, error: error.message }
   return { ok: true as const }
