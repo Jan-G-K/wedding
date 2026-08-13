@@ -107,8 +107,8 @@
     "rsvpHint": "Open the seal to RSVP — only through this personal link.",
     "addressedTo": "For",
     "partySize": "Invitation for up to {count} guests",
-    "rsvpOpen": "Open RSVP",
-    "rsvpOpenUpdate": "Change RSVP",
+    "rsvpOpen": "Send reply",
+    "rsvpOpenUpdate": "Change reply",
     "rsvpClose": "Close",
     "rsvpStatusDone": "Your RSVP is with us",
     "farAwayMessage": "We know you come from another continent and that planning this trip may not be easy — still, it would mean the world to have you with us. If you cannot make it, please know you travel with us in our hearts. We will also celebrate another wedding in Germany in the middle to end of 2027 — you are warmly welcome to join us there if you can. An invitation will follow in 2027."
@@ -158,7 +158,7 @@
     "giftsTitleDe": "Geschenk",
     "giftsBody": "Your presence is the greatest gift. If you wish to give something more, you will find details on our {website}.",
     "giftsMaterialNote": "Please avoid material gifts if you can — we live in Germany, and shipping or transporting packages can quickly become difficult or expensive.",
-    "zusageQuick": "RSVP",
+    "zusageQuick": "Reply",
     "zusageQuickHint": "Respond now",
     "closingTitleEs": "Palabras para nuestro camino",
     "closingTitleDe": "Worte für unseren gemeinsamen Weg",
@@ -183,7 +183,7 @@
     "linksTitleEs": "Enlaces",
     "linksTitleDe": "Links",
     "linkInvitation": "Open invitation on the website",
-    "linkZusage": "Open RSVP (Zusage)",
+    "linkZusage": "Send reply",
     "linkWebsite": "wedding website",
     "taglineEs": "Dos países, dos culturas, un mismo destino",
     "taglineDe": "Zwei Länder, zwei Kulturen, ein gemeinsames Ziel"

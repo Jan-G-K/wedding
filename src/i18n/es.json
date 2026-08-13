@@ -107,8 +107,8 @@
     "rsvpHint": "Abran el sello para confirmar — solo con este enlace personal.",
     "addressedTo": "Para",
     "partySize": "Invitación para hasta {count} personas",
-    "rsvpOpen": "Abrir confirmación",
-    "rsvpOpenUpdate": "Cambiar confirmación",
+    "rsvpOpen": "Enviar respuesta",
+    "rsvpOpenUpdate": "Cambiar respuesta",
     "rsvpClose": "Cerrar",
     "rsvpStatusDone": "Su confirmación ya está con nosotros",
     "farAwayMessage": "Sabemos que vienen de otro continente y que organizar este viaje puede no ser fácil — aun así, significaría muchísimo tenerlos con nosotros. Si no pueden venir, sepan que viajan en nuestros corazones. Además, a mediados o finales de 2027 celebraremos otra boda en Alemania — estarán cordialmente invitados a acompañarnos si les es posible. Una invitación seguirá en 2027."
@@ -158,7 +158,7 @@
     "giftsTitleDe": "Geschenk",
     "giftsBody": "Su presencia es el mejor regalo. Si desean aportar algo más, encontrarán los detalles en nuestra {website}.",
     "giftsMaterialNote": "Por favor eviten regalos materiales si pueden — vivimos en Alemania, y el transporte suele ser complicado o costoso.",
-    "zusageQuick": "Confirmación",
+    "zusageQuick": "Enviar respuesta",
     "zusageQuickHint": "Responder ahora",
     "closingTitleEs": "Palabras para nuestro camino",
     "closingTitleDe": "Worte für unseren gemeinsamen Weg",
@@ -183,7 +183,7 @@
     "linksTitleEs": "Enlaces",
     "linksTitleDe": "Links",
     "linkInvitation": "Abrir invitación en el sitio web",
-    "linkZusage": "Abrir confirmación (Zusage)",
+    "linkZusage": "Enviar respuesta",
     "linkWebsite": "página web",
     "taglineEs": "Dos países, dos culturas, un mismo destino",
     "taglineDe": "Zwei Länder, zwei Kulturen, ein gemeinsames Ziel"
