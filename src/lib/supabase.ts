@@ -9,6 +9,7 @@ export type Database = {
           names: string[]
           max_guests: number
           comes_from_other_continent: boolean
+          link_sent: boolean
           created_at: string
           updated_at: string
         }
@@ -17,6 +18,7 @@ export type Database = {
           names: string[]
           max_guests: number
           comes_from_other_continent?: boolean
+          link_sent?: boolean
           created_at?: string
           updated_at?: string
         }
@@ -24,6 +26,7 @@ export type Database = {
           names?: string[]
           max_guests?: number
           comes_from_other_continent?: boolean
+          link_sent?: boolean
           updated_at?: string
         }
       }

@@ -58,6 +58,7 @@ import {
   parseReservedSeats,
   parseVenueMaxGuests,
   updateInvitation,
+  setInvitationLinkSent,
   type InvitationNameLookup,
   type InvitationWithZusage,
 } from '@/lib/invitations'
@@ -188,7 +189,7 @@ const filterKey =
       ? filter
       : 'open'
     : tab === 'invitations'
-      ? ['pending', 'submitted', 'cancelled', 'all'].includes(filter)
+      ? ['pending', 'submitted', 'cancelled', 'unsent', 'sent', 'all'].includes(filter)
         ? filter
         : 'all'
       : ['pending', 'approved', 'all'].includes(filter)
@@ -359,8 +360,9 @@ if (Astro.request.method === 'POST') {
   }
 
   if (intent === 'login') {
+    const username = String(form.get('username') || '')
     const password = String(form.get('password') || '')
-    const token = createAdminToken(password)
+    const token = createAdminToken(username, password)
     if (!token) {
       loginError = a.wrongPassword
     } else {
@@ -426,6 +428,22 @@ if (Astro.request.method === 'POST') {
           actionError = result.error === 'unavailable' ? inv.errSupabase : result.error
         } else {
           return Astro.redirect(adminHref({ tab: 'invitations', inv: 'list', ok: 'invitation_deleted' }))
+        }
+      }
+    } else if (intent === 'invitation_set_link_sent') {
+      const id = String(form.get('id') || '')
+      const linkSent = String(form.get('link_sent') || '') === '1'
+      if (!id) actionError = inv.errMissingId
+      else {
+        const result = await setInvitationLinkSent({ id, linkSent })
+        if (!result.ok) {
+          if (result.error === 'unavailable') actionError = inv.errSupabase
+          else if (result.error === 'missing_id') actionError = inv.errMissingId
+          else actionError = result.error
+        } else {
+          return Astro.redirect(
+            adminHref({ tab: 'invitations', inv: 'list', ok: 'invitation_link_sent' }),
+          )
         }
       }
     }
@@ -1146,6 +1164,7 @@ if (ok === 'mail_test_sent') actionOk = iq.okMailTestSent
 if (ok === 'invitation_created') actionOk = inv.okCreated
 if (ok === 'invitation_updated') actionOk = inv.okUpdated
 if (ok === 'invitation_deleted') actionOk = inv.okDeleted
+if (ok === 'invitation_link_sent') actionOk = inv.okLinkSent
 if (ok === 'guest_photo_deleted') actionOk = gp.okDeleted
 if (ok === 'guest_photos_bulk_deleted') actionOk = gp.okBulkDeleted
 if (ok === 'guest_photos_uploaded') actionOk = gp.okUploaded
@@ -1196,6 +1215,8 @@ let filteredInvitations: InvitationWithZusage[] = []
 let countInvPending = 0
 let countInvSubmitted = 0
 let countInvCancelled = 0
+let countInvUnsent = 0
+let countInvSent = 0
 let countInvAll = 0
 let invStatsWeekMax = 1
 let invitationStats = {
@@ -1267,6 +1288,8 @@ if (authed && tab === 'invitations') {
   countInvPending = invitationStats.pendingCount
   countInvSubmitted = invitationStats.confirmedCount
   countInvCancelled = invitationStats.declinedCount
+  countInvUnsent = invitations.filter((item) => !item.link_sent).length
+  countInvSent = invitations.filter((item) => item.link_sent).length
   countInvAll = invitationStats.invitationCount
   invStatsWeekMax = Math.max(
     1,
@@ -1280,6 +1303,10 @@ if (authed && tab === 'invitations') {
     filtered = filtered.filter((item) => isZusageConfirmed(item.zusage))
   } else if (filterKey === 'cancelled') {
     filtered = filtered.filter((item) => isZusageDeclined(item.zusage))
+  } else if (filterKey === 'unsent') {
+    filtered = filtered.filter((item) => !item.link_sent)
+  } else if (filterKey === 'sent') {
+    filtered = filtered.filter((item) => item.link_sent)
   }
   if (nameQuery) {
     const q = nameQuery.toLowerCase()
@@ -3809,6 +3836,51 @@ const pageTokens: PageToken[] = (() => {
         border-color: color-mix(in srgb, var(--md-sys-color-error) 28%, transparent);
         background: color-mix(in srgb, var(--md-sys-color-error) 4%, var(--md-sys-color-surface-container-low));
       }
+      .invitation-link-sent {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.55rem 0.85rem;
+        padding: 0.55rem 0.7rem;
+        border-radius: var(--md-shape-corner-medium);
+        background: color-mix(in srgb, var(--md-sys-color-surface-container-highest) 80%, transparent);
+        border: 1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 80%, transparent);
+      }
+      .invitation-link-sent__label {
+        margin: 0;
+        min-width: 7rem;
+      }
+      .invitation-link-sent__options {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+      }
+      .invitation-link-sent__option {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        min-height: 2rem;
+        padding: 0.2rem 0.7rem;
+        border-radius: 999px;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface);
+        cursor: pointer;
+      }
+      .invitation-link-sent__option:has(input:checked) {
+        border-color: color-mix(in srgb, var(--md-sys-color-primary) 45%, transparent);
+        background: color-mix(in srgb, var(--md-sys-color-primary) 12%, var(--md-sys-color-surface));
+        color: var(--md-sys-color-primary);
+      }
+      .invitation-link-sent__option input {
+        margin: 0;
+        accent-color: var(--md-sys-color-primary);
+      }
+      .invitation-link-sent--dialog {
+        margin: 0 1.15rem 1rem;
+      }
+      .invitation-card.is-link-sent .invitation-link-sent {
+        border-color: color-mix(in srgb, var(--md-sys-color-primary) 28%, transparent);
+      }
       .invitation-card__header {
         display: flex;
         flex-wrap: wrap;
@@ -5351,6 +5423,24 @@ const pageTokens: PageToken[] = (() => {
                               <span class="count label-small">{countInvCancelled}</span>
                             </a>
                             <a
+                              class:list={['chip', 'label-large', filterKey === 'unsent' && 'active']}
+                              href={adminHref({ tab: 'invitations', inv: 'list', filter: 'unsent', page: 1 })}
+                              role="tab"
+                              aria-selected={filterKey === 'unsent'}
+                            >
+                              {inv.filterUnsent}
+                              <span class="count label-small">{countInvUnsent}</span>
+                            </a>
+                            <a
+                              class:list={['chip', 'label-large', filterKey === 'sent' && 'active']}
+                              href={adminHref({ tab: 'invitations', inv: 'list', filter: 'sent', page: 1 })}
+                              role="tab"
+                              aria-selected={filterKey === 'sent'}
+                            >
+                              {inv.filterSent}
+                              <span class="count label-small">{countInvSent}</span>
+                            </a>
+                            <a
                               class:list={['chip', 'label-large', filterKey === 'all' && 'active']}
                               href={adminHref({ tab: 'invitations', inv: 'list', filter: 'all', page: 1 })}
                               role="tab"
@@ -5451,6 +5541,7 @@ const pageTokens: PageToken[] = (() => {
                                         'invitation-card',
                                         confirmed && 'is-answered',
                                         declined && 'is-declined',
+                                        item.link_sent && 'is-link-sent',
                                       ]}
                                     >
                                       <div class="invitation-card__header">
@@ -5468,6 +5559,7 @@ const pageTokens: PageToken[] = (() => {
                                             data-names={JSON.stringify(item.names)}
                                             data-max-guests={String(item.max_guests)}
                                             data-far-away={item.comes_from_other_continent ? '1' : '0'}
+                                            data-link-sent={item.link_sent ? '1' : '0'}
                                           >
                                             <span class="material-symbols-outlined" aria-hidden="true">
                                               edit
@@ -5526,6 +5618,40 @@ const pageTokens: PageToken[] = (() => {
                                           {inv.deleteInvitation}
                                         </button>
                                       </div>
+
+                                      <form
+                                        method="POST"
+                                        class="invitation-link-sent"
+                                        aria-label={inv.linkSentLabel}
+                                        onchange="this.submit()"
+                                      >
+                                        <input type="hidden" name="intent" value="invitation_set_link_sent" />
+                                        <input type="hidden" name="tab" value="invitations" />
+                                        <input type="hidden" name="id" value={item.id} />
+                                        <span class="label-large invitation-link-sent__label">
+                                          {inv.linkSentLabel}
+                                        </span>
+                                        <div class="invitation-link-sent__options" role="radiogroup">
+                                          <label class="invitation-link-sent__option label-large">
+                                            <input
+                                              type="radio"
+                                              name="link_sent"
+                                              value="0"
+                                              checked={!item.link_sent}
+                                            />
+                                            {inv.linkNotSent}
+                                          </label>
+                                          <label class="invitation-link-sent__option label-large">
+                                            <input
+                                              type="radio"
+                                              name="link_sent"
+                                              value="1"
+                                              checked={item.link_sent}
+                                            />
+                                            {inv.linkSent}
+                                          </label>
+                                        </div>
+                                      </form>
 
                                       {
                                         (confirmed || declined) && item.zusage && (
@@ -6272,7 +6398,8 @@ const pageTokens: PageToken[] = (() => {
                       id="invitation-edit-dialog"
                       aria-labelledby="invitation-edit-title"
                     >
-                      <form method="POST" class="dialog-card" id="invitation-edit-form">
+                      <div class="dialog-card">
+                      <form method="POST" id="invitation-edit-form">
                         <input type="hidden" name="intent" value="invitation_update" />
                         <input type="hidden" name="tab" value="invitations" />
                         <input type="hidden" name="id" id="invitation-edit-id" value="" />
@@ -6335,6 +6462,39 @@ const pageTokens: PageToken[] = (() => {
                           </button>
                         </div>
                       </form>
+                      <form
+                        method="POST"
+                        class="invitation-link-sent invitation-link-sent--dialog"
+                        id="invitation-edit-link-sent-form"
+                        aria-label={inv.linkSentLabel}
+                        onchange="this.submit()"
+                      >
+                        <input type="hidden" name="intent" value="invitation_set_link_sent" />
+                        <input type="hidden" name="tab" value="invitations" />
+                        <input type="hidden" name="id" id="invitation-edit-link-sent-id" value="" />
+                        <span class="label-large invitation-link-sent__label">{inv.linkSentLabel}</span>
+                        <div class="invitation-link-sent__options" role="radiogroup">
+                          <label class="invitation-link-sent__option label-large">
+                            <input
+                              id="invitation-edit-link-sent-0"
+                              type="radio"
+                              name="link_sent"
+                              value="0"
+                            />
+                            {inv.linkNotSent}
+                          </label>
+                          <label class="invitation-link-sent__option label-large">
+                            <input
+                              id="invitation-edit-link-sent-1"
+                              type="radio"
+                              name="link_sent"
+                              value="1"
+                            />
+                            {inv.linkSent}
+                          </label>
+                        </div>
+                      </form>
+                      </div>
                     </dialog>
                   </>
                 ) : tab === 'guestbook' ? (
@@ -8187,13 +8347,22 @@ const pageTokens: PageToken[] = (() => {
               const idInput = document.getElementById('invitation-edit-id')
               const maxInput = document.getElementById('invitation-edit-max-guests')
               const farInput = document.getElementById('invitation-edit-far-away')
+              const linkSentId = document.getElementById('invitation-edit-link-sent-id')
+              const linkSentOff = document.getElementById('invitation-edit-link-sent-0')
+              const linkSentOn = document.getElementById('invitation-edit-link-sent-1')
               if (idInput) idInput.value = btn.getAttribute('data-id') || ''
+              if (linkSentId instanceof HTMLInputElement) {
+                linkSentId.value = btn.getAttribute('data-id') || ''
+              }
               if (maxInput instanceof HTMLInputElement) {
                 maxInput.value = btn.getAttribute('data-max-guests') || '1'
               }
               if (farInput instanceof HTMLInputElement) {
                 farInput.checked = btn.getAttribute('data-far-away') === '1'
               }
+              const linkSent = btn.getAttribute('data-link-sent') === '1'
+              if (linkSentOff instanceof HTMLInputElement) linkSentOff.checked = !linkSent
+              if (linkSentOn instanceof HTMLInputElement) linkSentOn.checked = linkSent
               let names = []
               try {
                 names = JSON.parse(btn.getAttribute('data-names') || '[]')

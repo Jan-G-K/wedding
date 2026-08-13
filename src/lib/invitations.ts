@@ -12,6 +12,9 @@ export type InvitationWithZusage = Invitation & {
 const ZUSAGE_SELECT =
   'id, invitation_id, attending_ceremony, attending_reception, not_attending, guest_count, dietary_notes, message, language, submitted_at, updated_at'
 
+const INVITATION_SELECT =
+  'id, names, max_guests, comes_from_other_continent, link_sent, created_at, updated_at'
+
 export function isZusagePending(zusage: Zusage | null | undefined) {
   return !zusage?.submitted_at
 }
@@ -605,7 +608,7 @@ export async function getInvitationWithZusage(
 
   const { data: invitation, error } = await supabase
     .from('invitations')
-    .select('id, names, max_guests, comes_from_other_continent, created_at, updated_at')
+    .select(INVITATION_SELECT)
     .eq('id', id)
     .maybeSingle()
 
@@ -633,7 +636,7 @@ export async function listInvitationsWithZusage(): Promise<InvitationWithZusage[
 
   const { data: invitations, error } = await supabase
     .from('invitations')
-    .select('id, names, max_guests, comes_from_other_continent, created_at, updated_at')
+    .select(INVITATION_SELECT)
     .order('created_at', { ascending: false })
 
   if (error) {
@@ -684,8 +687,9 @@ export async function createInvitation(input: {
       names,
       max_guests: maxGuests,
       comes_from_other_continent: Boolean(input.comesFromOtherContinent),
+      link_sent: false,
     })
-    .select('id, names, max_guests, comes_from_other_continent, created_at, updated_at')
+    .select(INVITATION_SELECT)
     .single()
 
   if (error || !invitation) {
@@ -738,7 +742,33 @@ export async function updateInvitation(input: {
       updated_at: new Date().toISOString(),
     })
     .eq('id', input.id)
-    .select('id, names, max_guests, comes_from_other_continent, created_at, updated_at')
+    .select(INVITATION_SELECT)
+    .single()
+
+  if (error || !invitation) {
+    return { ok: false, error: error?.message || 'update_failed' }
+  }
+
+  return { ok: true, invitation }
+}
+
+export async function setInvitationLinkSent(input: {
+  id: string
+  linkSent: boolean
+}): Promise<{ ok: true; invitation: Invitation } | { ok: false; error: string }> {
+  if (!isInvitationId(input.id)) return { ok: false, error: 'missing_id' }
+
+  const supabase = createServerSupabase()
+  if (!supabase) return { ok: false, error: 'unavailable' }
+
+  const { data: invitation, error } = await supabase
+    .from('invitations')
+    .update({
+      link_sent: Boolean(input.linkSent),
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', input.id)
+    .select(INVITATION_SELECT)
     .single()
 
   if (error || !invitation) {
