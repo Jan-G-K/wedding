@@ -3,7 +3,11 @@ import BaseLayout from '@/layouts/BaseLayout.astro'
 import { ContactForm } from '@/components/react/ContactForm'
 import { getDictionary, isLang } from '@/lib/i18n'
 import { pathFor, site } from '@/lib/site'
+import { getGiftBank } from '@/lib/site-content'
+import { formatCoAccountNumber, giftCoQrImageUrl } from '@/lib/gift-bank'
 import '@/styles/contact-page.css'
+
+export const prerender = false
 
 const { lang: langParam } = Astro.params
 if (!langParam || !isLang(langParam)) return Astro.redirect('/en/contact')
@@ -11,6 +15,32 @@ const lang = langParam
 const dict = getDictionary(lang)
 const c = dict.contact
 const faq = dict.faq
+const giftBank = await getGiftBank()
+const accountTypeLabel =
+  giftBank.coAccountType === 'ahorros'
+    ? faq.accountTypeAhorros
+    : giftBank.coAccountType === 'corriente'
+      ? faq.accountTypeCorriente
+      : null
+const accountNumberDisplay = giftBank.coAccountNumber
+  ? formatCoAccountNumber(giftBank.coAccountNumber)
+  : null
+const documentDisplay =
+  giftBank.coDocumentType && giftBank.coDocumentNumber
+    ? `${giftBank.coDocumentType} ${giftBank.coDocumentNumber}`
+    : giftBank.coDocumentNumber || null
+const giftRows = [
+  { label: faq.accountName, value: giftBank.coAccountName },
+  { label: faq.bankName, value: giftBank.coBankName },
+  { label: faq.accountType, value: accountTypeLabel },
+  { label: faq.accountNumber, value: accountNumberDisplay },
+  { label: faq.document, value: documentDisplay },
+  { label: faq.phone, value: giftBank.coPhone },
+  { label: faq.email, value: giftBank.coEmail },
+  { label: faq.llave, value: giftBank.coLlave },
+  { label: faq.purpose, value: giftBank.coPurpose },
+].filter((row) => Boolean(row.value))
+const giftQrUrl = giftCoQrImageUrl(giftBank)
 ---
 
 <BaseLayout lang={lang} dict={dict} pathWithoutLang="contact" sharePage="contact">
@@ -111,20 +141,32 @@ const faq = dict.faq
             <h2 id="contact-gifts-heading" class="contact-section__title">{faq.giftsTitle}</h2>
             <p class="contact-section__lead">{faq.giftsBody}</p>
           </div>
-          <dl class="contact-gifts">
-            <div>
-              <dt>{faq.accountName}</dt>
-              <dd>{site.gifts.accountName}</dd>
-            </div>
-            <div>
-              <dt>{faq.ibanBic}</dt>
-              <dd>{faq.comingSoon}</dd>
-            </div>
-            <div>
-              <dt>{faq.qrCode}</dt>
-              <dd>{faq.comingSoon}</dd>
-            </div>
-          </dl>
+          {
+            (giftRows.length > 0 || giftQrUrl) && (
+              <dl class="contact-gifts">
+                {giftRows.map((row) => (
+                  <div>
+                    <dt>{row.label}</dt>
+                    <dd>{row.value}</dd>
+                  </div>
+                ))}
+                {giftQrUrl && (
+                  <div>
+                    <dt>{faq.qrCode}</dt>
+                    <dd>
+                      <img
+                        class="contact-gifts__qr"
+                        src={giftQrUrl}
+                        alt={faq.qrCode}
+                        width="240"
+                        height="240"
+                      />
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            )
+          }
         </aside>
 
         <section class="contact-section contact-section--faq" aria-labelledby="contact-faq-teaser">

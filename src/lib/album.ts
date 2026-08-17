@@ -17,6 +17,7 @@ export type AlbumPhoto = {
   media_type: 'image' | 'video'
   created_at: string
   url: string
+  sizeBytes?: number
 }
 
 export const DEFAULT_ALBUM_TAGS: AlbumTag[] = [

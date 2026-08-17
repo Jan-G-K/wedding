@@ -18,7 +18,9 @@ import {
   type AlbumPhoto,
   type AlbumTag,
 } from '@/lib/album'
-import { prepareImageUpload } from '@/lib/image-upload'
+import { prepareImageUpload, isAlbumImageFile } from '@/lib/image-upload'
+import { formatFileSize, getStorageObjectSizes } from '@/lib/storage-files'
+import { isVideoFile } from '@/lib/video'
 import {
   getPreferredPlaylistName,
   getSpotifyRedirectUri,
@@ -70,6 +72,7 @@ import {
   deleteFaqEntry,
   getNavOrder,
   getNavSettings,
+  getGiftBank,
   getWeddingSettings,
   listAgendaEntries,
   listFaqEntries,
@@ -79,6 +82,7 @@ import {
   setNavKeyHidden,
   updateAgendaEntry,
   updateFaqEntry,
+  updateGiftBankField,
   updateNavOrder,
   updateWeddingAt,
   weddingAtToDatetimeLocal,
@@ -86,6 +90,13 @@ import {
   type FaqEntry,
 } from '@/lib/site-content'
 import { navKeys, pathFor, type NavKey } from '@/lib/site'
+import {
+  EMPTY_GIFT_BANK,
+  isGiftBankField,
+  isGiftBankRegion,
+  type GiftBankField,
+  type GiftBankRegion,
+} from '@/lib/gift-bank'
 import {
   guestbookAligns,
   guestbookFonts,
@@ -160,6 +171,7 @@ type GuestPhoto = {
   caption: string | null
   created_at: string
   url: string
+  sizeBytes: number
 }
 
 const langRaw = Astro.url.searchParams.get('lang') || 'es'
@@ -205,7 +217,7 @@ const PICTURE_VIEWS = ['upload', 'tags', 'library'] as const
 type PictureView = (typeof PICTURE_VIEWS)[number]
 const INVITATION_VIEWS = ['create', 'list', 'stats'] as const
 type InvitationView = (typeof INVITATION_VIEWS)[number]
-const TIMES_VIEWS = ['wedding', 'agenda', 'nav'] as const
+const TIMES_VIEWS = ['wedding', 'agenda', 'nav', 'bank'] as const
 type TimesView = (typeof TIMES_VIEWS)[number]
 const CHECKLIST_VIEWS = ['list', 'create', 'categories'] as const
 type ChecklistView = (typeof CHECKLIST_VIEWS)[number]
@@ -213,14 +225,21 @@ const pictureViewRaw = Astro.url.searchParams.get('view') || 'library'
 const pictureView: PictureView = (PICTURE_VIEWS as readonly string[]).includes(pictureViewRaw)
   ? (pictureViewRaw as PictureView)
   : 'library'
+const mediaSort: 'date' | 'size' = Astro.url.searchParams.get('sort') === 'size' ? 'size' : 'date'
 const invViewRaw = Astro.url.searchParams.get('inv') || 'create'
 const invitationView: InvitationView = (INVITATION_VIEWS as readonly string[]).includes(invViewRaw)
   ? (invViewRaw as InvitationView)
   : 'create'
-const timesViewRaw = Astro.url.searchParams.get('td') || 'wedding'
+const timesViewRaw = Astro.url.searchParams.get('td') === 'iban' ? 'bank' : Astro.url.searchParams.get('td') || 'wedding'
 const timesView: TimesView = (TIMES_VIEWS as readonly string[]).includes(timesViewRaw)
   ? (timesViewRaw as TimesView)
   : 'wedding'
+const bankRegionRaw = Astro.url.searchParams.get('bank') || 'co'
+const bankRegion: GiftBankRegion = isGiftBankRegion(bankRegionRaw) ? bankRegionRaw : 'co'
+const bankFieldRaw = Astro.url.searchParams.get('bf') || 'name'
+const bankField: GiftBankField = isGiftBankField(bankRegion, bankFieldRaw)
+  ? (bankFieldRaw as GiftBankField)
+  : 'name'
 const checklistViewRaw = Astro.url.searchParams.get('cl') || 'list'
 const checklistView: ChecklistView = (CHECKLIST_VIEWS as readonly string[]).includes(checklistViewRaw)
   ? (checklistViewRaw as ChecklistView)
@@ -277,8 +296,11 @@ function adminHref(opts: {
   q?: string
   tag?: string
   view?: PictureView
+  sort?: 'date' | 'size'
   inv?: InvitationView
   td?: TimesView
+  bank?: GiftBankRegion
+  bf?: GiftBankField
   cl?: ChecklistView
   cl_status?: string
   cl_pay?: string
@@ -315,6 +337,12 @@ function adminHref(opts: {
   if ((opts.tab ?? tab) === 'timesAndData') {
     const nextTd = opts.td ?? timesView
     if (nextTd !== 'wedding') params.set('td', nextTd)
+    if (nextTd === 'bank') {
+      const nextRegion = opts.bank ?? bankRegion
+      if (nextRegion !== 'co') params.set('bank', nextRegion)
+      const nextField = opts.bf ?? bankField
+      if (nextField !== 'name') params.set('bf', nextField)
+    }
   }
   if ((opts.tab ?? tab) === 'checklist') {
     const nextCl = opts.cl ?? checklistView
@@ -341,6 +369,10 @@ function adminHref(opts: {
       const tag = opts.tag ?? albumTagFilter
       if (tag && tag !== 'all') params.set('tag', tag)
     }
+  }
+  if ((opts.tab ?? tab) === 'pictures' || (opts.tab ?? tab) === 'guestPhotos') {
+    const sort = opts.sort ?? mediaSort
+    if (sort === 'size') params.set('sort', 'size')
   }
   if (opts.ok) params.set('ok', opts.ok)
   return `/admin?${params.toString()}`
@@ -556,7 +588,11 @@ if (Astro.request.method === 'POST') {
     } else if (intent === 'upload_guest_photos') {
       const files = form
         .getAll('files')
-        .filter((value): value is File => value instanceof File && value.size > 0)
+        .filter((value): value is File => {
+          if (!(value instanceof File) || value.size <= 0) return false
+          if (isVideoFile(value.name, value.type)) return false
+          return isAlbumImageFile(value.name, value.type)
+        })
       if (!files.length) {
         actionError = gp.errNoFiles
       } else {
@@ -902,6 +938,31 @@ if (Astro.request.method === 'POST') {
       } else {
         return Astro.redirect(adminHref({ tab: 'timesAndData', td: 'wedding', ok: 'wedding_saved' }))
       }
+    } else if (intent === 'bank_save') {
+      const regionRaw = String(form.get('bank_region') || 'co')
+      const fieldRaw = String(form.get('bank_field') || '')
+      if (!isGiftBankRegion(regionRaw) || !isGiftBankField(regionRaw, fieldRaw)) {
+        actionError = t(dict, 'admin.timesAndData.errSave', { error: 'invalid field' })
+      } else {
+        const result = await updateGiftBankField(
+          regionRaw,
+          fieldRaw as GiftBankField,
+          String(form.get('gift_value') || ''),
+        )
+        if (!result.ok) {
+          actionError = t(dict, 'admin.timesAndData.errSave', { error: result.error })
+        } else {
+          return Astro.redirect(
+            adminHref({
+              tab: 'timesAndData',
+              td: 'bank',
+              bank: regionRaw,
+              bf: fieldRaw as GiftBankField,
+              ok: 'bank_saved',
+            }),
+          )
+        }
+      }
     } else if (intent === 'agenda_create') {
       const result = await createAgendaEntry({
         hour: '12',
@@ -1189,6 +1250,7 @@ if (ok === 'agenda_created') actionOk = td.okAgendaCreated
 if (ok === 'agenda_deleted') actionOk = td.okAgendaDeleted
 if (ok === 'nav_order_saved') actionOk = td.okNavOrderSaved
 if (ok === 'nav_visibility_saved') actionOk = td.okNavVisibilitySaved
+if (ok === 'iban_saved' || ok === 'bank_saved') actionOk = td.okBankSaved
 if (ok === 'faq_created') actionOk = a.faq.okCreated
 if (ok === 'faq_saved') actionOk = a.faq.okSaved
 if (ok === 'faq_deleted') actionOk = a.faq.okDeleted
@@ -1414,8 +1476,16 @@ if (authed && tab === 'guestPhotos') {
         const { data: urlData } = supabase.storage
           .from('wedding-photos')
           .getPublicUrl(photo.storage_path)
-        return { ...photo, url: urlData.publicUrl }
+        return { ...photo, url: urlData.publicUrl, sizeBytes: 0 }
       })
+      const sizes = await getStorageObjectSizes(guestPhotos.map((photo) => photo.storage_path))
+      guestPhotos = guestPhotos.map((photo) => ({
+        ...photo,
+        sizeBytes: sizes.get(photo.storage_path) || 0,
+      }))
+      if (mediaSort === 'size') {
+        guestPhotos.sort((a, b) => b.sizeBytes - a.sizeBytes || b.created_at.localeCompare(a.created_at))
+      }
     }
   }
 }
@@ -1514,6 +1584,14 @@ if (authed && tab === 'pictures') {
   const known = new Set(albumTags.map((tag) => tag.slug))
   activeAlbumTag = albumTagFilter === 'all' || known.has(albumTagFilter) ? albumTagFilter : 'all'
   albumPhotos = await listAlbumPhotos(activeAlbumTag)
+  const albumSizes = await getStorageObjectSizes(albumPhotos.map((photo) => photo.storage_path))
+  albumPhotos = albumPhotos.map((photo) => ({
+    ...photo,
+    sizeBytes: albumSizes.get(photo.storage_path) || 0,
+  }))
+  if (mediaSort === 'size') {
+    albumPhotos.sort((a, b) => (b.sizeBytes || 0) - (a.sizeBytes || 0) || b.created_at.localeCompare(a.created_at))
+  }
 }
 
 let weddingAtIso = site.weddingDateIso
@@ -1522,6 +1600,7 @@ let weddingAtLocal = weddingAtToDatetimeLocal(weddingAtIso, weddingTimezone)
 let agendaEntries: AgendaEntry[] = []
 let navOrder: NavKey[] = []
 let navHidden: NavKey[] = []
+let giftBank = { ...EMPTY_GIFT_BANK }
 let faqEntries: FaqEntry[] = []
 let checklistCategories: ChecklistCategory[] = []
 let checklistItems: ChecklistItemWithMeta[] = []
@@ -1534,6 +1613,7 @@ if (authed && tab === 'timesAndData') {
   const navSettings = await getNavSettings()
   navOrder = navSettings.order
   navHidden = navSettings.hidden
+  giftBank = await getGiftBank()
 }
 if (authed && tab === 'faq') {
   faqEntries = await listFaqEntries({ publishedOnly: false })
@@ -4347,6 +4427,16 @@ const pageTokens: PageToken[] = (() => {
         border-bottom: 1px solid var(--md-sys-color-outline-variant);
         background: var(--md-sys-color-surface-container-low);
       }
+      .library-head__tools {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.65rem;
+      }
+      .library-head__tools .md-btn.is-active {
+        background: var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
+      }
       .stack-gap {
         display: grid;
         gap: 1rem;
@@ -6861,6 +6951,9 @@ const pageTokens: PageToken[] = (() => {
                     lang={lang}
                     photos={guestPhotos}
                     publicHref={guestPhotosPublicHref}
+                    mediaSort={mediaSort}
+                    sortSizeHref={adminHref({ tab: 'guestPhotos', sort: 'size' })}
+                    sortDateHref={adminHref({ tab: 'guestPhotos', sort: 'date' })}
                     actionError={actionError}
                     loadError={loadError}
                     selectedCountTemplate={gp.selectedCount}
@@ -7057,7 +7150,21 @@ const pageTokens: PageToken[] = (() => {
                           <div>
                             <h3 class="title-medium">{p.libraryTitle}</h3>
                           </div>
-                          <div class="chips">
+                          <div class="library-head__tools">
+                            <a
+                              class:list={['md-btn', 'md-btn-tonal', 'label-large', mediaSort === 'size' && 'is-active']}
+                              href={adminHref({
+                                tab: 'pictures',
+                                view: 'library',
+                                sort: mediaSort === 'size' ? 'date' : 'size',
+                              })}
+                            >
+                              <span class="material-symbols-outlined" aria-hidden="true">
+                                {mediaSort === 'size' ? 'schedule' : 'sort'}
+                              </span>
+                              {mediaSort === 'size' ? p.sortByDate : p.sortBySize}
+                            </a>
+                            <div class="chips">
                             <a
                               class:list={['chip', 'label-large', activeAlbumTag === 'all' && 'active']}
                               href={adminHref({ tab: 'pictures', view: 'library', tag: 'all' })}
@@ -7078,6 +7185,7 @@ const pageTokens: PageToken[] = (() => {
                                 </a>
                               ))
                             }
+                            </div>
                           </div>
                         </header>
 
@@ -7168,6 +7276,14 @@ const pageTokens: PageToken[] = (() => {
                                             <time datetime={photo.created_at}>
                                               {formatAdminDate(photo.created_at, lang)}
                                             </time>
+                                            {
+                                              photo.sizeBytes ? (
+                                                <>
+                                                  <span aria-hidden="true">·</span>
+                                                  <span>{formatFileSize(photo.sizeBytes, lang)}</span>
+                                                </>
+                                              ) : null
+                                            }
                                           </div>
                                           {
                                             photo.tags.length > 0 && (
@@ -7672,9 +7788,13 @@ const pageTokens: PageToken[] = (() => {
                     weddingHref={adminHref({ tab: 'timesAndData', td: 'wedding' })}
                     agendaHref={adminHref({ tab: 'timesAndData', td: 'agenda' })}
                     navHref={adminHref({ tab: 'timesAndData', td: 'nav' })}
+                    bankHref={adminHref({ tab: 'timesAndData', td: 'bank' })}
+                    bankRegion={bankRegion}
+                    bankField={bankField}
                     weddingAtIso={weddingAtIso}
                     weddingAtLocal={weddingAtLocal}
                     weddingTimezone={weddingTimezone}
+                    giftBank={giftBank}
                     agendaEntries={agendaEntries}
                     navOrder={navOrder}
                     navHidden={navHidden}
@@ -8586,9 +8706,6 @@ const pageTokens: PageToken[] = (() => {
               name.endsWith('.m4v')
             )
           }
-          const videos = files.filter(isVideo)
-          const images = files.filter((file) => !isVideo(file))
-          if (!videos.length) return
 
           event.preventDefault()
 
@@ -8606,7 +8723,7 @@ const pageTokens: PageToken[] = (() => {
 
           const submitBtn = albumForm.querySelector('[data-upload-submit]')
           const submitText = albumForm.querySelector('[data-upload-text]')
-          const uploadingLabel = albumForm.getAttribute('data-uploading') || 'Uploadingâ€¦'
+          const uploadingLabel = albumForm.getAttribute('data-uploading') || 'Uploading…'
           const uploadLabel = albumForm.getAttribute('data-upload-label') || 'Upload'
           const caption = albumForm.querySelector('#album-caption')?.value || ''
           const okHref = albumForm.getAttribute('data-ok-href') || window.location.href
@@ -8615,27 +8732,28 @@ const pageTokens: PageToken[] = (() => {
           if (submitText) submitText.textContent = uploadingLabel
 
           try {
-            for (const video of videos) {
+            for (const file of files) {
+              const video = isVideo(file)
               const signRes = await fetch('/api/admin/album-sign', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                  filename: video.name,
-                  contentType: video.type || 'video/mp4',
+                  filename: file.name,
+                  contentType: file.type || (video ? 'video/mp4' : 'image/jpeg'),
                 }),
               })
               const signData = await signRes.json()
-              if (!signRes.ok) throw new Error(signData.error || 'Could not start video upload')
+              if (!signRes.ok) throw new Error(signData.error || 'Could not start upload')
 
               const putRes = await fetch(signData.signedUrl, {
                 method: 'PUT',
                 headers: {
-                  'Content-Type': signData.contentType || video.type || 'video/mp4',
+                  'Content-Type': signData.contentType || file.type || 'application/octet-stream',
                   'x-upsert': 'true',
                 },
-                body: video,
+                body: file,
               })
-              if (!putRes.ok) throw new Error('Video upload failed')
+              if (!putRes.ok) throw new Error(video ? 'Video upload failed' : 'Photo upload failed')
 
               const finalRes = await fetch('/api/admin/album-finalize', {
                 method: 'POST',
@@ -8644,28 +8762,13 @@ const pageTokens: PageToken[] = (() => {
                   path: signData.path,
                   caption,
                   tags,
-                  media_type: 'video',
-                  contentType: signData.contentType || video.type || 'video/mp4',
-                  filename: video.name,
+                  media_type: video ? 'video' : 'image',
+                  contentType: signData.contentType || file.type,
+                  filename: file.name,
                 }),
               })
               const finalData = await finalRes.json()
-              if (!finalRes.ok) throw new Error(finalData.error || 'Could not save video')
-            }
-
-            if (images.length) {
-              const fd = new FormData()
-              fd.set('intent', 'upload_photos')
-              fd.set('caption', caption)
-              tags.forEach((tag) => fd.append('tags', tag))
-              images.forEach((file) => fd.append('files', file))
-              const imageRes = await fetch(window.location.href, {
-                method: 'POST',
-                body: fd,
-                redirect: 'follow',
-              })
-              window.location.href = imageRes.redirected ? imageRes.url : okHref
-              return
+              if (!finalRes.ok) throw new Error(finalData.error || 'Could not save file')
             }
 
             window.location.href = okHref

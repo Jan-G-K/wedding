@@ -1,5 +1,15 @@
 import { createServerSupabase } from '@/lib/supabase-server'
 import {
+  EMPTY_GIFT_BANK,
+  GIFT_BANK_SELECT,
+  giftBankColumn,
+  isGiftBankField,
+  normalizeGiftBank,
+  normalizeGiftBankValue,
+  type GiftBankField,
+  type GiftBankRegion,
+} from '@/lib/gift-bank'
+import {
   DEFAULT_NAV_HIDDEN,
   DEFAULT_NAV_ORDER,
   normalizeNavHidden,
@@ -102,8 +112,49 @@ export function normalizeI18nForm(prefix: string, form: FormData): I18nText {
   }
 }
 
-function weddingLocale(lang: Lang) {
-  return lang === 'de' ? 'de-DE' : lang === 'es' ? 'es-CO' : 'en-GB'
+const WEDDING_MONTHS: Record<Lang, string[]> = {
+  en: [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ],
+  de: [
+    'Januar',
+    'Februar',
+    'März',
+    'April',
+    'Mai',
+    'Juni',
+    'Juli',
+    'August',
+    'September',
+    'Oktober',
+    'November',
+    'Dezember',
+  ],
+  es: [
+    'Enero',
+    'Febrero',
+    'Marzo',
+    'Abril',
+    'Mayo',
+    'Junio',
+    'Julio',
+    'Agosto',
+    'Septiembre',
+    'Octubre',
+    'Noviembre',
+    'Diciembre',
+  ],
 }
 
 /** Calendar day in the wedding timezone, e.g. "26. Dezember 2026". */
@@ -112,12 +163,11 @@ export function formatWeddingDay(
   lang: Lang,
   timeZone: string = DEFAULT_WEDDING_TIMEZONE,
 ) {
-  return new Intl.DateTimeFormat(weddingLocale(lang), {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: normalizeWeddingTimezone(timeZone),
-  }).format(new Date(weddingAtIso))
+  const { year, month, day } = timezoneParts(weddingAtIso, timeZone)
+  const monthName = WEDDING_MONTHS[lang][Math.max(0, month - 1)] || WEDDING_MONTHS.en[0]
+  if (lang === 'de') return `${day}. ${monthName} ${year}`
+  if (lang === 'es') return `${day} de ${monthName} de ${year}`
+  return `${day} ${monthName} ${year}`
 }
 
 export function formatWeddingDayEyebrow(
@@ -247,7 +297,7 @@ export function datetimeLocalToWeddingAt(
 const FALLBACK_AGENDA: Omit<AgendaEntry, 'id'>[] = [
   {
     sort_order: 10,
-    hour: '19',
+    hour: '18',
     minute: '00',
     title: { en: 'Proposal', de: 'Antrag', es: 'Propuesta' },
     place: {
@@ -257,9 +307,9 @@ const FALLBACK_AGENDA: Omit<AgendaEntry, 'id'>[] = [
     },
     address: site.maps.ceremony.address,
     note: {
-      en: 'Please arrive a little early so we can begin together at 7:00 PM.',
-      de: 'Bitte kommt etwas früher, damit wir um 19:00 Uhr gemeinsam beginnen können.',
-      es: 'Lleguen un poco antes para empezar juntos a las 19:00.',
+      en: 'Please arrive a little early so we can begin together at 6:00 PM.',
+      de: 'Bitte kommt etwas früher, damit wir um 18:00 Uhr gemeinsam beginnen können.',
+      es: 'Lleguen un poco antes para empezar juntos a las 18:00.',
     },
     until_label: emptyI18n(),
     maps_url: site.maps.ceremony.directionsUrl,
@@ -295,9 +345,9 @@ const FALLBACK_AGENDA: Omit<AgendaEntry, 'id'>[] = [
     minute: '00',
     title: emptyI18n(),
     place: {
-      en: 'Venue closes — thank you for celebrating with us',
-      de: 'Ende der Feier — danke, dass ihr mit uns gefeiert habt',
-      es: 'Cierre del salón — gracias por celebrar con nosotros',
+      en: 'Venue closes, thank you for celebrating with us',
+      de: 'Ende der Feier, danke, dass ihr mit uns gefeiert habt',
+      es: 'Cierre del salón, gracias por celebrar con nosotros',
     },
     address: null,
     note: emptyI18n(),
@@ -438,6 +488,47 @@ export async function updateWeddingAt(iso: string, timeZone?: string) {
   const { error } = await sb.from('site_settings').upsert({ id: 1, ...payload })
   if (error) return { ok: false as const, error: error.message }
   return { ok: true as const }
+}
+
+export async function getGiftIban(): Promise<string | null> {
+  const bank = await getGiftBank()
+  return bank.iban
+}
+
+export async function getGiftBank() {
+  const sb = createServerSupabase()
+  if (!sb) return { ...EMPTY_GIFT_BANK }
+  const { data, error } = await sb
+    .from('site_settings')
+    .select(GIFT_BANK_SELECT)
+    .eq('id', 1)
+    .maybeSingle()
+  if (error || !data) return { ...EMPTY_GIFT_BANK }
+  return normalizeGiftBank(data)
+}
+
+export async function updateGiftBankField(
+  region: GiftBankRegion,
+  field: GiftBankField,
+  value: string | null,
+) {
+  const sb = createServerSupabase()
+  if (!sb) return { ok: false as const, error: 'supabase_missing' }
+  if (!isGiftBankField(region, field)) {
+    return { ok: false as const, error: 'invalid field' }
+  }
+  const column = giftBankColumn(region, field)
+  const next = normalizeGiftBankValue(region, field, value)
+  const { error } = await sb
+    .from('site_settings')
+    .update({ [column]: next, updated_at: new Date().toISOString() })
+    .eq('id', 1)
+  if (error) return { ok: false as const, error: error.message }
+  return { ok: true as const }
+}
+
+export async function updateGiftIban(iban: string | null) {
+  return updateGiftBankField('de', 'iban', iban)
 }
 
 export async function listAgendaEntries(options?: { fallback?: boolean }) {

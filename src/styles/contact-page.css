@@ -330,6 +330,16 @@
   margin: 0.35rem 0 0;
   font-size: 1.05rem;
   color: var(--color-ink, #1c1917);
+  overflow-wrap: anywhere;
+}
+
+.contact-gifts__qr {
+  display: block;
+  width: min(12rem, 100%);
+  height: auto;
+  margin-top: 0.35rem;
+  border-radius: 0.75rem;
+  background: #fff;
 }
 
 .contact-faq-cta {

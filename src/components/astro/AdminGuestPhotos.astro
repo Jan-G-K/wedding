@@ -1,11 +1,13 @@
 ---
 import type { Lang } from '@/lib/site'
+import { formatFileSize } from '@/lib/storage-files'
 import '@/styles/admin-md3.css'
 
 export type AdminGuestPhoto = {
   id: string
   created_at: string
   url: string
+  sizeBytes?: number
 }
 
 interface Props {
@@ -13,6 +15,9 @@ interface Props {
   lang: Lang
   photos: AdminGuestPhoto[]
   publicHref: string
+  mediaSort: 'date' | 'size'
+  sortSizeHref: string
+  sortDateHref: string
   actionError: string
   loadError: string
   selectedCountTemplate: string
@@ -23,6 +28,9 @@ const {
   lang,
   photos,
   publicHref,
+  mediaSort,
+  sortSizeHref,
+  sortDateHref,
   actionError,
   loadError,
   selectedCountTemplate,
@@ -107,7 +115,7 @@ function formatWhen(iso: string) {
           class="admin-dropzone__input"
           type="file"
           name="files"
-          accept="image/*"
+          accept="image/*,.heic,.heif,image/heic,image/heif"
           multiple
           required
           aria-label={gp.uploadFiles}
@@ -131,6 +139,15 @@ function formatWhen(iso: string) {
           <h3 class="title-medium" id="gp-library-heading">{gp.libraryTitle}</h3>
           <p class="body-medium">{gp.libraryHint}</p>
         </div>
+        <a
+          class:list={['md-btn', 'md-btn-tonal', 'label-large', mediaSort === 'size' && 'is-active']}
+          href={mediaSort === 'size' ? sortDateHref : sortSizeHref}
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">
+            {mediaSort === 'size' ? 'schedule' : 'sort'}
+          </span>
+          {mediaSort === 'size' ? gp.sortByDate : gp.sortBySize}
+        </a>
       </header>
 
       {
@@ -196,6 +213,14 @@ function formatWhen(iso: string) {
                       <strong class="title-small">{label}</strong>
                       <div class="media-meta body-small">
                         <time datetime={photo.created_at}>{when}</time>
+                        {
+                          photo.sizeBytes ? (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span>{formatFileSize(photo.sizeBytes, lang)}</span>
+                            </>
+                          ) : null
+                        }
                       </div>
                     </div>
                     <div class="entry-actions">
@@ -278,9 +303,17 @@ function formatWhen(iso: string) {
 </div>
 
 <style is:global>
-  .gp-admin {
-    display: grid;
-    gap: 1.15rem;
+  .gp-admin .admin-sheet__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .gp-admin .md-btn.is-active {
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
   }
 
   .gp-admin .banner {

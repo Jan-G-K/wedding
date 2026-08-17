@@ -260,6 +260,20 @@ export type Database = {
           wedding_timezone: string
           nav_order: unknown | null
           nav_hidden: unknown | null
+          gift_iban: string | null
+          gift_account_name: string | null
+          gift_bic: string | null
+          gift_purpose: string | null
+          gift_co_account_name: string | null
+          gift_co_bank_name: string | null
+          gift_co_account_type: string | null
+          gift_co_account_number: string | null
+          gift_co_document_type: string | null
+          gift_co_document_number: string | null
+          gift_co_phone: string | null
+          gift_co_email: string | null
+          gift_co_llave: string | null
+          gift_co_purpose: string | null
           updated_at: string
         }
         Insert: {
@@ -268,6 +282,20 @@ export type Database = {
           wedding_timezone?: string
           nav_order?: unknown | null
           nav_hidden?: unknown | null
+          gift_iban?: string | null
+          gift_account_name?: string | null
+          gift_bic?: string | null
+          gift_purpose?: string | null
+          gift_co_account_name?: string | null
+          gift_co_bank_name?: string | null
+          gift_co_account_type?: string | null
+          gift_co_account_number?: string | null
+          gift_co_document_type?: string | null
+          gift_co_document_number?: string | null
+          gift_co_phone?: string | null
+          gift_co_email?: string | null
+          gift_co_llave?: string | null
+          gift_co_purpose?: string | null
           updated_at?: string
         }
         Update: {
@@ -275,6 +303,20 @@ export type Database = {
           wedding_timezone?: string
           nav_order?: unknown | null
           nav_hidden?: unknown | null
+          gift_iban?: string | null
+          gift_account_name?: string | null
+          gift_bic?: string | null
+          gift_purpose?: string | null
+          gift_co_account_name?: string | null
+          gift_co_bank_name?: string | null
+          gift_co_account_type?: string | null
+          gift_co_account_number?: string | null
+          gift_co_document_type?: string | null
+          gift_co_document_number?: string | null
+          gift_co_phone?: string | null
+          gift_co_email?: string | null
+          gift_co_llave?: string | null
+          gift_co_purpose?: string | null
           updated_at?: string
         }
       }

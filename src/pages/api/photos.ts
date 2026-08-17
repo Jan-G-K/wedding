@@ -1,8 +1,15 @@
 import type { APIRoute } from 'astro'
 import { createServerSupabase } from '@/lib/supabase-server'
-import { prepareImageUpload } from '@/lib/image-upload'
+import { isAlbumImageFile, prepareImageUpload } from '@/lib/image-upload'
 import { isGalleryUnlocked } from '@/lib/site'
 import { getWeddingSettings } from '@/lib/site-content'
+import { isVideoFile } from '@/lib/video'
+
+function isGuestPhotoFile(value: FormDataEntryValue): value is File {
+  if (!(value instanceof File) || value.size <= 0) return false
+  if (isVideoFile(value.name, value.type)) return false
+  return isAlbumImageFile(value.name, value.type)
+}
 
 export const GET: APIRoute = async () => {
   const { weddingAt, timeZone } = await getWeddingSettings()
@@ -53,7 +60,9 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   const form = await request.formData()
-  const files = form.getAll('files').filter((f): f is File => f instanceof File && f.size > 0)
+  const files = form
+    .getAll('files')
+    .filter((f): f is File => isGuestPhotoFile(f))
 
   if (!files.length) {
     return new Response(JSON.stringify({ error: 'missing fields' }), { status: 400 })

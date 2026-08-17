@@ -64,7 +64,7 @@ export const GET: APIRoute = async ({ url }) => {
           failed = true
           detail =
             saved.error === 'supabase_unavailable'
-              ? 'Supabase ist nicht konfiguriert — Verbindung konnte nicht gespeichert werden.'
+              ? 'Supabase ist nicht konfiguriert, Verbindung konnte nicht gespeichert werden.'
               : `Speichern fehlgeschlagen: ${saved.error}. Bitte Migration spotify_connection ausführen.`
         } else {
           authorized = true

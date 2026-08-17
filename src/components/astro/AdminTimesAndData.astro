@@ -4,6 +4,21 @@ import {
   normalizeWeddingTimezone,
   WEDDING_TIMEZONE_OPTIONS,
 } from '@/lib/site-content'
+import {
+  formatCoAccountNumber,
+  formatIbanDisplay,
+  giftBankFieldValue,
+  GIFT_BANK_CO_FIELDS,
+  GIFT_BANK_DE_FIELDS,
+  GIFT_CO_ACCOUNT_TYPES,
+  GIFT_CO_DOCUMENT_TYPES,
+  GIFT_CO_QR_FIELDS,
+  type GiftBankCoField,
+  type GiftBankDeField,
+  type GiftBankField,
+  type GiftBankRegion,
+  type GiftBankSettings,
+} from '@/lib/gift-bank'
 import type { Lang, NavKey } from '@/lib/site'
 import type { Dictionary } from '@/lib/i18n'
 import '@/styles/admin-md3.css'
@@ -11,13 +26,17 @@ import '@/styles/admin-md3.css'
 interface Props {
   td: Record<string, string>
   lang: Lang
-  timesView: 'wedding' | 'agenda' | 'nav'
+  timesView: 'wedding' | 'agenda' | 'nav' | 'bank'
   weddingHref: string
   agendaHref: string
   navHref: string
+  bankHref: string
+  bankRegion: GiftBankRegion
+  bankField: GiftBankField
   weddingAtIso: string
   weddingAtLocal: string
   weddingTimezone: string
+  giftBank: GiftBankSettings
   agendaEntries: AgendaEntry[]
   navOrder: NavKey[]
   navHidden: NavKey[]
@@ -33,9 +52,13 @@ const {
   weddingHref,
   agendaHref,
   navHref,
+  bankHref,
+  bankRegion,
+  bankField,
   weddingAtIso,
   weddingAtLocal,
   weddingTimezone,
+  giftBank,
   agendaEntries,
   navOrder,
   navHidden,
@@ -83,6 +106,140 @@ function entryTime(entry: AgendaEntry) {
 function entryPlace(entry: AgendaEntry) {
   return entry.place[lang] || entry.place.en || entry.place.de || entry.place.es || ''
 }
+
+function bankPageHref(region: GiftBankRegion, field: GiftBankField) {
+  const params = new URLSearchParams(Astro.url.searchParams)
+  params.set('tab', 'timesAndData')
+  params.set('td', 'bank')
+  params.delete('ok')
+  if (region === 'co') params.delete('bank')
+  else params.set('bank', region)
+  if (field === 'name') params.delete('bf')
+  else params.set('bf', field)
+  return `${Astro.url.pathname}?${params}`
+}
+
+type BankTab = {
+  id: GiftBankField
+  href: string
+  label: string
+  fieldLabel: string
+  hint: string
+  value: string
+  preview: string
+  required?: boolean
+  input?: 'text' | 'tel' | 'email' | 'select'
+  options?: { value: string; label: string }[]
+}
+
+function previewOrEmpty(value: string) {
+  return value || td.bankEmpty || '—'
+}
+
+const deAccountTypeLabels: Record<string, string> = {
+  ahorros: td.bankCoAccountTypeAhorros,
+  corriente: td.bankCoAccountTypeCorriente,
+}
+
+const deDocumentTypeLabels: Record<string, string> = {
+  CC: td.bankCoDocumentTypeCc,
+  CE: td.bankCoDocumentTypeCe,
+  NIT: td.bankCoDocumentTypeNit,
+  PA: td.bankCoDocumentTypePa,
+}
+
+const deTabs: BankTab[] = GIFT_BANK_DE_FIELDS.map((id: GiftBankDeField) => {
+  const raw = giftBankFieldValue(giftBank, 'de', id)
+  const value = id === 'iban' && raw ? formatIbanDisplay(raw) : raw
+  const labels: Record<GiftBankDeField, { label: string; fieldLabel: string; hint: string }> = {
+    name: { label: td.bankTabName, fieldLabel: td.bankNameLabel, hint: td.bankNameHint },
+    iban: { label: td.bankTabIban, fieldLabel: td.bankIbanLabel, hint: td.bankIbanHint },
+    bic: { label: td.bankTabBic, fieldLabel: td.bankBicLabel, hint: td.bankBicHint },
+    purpose: { label: td.bankTabPurpose, fieldLabel: td.bankPurposeLabel, hint: td.bankPurposeHint },
+  }
+  return {
+    id,
+    href: bankPageHref('de', id),
+    ...labels[id],
+    value,
+    preview: previewOrEmpty(value),
+  }
+})
+
+const coTabs: BankTab[] = GIFT_BANK_CO_FIELDS.map((id: GiftBankCoField) => {
+  const raw = giftBankFieldValue(giftBank, 'co', id)
+  const labels: Record<GiftBankCoField, { label: string; fieldLabel: string; hint: string }> = {
+    name: { label: td.bankCoTabName, fieldLabel: td.bankCoNameLabel, hint: td.bankCoNameHint },
+    bankName: {
+      label: td.bankCoTabBankName,
+      fieldLabel: td.bankCoBankNameLabel,
+      hint: td.bankCoBankNameHint,
+    },
+    accountType: {
+      label: td.bankCoTabAccountType,
+      fieldLabel: td.bankCoAccountTypeLabel,
+      hint: td.bankCoAccountTypeHint,
+    },
+    accountNumber: {
+      label: td.bankCoTabAccountNumber,
+      fieldLabel: td.bankCoAccountNumberLabel,
+      hint: td.bankCoAccountNumberHint,
+    },
+    documentType: {
+      label: td.bankCoTabDocumentType,
+      fieldLabel: td.bankCoDocumentTypeLabel,
+      hint: td.bankCoDocumentTypeHint,
+    },
+    documentNumber: {
+      label: td.bankCoTabDocumentNumber,
+      fieldLabel: td.bankCoDocumentNumberLabel,
+      hint: td.bankCoDocumentNumberHint,
+    },
+    phone: { label: td.bankCoTabPhone, fieldLabel: td.bankCoPhoneLabel, hint: td.bankCoPhoneHint },
+    email: { label: td.bankCoTabEmail, fieldLabel: td.bankCoEmailLabel, hint: td.bankCoEmailHint },
+    llave: { label: td.bankCoTabLlave, fieldLabel: td.bankCoLlaveLabel, hint: td.bankCoLlaveHint },
+    purpose: {
+      label: td.bankCoTabPurpose,
+      fieldLabel: td.bankCoPurposeLabel,
+      hint: td.bankCoPurposeHint,
+    },
+  }
+  let preview = raw
+  if (id === 'accountType') preview = deAccountTypeLabels[raw] || raw
+  if (id === 'documentType') preview = deDocumentTypeLabels[raw] || raw
+  if (id === 'accountNumber' && raw) preview = formatCoAccountNumber(raw)
+  const tab: BankTab = {
+    id,
+    href: bankPageHref('co', id),
+    ...labels[id],
+    value: raw,
+    preview: previewOrEmpty(preview),
+    required: (GIFT_CO_QR_FIELDS as readonly string[]).includes(id),
+  }
+  if (id === 'accountType') {
+    tab.input = 'select'
+    tab.options = GIFT_CO_ACCOUNT_TYPES.map((value) => ({
+      value,
+      label: deAccountTypeLabels[value],
+    }))
+  } else if (id === 'documentType') {
+    tab.input = 'select'
+    tab.options = GIFT_CO_DOCUMENT_TYPES.map((value) => ({
+      value,
+      label: deDocumentTypeLabels[value],
+    }))
+  } else if (id === 'phone') {
+    tab.input = 'tel'
+  } else if (id === 'email') {
+    tab.input = 'email'
+  }
+  return tab
+})
+
+const bankTabs = bankRegion === 'de' ? deTabs : coTabs
+const activeBank = bankTabs.find((tab) => tab.id === bankField) || bankTabs[0]
+const regionLabel = bankRegion === 'de' ? td.bankRegionDe : td.bankRegionCo
+const regionHint = bankRegion === 'de' ? td.bankHintUnused : td.bankHint
 ---
 
 <div class="td">
@@ -131,6 +288,15 @@ function entryPlace(entry: AgendaEntry) {
       >
         <span class="material-symbols-outlined" aria-hidden="true">swap_vert</span>
         <span class="td-tabs__label">{td.tabNav}</span>
+      </a>
+      <a
+        class:list={['td-tabs__btn', 'label-large', timesView === 'bank' && 'is-active']}
+        href={bankHref}
+        role="tab"
+        aria-selected={timesView === 'bank'}
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">account_balance</span>
+        <span class="td-tabs__label">{td.tabBank}</span>
       </a>
     </nav>
   </header>
@@ -587,6 +753,129 @@ function entryPlace(entry: AgendaEntry) {
           </ol>
         )}
       </section>
+    ) : timesView === 'bank' ? (
+      <section class="td-view" aria-labelledby="td-bank-heading">
+        <nav class="td-crumb" aria-label={td.tabBank}>
+          <span>{td.title}</span>
+          <span aria-hidden="true">/</span>
+          <a href={bankHref}>{td.tabBank}</a>
+          <span aria-hidden="true">/</span>
+          <a href={bankPageHref(bankRegion, 'name')}>{regionLabel}</a>
+          <span aria-hidden="true">/</span>
+          <strong>{activeBank.label}</strong>
+        </nav>
+
+        <nav class="td-region-tabs" role="tablist" aria-label={td.bankTitle}>
+          <a
+            class:list={['td-region-tabs__btn', 'label-large', bankRegion === 'co' && 'is-active']}
+            href={bankPageHref('co', 'name')}
+            role="tab"
+            aria-selected={bankRegion === 'co'}
+          >
+            {td.bankRegionCo}
+          </a>
+          <a
+            class:list={['td-region-tabs__btn', 'label-large', bankRegion === 'de' && 'is-active']}
+            href={bankPageHref('de', 'name')}
+            role="tab"
+            aria-selected={bankRegion === 'de'}
+          >
+            {td.bankRegionDe}
+            <span class="td-region-tabs__badge label-small">{td.bankUnused}</span>
+          </a>
+        </nav>
+
+        <nav class="td-subtabs td-subtabs--bank" role="tablist" aria-label={regionLabel}>
+          {bankTabs.map((tab) => (
+            <a
+              class:list={['td-subtabs__btn', 'td-subtabs__btn--value', tab.id === activeBank.id && 'is-active']}
+              href={tab.href}
+              role="tab"
+              aria-selected={tab.id === activeBank.id}
+            >
+              <span class="td-subtabs__name label-large">
+                {tab.label}
+                {tab.required && (
+                  <span class="td-req" aria-hidden="true">*</span>
+                )}
+              </span>
+              <span class="td-subtabs__value body-small">{tab.preview}</span>
+            </a>
+          ))}
+        </nav>
+
+        <article class="panel td-sheet">
+          <header class="td-sheet__head">
+            <div>
+              <h3 class="title-medium" id="td-bank-heading">
+                {activeBank.fieldLabel}
+                {activeBank.required && (
+                  <span class="td-req" aria-hidden="true">*</span>
+                )}
+              </h3>
+              <p class="body-medium td-muted">{activeBank.hint}</p>
+            </div>
+          </header>
+
+          <form method="POST" class="td-sheet__form">
+            <input type="hidden" name="intent" value="bank_save" />
+            <input type="hidden" name="bank_region" value={bankRegion} />
+            <input type="hidden" name="bank_field" value={activeBank.id} />
+
+            {
+              activeBank.input === 'select' ? (
+                <label class="m3-field m3-field--filled m3-field--select" for="gift-bank-value">
+                  <select
+                    class="m3-field__control"
+                    id="gift-bank-value"
+                    name="gift_value"
+                    aria-required={activeBank.required}
+                  >
+                    <option value="">{td.bankEmpty}</option>
+                    {(activeBank.options || []).map((option) => (
+                      <option value={option.value} selected={option.value === activeBank.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                  <span class="m3-field__label">
+                    {activeBank.fieldLabel}
+                    {activeBank.required && <span class="td-req" aria-hidden="true">*</span>}
+                  </span>
+                  <span class="m3-field__active" aria-hidden="true" />
+                </label>
+              ) : (
+                <label class="m3-field m3-field--filled" for="gift-bank-value">
+                  <input
+                    class="m3-field__control"
+                    id="gift-bank-value"
+                    name="gift_value"
+                    type={activeBank.input || 'text'}
+                    value={activeBank.value}
+                    autocomplete="off"
+                    spellcheck="false"
+                    placeholder=" "
+                    aria-required={activeBank.required}
+                  />
+                  <span class="m3-field__label">
+                    {activeBank.fieldLabel}
+                    {activeBank.required && <span class="td-req" aria-hidden="true">*</span>}
+                  </span>
+                  <span class="m3-field__active" aria-hidden="true" />
+                </label>
+              )
+            }
+            <p class="m3-field__support body-small">{regionHint}</p>
+
+            <div class="td-actions">
+              <button class="md-btn md-btn-filled label-large" type="submit">
+                <span class="material-symbols-outlined" aria-hidden="true">save</span>
+                {td.saveBank}
+              </button>
+            </div>
+          </form>
+        </article>
+      </section>
     ) : (
       <section class="td-view" aria-labelledby="td-nav-heading">
         <header class="td-sheet__head">
@@ -878,6 +1167,129 @@ function entryPlace(entry: AgendaEntry) {
   .td-tabs__btn.is-active .td-tabs__badge {
     background: color-mix(in srgb, var(--md-sys-color-primary) 22%, transparent);
     color: var(--md-sys-color-primary);
+  }
+
+  .td-crumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: 0.88rem;
+  }
+
+  .td-crumb a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .td-crumb a:hover {
+    color: var(--md-sys-color-primary);
+  }
+
+  .td-crumb strong {
+    color: var(--md-sys-color-on-surface);
+    font-weight: 600;
+  }
+
+  .td-region-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .td-region-tabs__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.4rem;
+    padding: 0.35rem 0.95rem;
+    border-radius: var(--md-shape-corner-full);
+    color: var(--md-sys-color-on-surface-variant);
+    text-decoration: none;
+    background: color-mix(in srgb, var(--md-sys-color-surface) 70%, var(--md-sys-color-surface-container-highest));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-outline-variant) 55%, transparent);
+  }
+
+  .td-region-tabs__btn:hover {
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .td-region-tabs__btn.is-active {
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    font-weight: 600;
+    box-shadow: none;
+  }
+
+  .td-region-tabs__badge {
+    padding: 0.05rem 0.4rem;
+    border-radius: var(--md-shape-corner-full);
+    background: color-mix(in srgb, currentColor 14%, transparent);
+  }
+
+  .td-subtabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .td-subtabs__btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.15rem;
+    padding: 0.3rem 0.85rem;
+    border-radius: var(--md-shape-corner-full);
+    color: var(--md-sys-color-on-surface-variant);
+    text-decoration: none;
+    background: color-mix(in srgb, var(--md-sys-color-surface) 70%, var(--md-sys-color-surface-container-highest));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-outline-variant) 55%, transparent);
+  }
+
+  .td-subtabs__btn:hover {
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .td-subtabs__btn.is-active {
+    background: var(--md-sys-color-secondary-container);
+    color: var(--md-sys-color-on-secondary-container);
+    font-weight: 600;
+    box-shadow: none;
+  }
+
+  .td-subtabs--bank {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+    gap: 0.45rem;
+  }
+
+  .td-subtabs__btn--value {
+    display: grid;
+    gap: 0.15rem;
+    align-content: start;
+    min-height: 3.6rem;
+    padding: 0.65rem 0.85rem;
+    border-radius: var(--md-shape-corner-large, 0.9rem);
+  }
+
+  .td-subtabs__name {
+    color: inherit;
+  }
+
+  .td-req {
+    margin-inline-start: 0.15rem;
+    color: var(--md-sys-color-error, #b3261e);
+    font-weight: 700;
+  }
+
+  .td-subtabs__value {
+    color: inherit;
+    opacity: 0.78;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
   }
 
   .td-view {

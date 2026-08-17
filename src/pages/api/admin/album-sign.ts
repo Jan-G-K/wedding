@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro'
 import { isAdminRequest } from '@/lib/admin-auth'
 import { sanitizeAlbumFilename } from '@/lib/album'
+import { isAlbumImageFile, resolveImageContentType } from '@/lib/image-upload'
 import { createServerSupabase } from '@/lib/supabase-server'
 import { isVideoFile, resolveVideoContentType } from '@/lib/video'
 
@@ -21,13 +22,19 @@ export const POST: APIRoute = async ({ request }) => {
     return new Response(JSON.stringify({ error: 'invalid json' }), { status: 400 })
   }
 
-  const filename = sanitizeAlbumFilename(String(body.filename || 'video.mp4'))
-  const contentType = resolveVideoContentType(filename, body.contentType)
-  if (!isVideoFile(filename, contentType)) {
-    return new Response(JSON.stringify({ error: 'not a video' }), { status: 400 })
+  const rawName = String(body.filename || '')
+  const filename = sanitizeAlbumFilename(rawName || 'upload.bin')
+  const video = isVideoFile(filename, body.contentType)
+  const image = !video && isAlbumImageFile(filename, body.contentType || '')
+  if (!video && !image) {
+    return new Response(JSON.stringify({ error: 'unsupported file' }), { status: 400 })
   }
 
-  const path = `album/${Date.now()}-${filename}`
+  const mediaType = video ? 'video' : 'image'
+  const contentType = video
+    ? resolveVideoContentType(filename, body.contentType)
+    : resolveImageContentType(filename, body.contentType)
+  const path = `album/${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${filename}`
   const { data, error } = await supabase.storage
     .from('wedding-photos')
     .createSignedUploadUrl(path)
@@ -42,6 +49,7 @@ export const POST: APIRoute = async ({ request }) => {
       token: data.token,
       signedUrl: data.signedUrl,
       contentType,
+      mediaType,
     }),
     { status: 200, headers: { 'Content-Type': 'application/json' } },
   )

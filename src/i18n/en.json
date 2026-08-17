@@ -1,11 +1,11 @@
 {
   "meta": {
     "siteName": "Jan & Mafe",
-    "description": "Two cultures. One celebration — 26 December 2026 in Barranquilla, Colombia.",
+    "description": "Two cultures. One celebration, 26 December 2026 in Barranquilla, Colombia.",
     "share": {
       "home": {
         "title": "Jan & Mafe",
-        "description": "Two cultures. One celebration — 26 December 2026 in Barranquilla, Colombia."
+        "description": "Two cultures. One celebration, 26 December 2026 in Barranquilla, Colombia."
       },
       "invitation": {
         "title": "You're invited · Jan & Mafe",
@@ -13,7 +13,7 @@
       },
       "story": {
         "title": "Our Story · Jan & Mafe",
-        "description": "Two worlds, one love — how Germany and Colombia brought us together."
+        "description": "Two worlds, one love, how Germany and Colombia brought us together."
       },
       "location": {
         "title": "Location · Jan & Mafe",
@@ -25,7 +25,7 @@
       },
       "guestbook": {
         "title": "Guestbook · Jan & Mafe",
-        "description": "Leave a public guestbook entry — visible to all guests after we approve it."
+        "description": "Leave a public guestbook entry, visible to all guests after we approve it."
       },
       "songWishes": {
         "title": "Song wishes · Jan & Mafe",
@@ -33,11 +33,11 @@
       },
       "gallery": {
         "title": "Gallery · Jan & Mafe",
-        "description": "Photos from our journey — and from the celebration to come."
+        "description": "Photos from our journey, and from the celebration to come."
       },
       "weddingPhotos": {
         "title": "Wedding photos · Jan & Mafe",
-        "description": "Guest photos from our wedding day — available to upload and browse after the celebration."
+        "description": "Guest photos from our wedding day, available to upload and browse after the celebration."
       },
       "party": {
         "title": "Witnesses · Jan & Mafe",
@@ -49,7 +49,7 @@
       },
       "contact": {
         "title": "Contact · Jan & Mafe",
-        "description": "A private message directly to Mafe and Jan — it won’t appear on the website."
+        "description": "A private message directly to Mafe and Jan, it won’t appear on the website."
       }
     }
   },
@@ -95,7 +95,7 @@
     "receptionTime": "from about 8:00 PM",
     "dressTitle": "Dress code",
     "dress": "Elegant",
-    "message": "Join us as we celebrate our love across cultures — German roots and Colombian soul — with family and friends from near and far.",
+    "message": "Join us as we celebrate our love across cultures, German roots and Colombian soul, with family and friends from near and far.",
     "giftsTitle": "Gifts",
     "giftsBody": "Your presence is the greatest gift. If you wish to give something more, you will find details on our wedding website.",
     "moreOnWebsite": "You’ll find more details about the venues, schedule, and everything else on our wedding website.",
@@ -104,14 +104,14 @@
     "closingText": "Love is patient, love is kind. It does not envy, it does not boast, it is not proud. Love never fails. But where there are prophecies, they will cease; where there are tongues, they will be stilled; where there is knowledge, it will pass away.",
     "closingRef": "1 Corinthians 13:4, 8 (NIV)",
     "cta": "Open wedding website",
-    "rsvpHint": "Open the seal to RSVP — only through this personal link.",
+    "rsvpHint": "Open the seal to RSVP, only through this personal link.",
     "addressedTo": "For",
     "partySize": "Invitation for up to {count} guests",
     "rsvpOpen": "Send reply",
     "rsvpOpenUpdate": "Change reply",
     "rsvpClose": "Close",
     "rsvpStatusDone": "Your RSVP is with us",
-    "farAwayMessage": "We know you come from another continent and that planning this trip may not be easy — still, it would mean the world to have you with us. If you cannot make it, please know you travel with us in our hearts. We will also celebrate another wedding in Germany in the middle to end of 2027 — you are warmly welcome to join us there if you can. An invitation will follow in 2027."
+    "farAwayMessage": "We know you come from another continent and that planning this trip may not be easy, still, it would mean the world to have you with us. If you cannot make it, please know you travel with us in our hearts. We will also celebrate another wedding in Germany in the middle to end of 2027, you are warmly welcome to join us there if you can. An invitation will follow in 2027."
   },
   "invitation2": {
     "passportTitleEs": "Pasaporte del Amor",
@@ -126,7 +126,7 @@
     "passengersOf": "Issued for {names}",
     "partySize": "Seats reserved: up to {count}",
     "farAwayTitle": "Long-haul boarding pass",
-    "farAwayMessage": "We know you come from another continent and that planning this trip may not be easy — still, it would mean the world to have you with us. If you cannot make it, please know you travel with us in our hearts. We will also celebrate another wedding in Germany in the middle to end of 2027 — you are warmly welcome to join us there if you can. An invitation will follow in 2027.",
+    "farAwayMessage": "We know you come from another continent and that planning this trip may not be easy, still, it would mean the world to have you with us. If you cannot make it, please know you travel with us in our hearts. We will also celebrate another wedding in Germany in the middle to end of 2027, you are warmly welcome to join us there if you can. An invitation will follow in 2027.",
     "verseTitleEs": "Palabras para este viaje",
     "verseTitleDe": "Worte für diese Reise",
     "verseScriptureLabel": "Holy Scripture",
@@ -157,7 +157,7 @@
     "giftsTitleEs": "Regalos",
     "giftsTitleDe": "Geschenk",
     "giftsBody": "Your presence is the greatest gift. If you wish to give something more, you will find details on our {website}.",
-    "giftsMaterialNote": "Please avoid material gifts if you can — we live in Germany, and shipping or transporting packages can quickly become difficult or expensive.",
+    "giftsMaterialNote": "Please avoid material gifts if you can, we live in Germany, and shipping or transporting packages can quickly become difficult or expensive.",
     "zusageQuick": "Reply",
     "zusageQuickHint": "Respond now",
     "closingTitleEs": "Palabras para nuestro camino",
@@ -166,18 +166,18 @@
     "closingText": "Love is patient, love is kind. It does not envy, it does not boast, it is not proud. Love never fails. But where there are prophecies, they will cease; where there are tongues, they will be stilled; where there is knowledge, it will pass away.",
     "journeyTitleEs": "Nuestro viaje",
     "journeyTitleDe": "Unsere Reise",
-    "journeyText": "Once she crossed the ocean alone — from Colombia to Germany, following the quiet call of love. Now we return together, hand in hand, to begin the most beautiful journey of our lives.",
+    "journeyText": "Once she crossed the ocean alone, from Colombia to Germany, following the quiet call of love. Now we return together, hand in hand, to begin the most beautiful journey of our lives.",
     "journeyVerse": "Though one may be overpowered, two can defend themselves. A cord of three strands is not quickly broken.",
     "journeyRef": "Ecclesiastes 4:12 (NIV)",
     "journeyColombia": "Colombia",
     "journeyBarranquilla": "Barranquilla",
     "journeyGermany": "Germany",
     "journeySaarland": "Saarland",
-    "rsvpHint": "Stamp your passport — open the seal to RSVP on this personal link only.",
+    "rsvpHint": "Stamp your passport, open the seal to RSVP on this personal link only.",
     "cta": "Open wedding website",
     "visaStamp": "Valid for one celebration",
     "exportPdf": "Export PDF",
-    "exportPdfHint": "Opens a print view — choose “Save as PDF”. Paper size is set automatically to fit the invitation.",
+    "exportPdfHint": "Opens a print view, choose “Save as PDF”. Paper size is set automatically to fit the invitation.",
     "printPdf": "Print / Save as PDF",
     "backToInvitation": "Back to invitation",
     "linksTitleEs": "Enlaces",
@@ -201,7 +201,7 @@
     "seconds": "Seconds",
     "welcomeEyebrow": "With love",
     "welcomeTitle": "Welcome",
-    "welcomeBody": "We are so happy to celebrate with you. Our wedding brings together German and Colombian traditions — and the people we love from both worlds.",
+    "welcomeBody": "We are so happy to celebrate with you. Our wedding brings together German and Colombian traditions, and the people we love from both worlds.",
     "quickTitle": "Explore",
     "cards": {
       "rsvp": {
@@ -226,31 +226,31 @@
       },
       "gallery": {
         "title": "Gallery",
-        "body": "Photos from the day — and yours later."
+        "body": "Photos from the day, and yours later."
       }
     },
     "locationPreviewTitle": "Where we'll celebrate",
     "locationPreviewBody": "Ceremony at Iglesia de Fé y Adoración, then the party at Salón de Eventos Las Trinitarias.",
     "locationPreviewCta": "See full details",
     "rsvpBannerTitle": "Will you be there?",
-    "rsvpBannerBody": "Please confirm via the personal link in your invitation. If sending the RSVP digitally doesn’t work for you, just contact us personally — we’ll gladly record it for you.",
+    "rsvpBannerBody": "Please confirm via the personal link in your invitation. If sending the RSVP digitally doesn’t work for you, just contact us personally, we’ll gladly record it for you.",
     "rsvpBannerCta": "Go to Contact"
   },
   "songWishes": {
     "eyebrow": "For the dance floor",
     "title": "Song wishes",
-    "subtitle": "Share a song that belongs on our wedding night — we’ll keep adding to the playlist as wishes come in.",
+    "subtitle": "Share a song that belongs on our wedding night, we’ll keep adding to the playlist as wishes come in.",
     "playlistTitle": "Wedding playlist",
     "playlistBody": "Your picks are added to “{playlist}”. Songs can only be added, never removed.",
     "listenTitle": "Our playlist",
-    "listenHint": "Listen along as the evening takes shape — open it in Spotify whenever you like.",
+    "listenHint": "Listen along as the evening takes shape, open it in Spotify whenever you like.",
     "addTitle": "Leave a song",
     "addHint": "Search for a title or artist, select your favourites, then add them in one step.",
     "search": "Search Spotify",
     "searchPlaceholder": "Song or artist…",
     "searching": "Searching…",
     "noResults": "No tracks found. Try another search.",
-    "idleHint": "Begin with a song title or artist — two characters are enough.",
+    "idleHint": "Begin with a song title or artist, two characters are enough.",
     "add": "Add",
     "adding": "Adding…",
     "added": "Added to the playlist",
@@ -266,9 +266,9 @@
   },
   "story": {
     "title": "Our Story",
-    "subtitle": "The paths love showed us — and the ones still ahead",
+    "subtitle": "The paths love showed us, and the ones still ahead",
     "prologueLabel": "Once upon a time",
-    "prologue": "Some love stories begin with fireworks. Theirs began with courage, a quiet pond, and a hand that was a little too warm — and somehow exactly right.",
+    "prologue": "Some love stories begin with fireworks. Theirs began with courage, a quiet pond, and a hand that was a little too warm, and somehow exactly right.",
     "worlds": {
       "leftCity": "Barranquilla",
       "leftCountry": "Colombia",
@@ -276,16 +276,16 @@
       "rightCity": "Neunkirchen",
       "rightCountry": "Germany",
       "rightDate": "08.04.1997",
-      "caption": "An ocean apart, born only three months between them — as if the world had already begun writing the same sentence in two languages."
+      "caption": "An ocean apart, born only three months between them, as if the world had already begun writing the same sentence in two languages."
     },
     "mafe": {
       "eyebrow": "Chapter I · Mafe",
       "title": "The girl from the city of color",
       "meta": "Barranquilla · oldest sister · nurse · dreamer",
       "paragraphs": [
-        "She was born on the 9th of January, 1997, in Barranquilla — a city that hums with heat, family, and color. There she grew up as the oldest daughter, with one younger sister looking up to her, in a home that felt as warm as the Caribbean air.",
-        "Colombia was where she learned, studied, and became herself. It was — and remains — her homeland: the kind of place that feels a little enchanted, like a living song of family and belonging. That is why she wants to marry there — in the country that shaped her and will always be home.",
-        "And then came the bravest chapter yet: she left everything behind and crossed an ocean to Germany, carrying little more than hope. In a new country she began again as a nurse — work she still does with the same steady heart — never knowing that destiny was already redrawing the map."
+        "She was born on the 9th of January, 1997, in Barranquilla, a city that hums with heat, family, and color. There she grew up as the oldest daughter, with one younger sister looking up to her, in a home that felt as warm as the Caribbean air.",
+        "Colombia was where she learned, studied, and became herself. It was, and remains, her homeland: the kind of place that feels a little enchanted, like a living song of family and belonging. That is why she wants to marry there, in the country that shaped her and will always be home.",
+        "And then came the bravest chapter yet: she left everything behind and crossed an ocean to Germany, carrying little more than hope. In a new country she began again as a nurse, work she still does with the same steady heart, never knowing that destiny was already redrawing the map."
       ]
     },
     "jan": {
@@ -293,24 +293,24 @@
       "title": "The boy who learned to change his own sky",
       "meta": "Neunkirchen · youngest sibling · falconer · software developer",
       "paragraphs": [
-        "Only three months later, on the 8th of April, 1997, he was born in Neunkirchen. He grew up as the youngest — with an older brother and an older sister — learning early how to find his own path in a busy house.",
+        "Only three months later, on the 8th of April, 1997, he was born in Neunkirchen. He grew up as the youngest, with an older brother and an older sister, learning early how to find his own path in a busy house.",
         "He went to school there, trained in retail, and for many years worked as a falconer in zoos and wildlife parks: patience, trust, and a quiet bond with wild things. Then he chose a new horizon. He returned late to finish his Abitur, studied, and stepped into a different kind of craft.",
-        "Today he builds software at a renowned company in St. Ingbert — proof that it is never too late to bravely begin again."
+        "Today he builds software at a renowned company in St. Ingbert, proof that it is never too late to bravely begin again."
       ]
     },
     "meeting": {
       "eyebrow": "Chapter III",
       "title": "When two stories finally shared a page",
       "paragraphs": [
-        "In Germany their paths crossed — almost casually, the way the most important miracles often do. She had arrived with courage; he had arrived with a life already rewritten once. Neither knew the other was exactly the person they had been missing.",
-        "Their first date led them to Ottweiler, beside a quiet pond. The evening lay soft over the water, and with every shared step, with every laugh between the words, the world around them grew a little quieter. When he finally reached for her hand, it was no grand performance — only a quiet, brave asking. She felt how warm and a little sweaty his hand was, and smiled to herself: not the gesture from a fairy-tale film, but something real, human — and somehow more magical because of it. In that moment they both knew, without saying it aloud, that this evening would not be a goodbye.",
-        "Walks became cinema nights, dinners, minigolf, and all the ordinary magic of two people choosing each other again and again — until the 3rd of August, 2024, when they officially became a couple. Since then they have known highs and lows. Their love was never only an easy feeling — it was the choice to stay by each other's side."
+        "In Germany their paths crossed, almost casually, the way the most important miracles often do. She had arrived with courage; he had arrived with a life already rewritten once. Neither knew the other was exactly the person they had been missing.",
+        "Their first date led them to Ottweiler, beside a quiet pond. The evening lay soft over the water, and with every shared step, with every laugh between the words, the world around them grew a little quieter. When he finally reached for her hand, it was no grand performance, only a quiet, brave asking. She felt how warm and a little sweaty his hand was, and smiled to herself: not the gesture from a fairy-tale film, but something real, human, and somehow more magical because of it. In that moment they both knew, without saying it aloud, that this evening would not be a goodbye.",
+        "Walks became cinema nights, dinners, minigolf, and all the ordinary magic of two people choosing each other again and again, until the 3rd of August, 2024, when they officially became a couple. Since then they have known highs and lows. Their love was never only an easy feeling, it was the choice to stay by each other's side."
       ]
     },
     "travels": {
       "eyebrow": "Interlude",
       "title": "Wherever the heart led them",
-      "intro": "But their story longed to keep turning the page — like a fairy tale with chapters still waiting. They traveled near and far, across islands and boulevards, through mountains and quiet streets, and everywhere they carried the same soft light with them: laughter above the clouds, hands finding each other on unfamiliar bridges, and evenings when the world grew quiet and seemed to breathe only for them. Every place gave them a new piece of magic — sun on their skin, stars over new rooftops, and the sweet certainty that the greatest adventure was never the journey itself, but the hand they held along the way.",
+      "intro": "But their story longed to keep turning the page, like a fairy tale with chapters still waiting. They traveled near and far, across islands and boulevards, through mountains and quiet streets, and everywhere they carried the same soft light with them: laughter above the clouds, hands finding each other on unfamiliar bridges, and evenings when the world grew quiet and seemed to breathe only for them. Every place gave them a new piece of magic, sun on their skin, stars over new rooftops, and the sweet certainty that the greatest adventure was never the journey itself, but the hand they held along the way.",
       "places": [
         "Gran Canaria",
         "Amsterdam",
@@ -328,16 +328,16 @@
       "title": "The castle, the surprise, the question",
       "castle": "Disneyland Paris · Sleeping Beauty Castle",
       "paragraphs": [
-        "After all their journeys together, he wanted to give her one that was not only a destination, but the beginning of their beautiful fairy tale. For their second anniversary as a couple he planned everything in secret — and she climbed into the car without knowing. More than five hours later, Paris opened before them; yet the true gift still waited beyond it. For four days, her childhood dream unfolded — Disneyland, for a woman who had always loved Disney with all her heart.",
-        "Because her family lives so far away, he did not want her to meet that magic alone — so he brought his family to her, that love could stand where home would otherwise be missing. When they stood before Sleeping Beauty Castle, she suddenly discovered his family waiting in the warm light of the towers. Overjoyed and beside herself, she greeted them all — and when she turned around, Jan was already kneeling before the castle, asking for her hand. No loud performance, only a soft miracle: as if that very place had been waiting years for this one moment.",
+        "After all their journeys together, he wanted to give her one that was not only a destination, but the beginning of their beautiful fairy tale. For their second anniversary as a couple he planned everything in secret, and she climbed into the car without knowing. More than five hours later, Paris opened before them; yet the true gift still waited beyond it. For four days, her childhood dream unfolded, Disneyland, for a woman who had always loved Disney with all her heart.",
+        "Because her family lives so far away, he did not want her to meet that magic alone, so he brought his family to her, that love could stand where home would otherwise be missing. When they stood before Sleeping Beauty Castle, she suddenly discovered his family waiting in the warm light of the towers. Overjoyed and beside herself, she greeted them all, and when she turned around, Jan was already kneeling before the castle, asking for her hand. No loud performance, only a soft miracle: as if that very place had been waiting years for this one moment.",
         "What followed were days full of wonder with his mother, his father, his sister, and his nephew: rides and sparks in the evening sky, laughter between parades, and the sweet certainty that family can also be something you give.",
-        "And because she said yes, their fairy tale now finds its next chapter — not only as a memory of days in the park, but here, among the people who love them, in the homeland she never stopped carrying in her heart."
+        "And because she said yes, their fairy tale now finds its next chapter, not only as a memory of days in the park, but here, among the people who love them, in the homeland she never stopped carrying in her heart."
       ]
     },
-    "epilogue": "Two countries, two cultures — and a love that crossed the ocean. From a warm hand by a quiet pond to a yes at the foot of a castle: this is the beginning of their shared fairy tale — hopefully a long one. And it is this beginning they now celebrate here together with you.",
+    "epilogue": "Two countries, two cultures, and a love that crossed the ocean. From a warm hand by a quiet pond to a yes at the foot of a castle: this is the beginning of their shared fairy tale, hopefully a long one. And it is this beginning they now celebrate here together with you.",
     "galleryEyebrow": "Photo album",
     "galleryTitle": "Moments from our story",
-    "galleryBody": "Every journey, every shared evening, and every smile in passing left its mark — light on our skin, stars over unfamiliar rooftops, and the quiet seconds in between when the world seemed to belong only to us. Here we gather those pictures: memories of a love that grew along the way and, with every step, became a little more like a fairy tale.",
+    "galleryBody": "Every journey, every shared evening, and every smile in passing left its mark, light on our skin, stars over unfamiliar rooftops, and the quiet seconds in between when the world seemed to belong only to us. Here we gather those pictures: memories of a love that grew along the way and, with every step, became a little more like a fairy tale.",
     "galleryCta": "Open photo gallery"
   },
   "album": {
@@ -358,16 +358,16 @@
     "dayTitle": "Wedding day timeline",
     "directions": "Open in Google Maps",
     "mapsTitle": "Directions",
-    "mapsHint": "Small maps for orientation only — tap a link for full navigation.",
+    "mapsHint": "Small maps for orientation only, tap a link for full navigation.",
     "travelTitle": "Getting there",
-    "travelBody": "Barranquilla is reachable via Ernesto Cortissoz International Airport (BAQ). Both venues are in Norte Centro Histórico and only a short ride apart — taxis and ride-hailing apps work well.",
-    "travelHint": "Please note that everyone is responsible for arranging their own way to the venues. If you need help organizing a ride — or if you can offer seats between the church and the celebration — please contact us as early as possible so we can coordinate.",
+    "travelBody": "Barranquilla is reachable via Ernesto Cortissoz International Airport (BAQ). Both venues are in Norte Centro Histórico and only a short ride apart, taxis and ride-hailing apps work well.",
+    "travelHint": "Please note that everyone is responsible for arranging their own way to the venues. If you need help organizing a ride, or if you can offer seats between the church and the celebration, please contact us as early as possible so we can coordinate.",
     "playlistTitle": "Wedding playlist",
     "playlistBody": "Search Spotify and add a song to “{playlist}”. Songs can only be added, not removed.",
     "events": {
       "proposal": {
         "title": "Proposal",
-        "note": "Please arrive a little early so we can begin together at 7:00 PM."
+        "note": "Please arrive a little early so we can begin together at 6:00 PM."
       },
       "party": {
         "title": "Celebration",
@@ -375,7 +375,7 @@
         "until": "Until 02:00"
       },
       "home": {
-        "title": "Venue closes — thank you for celebrating with us"
+        "title": "Venue closes, thank you for celebrating with us"
       }
     }
   },
@@ -385,20 +385,20 @@
     "bestMan": {
       "role": "Best man",
       "name": "Best Man",
-      "bio": "A lifelong friend who has been there for every chapter — and who somehow always knows the right toast.",
+      "bio": "A lifelong friend who has been there for every chapter, and who somehow always knows the right toast.",
       "fact": "Fun fact: Speaks three languages and still can't dance on beat."
     },
     "maid": {
       "role": "Maid of honor",
       "name": "Maid of Honor",
-      "bio": "Sister in spirit — the one who planned half the surprises and kept every secret.",
+      "bio": "Sister in spirit, the one who planned half the surprises and kept every secret.",
       "fact": "Fun fact: Will almost certainly cry before anyone else."
     }
   },
   "guestbook": {
     "title": "Guestbook",
     "eyebrow": "Public notes",
-    "subtitle": "Leave an entry in our guestbook — a wish, a memory, or simply hello. Other guests can read it here.",
+    "subtitle": "Leave an entry in our guestbook, a wish, a memory, or simply hello. Other guests can read it here.",
     "moderationNote": "Entries appear on this page once we approve them.",
     "commentsTitle": "Sign the guestbook",
     "messagesListEyebrow": "Visible to everyone",
@@ -406,7 +406,7 @@
     "messagesListIntro": "Approved entries are shown here on the page.",
     "showMore": "Show {count} more",
     "showing": "{shown} of {total} entries",
-    "contactHint": "Just a private question for us — not for the page?",
+    "contactHint": "Just a private question for us, not for the page?",
     "contactLink": "Message us on Contact",
     "songsTitle": "Song wishes",
     "spotifyTitle": "Our Wedding playlist",
@@ -426,13 +426,13 @@
     "empty": "No entries yet. Be the first!",
     "form": {
       "badge": "Public · on this page",
-      "intro": "Your text will appear here in the guestbook — after we approve it. This is not a private message to us.",
+      "intro": "Your text will appear here in the guestbook, after we approve it. This is not a private message to us.",
       "expand": "Open form",
       "collapse": "Close form",
       "name": "Your name",
       "message": "Your guestbook entry",
       "advancedToggle": "Advanced design",
-      "advancedHint": "Optional — pick a color, frame, font, and layout. The default stays simple.",
+      "advancedHint": "Optional, pick a color, frame, font, and layout. The default stays simple.",
       "themeLabel": "Color",
       "frameLabel": "Frame",
       "fontLabel": "Font",
@@ -533,7 +533,7 @@
       "success": "Thank you! Your RSVP has been received.",
       "successUpdate": "Thank you! Your RSVP has been updated.",
       "successPopupTitle": "Thank you for your reply!",
-      "successPopupReminder": "We’d love for you to visit our wedding website — you’ll find the venue, schedule, and everything else about the day.",
+      "successPopupReminder": "We’d love for you to visit our wedding website, you’ll find the venue, schedule, and everything else about the day.",
       "successPopupWebsite": "Visit our wedding website",
       "error": "We couldn't save your RSVP. Please try again.",
       "unavailable": "RSVP isn't connected yet. Please reach us on Contact.",
@@ -550,7 +550,7 @@
     "listIntro": "Tap a question to open the answer.",
     "expandAll": "Expand all",
     "collapseAll": "Collapse all",
-    "empty": "No questions yet — please check back soon.",
+    "empty": "No questions yet, please check back soon.",
     "links": {
       "contact": "here",
       "photos": "here",
@@ -561,9 +561,21 @@
     },
     "giftsEyebrow": "With gratitude",
     "giftsTitle": "Gifts",
-    "giftsBody": "Your presence is the greatest gift of all. If you’d also like to give something, we’d be so grateful for a contribution toward our future together. Please avoid material gifts if you can — we live in Germany, and shipping or transporting packages can quickly become difficult or expensive.",
+    "giftsBody": "Your presence is the greatest gift of all. If you’d also like to give something, we’d be so grateful for a contribution toward our future together. You are also very welcome to bring cash if you prefer. Please avoid material gifts if you can, we live in Germany, and shipping or transporting packages can quickly become difficult or expensive.",
     "accountName": "Account holder",
+    "iban": "IBAN",
     "ibanBic": "IBAN + BIC",
+    "bic": "BIC",
+    "purpose": "Payment reference",
+    "bankName": "Bank",
+    "accountType": "Account type",
+    "accountTypeAhorros": "Savings",
+    "accountTypeCorriente": "Checking",
+    "accountNumber": "Account number",
+    "document": "ID",
+    "phone": "Mobile / Nequi",
+    "email": "Email",
+    "llave": "Bre-B key",
     "qrCode": "QR code",
     "comingSoon": "Coming soon"
   },
@@ -571,7 +583,7 @@
     "eyebrow": "After the celebration",
     "title": "Wedding photos",
     "subtitle": "Your moments from our day",
-    "intro": "Swipe or use the arrows to browse guest photos — new uploads appear right away.",
+    "intro": "Swipe or use the arrows to browse guest photos, new uploads appear right away.",
     "galleryTitle": "Guest gallery",
     "prev": "Previous photos",
     "next": "More photos",
@@ -595,17 +607,17 @@
     "subtitle": "Questions about the day? Reach out to us directly.",
     "peopleEyebrow": "Reach us",
     "peopleTitle": "Mafe & Jan",
-    "peopleIntro": "Call or write anytime — we’ll get back to you personally.",
+    "peopleIntro": "Call or write anytime, we’ll get back to you personally.",
     "roles": {
       "mafe": "Bride",
       "jan": "Groom"
     },
-    "faqTeaser": "Dress code, schedule, travel, and more — all in one place.",
+    "faqTeaser": "Dress code, schedule, travel, and more, all in one place.",
     "faqLink": "Open the FAQ",
     "form": {
       "badge": "Private · only to Mafe & Jan",
       "title": "Message us directly",
-      "intro": "This goes only to the two of us — it won’t appear on the website. We’ll read it personally and get back to you.",
+      "intro": "This goes only to the two of us, it won’t appear on the website. We’ll read it personally and get back to you.",
       "expand": "Open form",
       "collapse": "Close form",
       "name": "First and last name",
@@ -613,7 +625,7 @@
       "replyTo": "How can we reach you?",
       "replyToHint": "Phone, email, or anything else",
       "submit": "Send to Mafe & Jan",
-      "success": "Thank you! Your private message arrived — we’ll be in touch.",
+      "success": "Thank you! Your private message arrived, we’ll be in touch.",
       "error": "Something went wrong. Please try again.",
       "unavailable": "The contact form isn’t connected yet. Please reach us directly instead.",
       "guestbookHint": "Want to leave a public note for all guests?",
@@ -623,7 +635,7 @@
   "unavailable": {
     "eyebrow": "Jan & Mafe",
     "title": "This page isn’t available",
-    "message": "The page you’re looking for doesn’t exist — or it isn’t open for guests. You’re warmly welcome on our wedding website.",
+    "message": "The page you’re looking for doesn’t exist, or it isn’t open for guests. You’re warmly welcome on our wedding website.",
     "homeCta": "Back to the wedding site",
     "note": "26 December 2026 · Barranquilla"
   },
@@ -775,7 +787,7 @@
       "langDe": "DE",
       "langEs": "ES",
       "emptyTitle": "No FAQ entries yet",
-      "emptyBody": "Add the first question — it appears on the public FAQ page once published.",
+      "emptyBody": "Add the first question, it appears on the public FAQ page once published.",
       "okCreated": "FAQ entry created.",
       "okSaved": "FAQ entry saved.",
       "okDeleted": "FAQ entry deleted.",
@@ -795,7 +807,7 @@
       "tabCreate": "Create item",
       "tabCategories": "Categories",
       "generalFilesTitle": "List files",
-      "generalFilesHint": "Files for the checklist overall — not tied to a single item.",
+      "generalFilesHint": "Files for the checklist overall, not tied to a single item.",
       "generalFilesToggle": "Show files ({count})",
       "generalFilesEmpty": "No list-level files yet.",
       "uploadFile": "Choose file",
@@ -871,7 +883,7 @@
       "createHint": "Add a new todo with category and status.",
       "createSubmit": "Create item",
       "categoriesTitle": "Categories",
-      "categoriesHint": "Compact list — reorder with arrows, edit details with the pencil.",
+      "categoriesHint": "Compact list, reorder with arrows, edit details with the pencil.",
       "createCategory": "Add category",
       "saveCategory": "Save category",
       "editCategory": "Edit category",
@@ -934,13 +946,13 @@
       "untilLabel": "Extra (e.g. Until …)",
       "mapsUrl": "Google Maps link",
       "hideOnLocation": "Hide on Location page",
-      "hideOnLocationHint": "Still editable here — omitted from the public schedule and map cards.",
+      "hideOnLocationHint": "Still editable here, omitted from the public schedule and map cards.",
       "hiddenBadge": "hidden",
       "langEn": "EN",
       "langDe": "DE",
       "langEs": "ES",
       "empty": "No schedule entries yet.",
-      "emptyHint": "Add the first stop — it shows up on the Location page right away.",
+      "emptyHint": "Add the first stop, it shows up on the Location page right away.",
       "okWeddingSaved": "Wedding day saved.",
       "okAgendaSaved": "Schedule entry saved.",
       "okAgendaCreated": "Schedule entry created.",
@@ -955,6 +967,65 @@
       "navHiddenBadge": "hidden",
       "okNavOrderSaved": "Tab order saved.",
       "okNavVisibilitySaved": "Tab visibility saved.",
+      "tabBank": "Bank information",
+      "bankTitle": "Bank information",
+      "bankHint": "These values appear on Contact → Gifts. Empty fields show “Coming soon”.",
+      "bankHintUnused": "Saved for later. Not shown on the public gifts page.",
+      "bankRegionCo": "Colombia",
+      "bankRegionDe": "Germany",
+      "bankUnused": "Unused",
+      "bankCrumb": "{root} / {tab} / {region} / {field}",
+      "bankTabName": "Account holder",
+      "bankTabIban": "IBAN",
+      "bankTabBic": "BIC",
+      "bankTabPurpose": "Payment reference",
+      "bankNameLabel": "Account holder",
+      "bankNameHint": "Name on the German account. Required later for the SEPA QR code.",
+      "bankIbanLabel": "IBAN",
+      "bankIbanHint": "German IBAN. Unused on the website for now.",
+      "bankBicLabel": "BIC",
+      "bankBicHint": "Optional. Some European banking apps also need the BIC.",
+      "bankPurposeLabel": "Payment reference",
+      "bankPurposeHint": "Text European banking apps use as the transfer reference.",
+      "bankCoTabName": "Account holder",
+      "bankCoTabBankName": "Bank",
+      "bankCoTabAccountType": "Account type",
+      "bankCoTabAccountNumber": "Account number",
+      "bankCoTabDocumentType": "ID type",
+      "bankCoTabDocumentNumber": "ID number",
+      "bankCoTabPhone": "Mobile / Nequi",
+      "bankCoTabEmail": "Email",
+      "bankCoTabLlave": "Bre-B key",
+      "bankCoTabPurpose": "Payment reference",
+      "bankCoNameLabel": "Account holder",
+      "bankCoNameHint": "Name on the Colombian account.",
+      "bankCoBankNameLabel": "Bank",
+      "bankCoBankNameHint": "e.g. Bancolombia, Davivienda, Nequi.",
+      "bankCoAccountTypeLabel": "Account type",
+      "bankCoAccountTypeHint": "Savings (ahorros) or checking (corriente).",
+      "bankCoAccountTypeAhorros": "Savings (ahorros)",
+      "bankCoAccountTypeCorriente": "Checking (corriente)",
+      "bankCoAccountNumberLabel": "Account number",
+      "bankCoAccountNumberHint": "The number guests type in their banking app.",
+      "bankCoDocumentTypeLabel": "ID type",
+      "bankCoDocumentTypeHint": "Usually cédula de ciudadanía (CC).",
+      "bankCoDocumentTypeCc": "Cédula de ciudadanía (CC)",
+      "bankCoDocumentTypeCe": "Cédula de extranjería (CE)",
+      "bankCoDocumentTypeNit": "NIT",
+      "bankCoDocumentTypePa": "Passport (PA)",
+      "bankCoDocumentNumberLabel": "ID number",
+      "bankCoDocumentNumberHint": "Cédula or other document number of the account holder.",
+      "bankCoPhoneLabel": "Mobile / Nequi",
+      "bankCoPhoneHint": "Phone number for Nequi, Transfiya or Bre-B.",
+      "bankCoEmailLabel": "Email",
+      "bankCoEmailHint": "Optional Bre-B key. Leave empty to hide it on the site.",
+      "bankCoLlaveLabel": "Bre-B key",
+      "bankCoLlaveHint": "Optional alphanumeric llave. Leave empty to hide it on the site.",
+      "bankCoPurposeLabel": "Payment reference",
+      "bankCoPurposeHint": "Text guests can use as the transfer concept.",
+      "saveBank": "Save",
+      "okBankSaved": "Bank information saved.",
+      "bankEmpty": "Empty",
       "errSave": "Could not save: {error}"
     },
     "invitations": {
@@ -964,7 +1035,7 @@
       "names": "Names",
       "nameField": "Name",
       "namePlaceholder": "Guest name",
-      "namesHint": "Type a name — another field appears automatically for the next guest.",
+      "namesHint": "Type a name, another field appears automatically for the next guest.",
       "maxGuests": "Max people",
       "farAwayContinent": "From another continent",
       "farAwayContinentHint": "Shows a warm note on the invitation for guests traveling from far away.",
@@ -1006,7 +1077,7 @@
       "edit": "Edit",
       "editTitle": "Edit invitation",
       "exportPdf": "Export PDF",
-      "exportPdfHint": "Opens the print view — choose “Save as PDF”.",
+      "exportPdfHint": "Opens the print view, choose “Save as PDF”.",
       "save": "Save",
       "cancel": "Cancel",
       "delete": "Delete",
@@ -1071,7 +1142,7 @@
       "statsCapacityOpen": "Seats still available",
       "statsCapacityPercent": "Utilization",
       "statsVenueMax": "Max venue guests",
-      "statsVenueMaxHint": "Total seats at the venue — used for capacity statistics.",
+      "statsVenueMaxHint": "Total seats at the venue, used for capacity statistics.",
       "statsVenueCapacityHint": "Venue size and reserved seats (e.g. bride & groom, parents without RSVP).",
       "statsReservedSeats": "Reserved seats",
       "statsReservedSeatsHint": "Default 2 for bride & groom. Increase for others without an invitation.",
@@ -1121,6 +1192,8 @@
       "statsTotal": "Photos",
       "libraryTitle": "Library",
       "libraryHint": "Select, delete, or review new uploads.",
+      "sortBySize": "Sort by size",
+      "sortByDate": "Newest first",
       "emptyTitle": "No guest photos",
       "emptyBody": "When guests upload photos, they will show up here.",
       "photoLabel": "Photo {n}",
@@ -1128,7 +1201,7 @@
       "selectItem": "Select photo",
       "selectedCount": "{count} selected",
       "uploadTitle": "Upload photos",
-      "uploadHint": "Upload guest photos here — they appear immediately in the public gallery.",
+      "uploadHint": "Upload guest photos here, they appear immediately in the public gallery.",
       "dropTitle": "Drop photos here",
       "dropHint": "JPG, PNG, HEIC, or WebP. Multiple files at once are fine.",
       "dropMeta": "No files selected yet",
@@ -1195,14 +1268,14 @@
       "mailEmpty": "No recipients yet. Add at least one address.",
       "mailFallbackNote": "If this list is empty, the CONTACT_NOTIFY_TO / default site email is used as a fallback.",
       "mailTestingNote": "With from address onboarding@resend.dev, Resend only delivers to your Resend account email. Other recipients need a verified domain and CONTACT_FROM_EMAIL on that domain. Each address is sent separately.",
-      "mailConfigured": "Resend API key is set — emails can be sent.",
+      "mailConfigured": "Resend API key is set, emails can be sent.",
       "mailNotConfigured": "Set RESEND_API_KEY in .env / Vercel (Production) and redeploy to enable sending.",
       "mailTest": "Send test email",
       "okMailAdded": "Recipient added.",
       "okMailRemoved": "Recipient removed.",
       "okMailEnabled": "Recipient enabled.",
       "okMailDisabled": "Recipient disabled.",
-      "okMailTestSent": "Test email accepted by Resend — check Resend → Emails and your inbox.",
+      "okMailTestSent": "Test email accepted by Resend, check Resend → Emails and your inbox.",
       "errMailInvalid": "Enter a valid email address.",
       "errMailDuplicate": "That email is already on the list.",
       "errMailMissingKey": "RESEND_API_KEY is missing in this environment.",
@@ -1279,7 +1352,7 @@
       "files": "Photos & videos",
       "dropMeta": "No files selected yet",
       "dropFilesSelected": "{count} files selected",
-      "videoHint": "Videos upload directly to storage (MP4 works best in all browsers; MOV may only play in Safari).",
+      "videoHint": "Photos and videos upload directly to storage, so large phone pictures are fine. MP4 works best in all browsers; MOV may only play in Safari.",
       "videoBadge": "Video",
       "repairVideo": "Fix playback",
       "repairVideoOk": "Playback metadata updated. Try the album again.",
@@ -1291,6 +1364,8 @@
       "upload": "Upload",
       "uploading": "Uploading…",
       "libraryTitle": "Album library",
+      "sortBySize": "Sort by size",
+      "sortByDate": "Newest first",
       "filterAll": "All",
       "empty": "No media uploaded yet.",
       "selectAll": "Select all",

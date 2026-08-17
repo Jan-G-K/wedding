@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro'
 import { isAdminRequest } from '@/lib/admin-auth'
+import { prepareImageBytes } from '@/lib/image-upload'
 import { createServerSupabase } from '@/lib/supabase-server'
 import { resolveVideoContentType } from '@/lib/video'
 
@@ -33,10 +34,11 @@ export const POST: APIRoute = async ({ request }) => {
     : []
   const caption = String(body.caption || '').trim()
   const mediaType = body.media_type === 'video' ? 'video' : 'image'
+  const filename = String(body.filename || path)
   const contentType =
     mediaType === 'video'
-      ? resolveVideoContentType(String(body.filename || path), body.contentType)
-      : undefined
+      ? resolveVideoContentType(filename, body.contentType)
+      : body.contentType
 
   if (!path.startsWith('album/')) {
     return new Response(JSON.stringify({ error: 'invalid path' }), { status: 400 })
@@ -45,7 +47,8 @@ export const POST: APIRoute = async ({ request }) => {
     return new Response(JSON.stringify({ error: 'tags required' }), { status: 400 })
   }
 
-  // Ensure the stored object has a playable Content-Type (signed PUT often stores octet-stream).
+  let storagePath = path
+
   if (mediaType === 'video' && contentType) {
     try {
       const { data: blob, error: downloadError } = await supabase.storage
@@ -63,8 +66,46 @@ export const POST: APIRoute = async ({ request }) => {
     }
   }
 
+  if (mediaType === 'image') {
+    const { data: blob, error: downloadError } = await supabase.storage
+      .from('wedding-photos')
+      .download(path)
+    if (downloadError || !blob) {
+      return new Response(JSON.stringify({ error: downloadError?.message || 'download failed' }), {
+        status: 500,
+      })
+    }
+    try {
+      const prepared = await prepareImageBytes(
+        Buffer.from(await blob.arrayBuffer()),
+        filename,
+        contentType,
+      )
+      const finalPath = path.replace(/\.[^.]+$/, '') + '.jpg'
+      const { error: uploadError } = await supabase.storage
+        .from('wedding-photos')
+        .upload(finalPath, prepared.bytes, {
+          contentType: prepared.contentType,
+          upsert: true,
+          cacheControl: '3600',
+        })
+      if (uploadError) {
+        return new Response(JSON.stringify({ error: uploadError.message }), { status: 500 })
+      }
+      if (finalPath !== path) {
+        await supabase.storage.from('wedding-photos').remove([path])
+      }
+      storagePath = finalPath
+    } catch (err) {
+      return new Response(
+        JSON.stringify({ error: err instanceof Error ? err.message : 'image processing failed' }),
+        { status: 500 },
+      )
+    }
+  }
+
   const { error } = await supabase.from('album_photos').insert({
-    storage_path: path,
+    storage_path: storagePath,
     caption: caption || null,
     tags,
     media_type: mediaType,

@@ -96,9 +96,29 @@ export function PhotoUpload({
     setStatus('loading')
 
     try {
+      const form = new FormData(formEl)
+      const next = new FormData()
+      for (const [key, value] of form.entries()) {
+        if (key === 'files' && value instanceof File) {
+          const name = value.name.toLowerCase()
+          const type = value.type.toLowerCase()
+          const isVideo =
+            type.startsWith('video/') ||
+            name.endsWith('.mp4') ||
+            name.endsWith('.mov') ||
+            name.endsWith('.webm') ||
+            name.endsWith('.m4v')
+          if (isVideo) continue
+        }
+        next.append(key, value)
+      }
+      if (![...next.getAll('files')].some((value) => value instanceof File && value.size > 0)) {
+        setStatus('error')
+        return
+      }
       const res = await fetch('/api/photos', {
         method: 'POST',
-        body: new FormData(formEl),
+        body: next,
       })
       if (res.status === 503) {
         setStatus('unavailable')
@@ -161,7 +181,7 @@ export function PhotoUpload({
                 id="files"
                 name="files"
                 type="file"
-                accept="image/*"
+                accept="image/*,.heic,.heif,image/heic,image/heif"
                 multiple
                 required
                 className="min-h-12 text-base"
