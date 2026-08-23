@@ -81,12 +81,14 @@
 .invitation-dialog {
   margin: auto;
   max-width: min(28rem, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
   width: 100%;
   border: 0;
   padding: 0;
   background: transparent;
   color: inherit;
   pointer-events: none;
+  overflow: hidden;
 }
 
 .invitation-dialog::backdrop {
@@ -97,13 +99,43 @@
 .invitation-dialog__panel {
   pointer-events: auto;
   position: relative;
-  overflow: hidden;
+  max-height: calc(100dvh - 1.5rem);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   border-radius: 1.25rem;
   border: 1px solid color-mix(in srgb, var(--inv-gold) 40%, #e7e2d9);
   background:
     radial-gradient(ellipse 80% 40% at 50% 0%, rgba(201, 123, 138, 0.12), transparent 55%),
     #fffaf6;
   box-shadow: 0 28px 60px -28px rgb(61 44 46 / 0.55);
+}
+
+/* Sit higher + use full screen height on phones so the submit actions stay reachable. */
+@media (max-width: 640px) {
+  .invitation-dialog {
+    margin: max(0.75rem, env(safe-area-inset-top, 0px)) auto auto;
+    max-width: min(28rem, calc(100vw - 1rem));
+    max-height: calc(
+      100dvh - 1rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
+    );
+  }
+
+  .invitation-dialog__panel {
+    max-height: calc(
+      100dvh - 1rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
+    );
+  }
+
+  .invitation-dialog__form {
+    padding: 1.1rem 1rem 1.25rem;
+    gap: 1rem;
+  }
+
+  .invitation-dialog__thank {
+    padding: 1.35rem 1.1rem 1.25rem;
+  }
 }
 
 .invitation-dialog__ornament {
