@@ -212,6 +212,58 @@ export async function sendContactNotification(
   })
 }
 
+type GuestbookMailPayload = {
+  name: string
+  message: string
+  type: 'comment' | 'song_wish'
+  spotifyUrl?: string | null
+}
+
+/** Best-effort notification when someone writes in the guestbook. */
+export async function sendGuestbookNotification(
+  payload: GuestbookMailPayload,
+): Promise<MailSendResult> {
+  const to = await getEnabledMailRecipientEmails()
+  const kind = payload.type === 'song_wish' ? 'song wish' : 'guestbook entry'
+  const subject = `Wedding guestbook: ${payload.name}`
+  const spotifyLine = payload.spotifyUrl ? `Spotify: ${payload.spotifyUrl}` : null
+  const text = [
+    `New ${kind} on the wedding guestbook.`,
+    ``,
+    `Name: ${payload.name}`,
+    `Type: ${kind}`,
+    ...(spotifyLine ? [spotifyLine, ``] : [``]),
+    `Message:`,
+    payload.message,
+    ``,
+    `—`,
+    `Pending approval in Admin → Gästebuch.`,
+  ].join('\n')
+
+  const html = `
+    <p><strong>New ${escapeHtml(kind)} on the wedding guestbook.</strong></p>
+    <p>
+      <strong>Name:</strong> ${escapeHtml(payload.name)}<br />
+      <strong>Type:</strong> ${escapeHtml(kind)}
+      ${
+        payload.spotifyUrl
+          ? `<br /><strong>Spotify:</strong> <a href="${escapeHtml(payload.spotifyUrl)}">${escapeHtml(payload.spotifyUrl)}</a>`
+          : ''
+      }
+    </p>
+    <p><strong>Message:</strong></p>
+    <p style="white-space:pre-wrap">${escapeHtml(payload.message)}</p>
+    <p style="color:#666;font-size:12px">Pending approval in Admin → Gästebuch.</p>
+  `
+
+  return sendResendEmail({
+    to,
+    subject,
+    text,
+    html,
+  })
+}
+
 /** Admin-triggered test so Resend logs / errors are visible immediately. */
 export async function sendMailTest(): Promise<MailSendResult> {
   const to = await getEnabledMailRecipientEmails()

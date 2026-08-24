@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro'
+import { sendGuestbookNotification } from '@/lib/mail'
 import { createServerSupabase } from '@/lib/supabase-server'
 import { normalizeGuestbookStyle } from '@/lib/guestbook'
 
@@ -105,6 +106,30 @@ export const POST: APIRoute = async ({ request }) => {
 
   if (error) {
     return new Response(JSON.stringify({ error: error.message }), { status: 500 })
+  }
+
+  // Best-effort: never fail the guest submission if mail is misconfigured.
+  const mailResult = await sendGuestbookNotification({
+    name,
+    message,
+    type,
+    spotifyUrl: type === 'song_wish' ? spotifyUrl : null,
+  })
+  if (!mailResult.ok) {
+    if (mailResult.partial) {
+      console.warn('Guestbook notification partial', {
+        delivered: mailResult.to,
+        error: mailResult.error,
+        results: mailResult.results,
+      })
+    } else {
+      console.error(
+        'Guestbook notification not sent',
+        mailResult.error,
+        mailResult.to,
+        mailResult.results,
+      )
+    }
   }
 
   return new Response(JSON.stringify({ ok: true }), { status: 201 })

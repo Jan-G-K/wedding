@@ -1377,6 +1377,16 @@ if (authed && tab === 'invitations') {
     )
   }
 
+  if (filterKey === 'submitted' || filterKey === 'cancelled') {
+    filtered = [...filtered].sort((a, b) => {
+      const aAt = a.zusage?.submitted_at || ''
+      const bAt = b.zusage?.submitted_at || ''
+      return bAt.localeCompare(aAt) || b.created_at.localeCompare(a.created_at)
+    })
+  } else {
+    filtered = [...filtered].sort((a, b) => b.created_at.localeCompare(a.created_at))
+  }
+
   totalCount = filtered.length
   if (perKey === 'all') {
     filteredInvitations = filtered
