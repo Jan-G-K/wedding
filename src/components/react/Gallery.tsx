@@ -97,40 +97,72 @@ export function PhotoUpload({
 
     try {
       const form = new FormData(formEl)
-      const next = new FormData()
-      for (const [key, value] of form.entries()) {
-        if (key === 'files' && value instanceof File) {
-          const name = value.name.toLowerCase()
-          const type = value.type.toLowerCase()
-          const isVideo =
-            type.startsWith('video/') ||
-            name.endsWith('.mp4') ||
-            name.endsWith('.mov') ||
-            name.endsWith('.webm') ||
-            name.endsWith('.m4v')
-          if (isVideo) continue
-        }
-        next.append(key, value)
-      }
-      if (![...next.getAll('files')].some((value) => value instanceof File && value.size > 0)) {
-        setStatus('error')
-        return
-      }
-      const res = await fetch('/api/photos', {
-        method: 'POST',
-        body: next,
+      const files = form.getAll('files').filter((value): value is File => {
+        if (!(value instanceof File) || value.size <= 0) return false
+        const name = value.name.toLowerCase()
+        const type = value.type.toLowerCase()
+        const isVideo =
+          type.startsWith('video/') ||
+          name.endsWith('.mp4') ||
+          name.endsWith('.mov') ||
+          name.endsWith('.webm') ||
+          name.endsWith('.m4v')
+        return !isVideo
       })
-      if (res.status === 503) {
-        setStatus('unavailable')
+      if (!files.length) {
+        setStatus('error')
         return
       }
-      if (!res.ok) {
-        setStatus('error')
+
+      let uploaded = 0
+      let failure: 'error' | 'unavailable' | null = null
+
+      // Upload originals directly to storage to avoid the hosting provider's
+      // request size limit. Process each photo separately so one failure does
+      // not prevent the remaining photos from being uploaded.
+      for (const file of files) {
+        try {
+          const metadata = { filename: file.name || 'photo.jpg', contentType: file.type }
+          const signRes = await fetch('/api/photos', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'sign', ...metadata, size: file.size }),
+          })
+          if (!signRes.ok) {
+            failure = signRes.status === 503 ? 'unavailable' : 'error'
+            if (failure === 'unavailable') break
+            continue
+          }
+          const signed = (await signRes.json()) as { path: string; signedUrl: string }
+          const uploadRes = await fetch(signed.signedUrl, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/octet-stream' },
+            body: file,
+          })
+          if (!uploadRes.ok) throw new Error('Photo upload failed')
+
+          const finalRes = await fetch('/api/photos', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'finalize', ...metadata, path: signed.path }),
+          })
+          if (!finalRes.ok) {
+            failure = finalRes.status === 503 ? 'unavailable' : 'error'
+            continue
+          }
+          uploaded += 1
+        } catch {
+          failure = 'error'
+        }
+      }
+
+      if (uploaded > 0) onUploaded?.()
+      if (failure) {
+        setStatus(failure)
         return
       }
       setStatus('success')
       formEl.reset()
-      onUploaded?.()
     } catch {
       setStatus('error')
     }
