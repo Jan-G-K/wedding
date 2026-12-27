@@ -144,6 +144,7 @@
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
+  scroll-padding-inline: 3.25rem;
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
@@ -443,14 +444,14 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 100%;
+    width: fit-content;
     max-width: 100%;
     box-sizing: border-box;
     box-shadow: none;
   }
 
   .wp-strip__frame img {
-    width: 100%;
+    width: auto;
     max-width: 100%;
     object-fit: contain;
   }
@@ -533,9 +534,10 @@
 .wp-loading__title {
   margin: 0;
   font-family: var(--font-display), Georgia, serif;
-  font-size: 1.75rem;
+  font-size: clamp(1.4rem, 6vw, 1.75rem);
   font-weight: 500;
   line-height: 1.25;
+  text-wrap: balance;
 }
 
 .wp-loading__hint {

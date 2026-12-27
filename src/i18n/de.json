@@ -599,7 +599,7 @@
       "unavailable": "Uploads sind noch nicht verbunden.",
       "expand": "Upload öffnen",
       "collapse": "Upload schließen",
-        "loadingTitle": "Fotos werden hochgeladen …",
+        "loadingTitle": "Fotos werden hochgeladen…",
         "loadingHint": "Bitte lasst diese Seite geöffnet, bis der Upload abgeschlossen ist.",
         "loadingProgress": "{done} von {total} Fotos verarbeitet"
     }

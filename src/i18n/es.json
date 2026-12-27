@@ -599,7 +599,7 @@
       "unavailable": "Las subidas aún no están conectadas.",
       "expand": "Abrir subida",
       "collapse": "Cerrar subida",
-        "loadingTitle": "Subiendo fotos …",
+        "loadingTitle": "Subiendo fotos…",
         "loadingHint": "Mantengan esta página abierta hasta que termine la subida.",
         "loadingProgress": "{done} de {total} fotos procesadas"
     }
