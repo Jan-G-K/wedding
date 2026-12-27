@@ -598,7 +598,10 @@
       "error": "Upload failed. Please try again.",
       "unavailable": "Photo uploads aren't connected yet.",
       "expand": "Open upload",
-      "collapse": "Close upload"
+      "collapse": "Close upload",
+        "loadingTitle": "Uploading photos…",
+        "loadingHint": "Please keep this page open until the upload is complete.",
+        "loadingProgress": "{done} of {total} photos processed"
     }
   },
   "contact": {
