@@ -18,6 +18,9 @@ type UploadLabels = {
   unavailable: string
   expand: string
   collapse: string
+  loadingTitle: string
+  loadingHint: string
+  loadingProgress: string
 }
 
 type GalleryLabels = {
@@ -89,10 +92,27 @@ export function PhotoUpload({
     'idle',
   )
   const panelId = useId()
+  const loadingId = useId()
+  const loadingRef = useRef<HTMLDialogElement>(null)
+  const [progress, setProgress] = useState({ done: 0, total: 0 })
+
+  useEffect(() => {
+    const dialog = loadingRef.current
+    if (status !== 'loading' || !dialog) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    if (!dialog.open) dialog.showModal()
+    return () => {
+      if (dialog.open) dialog.close()
+      document.body.style.overflow = previousOverflow
+    }
+  }, [status])
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (status === 'loading') return
     const formEl = event.currentTarget
+    setProgress({ done: 0, total: 0 })
     setStatus('loading')
 
     try {
@@ -116,11 +136,12 @@ export function PhotoUpload({
 
       let uploaded = 0
       let failure: 'error' | 'unavailable' | null = null
+      setProgress({ done: 0, total: files.length })
 
       // Upload originals directly to storage to avoid the hosting provider's
       // request size limit. Process each photo separately so one failure does
       // not prevent the remaining photos from being uploaded.
-      for (const file of files) {
+      for (const [index, file] of files.entries()) {
         try {
           const metadata = { filename: file.name || 'photo.jpg', contentType: file.type }
           const signRes = await fetch('/api/photos', {
@@ -153,6 +174,8 @@ export function PhotoUpload({
           uploaded += 1
         } catch {
           failure = 'error'
+        } finally {
+          setProgress({ done: index + 1, total: files.length })
         }
       }
 
@@ -206,7 +229,7 @@ export function PhotoUpload({
             {labels.success}
           </p>
         ) : (
-          <form className="wp-compose__form" onSubmit={onSubmit} noValidate>
+          <form className="wp-compose__form" onSubmit={onSubmit} noValidate aria-busy={status === 'loading'}>
             <div className="wp-compose__field">
               <Label htmlFor="files">{labels.file}</Label>
               <Input
@@ -234,6 +257,37 @@ export function PhotoUpload({
           </form>
         )}
       </div>
+      {status === 'loading' && (
+        <dialog
+          ref={loadingRef}
+          className="wp-loading"
+          aria-labelledby={loadingId}
+          onCancel={(event) => event.preventDefault()}
+        >
+          <div className="wp-loading__content">
+            <div className="wp-loading__spinner" aria-hidden="true" />
+            <h2 id={loadingId} className="wp-loading__title" role="status">
+              {labels.loadingTitle}
+            </h2>
+            <p className="wp-loading__hint">{labels.loadingHint}</p>
+            {progress.total > 0 && (
+              <>
+                <progress
+                  className="wp-loading__progress"
+                  value={progress.done}
+                  max={progress.total}
+                  aria-labelledby={loadingId}
+                />
+                <p className="wp-loading__count" aria-live="polite">
+                  {labels.loadingProgress
+                    .replace('{done}', String(progress.done))
+                    .replace('{total}', String(progress.total))}
+                </p>
+              </>
+            )}
+          </div>
+        </dialog>
+      )}
     </div>
   )
 }
@@ -262,7 +316,7 @@ function PhotoStrip({
 
   useEffect(() => {
     let cancelled = false
-    setLoading(true)
+    if (refreshKey === 0) setLoading(true)
     void (async () => {
       try {
         const res = await fetch('/api/photos')
@@ -313,7 +367,8 @@ function PhotoStrip({
   function scrollByPage(direction: -1 | 1) {
     const el = viewportRef.current
     if (!el) return
-    const amount = Math.max(el.clientWidth * 0.85, 280)
+    const mobile = window.matchMedia('(max-width: 640px)').matches
+    const amount = mobile ? el.clientWidth : Math.max(el.clientWidth * 0.85, 280)
     el.scrollBy({ left: direction * amount, behavior: 'smooth' })
   }
 

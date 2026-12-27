@@ -598,7 +598,10 @@
       "error": "Upload fehlgeschlagen. Bitte erneut versuchen.",
       "unavailable": "Uploads sind noch nicht verbunden.",
       "expand": "Upload öffnen",
-      "collapse": "Upload schließen"
+      "collapse": "Upload schließen",
+        "loadingTitle": "Fotos werden hochgeladen …",
+        "loadingHint": "Bitte lasst diese Seite geöffnet, bis der Upload abgeschlossen ist.",
+        "loadingProgress": "{done} von {total} Fotos verarbeitet"
     }
   },
   "contact": {
