@@ -358,8 +358,15 @@ export function PhotoUpload({
   )
 }
 
+type PhotoPage = {
+  photos: Photo[]
+  page: number
+  total: number
+  totalPages: number
+}
+
 function PhotoGrid({ gallery, refreshKey }: { gallery: GalleryLabels; refreshKey: number }) {
-  const [selection, setSelection] = useState({ page: 1, version: refreshKey })
+  const [selection, setSelection] = useState({ page: 1, version: refreshKey, synced: false })
   const [photos, setPhotos] = useState<Photo[]>([])
   const [total, setTotal] = useState(0)
   const [totalPages, setTotalPages] = useState(0)
@@ -368,15 +375,25 @@ function PhotoGrid({ gallery, refreshKey }: { gallery: GalleryLabels; refreshKey
   const [error, setError] = useState(false)
   const [retry, setRetry] = useState(0)
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
+  const [lightboxLoading, setLightboxLoading] = useState(false)
+  const [lightboxError, setLightboxError] = useState<-1 | 1 | null>(null)
   const sectionRef = useRef<HTMLElement>(null)
+  const pageCache = useRef(new Map<number, Promise<PhotoPage>>())
+  const navigationToken = useRef(0)
+  const navigationPending = useRef(false)
+  const lightboxChangedPage = useRef(false)
+  const touchStart = useRef<{ x: number; y: number } | null>(null)
 
   if (selection.version !== refreshKey) {
-    setSelection({ page: 1, version: refreshKey })
+    setSelection({ page: 1, version: refreshKey, synced: false })
     setActiveIndex(null)
   }
   const page = selection.version !== refreshKey ? 1 : selection.page
+  const synced = selection.version === refreshKey && selection.synced
 
   useEffect(() => {
+    if (synced) return
+    pageCache.current.clear()
     const controller = new AbortController()
     setLoading(true)
     setError(false)
@@ -408,14 +425,136 @@ function PhotoGrid({ gallery, refreshKey }: { gallery: GalleryLabels; refreshKey
       }
     })()
     return () => controller.abort()
-  }, [page, refreshKey, retry])
+  }, [page, refreshKey, retry, synced])
+
+  function loadAdjacentPage(requestedPage: number): Promise<PhotoPage> {
+    const cached = pageCache.current.get(requestedPage)
+    if (cached) return cached
+    const cache = pageCache.current
+    const request = (async () => {
+      const res = await fetch(`/api/photos?page=${requestedPage}`, { cache: 'no-store' })
+      if (!res.ok) throw new Error('Could not load photos')
+      const data = (await res.json()) as Partial<PhotoPage>
+      if (!data.photos?.length) throw new Error('No photos on requested page')
+      return {
+        photos: data.photos,
+        page: data.page ?? requestedPage,
+        total: data.total ?? data.photos.length,
+        totalPages: data.totalPages ?? requestedPage,
+      }
+    })()
+    cache.set(requestedPage, request)
+    request.catch(() => {
+      if (cache.get(requestedPage) === request) cache.delete(requestedPage)
+    })
+    return request
+  }
+
+  function cancelLightboxNavigation() {
+    navigationToken.current += 1
+    navigationPending.current = false
+    setLightboxLoading(false)
+    setLightboxError(null)
+  }
+
+  useEffect(() => {
+    return () => {
+      navigationToken.current += 1
+      navigationPending.current = false
+    }
+  }, [refreshKey])
 
   function goToPage(nextPage: number) {
     if (loading || nextPage < 1 || nextPage > totalPages || nextPage === currentPage) return
+    cancelLightboxNavigation()
     setActiveIndex(null)
-    setSelection({ page: nextPage, version: refreshKey })
+    setSelection({ page: nextPage, version: refreshKey, synced: false })
     sectionRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
   }
+
+  async function navigateLightbox(direction: -1 | 1) {
+    if (activeIndex === null || navigationPending.current) return
+    const nextIndex = activeIndex + direction
+    if (nextIndex >= 0 && nextIndex < photos.length) {
+      setLightboxError(null)
+      setActiveIndex(nextIndex)
+      return
+    }
+
+    const nextPage = currentPage + direction
+    if (nextPage < 1 || nextPage > totalPages) return
+
+    const token = ++navigationToken.current
+    navigationPending.current = true
+    setLightboxLoading(true)
+    setLightboxError(null)
+    try {
+      const data = await loadAdjacentPage(nextPage)
+      if (token !== navigationToken.current) return
+      setPhotos(data.photos)
+      setTotal(data.total)
+      setTotalPages(data.totalPages)
+      setCurrentPage(data.page)
+      setActiveIndex(direction === 1 ? 0 : data.photos.length - 1)
+      setSelection({ page: data.page, version: refreshKey, synced: true })
+      lightboxChangedPage.current = true
+    } catch {
+      if (token === navigationToken.current) setLightboxError(direction)
+    } finally {
+      if (token === navigationToken.current) {
+        navigationPending.current = false
+        setLightboxLoading(false)
+      }
+    }
+  }
+
+  function closeLightbox() {
+    cancelLightboxNavigation()
+    const index = activeIndex
+    setActiveIndex(null)
+    if (lightboxChangedPage.current && index !== null) {
+      lightboxChangedPage.current = false
+      requestAnimationFrame(() => {
+        const items = sectionRef.current?.querySelectorAll<HTMLButtonElement>('.wp-grid__item')
+        const item = items?.[index]
+        item?.scrollIntoView({ behavior: 'instant', block: 'center' })
+        item?.focus({ preventScroll: true })
+      })
+    }
+  }
+
+  useEffect(() => {
+    if (activeIndex === null || loading) return
+    const adjacent: number[] = []
+    if (activeIndex >= photos.length - 3 && currentPage < totalPages) adjacent.push(currentPage + 1)
+    if (activeIndex <= 2 && currentPage > 1) adjacent.push(currentPage - 1)
+    for (const adjacentPage of adjacent) {
+      void loadAdjacentPage(adjacentPage)
+        .then((data) => {
+          const photo = adjacentPage > currentPage ? data.photos[0] : data.photos[data.photos.length - 1]
+          if (photo?.url) {
+            const image = new Image()
+            image.src = photo.url
+          }
+        })
+        .catch(() => {})
+    }
+    // loadAdjacentPage only reads the cache ref.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeIndex, photos.length, currentPage, totalPages, loading])
+
+  useEffect(() => {
+    if (activeIndex === null) return
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault()
+        void navigateLightbox(event.key === 'ArrowLeft' ? -1 : 1)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  })
 
   const active = activeIndex !== null ? photos[activeIndex] : null
   const activeDownload = active?.url
@@ -479,7 +618,11 @@ function PhotoGrid({ gallery, refreshKey }: { gallery: GalleryLabels; refreshKey
         <>
           <JustifiedPhotoGrid
             photos={photos}
-            onOpen={setActiveIndex}
+            onOpen={(index) => {
+              cancelLightboxNavigation()
+              lightboxChangedPage.current = false
+              setActiveIndex(index)
+            }}
             label={(index) => `${gallery.title} ${(currentPage - 1) * PHOTOS_PER_PAGE + index + 1}`}
           />
 
@@ -545,7 +688,7 @@ function PhotoGrid({ gallery, refreshKey }: { gallery: GalleryLabels; refreshKey
           <Dialog
             open={Boolean(active)}
             onOpenChange={(open) => {
-              if (!open) setActiveIndex(null)
+              if (!open) closeLightbox()
             }}
             title={gallery.title}
             className="wp-lightbox"
@@ -569,35 +712,74 @@ function PhotoGrid({ gallery, refreshKey }: { gallery: GalleryLabels; refreshKey
                   src={active.url}
                   alt=""
                   className="wp-lightbox__image max-h-[65dvh] w-full object-contain"
+                  onTouchStart={(event) => {
+                    if (event.touches.length !== 1 || (window.visualViewport?.scale ?? 1) > 1.01) {
+                      touchStart.current = null
+                      return
+                    }
+                    touchStart.current = {
+                      x: event.touches[0].clientX,
+                      y: event.touches[0].clientY,
+                    }
+                  }}
+                  onTouchCancel={() => {
+                    touchStart.current = null
+                  }}
+                  onTouchEnd={(event) => {
+                    const start = touchStart.current
+                    touchStart.current = null
+                    if (!start || event.touches.length > 0) return
+                    const end = event.changedTouches[0]
+                    if (!end) return
+                    const dx = end.clientX - start.x
+                    const dy = end.clientY - start.y
+                    if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+                      void navigateLightbox(dx < 0 ? 1 : -1)
+                    }
+                  }}
                 />
-                {photos.length > 1 && (
-                  <div className="wp-lightbox__controls">
+                {(total > 1 || photos.length > 1) && (
+                  <div className="wp-lightbox__controls" aria-busy={lightboxLoading}>
                     <button
                       type="button"
                       className="wp-pagination__button"
                       aria-label={gallery.prev}
-                      disabled={activeIndex === 0}
-                      onClick={() =>
-                        setActiveIndex((index) => (index === null ? null : Math.max(0, index - 1)))
-                      }
+                      disabled={currentPage === 1 && activeIndex === 0}
+                      aria-disabled={lightboxLoading || undefined}
+                      onClick={() => void navigateLightbox(-1)}
                     >
                       ←
                     </button>
-                    <span>
-                      {(activeIndex ?? 0) + 1} / {photos.length}
+                    <span aria-live="polite" aria-atomic="true">
+                      {(currentPage - 1) * PHOTOS_PER_PAGE + (activeIndex ?? 0) + 1} /{' '}
+                      {Math.max(total, (currentPage - 1) * PHOTOS_PER_PAGE + photos.length)}
                     </span>
                     <button
                       type="button"
                       className="wp-pagination__button"
                       aria-label={gallery.next}
-                      disabled={activeIndex === photos.length - 1}
-                      onClick={() =>
-                        setActiveIndex((index) =>
-                          index === null ? null : Math.min(photos.length - 1, index + 1),
-                        )
-                      }
+                      disabled={activeIndex === photos.length - 1 && currentPage >= totalPages}
+                      aria-disabled={lightboxLoading || undefined}
+                      onClick={() => void navigateLightbox(1)}
                     >
                       →
+                    </button>
+                  </div>
+                )}
+                {lightboxLoading && (
+                  <p className="wp-lightbox__status" role="status">
+                    {gallery.galleryLoading}
+                  </p>
+                )}
+                {lightboxError !== null && (
+                  <div className="wp-lightbox__status" role="alert">
+                    <p>{gallery.galleryError}</p>
+                    <button
+                      type="button"
+                      className="wp-pagination__button"
+                      onClick={() => void navigateLightbox(lightboxError)}
+                    >
+                      {gallery.retry}
                     </button>
                   </div>
                 )}
