@@ -11,26 +11,62 @@ function isGuestPhotoFile(value: FormDataEntryValue): value is File {
   return isAlbumImageFile(value.name, value.type)
 }
 
-export const GET: APIRoute = async () => {
-  const { weddingAt, timeZone } = await getWeddingSettings()
-  if (!isGalleryUnlocked(weddingAt, timeZone)) {
-    return new Response(JSON.stringify({ photos: [] }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    })
+const PHOTOS_PER_PAGE = 12
+
+export const GET: APIRoute = async ({ url }) => {
+  const pageParam = url.searchParams.get('page')
+  const paginated = pageParam !== null
+  let page = 1
+  if (paginated) {
+    if (!/^[1-9]\d{0,5}$/.test(pageParam)) {
+      return new Response(JSON.stringify({ error: 'invalid page' }), { status: 400 })
+    }
+    page = Number(pageParam)
   }
+
+  const respond = (body: unknown) =>
+    new Response(JSON.stringify(body), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+    })
+  const empty = () =>
+    respond(
+      paginated
+        ? { photos: [], page: 1, pageSize: PHOTOS_PER_PAGE, total: 0, totalPages: 0 }
+        : { photos: [] },
+    )
+
+  const { weddingAt, timeZone } = await getWeddingSettings()
+  if (!isGalleryUnlocked(weddingAt, timeZone)) return empty()
 
   const supabase = createServerSupabase()
-  if (!supabase) {
-    return new Response(JSON.stringify({ photos: [] }), { status: 200 })
+  if (!supabase) return empty()
+
+  const fetchPage = (requestedPage: number) => {
+    const query = supabase
+      .from('photos')
+      .select('id, storage_path, created_at', paginated ? { count: 'exact' } : undefined)
+      .eq('approved', true)
+      .order('created_at', { ascending: false })
+    if (!paginated) return query
+    const from = (requestedPage - 1) * PHOTOS_PER_PAGE
+    return query.order('id', { ascending: false }).range(from, from + PHOTOS_PER_PAGE - 1)
   }
 
-  const { data, error } = await supabase
-    .from('photos')
-    .select('id, storage_path, created_at')
-    .eq('approved', true)
-    .order('created_at', { ascending: false })
+  let result = await fetchPage(page)
+  if (paginated && result.error?.code === 'PGRST103') {
+    const { count, error: countError } = await supabase
+      .from('photos')
+      .select('id', { count: 'exact', head: true })
+      .eq('approved', true)
+    if (countError) {
+      return new Response(JSON.stringify({ error: countError.message }), { status: 500 })
+    }
+    page = Math.max(1, Math.ceil((count ?? 0) / PHOTOS_PER_PAGE))
+    result = await fetchPage(page)
+  }
 
+  const { data, error, count } = result
   if (error) {
     return new Response(JSON.stringify({ error: error.message }), { status: 500 })
   }
@@ -42,9 +78,14 @@ export const GET: APIRoute = async () => {
     return { id: photo.id, storage_path: photo.storage_path, url: urlData.publicUrl }
   })
 
-  return new Response(JSON.stringify({ photos }), {
-    status: 200,
-    headers: { 'Content-Type': 'application/json' },
+  if (!paginated) return respond({ photos })
+  const total = count ?? photos.length
+  return respond({
+    photos,
+    page,
+    pageSize: PHOTOS_PER_PAGE,
+    total,
+    totalPages: Math.ceil(total / PHOTOS_PER_PAGE),
   })
 }
 
