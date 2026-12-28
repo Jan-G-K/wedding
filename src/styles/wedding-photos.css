@@ -487,6 +487,30 @@
   }
 }
 
+.wp-grid.wp-grid--justified {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.wp-grid__row {
+  display: flex;
+  justify-content: center;
+  gap: inherit;
+  width: 100%;
+  min-width: 0;
+}
+
+.wp-grid__row .wp-grid__item {
+  flex: 0 0 auto;
+  height: 100%;
+}
+
+.wp-grid__row .wp-grid__item img {
+  width: 100%;
+  height: 100%;
+}
+
 .wp-grid__item {
   display: block;
   box-sizing: border-box;

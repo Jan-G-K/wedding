@@ -6,6 +6,7 @@ import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Label } from './ui/label'
 import { Dialog } from './Lightbox'
+import { JustifiedPhotoGrid } from './JustifiedPhotoGrid'
 
 type Photo = {
   id: string
@@ -476,19 +477,11 @@ function PhotoGrid({ gallery, refreshKey }: { gallery: GalleryLabels; refreshKey
         </p>
       ) : (
         <>
-          <div className="wp-grid">
-            {photos.map((photo, index) => (
-              <button
-                key={photo.id}
-                type="button"
-                className="wp-grid__item"
-                onClick={() => setActiveIndex(index)}
-                aria-label={`${gallery.title} ${(currentPage - 1) * PHOTOS_PER_PAGE + index + 1}`}
-              >
-                <img src={photo.url} alt="" loading="lazy" decoding="async" />
-              </button>
-            ))}
-          </div>
+          <JustifiedPhotoGrid
+            photos={photos}
+            onOpen={setActiveIndex}
+            label={(index) => `${gallery.title} ${(currentPage - 1) * PHOTOS_PER_PAGE + index + 1}`}
+          />
 
           <nav className="wp-pagination" aria-label={gallery.pagination}>
             <p className="wp-pagination__summary" aria-live="polite">
