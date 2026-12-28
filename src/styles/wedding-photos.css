@@ -630,6 +630,12 @@
   color: var(--color-ink-muted, #44403c);
 }
 
+@media (max-width: 639px) {
+  .wp-pagination__pages {
+    display: none;
+  }
+}
+
 @media (max-width: 400px) {
   .wp-pagination__controls {
     flex-wrap: wrap;

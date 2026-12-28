@@ -412,16 +412,23 @@ function PhotoGrid({ gallery, refreshKey }: { gallery: GalleryLabels; refreshKey
   }
 
   const active = activeIndex !== null ? photos[activeIndex] : null
-  const pages: (number | 'gap-start' | 'gap-end')[] = []
-  for (let n = 1; n <= totalPages; n++) {
-    if (totalPages <= 5 || n === 1 || n === totalPages || Math.abs(n - currentPage) <= 1) {
-      pages.push(n)
-    } else if (n === 2 && currentPage > 3) {
-      pages.push('gap-start')
-    } else if (n === currentPage + 2) {
-      pages.push('gap-end')
-    }
+  const pages: (number | string)[] = []
+  const visible = new Set<number>([1, totalPages, currentPage])
+  if (currentPage <= 3) {
+    for (let n = 1; n <= Math.min(4, totalPages); n++) visible.add(n)
+  } else if (currentPage >= totalPages - 2) {
+    for (let n = Math.max(1, totalPages - 3); n <= totalPages; n++) visible.add(n)
+  } else {
+    visible.add(currentPage - 1)
+    visible.add(currentPage + 1)
   }
+  const sortedPages = [...visible].filter((n) => n >= 1 && n <= totalPages).sort((a, b) => a - b)
+  sortedPages.forEach((n, index) => {
+    const previous = sortedPages[index - 1]
+    if (previous !== undefined && n - previous === 2) pages.push(previous + 1)
+    else if (previous !== undefined && n - previous > 2) pages.push(`gap-${n}`)
+    pages.push(n)
+  })
 
   return (
     <section
