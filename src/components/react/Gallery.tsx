@@ -18,6 +18,7 @@ type UploadLabels = {
   unavailable: string
   expand: string
   collapse: string
+  uploadMore: string
   loadingTitle: string
   loadingHint: string
   loadingProgress: string
@@ -31,6 +32,21 @@ type GalleryLabels = {
   next: string
   uploadTitle: string
   uploadBadge: string
+  pagination: string
+  pagePrevious: string
+  pageNext: string
+  pageLabel: string
+  pageStatus: string
+  photoRange: string
+  galleryLoading: string
+  galleryError: string
+  retry: string
+}
+
+const PHOTOS_PER_PAGE = 12
+
+function scrollBehavior(): ScrollBehavior {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
 }
 
 export function WeddingPhotosSection({
@@ -45,6 +61,22 @@ export function WeddingPhotosSection({
   labels: UploadLabels
 }) {
   const [version, setVersion] = useState(0)
+  const [uploadOpen, setUploadOpen] = useState(false)
+  const [showUploadShortcut, setShowUploadShortcut] = useState(false)
+  const uploadRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const element = uploadRef.current
+    if (!unlocked || !element) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setShowUploadShortcut(!entry.isIntersecting && entry.boundingClientRect.top < 0)
+      },
+      { rootMargin: '-64px 0px 0px 0px', threshold: 0 },
+    )
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [unlocked])
 
   if (!unlocked) {
     return (
@@ -56,22 +88,37 @@ export function WeddingPhotosSection({
 
   return (
     <div className="wp-shell">
-      <PhotoStrip
-        emptyLabel={gallery.empty}
-        title={gallery.title}
-        intro={gallery.intro}
-        prevLabel={gallery.prev}
-        nextLabel={gallery.next}
-        refreshKey={version}
-      />
-      <section className="wp-upload" aria-labelledby="wp-upload-heading">
+      <section ref={uploadRef} className="wp-upload" aria-labelledby="wp-upload-heading">
         <PhotoUpload
           title={gallery.uploadTitle}
           badge={gallery.uploadBadge}
           labels={labels}
+          open={uploadOpen}
+          onOpenChange={setUploadOpen}
           onUploaded={() => setVersion((value) => value + 1)}
         />
       </section>
+      <PhotoGrid gallery={gallery} refreshKey={version} />
+      {showUploadShortcut && (
+        <button
+          type="button"
+          className="wp-upload-shortcut"
+          onClick={() => {
+            setUploadOpen(true)
+            uploadRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
+            uploadRef.current
+              ?.querySelector<HTMLButtonElement>('.wp-compose__toggle')
+              ?.focus({ preventScroll: true })
+          }}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 16V4" />
+            <path d="m7 9 5-5 5 5" />
+            <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+          </svg>
+          {gallery.uploadTitle}
+        </button>
+      )}
     </div>
   )
 }
@@ -81,13 +128,18 @@ export function PhotoUpload({
   badge,
   labels,
   onUploaded,
+  open: controlledOpen,
+  onOpenChange,
 }: {
   title: string
   badge: string
   labels: UploadLabels
   onUploaded?: () => void
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
 }) {
-  const [open, setOpen] = useState(false)
+  const [internalOpen, setInternalOpen] = useState(false)
+  const open = controlledOpen ?? internalOpen
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error' | 'unavailable'>(
     'idle',
   )
@@ -198,7 +250,10 @@ export function PhotoUpload({
         className="wp-compose__toggle"
         aria-expanded={open}
         aria-controls={panelId}
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => {
+          setInternalOpen(!open)
+          onOpenChange?.(!open)
+        }}
       >
         <span className="wp-compose__toggle-text">
           <span className="text-kicker text-gold">{badge}</span>
@@ -225,9 +280,14 @@ export function PhotoUpload({
 
       <div id={panelId} className="wp-compose__panel" hidden={!open}>
         {status === 'success' ? (
-          <p className="wp-compose__status wp-compose__status--ok" role="status" aria-live="polite">
-            {labels.success}
-          </p>
+          <div className="wp-compose__success">
+            <p className="wp-compose__status wp-compose__status--ok" role="status" aria-live="polite">
+              {labels.success}
+            </p>
+            <Button type="button" variant="ghost" className="min-h-12 w-full sm:w-auto" onClick={() => setStatus('idle')}>
+              {labels.uploadMore}
+            </Button>
+          </div>
         ) : (
           <form className="wp-compose__form" onSubmit={onSubmit} noValidate aria-busy={status === 'loading'}>
             <div className="wp-compose__field">
@@ -292,174 +352,234 @@ export function PhotoUpload({
   )
 }
 
-function PhotoStrip({
-  emptyLabel,
-  title,
-  intro,
-  prevLabel,
-  nextLabel,
-  refreshKey = 0,
-}: {
-  emptyLabel: string
-  title: string
-  intro: string
-  prevLabel: string
-  nextLabel: string
-  refreshKey?: number
-}) {
+function PhotoGrid({ gallery, refreshKey }: { gallery: GalleryLabels; refreshKey: number }) {
+  const [selection, setSelection] = useState({ page: 1, version: refreshKey })
   const [photos, setPhotos] = useState<Photo[]>([])
+  const [total, setTotal] = useState(0)
+  const [totalPages, setTotalPages] = useState(0)
+  const [currentPage, setCurrentPage] = useState(1)
   const [loading, setLoading] = useState(true)
-  const [active, setActive] = useState<Photo | null>(null)
-  const [canPrev, setCanPrev] = useState(false)
-  const [canNext, setCanNext] = useState(false)
-  const viewportRef = useRef<HTMLDivElement>(null)
+  const [error, setError] = useState(false)
+  const [retry, setRetry] = useState(0)
+  const [activeIndex, setActiveIndex] = useState<number | null>(null)
+  const sectionRef = useRef<HTMLElement>(null)
+
+  if (selection.version !== refreshKey) {
+    setSelection({ page: 1, version: refreshKey })
+    setActiveIndex(null)
+  }
+  const page = selection.version !== refreshKey ? 1 : selection.page
 
   useEffect(() => {
-    let cancelled = false
-    if (refreshKey === 0) setLoading(true)
+    const controller = new AbortController()
+    setLoading(true)
+    setError(false)
     void (async () => {
       try {
-        const res = await fetch('/api/photos')
-        if (!res.ok) return
-        const data = (await res.json()) as { photos?: Photo[] }
-        if (!cancelled) setPhotos(data.photos ?? [])
+        const res = await fetch(`/api/photos?page=${page}`, {
+          signal: controller.signal,
+          cache: 'no-store',
+        })
+        if (!res.ok) throw new Error('Could not load photos')
+        const data = (await res.json()) as {
+          photos?: Photo[]
+          page?: number
+          total?: number
+          totalPages?: number
+        }
+        if (controller.signal.aborted) return
+        setPhotos(data.photos ?? [])
+        setTotal(data.total ?? 0)
+        setTotalPages(data.totalPages ?? 0)
+        setCurrentPage(data.page ?? 1)
       } catch {
-        if (!cancelled) setPhotos([])
+        if (!controller.signal.aborted) {
+          setPhotos([])
+          setError(true)
+        }
       } finally {
-        if (!cancelled) setLoading(false)
+        if (!controller.signal.aborted) setLoading(false)
       }
     })()
-    return () => {
-      cancelled = true
-    }
-  }, [refreshKey])
+    return () => controller.abort()
+  }, [page, refreshKey, retry])
 
-  function updateNavState() {
-    const el = viewportRef.current
-    if (!el) return
-    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth)
-    setCanPrev(el.scrollLeft > 4)
-    setCanNext(maxScroll > 4 && el.scrollLeft < maxScroll - 4)
+  function goToPage(nextPage: number) {
+    if (loading || nextPage < 1 || nextPage > totalPages || nextPage === currentPage) return
+    setActiveIndex(null)
+    setSelection({ page: nextPage, version: refreshKey })
+    sectionRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' })
   }
 
-  useEffect(() => {
-    const el = viewportRef.current
-    if (!el) return
-    updateNavState()
-    el.addEventListener('scroll', updateNavState, { passive: true })
-    const ro = new ResizeObserver(updateNavState)
-    ro.observe(el)
-
-    const images = Array.from(el.querySelectorAll('img'))
-    for (const img of images) {
-      if (!img.complete) img.addEventListener('load', updateNavState)
+  const active = activeIndex !== null ? photos[activeIndex] : null
+  const pages: (number | 'gap-start' | 'gap-end')[] = []
+  for (let n = 1; n <= totalPages; n++) {
+    if (totalPages <= 5 || n === 1 || n === totalPages || Math.abs(n - currentPage) <= 1) {
+      pages.push(n)
+    } else if (n === 2 && currentPage > 3) {
+      pages.push('gap-start')
+    } else if (n === currentPage + 2) {
+      pages.push('gap-end')
     }
-
-    return () => {
-      el.removeEventListener('scroll', updateNavState)
-      ro.disconnect()
-      for (const img of images) {
-        img.removeEventListener('load', updateNavState)
-      }
-    }
-  }, [photos, loading])
-
-  function scrollByPage(direction: -1 | 1) {
-    const el = viewportRef.current
-    if (!el) return
-    const mobile = window.matchMedia('(max-width: 640px)').matches
-    const amount = mobile ? el.clientWidth : Math.max(el.clientWidth * 0.85, 280)
-    el.scrollBy({ left: direction * amount, behavior: 'smooth' })
-  }
-
-  if (loading) {
-    return null
   }
 
   return (
-    <section className="wp-gallery" aria-labelledby="wp-gallery-heading">
+    <section
+      ref={sectionRef}
+      className="wp-gallery"
+      aria-labelledby="wp-gallery-heading"
+      aria-busy={loading}
+    >
       <div className="wp-gallery__head">
         <h2 id="wp-gallery-heading" className="wp-gallery__title">
-          {title}
+          {gallery.title}
         </h2>
-        <p className="wp-gallery__lead">{intro}</p>
+        <p className="wp-gallery__lead">{gallery.intro}</p>
       </div>
 
-      {!photos.length ? (
+      {loading ? (
+        <>
+          <p className="sr-only" role="status">
+            {gallery.galleryLoading}
+          </p>
+          <div className="wp-grid" aria-hidden="true">
+            {Array.from({ length: PHOTOS_PER_PAGE }, (_, index) => (
+              <div key={index} className="wp-grid__item wp-grid__skeleton" />
+            ))}
+          </div>
+        </>
+      ) : error ? (
+        <div className="wp-empty" role="alert">
+          <p>{gallery.galleryError}</p>
+          <Button type="button" variant="outline" onClick={() => setRetry((value) => value + 1)}>
+            {gallery.retry}
+          </Button>
+        </div>
+      ) : !photos.length ? (
         <p className="wp-empty" role="status">
-          {emptyLabel}
+          {gallery.empty}
         </p>
       ) : (
         <>
-          <div className="wp-strip">
-            <button
-              type="button"
-              className="wp-strip__nav wp-strip__nav--prev"
-              aria-label={prevLabel}
-              disabled={!canPrev}
-              onClick={() => scrollByPage(-1)}
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
+          <div className="wp-grid">
+            {photos.map((photo, index) => (
+              <button
+                key={photo.id}
+                type="button"
+                className="wp-grid__item"
+                onClick={() => setActiveIndex(index)}
+                aria-label={`${gallery.title} ${(currentPage - 1) * PHOTOS_PER_PAGE + index + 1}`}
               >
-                <path d="M15 18l-6-6 6-6" />
-              </svg>
-            </button>
-
-            <div ref={viewportRef} className="wp-strip__viewport" tabIndex={0}>
-              {photos.map((photo, index) => (
-                <button
-                  key={photo.id}
-                  type="button"
-                  className="wp-strip__item"
-                  onClick={() => setActive(photo)}
-                  aria-label={`${title} ${index + 1}`}
-                >
-                  <span className="wp-strip__frame">
-                    <img src={photo.url} alt="" loading="lazy" />
-                  </span>
-                </button>
-              ))}
-            </div>
-
-            <button
-              type="button"
-              className="wp-strip__nav wp-strip__nav--next"
-              aria-label={nextLabel}
-              disabled={!canNext}
-              onClick={() => scrollByPage(1)}
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M9 18l6-6-6-6" />
-              </svg>
-            </button>
+                <img src={photo.url} alt="" loading="lazy" decoding="async" />
+              </button>
+            ))}
           </div>
+
+          <nav className="wp-pagination" aria-label={gallery.pagination}>
+            <p className="wp-pagination__summary" aria-live="polite">
+              {gallery.photoRange
+                .replace('{from}', String((currentPage - 1) * PHOTOS_PER_PAGE + 1))
+                .replace(
+                  '{to}',
+                  String((currentPage - 1) * PHOTOS_PER_PAGE + photos.length),
+                )
+                .replace('{total}', String(total))}
+            </p>
+            {totalPages > 1 && (
+              <>
+                <div className="wp-pagination__pages">
+                  {pages.map((item) =>
+                    typeof item === 'number' ? (
+                      <button
+                        key={item}
+                        type="button"
+                        className="wp-pagination__button"
+                        aria-label={gallery.pageLabel.replace('{page}', String(item))}
+                        aria-current={item === currentPage ? 'page' : undefined}
+                        onClick={() => goToPage(item)}
+                      >
+                        {item}
+                      </button>
+                    ) : (
+                      <span key={item} className="wp-pagination__gap" aria-hidden="true">
+                        …
+                      </span>
+                    ),
+                  )}
+                </div>
+                <div className="wp-pagination__controls">
+                  <button
+                    type="button"
+                    className="wp-pagination__button wp-pagination__step"
+                    disabled={currentPage <= 1}
+                    onClick={() => goToPage(currentPage - 1)}
+                  >
+                    <span aria-hidden="true">←</span> {gallery.pagePrevious}
+                  </button>
+                  <span className="wp-pagination__status">
+                    {gallery.pageStatus
+                      .replace('{page}', String(currentPage))
+                      .replace('{total}', String(totalPages))}
+                  </span>
+                  <button
+                    type="button"
+                    className="wp-pagination__button wp-pagination__step"
+                    disabled={currentPage >= totalPages}
+                    onClick={() => goToPage(currentPage + 1)}
+                  >
+                    {gallery.pageNext} <span aria-hidden="true">→</span>
+                  </button>
+                </div>
+              </>
+            )}
+          </nav>
 
           <Dialog
             open={Boolean(active)}
-            onOpenChange={(open) => !open && setActive(null)}
-            title={title}
+            onOpenChange={(open) => {
+              if (!open) setActiveIndex(null)
+            }}
+            title={gallery.title}
           >
             {active?.url && (
-              <img src={active.url} alt="" className="max-h-[70vh] w-full object-contain" />
+              <>
+                <img
+                  src={active.url}
+                  alt=""
+                  className="max-h-[65dvh] w-full object-contain"
+                />
+                {photos.length > 1 && (
+                  <div className="wp-lightbox__controls">
+                    <button
+                      type="button"
+                      className="wp-pagination__button"
+                      aria-label={gallery.prev}
+                      disabled={activeIndex === 0}
+                      onClick={() =>
+                        setActiveIndex((index) => (index === null ? null : Math.max(0, index - 1)))
+                      }
+                    >
+                      ←
+                    </button>
+                    <span>
+                      {(activeIndex ?? 0) + 1} / {photos.length}
+                    </span>
+                    <button
+                      type="button"
+                      className="wp-pagination__button"
+                      aria-label={gallery.next}
+                      disabled={activeIndex === photos.length - 1}
+                      onClick={() =>
+                        setActiveIndex((index) =>
+                          index === null ? null : Math.min(photos.length - 1, index + 1),
+                        )
+                      }
+                    >
+                      →
+                    </button>
+                  </div>
+                )}
+              </>
             )}
           </Dialog>
         </>
