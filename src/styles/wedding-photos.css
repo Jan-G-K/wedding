@@ -470,6 +470,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.65rem;
   width: 100%;
+  align-items: start;
 }
 
 @media (min-width: 640px) {
@@ -493,7 +494,6 @@
   min-width: 0;
   margin: 0;
   padding: 0.3rem;
-  aspect-ratio: 1;
   overflow: hidden;
   border: 0;
   border-radius: 0.65rem;
@@ -507,7 +507,8 @@
 .wp-grid__item img {
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
+  aspect-ratio: auto 1 / 1;
   object-fit: contain;
   object-position: center;
   border-radius: 0.35rem;
@@ -528,6 +529,7 @@
 }
 
 .wp-grid__skeleton {
+  aspect-ratio: 1;
   cursor: default;
   background: #eee9e1;
   animation: wp-skeleton 1.5s ease-in-out infinite alternate;
