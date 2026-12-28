@@ -692,6 +692,30 @@
   }
 }
 
+.wp-lightbox__image {
+  touch-action: pan-y pinch-zoom;
+}
+
+.wp-lightbox__status {
+  margin: 0.65rem 0 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--color-ink-muted, #44403c);
+}
+
+.wp-lightbox__status p {
+  margin: 0 0 0.5rem;
+}
+
+.wp-lightbox__status button {
+  padding-inline: 0.85rem;
+}
+
+.wp-lightbox__controls [aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 .wp-lightbox__controls {
   display: flex;
   align-items: center;
