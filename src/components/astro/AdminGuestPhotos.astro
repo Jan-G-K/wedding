@@ -1,6 +1,7 @@
 ---
 import type { Lang } from '@/lib/site'
 import { formatFileSize } from '@/lib/storage-files'
+import { getPhotoDownload } from '@/lib/photo-download'
 import '@/styles/admin-md3.css'
 
 export type AdminGuestPhoto = {
@@ -139,16 +140,50 @@ function formatWhen(iso: string) {
           <h3 class="title-medium" id="gp-library-heading">{gp.libraryTitle}</h3>
           <p class="body-medium">{gp.libraryHint}</p>
         </div>
-        <a
-          class:list={['md-btn', 'md-btn-tonal', 'label-large', mediaSort === 'size' && 'is-active']}
-          href={mediaSort === 'size' ? sortDateHref : sortSizeHref}
-        >
-          <span class="material-symbols-outlined" aria-hidden="true">
-            {mediaSort === 'size' ? 'schedule' : 'sort'}
-          </span>
-          {mediaSort === 'size' ? gp.sortByDate : gp.sortBySize}
-        </a>
+        <div class="gp-library__actions">
+          <a
+            class:list={['md-btn', 'md-btn-tonal', 'label-large', mediaSort === 'size' && 'is-active']}
+            href={mediaSort === 'size' ? sortDateHref : sortSizeHref}
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">
+              {mediaSort === 'size' ? 'schedule' : 'sort'}
+            </span>
+            {mediaSort === 'size' ? gp.sortByDate : gp.sortBySize}
+          </a>
+          {
+            photos.length > 0 && (
+              <button class="md-btn md-btn-outlined label-large" type="button" data-gp-download-all>
+                <span class="material-symbols-outlined" aria-hidden="true">download</span>
+                {gp.downloadAll}
+              </button>
+            )
+          }
+        </div>
       </header>
+
+      <div
+        class="gp-download-status"
+        data-gp-download-status
+        data-progress={gp.downloadProgress}
+        data-done={gp.downloadDone}
+        data-cancelled={gp.downloadCancelled}
+        hidden
+      >
+        <p class="body-medium" role="status" aria-live="polite" data-gp-download-message></p>
+        <button class="md-btn md-btn-text label-large" type="button" data-gp-download-cancel>
+          {gp.cancel}
+        </button>
+        <button
+          class="md-icon-btn"
+          type="button"
+          data-gp-download-close
+          aria-label={gp.downloadClose}
+          title={gp.downloadClose}
+          hidden
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
 
       {
         !loadError && photos.length === 0 ? (
@@ -172,6 +207,14 @@ function formatWhen(iso: string) {
                 {selectedCountTemplate.replaceAll('{count}', '0')}
               </span>
               <button
+                class="md-btn md-btn-text label-large"
+                type="button"
+                data-gp-download-selected
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">download</span>
+                <span>{gp.downloadSelected}</span>
+              </button>
+              <button
                 class="md-btn md-btn-text danger label-large"
                 type="button"
                 data-guest-bulk-delete-open
@@ -194,6 +237,7 @@ function formatWhen(iso: string) {
               {photos.map((photo, index) => {
                 const when = formatWhen(photo.created_at)
                 const label = gp.photoLabel.replace('{n}', String(index + 1))
+                const download = getPhotoDownload(photo, lang)
                 return (
                   <li class="media-row guest-photo-row gp-card" data-guest-row>
                     <label class="md-check">
@@ -224,6 +268,16 @@ function formatWhen(iso: string) {
                       </div>
                     </div>
                     <div class="entry-actions">
+                      <a
+                        class="md-icon-btn"
+                        href={download.url}
+                        download={download.filename}
+                        data-guest-download
+                        title={gp.download}
+                        aria-label={`${gp.download}: ${label}`}
+                      >
+                        <span class="material-symbols-outlined" aria-hidden="true">download</span>
+                      </a>
                       <button
                         class="md-icon-btn danger"
                         type="button"
@@ -345,6 +399,83 @@ function formatWhen(iso: string) {
   .gp-admin .media-row.guest-photo-row.is-selected {
     background: color-mix(in srgb, var(--md-sys-color-primary) 10%, transparent);
   }
+
+  .gp-library__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .gp-admin .guest-photo-row .entry-actions {
+    flex-wrap: nowrap;
+  }
+
+  .gp-admin a.md-icon-btn {
+    color: var(--md-sys-color-primary);
+    text-decoration: none;
+  }
+
+  .gp-admin [data-gp-download-all]:disabled,
+  .gp-admin [data-gp-download-selected]:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .gp-download-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem 0.5rem 1rem;
+    border-radius: var(--md-shape-corner-medium);
+    background: var(--md-sys-color-surface-container-highest);
+    color: var(--md-sys-color-on-surface);
+  }
+
+  .gp-download-status[hidden],
+  .gp-download-status [hidden] {
+    display: none;
+  }
+
+  .gp-download-status p {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .gp-download-status button {
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 639px) {
+    .gp-library__actions {
+      width: 100%;
+    }
+
+    .gp-library__actions > .md-btn {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding-inline: 0.85rem;
+      white-space: normal;
+      text-align: center;
+    }
+
+    .gp-admin .selection-bar .md-btn {
+      padding-inline: 0.75rem;
+      min-height: 44px;
+      white-space: normal;
+      text-align: center;
+    }
+
+    .gp-admin .guest-photo-row .entry-actions {
+      justify-content: flex-end;
+    }
+
+    .gp-admin .guest-photo-row .md-icon-btn {
+      width: 44px;
+      height: 44px;
+    }
+  }
 </style>
 
 <script>
@@ -362,6 +493,103 @@ function formatWhen(iso: string) {
       meta.textContent = defaultMeta
       return
     }
-    meta.textContent = selectedTemplate.replaceAll('{count}', String(count))
+      meta.textContent = selectedTemplate.replaceAll('{count}', String(count))
   })
+
+  const downloadRoot = document.querySelector<HTMLElement>('.gp-admin')
+  const downloadAll = downloadRoot?.querySelector<HTMLButtonElement>('[data-gp-download-all]')
+  const downloadSelected = downloadRoot?.querySelector<HTMLButtonElement>('[data-gp-download-selected]')
+  const downloadStatus = downloadRoot?.querySelector<HTMLElement>('[data-gp-download-status]')
+  const downloadMessage = downloadRoot?.querySelector<HTMLElement>('[data-gp-download-message]')
+  const downloadCancel = downloadRoot?.querySelector<HTMLButtonElement>('[data-gp-download-cancel]')
+  const downloadClose = downloadRoot?.querySelector<HTMLButtonElement>('[data-gp-download-close]')
+
+  if (downloadRoot && downloadAll && downloadSelected && downloadStatus && downloadMessage && downloadCancel && downloadClose) {
+    const interval = 1000
+    let timer: number | undefined
+    let running = false
+    let started = 0
+    let total = 0
+    let returnFocus: HTMLButtonElement | null = null
+
+    const format = (template: string | undefined) =>
+      (template || '')
+        .replaceAll('{current}', String(started))
+        .replaceAll('{total}', String(total))
+
+    function finish(cancelled: boolean) {
+      window.clearTimeout(timer)
+      timer = undefined
+      running = false
+      downloadAll!.disabled = false
+      downloadSelected!.disabled = false
+      downloadCancel!.hidden = true
+      downloadClose!.hidden = false
+      downloadMessage!.textContent = format(
+        cancelled ? downloadStatus!.dataset.cancelled : downloadStatus!.dataset.done,
+      )
+      if (document.activeElement === downloadCancel) {
+        downloadClose!.focus({ preventScroll: true })
+      }
+    }
+
+    function startDownloads(selectedOnly: boolean) {
+      if (running) return
+      const rows = Array.from(downloadRoot!.querySelectorAll<HTMLElement>('[data-guest-row]'))
+      const items = rows.flatMap((row) => {
+        const checkbox = row.querySelector<HTMLInputElement>('[data-guest-check]')
+        const link = row.querySelector<HTMLAnchorElement>('[data-guest-download]')
+        if (!link || (selectedOnly && !checkbox?.checked)) return []
+        return [{ url: link.href, filename: link.download }]
+      })
+      if (!items.length) return
+
+      running = true
+      started = 0
+      total = items.length
+      returnFocus = selectedOnly ? downloadSelected! : downloadAll!
+      downloadAll!.disabled = true
+      downloadSelected!.disabled = true
+      downloadStatus!.hidden = false
+      downloadCancel!.hidden = false
+      downloadClose!.hidden = true
+
+      function next() {
+        const item = items[started]
+        const link = document.createElement('a')
+        link.href = item.url
+        link.download = item.filename
+        link.hidden = true
+        document.body.appendChild(link)
+        link.click()
+        link.remove()
+        started += 1
+
+        if (started >= total) {
+          finish(false)
+          return
+        }
+        downloadMessage!.textContent = format(downloadStatus!.dataset.progress)
+        timer = window.setTimeout(next, interval)
+      }
+
+      next()
+    }
+
+    downloadAll.addEventListener('click', () => startDownloads(false))
+    downloadSelected.addEventListener('click', () => startDownloads(true))
+    downloadCancel.addEventListener('click', () => {
+      if (running) finish(true)
+    })
+    downloadClose.addEventListener('click', () => {
+      downloadStatus.hidden = true
+      downloadMessage.textContent = ''
+      if (returnFocus && returnFocus.offsetParent !== null) {
+        returnFocus.focus({ preventScroll: true })
+      }
+    })
+    window.addEventListener('pagehide', () => {
+      if (running) finish(true)
+    })
+  }
 </script>

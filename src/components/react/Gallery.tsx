@@ -1,4 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { Download } from 'lucide-react'
+import { getPhotoDownload } from '@/lib/photo-download'
+import type { Lang } from '@/lib/site'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Label } from './ui/label'
@@ -41,6 +44,8 @@ type GalleryLabels = {
   galleryLoading: string
   galleryError: string
   retry: string
+  download: string
+  lang: Lang
 }
 
 const PHOTOS_PER_PAGE = 12
@@ -412,6 +417,9 @@ function PhotoGrid({ gallery, refreshKey }: { gallery: GalleryLabels; refreshKey
   }
 
   const active = activeIndex !== null ? photos[activeIndex] : null
+  const activeDownload = active?.url
+    ? getPhotoDownload({ id: active.id, url: active.url }, gallery.lang)
+    : null
   const pages: (number | string)[] = []
   const visible = new Set<number>([1, totalPages, currentPage])
   if (currentPage <= 3) {
@@ -547,13 +555,27 @@ function PhotoGrid({ gallery, refreshKey }: { gallery: GalleryLabels; refreshKey
               if (!open) setActiveIndex(null)
             }}
             title={gallery.title}
+            className="wp-lightbox"
+            actions={
+              activeDownload && (
+                <a
+                  href={activeDownload.url}
+                  download={activeDownload.filename}
+                  className="wp-lightbox__download"
+                  aria-label={gallery.download}
+                  title={gallery.download}
+                >
+                  <Download className="size-5" strokeWidth={1.6} aria-hidden="true" />
+                </a>
+              )
+            }
           >
             {active?.url && (
               <>
                 <img
                   src={active.url}
                   alt=""
-                  className="max-h-[65dvh] w-full object-contain"
+                  className="wp-lightbox__image max-h-[65dvh] w-full object-contain"
                 />
                 {photos.length > 1 && (
                   <div className="wp-lightbox__controls">
